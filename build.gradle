@@ -1,7 +1,7 @@
 plugins {
     id 'application'
     id 'java'
-    id "org.openjfx.javafxplugin" version "0.1.0"
+    id "org.openjfx.javafxplugin" version "0.0.13"
     id 'jacoco'
 }
 
@@ -10,68 +10,72 @@ group = ''
 version = '1.0-SNAPSHOT'
 mainClassName = 'Main.HelloApplication'
 
-def javaVersion = '21'
+def javaVersion   = '21'
 def javafxVersion = '21.0.2'
 
-sourceCompatibility = "${javaVersion}"
-targetCompatibility = "${javaVersion}"
+sourceCompatibility = javaVersion
+targetCompatibility = javaVersion
 
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    // https://mvnrepository.com/artifact/org.openjfx/javafx-controls
+    // JavaFX modules
     implementation "org.openjfx:javafx-controls:${javafxVersion}"
-
-    // https://mvnrepository.com/artifact/org.openjfx/javafx-fxml
     implementation "org.openjfx:javafx-fxml:${javafxVersion}"
+    implementation "org.openjfx:javafx-swing:${javafxVersion}"
 
-    // https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-api
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.2'
-
-    // https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter
+    // JUnit 5
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly   'org.junit.jupiter:junit-jupiter-engine:5.10.2'
 
-    // https://mvnrepository.com/artifact/org.mockito/mockito-core
+    // Mockito
     testImplementation 'org.mockito:mockito-core:5.5.0'
 
-
+    // TestFX for JavaFX UI testing
+    testImplementation 'org.testfx:testfx-core:4.0.16-alpha'
+    testImplementation 'org.testfx:testfx-junit5:4.0.16-alpha'
 }
 
 application {
-    // Define the main class for the application.
-    mainClass = "${mainClassName}"
+    // Main entry point of your JavaFX application
+    mainClass = mainClassName
 }
 
 javafx {
-    version = "${javafxVersion}"
-    modules = [ 'javafx.controls', 'javafx.fxml']
+    version = javafxVersion
+    modules = [ 'javafx.controls', 'javafx.fxml', 'javafx.swing' ]
 }
 
 test {
     useJUnitPlatform()
+
     testLogging {
         events "passed", "skipped", "failed", "standardOut", "standardError"
     }
+
+    // Generate coverage report after tests run
     finalizedBy jacocoTestReport
 }
 
 jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-
     manifest {
-        attributes 'Main-Class': 'Main.HelloApplication'
+        attributes 'Main-Class': mainClassName
     }
     from {
-        configurations.runtimeClasspath.collect {it.isDirectory()?it:zipTree(it)}
+        // bundle runtime dependencies into the fat jar
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
     }
 }
 
-// Jacoco test coverage config
+// Jacoco configuration
 jacoco {
-    toolVersion = "0.8.9"
+    toolVersion = '0.8.9'
 }
+
+
 
 jacocoTestReport {
     executionData fileTree(project.rootDir) {
@@ -81,3 +85,8 @@ jacocoTestReport {
         html.destination file("${buildDir}/reports/tests/coverage/")
     }
 }
+
+tasks.named('jacocoTestReport') {
+    dependsOn(tasks.named('startScripts'))
+}
+

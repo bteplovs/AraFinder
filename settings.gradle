@@ -4,4 +4,4 @@ plugins {
 }
 
 rootProject.name = 'arafinder-project-name'
-include('app')
+
