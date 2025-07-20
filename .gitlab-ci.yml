@@ -1,0 +1,20 @@
+image: gradle:8.5-jdk21
+
+stages:
+  - build
+
+# cache Gradle artifacts between runs
+cache:
+  key: "${CI_COMMIT_REF_SLUG}"
+  paths:
+    - .gradle/wrapper
+    - .gradle/caches
+
+build-and-test:
+  stage: build
+  script:
+    - ./gradlew clean test jacocoTestReport --warning-mode all
+  artifacts:
+    when: always
+    paths:
+      - build/reports/tests/coverage/
