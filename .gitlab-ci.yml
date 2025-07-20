@@ -30,3 +30,4 @@ deploy-prod:
   script:
     - echo "Deploying branch $CI_COMMIT_BRANCH to production"
   environment: production
+
