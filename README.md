@@ -20,7 +20,7 @@ git push -uf origin main
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://git.git/repo/here/-/settings/integrations)
+- [x] [Set up project integrations](https://git.git/repo/here/-/settings/integrations)
 
 ## Collaborate with your team
 
