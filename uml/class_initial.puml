@@ -1,0 +1,54 @@
+@startuml
+hide members
+
+class Point {
+    + lng: int
+    + lat: int
+}
+abstract class MapPoint {
+    + getPosition(): Point
+    + getMapIcon(): Image
+}
+class Campsite {}
+class Hut {}
+abstract class MapRoute {
+    + getPoints(): List<Point>
+}
+class WalkingRoute {}
+class FilterParameters {
+    + {static} EMPTY : FilterParameters
+}
+class Filter {}
+class FilterParametersBuilder {
+    + addFilter(Filter): FilterParametersBuilder
+    + or(FilterParametersBuilder): FilterParametersBuilder
+    + and(FilterParametersBuilder): FilterParametersBuilder
+    + not(): FilterParametersBuilder
+    + build(): FilterParameters
+}
+class DataService {}
+class CulturalContent {}
+class Trip {}
+
+
+
+WalkingRoute --|> MapRoute
+
+Campsite ..|> MapPoint
+Hut ..|> MapPoint
+
+DataService --> Campsite
+DataService --> Hut
+DataService --> WalkingRoute
+DataService --> FilterParameters
+DataService --> Trip
+DataService --> CulturalContent
+
+FilterParametersBuilder ..> FilterParameters
+FilterParametersBuilder ..> Filter
+FilterParameters ..> Filter
+
+MapPoint --> Point
+MapRoute --> Point
+
+@enduml
