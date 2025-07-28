@@ -1,5 +1,5 @@
 @startuml
-hide members
+
 
 class Point {
     + lng: int
@@ -26,7 +26,22 @@ class FilterParametersBuilder {
     + not(): FilterParametersBuilder
     + build(): FilterParameters
 }
-class DataService {}
+class DataService {
+    + getPoints(FilterParameters): List<MapPoint>
+    + getRoutes(FilterParameters): List<MapRoute>
+    + getPointsWithContent(FilterParameters): Map<MapPoint, @Nullable CulturalContent>
+    + getRoutesWithContent(FilterParameters): Map<MapRoute, @Nullable CulturalContent>
+    + loadPoints(File): void
+    + loadRoutes(File): void
+    + setCulturalContent(MapPoint, CulturalContent): void
+    + setCulturalContent(MapRoute, CulturalContent): void
+    + loadInitialData(): void
+    + savePoints(List<MapPoint>): void
+    + saveRoutes(List<Route): void
+
+    + getTrips(): List<Trip>
+    + addTrip(Trip): void
+}
 class CulturalContent {}
 class Trip {}
 
