@@ -1,5 +1,5 @@
 @startuml
-
+hide members
 
 class Point {
     + lng: int
@@ -49,8 +49,8 @@ class Trip {}
 
 WalkingRoute --|> MapRoute
 
-Campsite ..|> MapPoint
-Hut ..|> MapPoint
+Campsite --|> MapPoint
+Hut --|> MapPoint
 
 DataService --> Campsite
 DataService --> Hut
@@ -63,7 +63,7 @@ FilterParametersBuilder ..> FilterParameters
 FilterParametersBuilder ..> Filter
 FilterParameters ..> Filter
 
-MapPoint --> Point
-MapRoute --> Point
+MapPoint --* Point
+MapRoute --* Point
 
 @enduml
