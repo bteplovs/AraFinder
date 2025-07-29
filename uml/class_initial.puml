@@ -1,50 +1,53 @@
 @startuml
 hide members
 
-class Point {
-    + lng: int
-    + lat: int
-}
-abstract class MapPoint {
-    + getPosition(): Point
-    + getMapIcon(): Image
-}
-class Campsite {}
-class Hut {}
-abstract class MapRoute {
-    + getPoints(): List<Point>
-}
-class WalkingRoute {}
-class FilterParameters {
-    + {static} EMPTY : FilterParameters
-}
-class Filter {}
-class FilterParametersBuilder {
-    + addFilter(Filter): FilterParametersBuilder
-    + or(FilterParametersBuilder): FilterParametersBuilder
-    + and(FilterParametersBuilder): FilterParametersBuilder
-    + not(): FilterParametersBuilder
-    + build(): FilterParameters
-}
-class DataService {
-    + getPoints(FilterParameters): List<MapPoint>
-    + getRoutes(FilterParameters): List<MapRoute>
-    + getPointsWithContent(FilterParameters): Map<MapPoint, @Nullable CulturalContent>
-    + getRoutesWithContent(FilterParameters): Map<MapRoute, @Nullable CulturalContent>
-    + loadPoints(File): void
-    + loadRoutes(File): void
-    + setCulturalContent(MapPoint, CulturalContent): void
-    + setCulturalContent(MapRoute, CulturalContent): void
-    + loadInitialData(): void
-    + savePoints(List<MapPoint>): void
-    + saveRoutes(List<Route): void
+package data {
+    class Point {
+        + lng: int
+        + lat: int
+    }
+    abstract class MapPoint {
+        + getPosition(): Point
+        + getMapIcon(): Image
+    }
+    class Campsite {}
+    class Hut {}
+    abstract class MapRoute {
+        + getPoints(): List<Point>
+    }
+    class WalkingRoute {}
 
-    + getTrips(): List<Trip>
-    + addTrip(Trip): void
-}
-class CulturalContent {}
-class Trip {}
+    class DataService {
+        + getPoints(FilterParameters): List<MapPoint>
+        + getRoutes(FilterParameters): List<MapRoute>
+        + getPointsWithContent(FilterParameters): Map<MapPoint, @Nullable CulturalContent>
+        + getRoutesWithContent(FilterParameters): Map<MapRoute, @Nullable CulturalContent>
+        + loadPoints(File): void
+        + loadRoutes(File): void
+        + setCulturalContent(MapPoint, CulturalContent): void
+        + setCulturalContent(MapRoute, CulturalContent): void
+        + loadInitialData(): void
+        + savePoints(List<MapPoint>): void
+        + saveRoutes(List<Route): void
 
+        + getTrips(): List<Trip>
+        + addTrip(Trip): void
+    }
+    class CulturalContent {}
+    class Trip {}
+}
+package filter {
+    class FilterParameters {
+        + {static} EMPTY : FilterParameters
+    }
+    class FilterParametersBuilder {
+        + addFilter(Filter): FilterParametersBuilder
+        + or(FilterParametersBuilder): FilterParametersBuilder
+        + and(FilterParametersBuilder): FilterParametersBuilder
+        + not(): FilterParametersBuilder
+        + build(): FilterParameters
+    }
+}
 
 
 WalkingRoute --|> MapRoute
@@ -60,8 +63,7 @@ DataService --> Trip
 DataService --> CulturalContent
 
 FilterParametersBuilder ..> FilterParameters
-FilterParametersBuilder ..> Filter
-FilterParameters ..> Filter
+
 
 MapPoint --* Point
 MapRoute --* Point
