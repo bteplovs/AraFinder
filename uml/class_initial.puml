@@ -16,6 +16,7 @@ package data {
         + getPoints(): List<Point>
     }
     class WalkingRoute {}
+    package dao {}
 
     class DataService {
         + getPoints(FilterParameters): List<MapPoint>
@@ -55,12 +56,15 @@ WalkingRoute --|> MapRoute
 Campsite --|> MapPoint
 Hut --|> MapPoint
 
-DataService --> Campsite
-DataService --> Hut
-DataService --> WalkingRoute
-DataService --> FilterParameters
-DataService --> Trip
-DataService --> CulturalContent
+DataService --> dao
+
+dao --> FilterParameters
+
+dao --> Campsite
+dao --> Hut
+dao --> WalkingRoute
+dao --> CulturalContent
+dao --> Trip
 
 FilterParametersBuilder ..> FilterParameters
 
@@ -68,4 +72,29 @@ FilterParametersBuilder ..> FilterParameters
 MapPoint --* Point
 MapRoute --* Point
 
+newpage
+
+hide members
+
+package dao {
+    interface Dao<T> {
+        + get(FilterParameters): CompletableFuture<T>
+        + getAll(): CompletableFuture<T>
+        + save(T): void
+        + delete(T): void
+        + deleteAll(FilterParameters): void
+    }
+
+    class TripDao {}
+    class CulturalContentDao {}
+    class WalkingRouteDao {}
+    class HutDao {}
+    class CampsiteDao {}
+}
+
+CampsiteDao ..|> Dao
+HutDao ..|> Dao
+WalkingRouteDao ..|> Dao
+CulturalContentDao ..|> Dao
+TripDao ..|> Dao
 @enduml
