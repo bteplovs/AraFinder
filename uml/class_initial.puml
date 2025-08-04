@@ -19,6 +19,12 @@ package data {
     package dao {}
 
     class DataService {
+        - campsites: Dao<Campsite>
+        - huts: Dao<Hut>
+        - walkingRoutes: Dao<WalkingRoute>
+        - culturalContent: Dao<CulturalContent>
+        - trips: Dao<Trip>
+
         + getPoints(FilterParameters): List<MapPoint>
         + getRoutes(FilterParameters): List<MapRoute>
         + getPointsWithContent(FilterParameters): Map<MapPoint, @Nullable CulturalContent>
@@ -50,7 +56,6 @@ package filter {
     }
 }
 
-
 WalkingRoute --|> MapRoute
 
 Campsite --|> MapPoint
@@ -73,7 +78,6 @@ MapPoint --* Point
 MapRoute --* Point
 
 newpage
-
 hide members
 
 package dao {
@@ -97,4 +101,24 @@ HutDao ..|> Dao
 WalkingRouteDao ..|> Dao
 CulturalContentDao ..|> Dao
 TripDao ..|> Dao
+
+newpage
+hide members
+
+package data {}
+package filter {}
+
+package ui {
+    class ExploreController {}
+    class DetailedViewController {}
+    class TripsController {}
+    class TripPlannerController {}
+}
+
+ExploreController --> data
+ExploreController --> filter
+DetailedViewController --> data
+TripsController --> data
+TripPlannerController --> data
+
 @enduml
