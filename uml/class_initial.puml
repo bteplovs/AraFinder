@@ -113,6 +113,7 @@ package ui {
     class DetailedViewController {}
     class TripsController {}
     class TripPlannerController {}
+    class CulturalUploadController {}
 }
 
 ExploreController --> data
@@ -120,5 +121,6 @@ ExploreController --> filter
 DetailedViewController --> data
 TripsController --> data
 TripPlannerController --> data
+CulturalUploadController --> data
 
 @enduml
