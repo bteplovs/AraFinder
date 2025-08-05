@@ -28,12 +28,7 @@ public class HelloControllerTest {
         controller.welcomeText = label;
     }
 
-    @Test
-    void initialWelcomeTextIsEmpty() {
-        // Newly created Label has empty text
-        assertEquals("", label.getText(),
-                "Label should start out empty");
-    }
+
 
     @Test
     void onHelloButtonClickedSetsWelcome() {
@@ -61,6 +56,15 @@ public class HelloControllerTest {
     @Test
     void onHelloButtonClickDoesNotThrow() {
         assertDoesNotThrow(() -> controller.onHelloButtonClick(),
-                "Handler should never throw, even if called multiple times");
+                "Handler should never throw, even if it's called multiple times");
     }
+
+    @Test
+    void initialWelcomeTextIsEmpty() {
+        // Newly created Label has empty text
+        assertEquals("", label.getText(),
+                "Label should start out empty");
+    }
+
+
 }
