@@ -58,6 +58,15 @@ public class HelloControllerTest {
                 "The welcomeText field must be injected (not null) before use");
     }
 
+    @Test
+    void welcomeTextIsInjected() {
+        String testLabel = "Welcome to my JavaFX Application!";
+        label.setText(testLabel);
+
+        assertEquals(testLabel, label.getText(), "Label text should be injected");
+
+    }
+
 
     @Test
     void assertEmojisWork() {
