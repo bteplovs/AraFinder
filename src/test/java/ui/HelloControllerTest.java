@@ -63,7 +63,7 @@ public class HelloControllerTest {
         String testLabel = "Welcome to my JavaFX Application!";
         label.setText(testLabel);
 
-        assertEquals(testLabel,label.getText(),"Label text should be injected");
+        assertEquals(testLabel, label.getText(), "Label text should be injected");
 
     }
 
