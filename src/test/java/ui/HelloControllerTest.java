@@ -58,11 +58,6 @@ public class HelloControllerTest {
                 "The welcomeText field must be injected (not null) before use");
     }
 
-    @Test
-    void onHelloButtonClickDoesNotThrow() {
-        assertDoesNotThrow(() -> controller.onHelloButtonClick(),
-                "Handler should never throw, even if called multiple times");
-    }
 
     @Test
     void assertEmojisWork() {
@@ -72,5 +67,11 @@ public class HelloControllerTest {
                 "The emoji being tested has two characters that make it up, due to Java being UTF8 based");
         assertEquals("☺️", label.getText(),
                 "The text should not of changed");
+    }
+
+    @Test
+    void onHelloButtonClickDoesNotThrow() {
+        assertDoesNotThrow(() -> controller.onHelloButtonClick(),
+                "Handler should never throw, even if called multiple times");
     }
 }
