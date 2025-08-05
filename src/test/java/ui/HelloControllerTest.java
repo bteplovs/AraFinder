@@ -63,4 +63,14 @@ public class HelloControllerTest {
         assertDoesNotThrow(() -> controller.onHelloButtonClick(),
                 "Handler should never throw, even if called multiple times");
     }
+
+    @Test
+    void assertEmojisWork() {
+        assertDoesNotThrow(() -> label.setText("☺️"),
+                "Setting labels to emojis should not throw errors");
+        assertEquals(2, label.getText().length(),
+                "The emoji being tested has two characters that make it up, due to Java being UTF8 based");
+        assertEquals("☺️", label.getText(),
+                "The text should not of changed");
+    }
 }
