@@ -1,14 +1,14 @@
 package data.dao;
 
+import com.opencsv.exceptions.CsvValidationException;
 import data.WalkingRoute;
 import filter.FilterParameters;
+import com.opencsv.CSVReader;
 
 import java.io.BufferedReader;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -24,22 +24,18 @@ public class WalkingRouteDao implements Dao<WalkingRoute> {
 
         this.walkingRoutes = new ArrayList<>();
 
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(Objects.requireNonNull(getClass().getResourceAsStream("/data/sample-walking-data.csv"))))) {
-            String line;
-            br.readLine(); // skip header
 
+        try (CSVReader reader = new CSVReader(new InputStreamReader(Objects.requireNonNull(getClass().getResourceAsStream("/data/sample-walking-data.csv"))))) {
+            reader.readNext(); // Skip header
+            String[] line;
 
-            while ((line = br.readLine()) != null) {
-                String[] values = line.split(",");
-                walkingRoutes.add(new WalkingRoute(Integer.parseInt(values[0]), values[1], values[2], values[3], values[4]));
+            while ((line = reader.readNext()) != null) {
+                walkingRoutes.add(new WalkingRoute(Integer.parseInt(line[0]), line[1], line[2], line[3], line[4]));
             }
-
-
-        } catch (
-                IOException e) {
+        } catch (IOException | CsvValidationException e) {
             System.err.println("Error Reading CSV file:" + e.getMessage());
         }
-
+        
 
     }
 
