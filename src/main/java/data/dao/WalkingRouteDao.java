@@ -8,6 +8,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -26,6 +27,7 @@ public class WalkingRouteDao implements Dao<WalkingRoute> {
         try (BufferedReader br = new BufferedReader(new InputStreamReader(Objects.requireNonNull(getClass().getResourceAsStream("/data/sample-walking-data.csv"))))) {
             String line;
             br.readLine(); // skip header
+
 
             while ((line = br.readLine()) != null) {
                 String[] values = line.split(",");
