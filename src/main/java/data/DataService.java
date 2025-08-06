@@ -9,7 +9,7 @@ public class DataService {
 
     public DataService() {
         this.walkingRouteDao = new WalkingRouteDao();
-        System.out.println(walkingRouteDao.getAll().get(100));
+        System.out.println(walkingRouteDao.getAll().size());
     }
 
     public WalkingRouteDao getWalkingRouteDao() {
