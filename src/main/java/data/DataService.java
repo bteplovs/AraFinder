@@ -61,7 +61,7 @@ public class DataService {
         double latitudeFloor = Math.floor(Math.abs(latitude));
         double longitudeFloor = Math.floor(longitude);
 
-        // fund the location of the byte within the hgt file
+        // find the location of the byte within the hgt file
         double latitudeDiff = Math.abs(latitude) - latitudeFloor;
         double longitudeDiff = Math.abs(longitude) - longitudeFloor;
 
@@ -70,6 +70,8 @@ public class DataService {
 
         String filename = String.format("S%.0fE%.0f.zip", latitudeFloor + 1, longitudeFloor);
 
+
+        // TODO: Add caching for this. Loading all the byte data from a file repetitively is a waste.
         try (ZipInputStream zis = new ZipInputStream(Objects.requireNonNull(getClass().getResourceAsStream("/data/HGT/" + filename)))) {
             zis.getNextEntry();
             byte[] data = zis.readAllBytes();

@@ -40,6 +40,7 @@ dependencies {
     // For csv reading
     implementation 'com.opencsv:opencsv:5.8'
 
+    // For converting coordinates
     implementation 'org.locationtech.proj4j:proj4j:1.1.5'
 }
 
