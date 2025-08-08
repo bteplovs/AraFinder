@@ -1,29 +1,27 @@
 package data.dao;
 
+import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvValidationException;
 import data.WalkingRoute;
 import filter.FilterParameters;
-import com.opencsv.CSVReader;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+
 public class WalkingRouteDao implements Dao<WalkingRoute> {
 
     // TODO: For Deliverable 1 this is implemented as a list. in future will be a db connection.
     private List<WalkingRoute> walkingRoutes;
-
 
     public WalkingRouteDao() {
 
         // TODO: Implement this properly. This DAO will not read all WalkingRoutes into a list and instead will use a DB.
 
         this.walkingRoutes = new ArrayList<>();
-
 
         try (CSVReader reader = new CSVReader(new InputStreamReader(Objects.requireNonNull(getClass().getResourceAsStream("/data/sample-walking-data.csv"))))) {
             reader.readNext(); // Skip header
@@ -33,15 +31,14 @@ public class WalkingRouteDao implements Dao<WalkingRoute> {
                 walkingRoutes.add(new WalkingRoute(Integer.parseInt(line[0]), line[1], line[2], line[3], line[4]));
             }
         } catch (IOException | CsvValidationException e) {
+            e.printStackTrace();
             System.err.println("Error Reading CSV file:" + e.getMessage());
         }
-        
-
     }
 
     @Override
     public List<WalkingRoute> get(FilterParameters filterParameters) {
-        return List.of();
+        return walkingRoutes;
     }
 
     @Override
