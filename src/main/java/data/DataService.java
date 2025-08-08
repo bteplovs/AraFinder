@@ -79,10 +79,13 @@ public class DataService {
 
             zis.closeEntry();
             return elevation;
-        } catch (Exception e) {
-            e.printStackTrace();
+        }catch (NullPointerException e){
+            System.out.println("File not found");
+        }
+        catch (Exception e) {
             System.err.println("Error Reading ZIP file:" + e.getMessage());
         }
+
         return -1;
     }
 }
