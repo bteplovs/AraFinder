@@ -22,6 +22,14 @@ public class DataService {
     }
 
 
+    /**
+     * Converts x and y coordinates in New Zealand Transverse Mercator form
+     * to a ProjCoordinate in WGS84 form (Long and Lat)
+     *
+     * @param x coordinate in New Zealand Transverse Mercator
+     * @param y coordinate in New Zealand Transverse Mercator
+     * @return  {@link org.locationtech.proj4j.ProjCoordinate} representing longitude (x) and latitude (y) in WGS84
+     */
     public static ProjCoordinate getWGS84Coordinates(double x, double y) {
         CRSFactory crsFactory = new CRSFactory();
         CoordinateReferenceSystem sourceCRS = crsFactory.createFromName("EPSG:2193"); // NZTM2000
@@ -37,7 +45,13 @@ public class DataService {
         return latlon;
     }
 
-
+    /**
+     * Finds the elevation for a given x and y.
+     *
+     * @param x coordinate in New Zealand Transverse Mercator
+     * @param y coordinate in New Zealand Transverse Mercator
+     * @return An integer representing the elevation in meters
+     */
     public int getElevation(double x, double y) {
         ProjCoordinate latlong = getWGS84Coordinates(x, y);
 
