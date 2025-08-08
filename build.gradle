@@ -8,7 +8,7 @@ plugins {
 archivesBaseName = 'arafinder-project-name'
 group = ''
 version = '1.0-SNAPSHOT'
-mainClassName = 'Main.HelloApplication'
+mainClassName = 'App'
 
 def javaVersion   = '21'
 def javafxVersion = '21.0.2'
@@ -36,6 +36,12 @@ dependencies {
     // TestFX for JavaFX UI testing
     testImplementation 'org.testfx:testfx-core:4.0.16-alpha'
     testImplementation 'org.testfx:testfx-junit5:4.0.16-alpha'
+
+    // For csv reading
+    implementation 'com.opencsv:opencsv:5.8'
+
+    // For converting coordinates
+    implementation 'org.locationtech.proj4j:proj4j:1.1.5'
 }
 
 application {
