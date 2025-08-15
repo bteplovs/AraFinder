@@ -10,7 +10,7 @@ group = ''
 version = '1.0-SNAPSHOT'
 mainClassName = 'App'
 
-def javaVersion   = '21'
+def javaVersion = '21'
 def javafxVersion = '21.0.2'
 
 sourceCompatibility = javaVersion
@@ -28,7 +28,7 @@ dependencies {
 
     // JUnit 5
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
-    testRuntimeOnly   'org.junit.jupiter:junit-jupiter-engine:5.10.2'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.2'
 
     // Mockito
     testImplementation 'org.mockito:mockito-core:5.5.0'
@@ -42,6 +42,13 @@ dependencies {
 
     // For converting coordinates
     implementation 'org.locationtech.proj4j:proj4j:1.1.5'
+
+    // For Logging - from lab4
+    // https://mvnrepository.com/artifact/org.apache.logging.log4j/log4j-api
+    implementation 'org.apache.logging.log4j:log4j-api:2.17.2'
+
+    // https://mvnrepository.com/artifact/org.apache.logging.log4j/log4j-core
+    implementation 'org.apache.logging.log4j:log4j-core:2.17.2'
 }
 
 application {
@@ -51,7 +58,7 @@ application {
 
 javafx {
     version = javafxVersion
-    modules = [ 'javafx.controls', 'javafx.fxml', 'javafx.swing' ]
+    modules = ['javafx.controls', 'javafx.fxml', 'javafx.swing']
 }
 
 test {
@@ -80,7 +87,6 @@ jar {
 jacoco {
     toolVersion = '0.8.9'
 }
-
 
 
 jacocoTestReport {
