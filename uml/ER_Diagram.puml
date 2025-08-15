@@ -1,0 +1,18 @@
+@startchen
+entity TRIP {
+Number : Integer <<key>>
+GearList : String
+Notes: String
+StartDate : Date
+EndDate : Date
+}
+
+entity TRACK {
+    ID : Integer <<key>>
+    TrackName: String
+    Description: String
+    Difficulty: String
+    CompletionTime: String
+}
+
+@endchen
