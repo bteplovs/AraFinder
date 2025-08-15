@@ -32,7 +32,6 @@ public class MainController {
         launchTripsScreen();
     }
 
-
     public void launchExploreScreen() {
         launchScreen(new ExploreController(this));
     }
@@ -46,7 +45,7 @@ public class MainController {
         launchScreen(new TripsController(this));
     }
 
-    public void launchTripPlannerControllerScreen() {
+    public void launchTripPlannerScreen() {
         // TODO: Will need to pass param in to reference Trip
         launchScreen(new TripPlannerController(this));
     }
