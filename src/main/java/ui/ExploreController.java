@@ -10,7 +10,8 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
 import javafx.scene.text.Font;
 
-public class ExploreController {
+public class ExploreController extends ScreenController {
+
 
     private final DataService dataService;
 
@@ -20,13 +21,11 @@ public class ExploreController {
     @FXML
     private VBox dataScrollPane;
 
-
-    /**
-     * @param dataService – The DataService instance to be used
-     */
-    public ExploreController(DataService dataService) {
-        this.dataService = dataService;
+    public ExploreController(MainController mainController) {
+        super(mainController);
+        dataService = new DataService();
     }
+
 
     @FXML
     private void initialize() {
@@ -39,8 +38,8 @@ public class ExploreController {
     }
 
     /**
-     *  Populates the scroll pane with walking routes that match the specified filter criteria.
-     *  Clears the current scroll pane.
+     * Populates the scroll pane with walking routes that match the specified filter criteria.
+     * Clears the current scroll pane.
      *
      * @param filterText text used filter walking routes by name
      */
@@ -60,10 +59,7 @@ public class ExploreController {
             descriptionLabel.setWrapText(true);
             descriptionLabel.setMaxWidth(Region.USE_PREF_SIZE);
 
-            dataElement.getChildren().addAll(
-                    nameLabel,
-                    descriptionLabel
-            );
+            dataElement.getChildren().addAll(nameLabel, descriptionLabel);
 
             Separator horizontalSeparator = new Separator(Orientation.HORIZONTAL);
 
@@ -78,4 +74,16 @@ public class ExploreController {
     private void populateWalkingRoutes() {
         populateWalkingRoutes("");
     }
+
+
+    @Override
+    public String getFxmlFile() {
+        return "/fxml/explore.fxml";
+    }
+
+    @Override
+    public String getTitle() {
+        return "Explore";
+    }
+
 }
