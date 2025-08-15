@@ -1,5 +1,6 @@
 package ui;
 
+// TODO: Add this controller + fxml. dont forget to accept param for trip id.
 public class TripPlannerController extends ScreenController {
 
     public TripPlannerController(MainController mainController) {
