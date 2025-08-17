@@ -15,4 +15,26 @@ entity TRACK {
     CompletionTime: String
 }
 
+entity CAMPSITE {
+    ID : Integer <<key>>
+    SiteName: String
+    Region: String
+    Category: String
+    Bookable: Boolean
+    Accessible_Vehicles : String <<multivalued>>
+    }
+
+entity HUT {
+    ID : Integer <<key>>
+    Place : String
+    Region : String
+    Bookable: Boolean
+    Facilities: String <<Multivalued>>
+}
+
+
+
+
+
+
 @endchen
