@@ -2,14 +2,14 @@ package ui;
 
 public abstract class ScreenController {
 
-    private ScreensController screensController;
+    private NavigationManager navigationManager;
 
-    public void setScreenParent(ScreensController screensController) {
-        this.screensController = screensController;
+    public void setNavigationManager(NavigationManager navigationManager) {
+        this.navigationManager = navigationManager;
     }
 
-    public ScreensController getScreensController() {
-        return screensController;
+    public NavigationManager getScreensController() {
+        return navigationManager;
     }
 
     public abstract String getFxmlFile();

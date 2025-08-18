@@ -7,15 +7,18 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
-public class ScreensController extends BorderPane {
+public class NavigationManager extends BorderPane {
 
     Stage stage;
 
     Boolean navIsVisible;
 
-    public ScreensController(Stage stage) {
+    public NavigationManager(Stage stage) {
         super();
         this.stage = stage;
+
+
+
     }
 
     public void setScreen(ScreenController screenController) {
@@ -24,7 +27,7 @@ public class ScreensController extends BorderPane {
 
             // set controller
             Loader.setControllerFactory(param -> screenController);
-            screenController.setScreenParent(this);
+            screenController.setNavigationManager(this);
 
             // set the title and content
             Parent loadScreen = Loader.load();
@@ -36,12 +39,12 @@ public class ScreensController extends BorderPane {
         }
     }
 
-    public void toggleNavIsVisible(boolean isVisible) {
+    public void setSideNavIsVisible(boolean isVisible) {
         this.navIsVisible = isVisible;
         if (isVisible) {
             try {
-                FXMLLoader Loader = new FXMLLoader(getClass().getResource("/fxml/nav.fxml"));
-                Loader.setControllerFactory(param -> new NavController(this));
+                FXMLLoader Loader = new FXMLLoader(getClass().getResource("/fxml/sideNav.fxml"));
+                Loader.setControllerFactory(param -> new SideNavController(this));
                 Parent loadNav = Loader.load();
                 this.setLeft(loadNav);
             } catch (IOException e) {
