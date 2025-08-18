@@ -11,13 +11,16 @@ public class App extends Application {
 
     @Override
     public void start(Stage primaryStage) throws IOException {
+
+
         ScreensController mainContainer = new ScreensController(primaryStage);
 
         AnchorPane root = new AnchorPane();
         root.getChildren().addAll(mainContainer);
 
-        Scene scene = new Scene(root);
+        Scene scene = new Scene(root,600,400);
         primaryStage.setScene(scene);
+        primaryStage.setResizable(true);
         mainContainer.setScreen(new WelcomeController());
     }
 

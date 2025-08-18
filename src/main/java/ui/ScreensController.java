@@ -5,6 +5,8 @@ import javafx.scene.Parent;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 
+import java.io.IOException;
+
 public class ScreensController extends BorderPane {
 
     Stage stage;
@@ -31,20 +33,23 @@ public class ScreensController extends BorderPane {
             stage.show();
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println(e.getMessage());
         }
     }
 
     public void toggleNavIsVisible(boolean isVisible) {
         this.navIsVisible = isVisible;
         if (isVisible) {
-            this.setLeft(null);
-
-        } else{
+            try {
+                FXMLLoader Loader = new FXMLLoader(getClass().getResource("/fxml/nav.fxml"));
+                Loader.setControllerFactory(param -> new NavController(this));
+                Parent loadNav = Loader.load();
+                this.setLeft(loadNav);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        } else {
             this.setLeft(null);
         }
-        setLeft();
-
     }
 
 

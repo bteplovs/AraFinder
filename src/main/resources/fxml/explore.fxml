@@ -6,20 +6,27 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Text?>
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0"
-      prefWidth="600.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="ui.ExploreController">
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ui.ExploreController"
+      prefWidth="540" prefHeight="400" spacing="5">
+
     <Text text="Explore"/>
-    <TextField fx:id="searchBar" prefHeight="26.0" prefWidth="541.0" promptText="Search For data">
+
+    <TextField fx:id="searchBar" promptText="Search For data">
         <VBox.margin>
             <Insets left="20.0" right="20.0" top="5.0"/>
         </VBox.margin>
     </TextField>
-    <ScrollPane fitToWidth="true" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
+
+    <!-- ScrollPane takes remaining space -->
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
         <VBox.margin>
             <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
         </VBox.margin>
-        <VBox fx:id="dataScrollPane"/>
+
+        <!-- This VBox is the scrollable content -->
+        <VBox fx:id="dataScrollPane" spacing="10"/>
     </ScrollPane>
 
 </VBox>
+
