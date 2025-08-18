@@ -2,17 +2,18 @@ package ui;
 
 public abstract class ScreenController {
 
-    private final MainController mainController;
+    private ScreensController screensController;
 
-    public ScreenController(MainController mainController) {
-        this.mainController = mainController;
+    public void setScreenParent(ScreensController screensController) {
+        this.screensController = screensController;
+    }
+
+    public ScreensController getScreensController() {
+        return screensController;
     }
 
     public abstract String getFxmlFile();
 
     public abstract String getTitle();
 
-    public MainController getMainController() {
-        return mainController;
-    }
 }

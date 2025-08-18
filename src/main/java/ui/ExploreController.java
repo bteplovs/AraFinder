@@ -12,7 +12,6 @@ import javafx.scene.text.Font;
 
 public class ExploreController extends ScreenController {
 
-
     private final DataService dataService;
 
     @FXML
@@ -21,8 +20,7 @@ public class ExploreController extends ScreenController {
     @FXML
     private VBox dataScrollPane;
 
-    public ExploreController(MainController mainController) {
-        super(mainController);
+    public ExploreController() {
         dataService = new DataService();
     }
 
