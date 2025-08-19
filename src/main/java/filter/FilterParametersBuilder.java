@@ -29,8 +29,10 @@ public class FilterParametersBuilder {
     }
 
     /**
-     * @param set: set to be normalised (trims, collapses whitespace, lowercases
+     * Normalises each string in the colllection, removing duplicates once normalized
+     * @param set Collection of strings to be normalised
      * @return normalisedSet: normalised set or null if normalisedSet is empty
+     * @see FilterParametersBuilder#normalise(String) 
      */
     private static Set<String> normaliseSet(Collection<String> set) {
         if (set == null || set.isEmpty()) {
