@@ -1,33 +1,12 @@
-image: gradle:8.5-jdk21
-
-stages:
-  - build
-  - test
-  - deploy
-
-cache:
-  key: "${CI_COMMIT_REF_SLUG}"
-  paths:
-    - .gradle/wrapper
-    - .gradle/caches
-
-build-job:
-  stage: build
-  script:
-    - ./gradlew clean assemble
-
-test-job:
+junit:
   stage: test
   script:
-    - ./gradlew test jacocoTestReport --warning-mode all
-  artifacts:
-    when: always
-    paths:
-      - build/reports/tests/coverage/
+    - ./gradlew test
 
-deploy-prod:
+generate_artifacts:
   stage: deploy
   script:
-    - echo "Deploying branch $CI_COMMIT_BRANCH to production"
-  environment: production
-
+    - ./gradlew clean jar
+  artifacts:
+    paths:
+      - build/libs/arafinder-project-name-*.jar
