@@ -12,16 +12,15 @@ public class NavigationManager extends BorderPane {
     Stage stage;
 
     Boolean navIsVisible;
+    ScreenController currentScreen;
 
     public NavigationManager(Stage stage) {
         super();
         this.stage = stage;
-
-
-
     }
 
     public void setScreen(ScreenController screenController) {
+        this.currentScreen=screenController;
         try {
             FXMLLoader Loader = new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
 
@@ -55,5 +54,7 @@ public class NavigationManager extends BorderPane {
         }
     }
 
-
+    public ScreenController getCurrentScreen() {
+        return currentScreen;
+    }
 }
