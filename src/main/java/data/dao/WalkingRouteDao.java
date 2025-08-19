@@ -2,6 +2,7 @@ package data.dao;
 
 import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvValidationException;
+import data.Dao;
 import data.WalkingRoute;
 import filter.FilterParameters;
 

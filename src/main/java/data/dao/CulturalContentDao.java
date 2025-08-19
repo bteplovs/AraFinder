@@ -1,6 +1,7 @@
 package data.dao;
 
 import data.CulturalContent;
+import data.Dao;
 import filter.FilterParameters;
 
 import java.util.List;

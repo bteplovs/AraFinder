@@ -1,5 +1,6 @@
 package data.dao;
 
+import data.Dao;
 import data.Trip;
 import filter.FilterParameters;
 
