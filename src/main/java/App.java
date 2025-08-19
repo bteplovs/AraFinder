@@ -39,8 +39,8 @@ public class App extends Application {
 
         // Bind the size of the Containing screen controller to the width of the window
         // This allows resizing of elements
-        navigationManager.prefWidthProperty().bind(primaryStage.widthProperty());
-        navigationManager.prefHeightProperty().bind(primaryStage.heightProperty());
+        navigationManager.prefWidthProperty().bind(root.widthProperty());
+        navigationManager.prefHeightProperty().bind(root.heightProperty());
 
         navigationManager.setScreen(new WelcomeController());
     }
