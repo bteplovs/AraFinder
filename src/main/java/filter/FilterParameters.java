@@ -50,8 +50,8 @@ public final class FilterParameters {
     }
 
     /**
-     * @param set: string to be determined if is null/blank or not
-     * @return null if set if empty/null or copy if not null
+     * @param set Set to be determined if is null/blank or not
+     * @return null if set is empty/null, otherwise copy of the set.
      */
     private static <T> Set<T> copyOrNull(Set<T> set) {
         return  (set == null || set.isEmpty()) ? null : Set.copyOf(set);
