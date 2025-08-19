@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="ui.SideNavController"
+            prefWidth="120.0" maxWidth="120.0" minWidth="120.0" minHeight="400">
+    <VBox>
+        <Button onAction="#openExplore">
+            Explore
+        </Button>
+        <Button onAction="#openTrips">
+            Trips
+        </Button>
+    </VBox>
+</AnchorPane>

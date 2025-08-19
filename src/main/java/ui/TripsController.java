@@ -1,4 +1,14 @@
 package ui;
 
-public class TripsController {
+public class TripsController extends ScreenController {
+
+    @Override
+    public String getFxmlFile() {
+        return "/fxml/trips.fxml";
+    }
+
+    @Override
+    public String getTitle() {
+        return "My Trips";
+    }
 }
