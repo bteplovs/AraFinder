@@ -42,8 +42,8 @@ public final class FilterParameters {
     public Set<String> getLandscapesAnyOf() { return landscapesAnyOf; }
 
     /**
-     * @param string: string to be determined if is null/blank or not
-     * @return boolean value based on whether string is null/blank or not
+     * @param string String to be determined if is null/blank or not
+     * @return Boolean value based on whether string is null/blank or not
      */
     private static boolean isBlank(String string) {
         return string == null || string.isBlank();
