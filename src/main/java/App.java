@@ -1,11 +1,13 @@
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 import ui.NavigationManager;
 import ui.WelcomeController;
 
 import java.io.IOException;
+import java.util.Objects;
 
 public class App extends Application {
 
@@ -27,6 +29,13 @@ public class App extends Application {
         // set window size
         primaryStage.setWidth(1200.0);
         primaryStage.setHeight(800.0);
+
+        try {
+            Image icon = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/assets/Icon.png")));
+            primaryStage.getIcons().add(icon);
+        } catch (Exception e) {
+            System.err.println("Error loading icon: " + e.getMessage());
+        }
 
         // Bind the size of the Containing screen controller to the width of the window
         // This allows resizing of elements
