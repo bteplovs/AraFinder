@@ -17,8 +17,9 @@ public class FilterParametersBuilder {
     // TODO: normalisation helpers (lower-case and collapse whitespace) - decide if we want this?
 
     /**
-     * @param string: string to normalise (trims, collapses whitespace, lowercases)
-     * @return normalised: normalised string or null if input is null/blank
+     * Normalises a string by trimming it, collapsing whitespace and converting to lowercase.
+     * @param string String to normalise
+     * @return Normalised string or null if input is null/blank
      */
     private static String normalise(String string) {
         if (string == null) {
