@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Created with Vectornator (http://vectornator.io/) -->
+<svg height="512.0px" stroke-miterlimit="10" style="fill-rule:nonzero;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;" version="1.1" viewBox="0 0 512 512" width="512.0px" xml:space="preserve" xmlns="http://www.w3.org/2000/svg" xmlns:vectornator="http://vectornator.io" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs/>
+<g id="Layer-1" vectornator:layerName="Layer 1">
+<path d="M257.01 148.453L368.66 256L480.309 363.547L256 362.488L31.6912 361.429L144.351 254.941L257.01 148.453Z" fill="#3395ff" fill-rule="nonzero" opacity="0" stroke="none" vectornator:layerName="Star 1"/>
+</g>
+<g id="Layer-4" vectornator:layerName="Layer 4">
+<path d="M72.0238 256C72.0238 154.393 154.393 72.0238 256 72.0238C357.607 72.0238 439.976 154.393 439.976 256C439.976 357.607 357.607 439.976 256 439.976C154.393 439.976 72.0238 357.607 72.0238 256Z" fill="#ffffff" fill-rule="nonzero" opacity="1" stroke="none" vectornator:layerName="Oval 1"/>
+</g>
+<g id="Layer-2" vectornator:layerName="Layer 2">
+<path d="M83.9287 298.387C83.9287 298.387 213.825 165.985 220.919 159.523C228.012 153.062 234.234 149.532 242.672 147.5C251.11 145.469 261.531 145.729 267.822 147.5C274.845 149.478 277.541 151.241 282.398 155.382C287.256 159.523 291.602 165.204 293.564 175.844C296.678 192.736 285.178 203.591 280.545 207.172C275.912 210.754 267.822 214.668 257.043 214.668C246.264 214.668 240.353 209.543 236.717 207.172C233.081 204.802 229.623 199.86 229.623 199.86C229.623 199.86 231.532 222.76 240.353 234.015C249.174 245.27 257.134 247.919 264.61 251.209C272.087 254.499 286.159 256.291 293.564 256.291C300.968 256.291 313.994 252.45 320.936 248.61C327.877 244.769 337.839 234.015 337.839 234.015L350.804 221.46C351.379 220.903 352.294 220.909 352.861 221.474L427.636 295.879C428.564 296.803 427.91 298.387 426.6 298.387L83.9287 298.387Z" fill="#175616" fill-rule="nonzero" opacity="1" stroke="#519828" stroke-linecap="butt" stroke-linejoin="round" stroke-width="2.24656" vectornator:layerName="Curve 1"/>
+</g>
+<g id="Layer-3" vectornator:layerName="Layer 3">
+<path d="M352.171 219.342L324.04 246.453L345.392 246.453L366.411 256L380.403 248.58L352.171 219.342Z" fill="#ffffff" fill-rule="nonzero" opacity="1" stroke="#848a83" stroke-linecap="butt" stroke-linejoin="round" stroke-width="2.42212" vectornator:layerName="Curve 1"/>
+</g>
+</svg>
