@@ -13,10 +13,10 @@ import java.util.List;
  */
 public class ConcatList<T> extends AbstractList<T> {
 
-    private final List<T> list1;
-    private final List<T> list2;
+    private final List<? extends T> list1;
+    private final List<? extends T> list2;
 
-    public ConcatList(List<T> list1, List<T> list2) {
+    public ConcatList(List<? extends T> list1, List<? extends T> list2) {
         this.list1 = list1;
         this.list2 = list2;
     }
