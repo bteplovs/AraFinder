@@ -9,8 +9,12 @@ import javafx.scene.control.Separator;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
 import javafx.scene.text.Font;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
-public class ExploreController {
+public class ExploreController extends ScreenController {
+
+    private static final Logger logger = LogManager.getLogger(ExploreController.class);
 
     private final DataService dataService;
 
@@ -20,27 +24,23 @@ public class ExploreController {
     @FXML
     private VBox dataScrollPane;
 
-
-    /**
-     * @param dataService – The DataService instance to be used
-     */
-    public ExploreController(DataService dataService) {
-        this.dataService = dataService;
+    public ExploreController() {
+        dataService = new DataService();
     }
+
 
     @FXML
     private void initialize() {
         populateWalkingRoutes();
 
         searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
-            System.out.println(newValue);
             populateWalkingRoutes(newValue);
         });
     }
 
     /**
-     *  Populates the scroll pane with walking routes that match the specified filter criteria.
-     *  Clears the current scroll pane.
+     * Populates the scroll pane with walking routes that match the specified filter criteria.
+     * Clears the current scroll pane.
      *
      * @param filterText text used filter walking routes by name
      */
@@ -60,10 +60,7 @@ public class ExploreController {
             descriptionLabel.setWrapText(true);
             descriptionLabel.setMaxWidth(Region.USE_PREF_SIZE);
 
-            dataElement.getChildren().addAll(
-                    nameLabel,
-                    descriptionLabel
-            );
+            dataElement.getChildren().addAll(nameLabel, descriptionLabel);
 
             Separator horizontalSeparator = new Separator(Orientation.HORIZONTAL);
 
@@ -78,4 +75,16 @@ public class ExploreController {
     private void populateWalkingRoutes() {
         populateWalkingRoutes("");
     }
+
+
+    @Override
+    public String getFxmlFile() {
+        return "/fxml/explore.fxml";
+    }
+
+    @Override
+    public String getTitle() {
+        return "Explore";
+    }
+
 }
