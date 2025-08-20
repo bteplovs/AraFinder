@@ -2,7 +2,9 @@ package filter;
 
 import java.util.*;
 
-
+/**
+ * Immutable parameter object for querying track or point-of-interest data.
+ */
 
 public final class FilterParameters {
 

@@ -2,6 +2,10 @@ package filter;
 
 import java.util.*;
 
+/**
+ * Builder for {@link FilterParameters}
+ * This builder collects optional filter criteria and produces an immutable instance via {@link #build()}
+ */
 
 public class FilterParametersBuilder {
 
@@ -15,7 +19,7 @@ public class FilterParametersBuilder {
 
     /**
      * @param string String to normalise (trims, collapses whitespace, lowercases)
-     * @return normalised Normalised string or null if input is null/blank
+     * @return normalised A normalised string or null if input is null/blank
      */
     private static String normalise(String string) {
         if (string == null) {
@@ -26,8 +30,8 @@ public class FilterParametersBuilder {
     }
 
     /**
-     * @param set set to be normalised (trims, collapses whitespace, lowercases
-     * @return normalisedSet normalised set or null if normalisedSet is empty
+     * @param set Set to be normalised (trims, collapses whitespace, lowercases
+     * @return normalisedSet Normalised set or null if normalisedSet is empty
      */
     private static Set<String> normaliseSet(Collection<String> set) {
         if (set == null || set.isEmpty()) {
@@ -43,7 +47,7 @@ public class FilterParametersBuilder {
         return normalisedSet.isEmpty() ? null : Set.copyOf(normalisedSet);
     }
 
-    // chainable setters Collection
+
     public FilterParametersBuilder textQuery(String textQuery) {
         this.textQuery = normalise(textQuery);
         return this;
@@ -56,14 +60,12 @@ public class FilterParametersBuilder {
     public FilterParametersBuilder accessByAnyOf(Collection<String> var) { this.accessByAnyOf = normaliseSet(var); return this; }
     public FilterParametersBuilder landscapesAnyOf(Collection<String> var) { this.landscapesAnyOf = normaliseSet(var); return this; }
 
-    //vararg conveniences (delegate to Collection versions)
     public FilterParametersBuilder regionsAnyOf(String... var) { return regionsAnyOf(var == null ? null : Arrays.asList(var)); }
     public FilterParametersBuilder difficultiesAnyOf(String... var) { return difficultiesAnyOf(var == null ? null : Arrays.asList(var)); }
     public FilterParametersBuilder facilitiesAnyOf(String... var) { return facilitiesAnyOf(var == null ? null : Arrays.asList(var)); }
     public FilterParametersBuilder activitiesAnyOf(String... var) { return activitiesAnyOf(var == null ? null : Arrays.asList(var)); }
     public FilterParametersBuilder accessByAnyOf(String... var) { return accessByAnyOf(var == null ? null : Arrays.asList(var)); }
     public FilterParametersBuilder landscapesAnyOf(String... var) { return landscapesAnyOf(var == null ? null : Arrays.asList(var)); }
-
 
     public FilterParameters build() {
         return new FilterParameters(
