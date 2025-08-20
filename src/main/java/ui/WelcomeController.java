@@ -1,13 +1,8 @@
 package ui;
 
 import javafx.fxml.FXML;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class WelcomeController extends ScreenController {
-
-    private static final Logger logger = LogManager.getLogger(WelcomeController.class);
-
     @FXML
     private void onContinueButtonClicked() {
         getScreensController().setScreen(new ExploreController());
