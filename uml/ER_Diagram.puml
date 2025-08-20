@@ -28,8 +28,8 @@ entity TRACK {
 entity CAMPSITE {
     ID <<key>>
     Coordinate {
-        X
-        Y
+        Longitude
+        Latitude
     }
     SiteName
     Place
@@ -47,8 +47,8 @@ entity HUT {
     Bookable
     Facilities <<multi>>
     Coordinate {
-        X
-        Y
+        Longitude
+        Latitude
     }
 }
 
@@ -59,8 +59,6 @@ ATTACHED =N= CULTURAL_CONTENT
 ATTACHED -1- MAP_ELEMENT
 
 MAP_ELEMENT =>= U {TRACK, CAMPSITE, HUT}
-
-
 
 
 @endchen
