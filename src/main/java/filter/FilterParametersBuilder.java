@@ -18,14 +18,9 @@ public class FilterParametersBuilder {
     private Set<String> landscapesAnyOf;
 
     /**
-<<<<<<< HEAD
-     * @param string String to normalise (trims, collapses whitespace, lowercases)
-     * @return normalised A normalised string or null if input is null/blank
-=======
      * Normalises a string by trimming it, collapsing whitespace and converting to lowercase.
      * @param string String to normalise
      * @return Normalised string or null if input is null/blank
->>>>>>> 9d37c506a0d46e38ac5d78985ddc534755b501ff
      */
     private static String normalise(String string) {
         if (string == null) {
@@ -36,15 +31,10 @@ public class FilterParametersBuilder {
     }
 
     /**
-<<<<<<< HEAD
-     * @param set Set to be normalised (trims, collapses whitespace, lowercases
-     * @return normalisedSet Normalised set or null if normalisedSet is empty
-=======
-     * Normalises each string in the colllection, removing duplicates once normalized
+     * Normalises each string in the colllection, removing duplicates once normalised
      * @param set Collection of strings to be normalised
      * @return normalisedSet: normalised set or null if normalisedSet is empty
-     * @see FilterParametersBuilder#normalise(String) 
->>>>>>> 9d37c506a0d46e38ac5d78985ddc534755b501ff
+     * @see FilterParametersBuilder#normalise(String)
      */
     private static Set<String> normaliseSet(Collection<String> set) {
         if (set == null || set.isEmpty()) {
