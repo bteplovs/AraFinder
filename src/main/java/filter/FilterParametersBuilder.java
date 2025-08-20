@@ -13,12 +13,9 @@ public class FilterParametersBuilder {
     private Set<String> accessByAnyOf;
     private Set<String> landscapesAnyOf;
 
-
-    // TODO: normalisation helpers (lower-case and collapse whitespace) - decide if we want this?
-
     /**
-     * @param string: string to normalise (trims, collapses whitespace, lowercases)
-     * @return normalised: normalised string or null if input is null/blank
+     * @param string String to normalise (trims, collapses whitespace, lowercases)
+     * @return normalised Normalised string or null if input is null/blank
      */
     private static String normalise(String string) {
         if (string == null) {
@@ -29,8 +26,8 @@ public class FilterParametersBuilder {
     }
 
     /**
-     * @param set: set to be normalised (trims, collapses whitespace, lowercases
-     * @return normalisedSet: normalised set or null if normalisedSet is empty
+     * @param set set to be normalised (trims, collapses whitespace, lowercases
+     * @return normalisedSet normalised set or null if normalisedSet is empty
      */
     private static Set<String> normaliseSet(Collection<String> set) {
         if (set == null || set.isEmpty()) {

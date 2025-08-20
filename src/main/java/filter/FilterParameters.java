@@ -1,6 +1,5 @@
 package filter;
 
-
 import java.util.*;
 
 
@@ -41,17 +40,19 @@ public final class FilterParameters {
     public Set<String> getAccessByAnyOf() { return accessByAnyOf; }
     public Set<String> getLandscapesAnyOf() { return landscapesAnyOf; }
 
+
     /**
-     * @param string: string to be determined if is null/blank or not
-     * @return boolean value based on whether string is null/blank or not
+     * @param string String to be determined if is null/blank or not
+     * @return Boolean value based on whether string is null/blank or not
      */
     private static boolean isBlank(String string) {
         return string == null || string.isBlank();
     }
 
+
     /**
-     * @param set: string to be determined if is null/blank or not
-     * @return null if set if empty/null or copy if not null
+     * @param set Set to be determined if is null/blank or not
+     * @return null if set is null/empty, otherwise a copy of set
      */
     private static <T> Set<T> copyOrNull(Set<T> set) {
         return  (set == null || set.isEmpty()) ? null : Set.copyOf(set);
