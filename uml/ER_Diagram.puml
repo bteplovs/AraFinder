@@ -1,38 +1,64 @@
 @startchen
 entity TRIP {
-Number : Integer <<key>>
-GearList : String
-Notes: String
-StartDate : Date
-EndDate : Date
+Number <<key>>
+GearList <<multi>>
+Notes
+StartDate
+EndDate
+}
+
+entity MAP_ELEMENT {
+}
+
+entity CULTURAL_CONTENT {
+    ID <<key>>
+    Images
+    Text_Information
+    URL
 }
 
 entity TRACK {
-    ID : Integer <<key>>
-    TrackName: String
-    Description: String
-    Difficulty: String
-    CompletionTime: String
+    ID <<key>>
+    TrackName
+    Description
+    Difficulty
+    CompletionTime
 }
 
 entity CAMPSITE {
-    ID : Integer <<key>>
-    SiteName: String
-    Region: String
-    Category: String
-    Bookable: Boolean
-    Accessible_Vehicles : String <<multivalued>>
+    ID <<key>>
+    Coordinate {
+        X
+        Y
+    }
+    SiteName
+    Place
+    Region
+    Category
+    Bookable
+    Accessible_Vehicles <<multi>>
     }
 
 entity HUT {
-    ID : Integer <<key>>
-    Place : String
-    Region : String
-    Bookable: Boolean
-    Facilities: String <<Multivalued>>
+    ID <<key>>
+    Name
+    Place
+    Region
+    Bookable
+    Facilities <<multi>>
+    Coordinate {
+        X
+        Y
+    }
 }
 
+relationship ATTACHED {
+}
 
+ATTACHED =N= CULTURAL_CONTENT
+ATTACHED -1- MAP_ELEMENT
+
+MAP_ELEMENT =>= U {TRACK, CAMPSITE, HUT}
 
 
 
