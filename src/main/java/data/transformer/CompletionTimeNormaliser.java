@@ -1,0 +1,201 @@
+package data.transformer;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Normalises "Completion time" values from DOC Walking Experiences dataset into a standardised, machine-readable format (minutes)
+ *
+ * Understands singles: {@code "30 min}, {@code "1.5 hr"}, {@code "1 hr 30 min"}, {@code 7 days}
+ * Understands ranges: {@code "15-30 min"}, {@code "1-2 hr"}, {@code "1 hr 30 min - 1 hr 45 min"}, {@code "3 to 5 days}
+ * Handles multiple alternatives separated by comma/|/or and returns overall range e.g., {@code "8 hr return, 3-4 hr one way"}
+ * Detects route type from hints: ONE_WAY, RETURN, LOOP, EITHER when both appear; otherwise UNKNOWN
+ *
+ * Assumptions: Dashes are the same
+ *
+ * Improvements: A way to detect uses like "3-4 hr to hut" as one way - looking at structure of Completion time str's
+ *               I could see a pattern of "(unit) to (place)" being implemented
+ */
+
+public final class CompletionTimeNormaliser {
+
+    /* --  Route types present in dataset -- */
+    public enum RouteType {
+        ONE_WAY, RETURN, LOOP, EITHER, UNKNOWN
+    }
+
+    public record CompletionTime(Integer minMinutes, Integer maxMinutes, RouteType routeType) {
+    }
+
+    /* -- Regex Patterns -- */
+    private static final String MIN = "(?:m|min|mins|minute|minutes)";
+    private static final String HR = "(?:h|hr|hrs|hour|hours)";
+    private static final String DAY = "(?:d|day|days)";
+    private static final String RANGE = "(?:-|\\bto\\b)";
+    // TODO: check if dashes are consistent - en/em dashes may need a normaliser for those however this should be a blocker for the meantime
+
+
+    private static final Pattern HOURS_MIN = Pattern.compile(
+            "(?i)(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN);
+
+    private static final Pattern HOURS_ONLY = Pattern.compile(
+            "(?i)(\\d+(?:\\.\\d+)?)\\s*" + HR);
+
+    private static final Pattern MINUTES_ONLY = Pattern.compile(
+            "(?i)\\b(\\d{1,3})\\s*" + MIN + "\\b");
+
+    private static final Pattern DAYS_ONLY = Pattern.compile(
+            "(?i)(\\d+(?:\\.\\d+)?)\\s*" + DAY + "\\b");
+
+    private static final Pattern RANGE_SAME_UNIT = Pattern.compile(
+            "(?i)(\\d+(?:\\.\\d+)?)\\s*" + RANGE + "\\s*(\\d+(?:\\.\\d+)?)\\s*(" + MIN + "|" + HR + "|" + DAY + ")");
+
+
+    private static final Pattern RANGE_COMPOSITE = Pattern.compile(
+            "(?i)(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN + "\\s*" + RANGE + "\\s*"
+                    + "(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN);
+
+
+    private CompletionTimeNormaliser() {
+
+    }
+
+    public static CompletionTime parse(String raw) {
+
+        if (raw == null || raw.isBlank()) {
+            return new CompletionTime(null, null, RouteType.UNKNOWN);
+        }
+
+        RouteType routeType = detectForm(raw.toLowerCase());
+
+        Integer minValue = null, maxValue = null;
+
+        for (String alt : raw.split("\\s*(?:\\||,|\\bor\\b)\\s*")) {
+
+            int[] mm = rangeParser(alt);
+            if (mm[0] != Integer.MIN_VALUE) {
+                minValue = (minValue == null) ? Integer.valueOf(mm[0]) : minValue;
+                maxValue = (maxValue == null) ? Integer.valueOf(mm[1]) : maxValue;
+            }
+
+        }
+        return new CompletionTime(minValue, maxValue, routeType);
+    }
+
+
+    /* -- Turns strings with multiple ranges/options into one range based in minutes  -- */
+    private static int[] rangeParser(String string) {
+        Integer aMin = null, aMax = null;
+        boolean match = false;
+
+        // 1) Composite ranges: hr, min range e.g., "1 hr 30 min - 2 hr 15 min"
+        Matcher compositeRange = RANGE_COMPOSITE.matcher(string);
+        while (compositeRange.find()) {
+            int left = toMinutes(Double.parseDouble(compositeRange.group(1)), Double.parseDouble(compositeRange.group(2)));
+            int right = toMinutes(Double.parseDouble(compositeRange.group(3)), Double.parseDouble(compositeRange.group(4)));
+            aMin = (aMin == null) ? Math.min(left, right) : Math.min(aMin, Math.min(left, right));
+            aMax = (aMax == null) ? Math.max(left, right) : Math.max(aMax, Math.max(left, right));
+            match = true;
+        }
+
+        // 2) Same-unit ranges: e.g., "15-30 min", "5-7 days"
+        Matcher sameRange = RANGE_SAME_UNIT.matcher(string);
+        while (compositeRange.find()) {
+            int left = toMinutes(Double.parseDouble(compositeRange.group(1)), Double.parseDouble(compositeRange.group(2)));
+            int right = toMinutes(Double.parseDouble(compositeRange.group(3)), Double.parseDouble(compositeRange.group(4)));
+            aMin = (aMin == null) ? Math.min(left, right) : Math.min(aMin, Math.min(left, right));
+            aMax = (aMax == null) ? Math.max(left, right) : Math.max(aMax, Math.max(left, right));
+            match = true;
+        }
+
+        // 3) Singles - only if range not matched
+        if (!match) {
+            // X hr Y min
+            Matcher hourMinute = HOURS_MIN.matcher(string);
+            while (hourMinute.find()) {
+                int v = toMinutes(Double.parseDouble(hourMinute.group(1)), Double.parseDouble(hourMinute.group(2)));
+                aMin = (aMin == null) ? v : Math.min(aMin, v);
+                aMax = (aMax == null) ? v : Math.max(aMax, v);
+                match = true;
+            }
+
+            // X hr/s
+            Matcher hour = HOURS_ONLY.matcher(string);
+            while (hour.find()) {
+                int v = unitToMinutes(Double.parseDouble(hour.group(1)), "hr");
+                aMin = (aMin == null) ? v : Math.min(aMin, v);
+                aMax = (aMax == null) ? v : Math.max(aMax, v);
+                match = true;
+            }
+
+            // Y min/s
+            Matcher minute = MINUTES_ONLY.matcher(string);
+            while (minute.find()) {
+                int v = Integer.parseInt(minute.group(1));
+                aMin = (aMin == null) ? v : Math.min(aMin, v);
+                aMax = (aMax == null) ? v : Math.max(aMax, v);
+                match = true;
+            }
+
+            // Z day/s
+            Matcher day = DAYS_ONLY.matcher(string);
+            while (day.find()) {
+                int v = unitToMinutes(Double.parseDouble(day.group(1)), "day");
+                aMin = (aMin == null) ? v : Math.min(aMin, v);
+                aMax = (aMax == null) ? v : Math.max(aMax, v);
+                match = true;
+            }
+        }
+        return (aMin == null && aMax == null)
+                ? new int[]{Integer.MIN_VALUE, Integer.MAX_VALUE}
+                : new int[]{aMin, aMax};
+    }
+
+
+    private static int toMinutes(double hours, double minutes) {
+        return (int) Math.round(hours * 60.0 + minutes);
+    }
+
+
+    /* -- Converts parsed unit to minutes based on first char of unit -- */
+    private static int unitToMinutes(double value, String unit) {
+        String u = unit.toLowerCase();
+
+        if (u.startsWith("m")) { return (int) Math.round(value); }
+
+        if (u.startsWith("h")) { return (int) Math.round(value * 60.0); }
+
+        if (u.startsWith("d")) { return (int) Math.round(value * 60.0 * 24.0); }
+
+        return (int) (Math.round(value));
+    }
+
+    /* -- Detects route type based on description containing description -- */
+    private static RouteType detectForm(String string) {
+
+        boolean oneWay = string.contains("one way");
+        boolean returnTrip = string.contains("return");
+        boolean loop = string.contains("loop");
+
+        if (oneWay) {
+            return RouteType.ONE_WAY;
+        }
+        if (returnTrip) {
+            return RouteType.RETURN;
+        }
+        if (loop) {
+            return RouteType.LOOP;
+        }
+        if (oneWay && returnTrip) {
+            return RouteType.EITHER;
+        }
+        return RouteType.UNKNOWN;
+    }
+}
+
+
+
+
+
+
+
