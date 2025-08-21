@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
  * Assumptions: Dashes are the same
  *
  * Improvements: A way to detect uses like "3-4 hr to hut" as one way - looking at structure of Completion time str's
- *               I could see a pattern of "(unit) to (place)" being implemented
+ *               I could see a pattern of "(unit) to (place)" or "(duration) from (start)" being implemented to detect one-way
  */
 
 public final class CompletionTimeNormaliser {
@@ -32,7 +32,7 @@ public final class CompletionTimeNormaliser {
     private static final String HR = "(?:h|hr|hrs|hour|hours)";
     private static final String DAY = "(?:d|day|days)";
     private static final String RANGE = "(?:-|\\bto\\b)";
-    // TODO: check if dashes are consistent - en/em dashes may need a normaliser for those however this should be a blocker for the meantime
+    // TODO: check if dashes are consistent - en/em dashes may need a normaliser -  NOT A BLOCKER
 
 
     private static final Pattern HOURS_MIN = Pattern.compile(
@@ -54,6 +54,8 @@ public final class CompletionTimeNormaliser {
     private static final Pattern RANGE_COMPOSITE = Pattern.compile(
             "(?i)(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN + "\\s*" + RANGE + "\\s*"
                     + "(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN);
+
+    // TODO: Find pattern to detect "to x" as type ONE_WAY - NOT A BLOCKER
 
 
     private CompletionTimeNormaliser() {
@@ -83,7 +85,7 @@ public final class CompletionTimeNormaliser {
     }
 
 
-    /* -- Turns strings with multiple ranges/options into one range based in minutes  -- */
+    /* -- Turns strings with multiple ranges/options into one range -- */
     private static int[] rangeParser(String string) {
         Integer aMin = null, aMax = null;
         boolean match = false;
@@ -171,7 +173,7 @@ public final class CompletionTimeNormaliser {
     }
 
     /* -- Detects route type based on description containing description -- */
-    private static RouteType detectForm(String string) {
+    public static RouteType detectForm(String string) {
 
         boolean oneWay = string.contains("one way");
         boolean returnTrip = string.contains("return");
