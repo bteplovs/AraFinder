@@ -6,8 +6,8 @@ import java.util.regex.Pattern;
 /**
  * Normalises "Completion time" values from DOC Walking Experiences dataset into a standardised, machine-readable format (minutes)
  *
- * Understands singles: {@code "30 min}, {@code "1.5 hr"}, {@code "1 hr 30 min"}, {@code 7 days}
- * Understands ranges: {@code "15-30 min"}, {@code "1-2 hr"}, {@code "1 hr 30 min - 1 hr 45 min"}, {@code "3 to 5 days}
+ * Understands singles: {@code "30 min"}, {@code "1.5 hr"}, {@code "1 hr 30 min"}, {@code 7 days}
+ * Understands ranges: {@code "15-30 min"}, {@code "1-2 hr"}, {@code "1 hr 30 min - 1 hr 45 min"}, {@code "3 to 5 days"}
  * Handles multiple alternatives separated by comma/|/or and returns overall range e.g., {@code "8 hr return, 3-4 hr one way"}
  * Detects route type from hints: ONE_WAY, RETURN, LOOP, EITHER when both appear; otherwise UNKNOWN
  *
@@ -55,8 +55,7 @@ public final class CompletionTimeNormaliser {
             "(?i)(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN + "\\s*" + RANGE + "\\s*"
                     + "(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN);
 
-    // TODO: Find pattern to detect "to x" as type ONE_WAY - NOT A BLOCKER
-
+    // TODO: Implement pattern to detect "to x" as type ONE_WAY - NOT A BLOCKER
 
     private CompletionTimeNormaliser() {
 
@@ -76,8 +75,8 @@ public final class CompletionTimeNormaliser {
 
             int[] mm = rangeParser(alt);
             if (mm[0] != Integer.MIN_VALUE) {
-                minValue = (minValue == null) ? Integer.valueOf(mm[0]) : minValue;
-                maxValue = (maxValue == null) ? Integer.valueOf(mm[1]) : maxValue;
+                minValue = (minValue == null) ? mm[0] : Math.min(minValue, mm[0]);
+                maxValue = (maxValue == null) ? mm[1] : Math.max(maxValue, mm[1]);
             }
 
         }
@@ -87,6 +86,7 @@ public final class CompletionTimeNormaliser {
 
     /* -- Turns strings with multiple ranges/options into one range -- */
     private static int[] rangeParser(String string) {
+
         Integer aMin = null, aMax = null;
         boolean match = false;
 
@@ -95,18 +95,20 @@ public final class CompletionTimeNormaliser {
         while (compositeRange.find()) {
             int left = toMinutes(Double.parseDouble(compositeRange.group(1)), Double.parseDouble(compositeRange.group(2)));
             int right = toMinutes(Double.parseDouble(compositeRange.group(3)), Double.parseDouble(compositeRange.group(4)));
-            aMin = (aMin == null) ? Math.min(left, right) : Math.min(aMin, Math.min(left, right));
-            aMax = (aMax == null) ? Math.max(left, right) : Math.max(aMax, Math.max(left, right));
+            int lo = Math.min(left, right), hi = Math.max(left, right);
+            aMin = (aMin == null) ? lo : Math.min(aMin, lo);
+            aMax = (aMax == null) ? hi : Math.max(aMax, hi);
             match = true;
         }
 
         // 2) Same-unit ranges: e.g., "15-30 min", "5-7 days"
         Matcher sameRange = RANGE_SAME_UNIT.matcher(string);
-        while (compositeRange.find()) {
-            int left = toMinutes(Double.parseDouble(compositeRange.group(1)), Double.parseDouble(compositeRange.group(2)));
-            int right = toMinutes(Double.parseDouble(compositeRange.group(3)), Double.parseDouble(compositeRange.group(4)));
-            aMin = (aMin == null) ? Math.min(left, right) : Math.min(aMin, Math.min(left, right));
-            aMax = (aMax == null) ? Math.max(left, right) : Math.max(aMax, Math.max(left, right));
+        while (sameRange.find()) {
+            int left = unitToMinutes(Double.parseDouble(sameRange.group(1)), sameRange.group(3));
+            int right = unitToMinutes(Double.parseDouble(sameRange.group(2)), sameRange.group(3));
+            int lo = Math.min(left, right), hi = Math.max(left, right);
+            aMin = (aMin == null) ? lo : Math.min(aMin, lo);
+            aMax = (aMax == null) ? hi : Math.max(aMax, hi);
             match = true;
         }
 
@@ -149,7 +151,7 @@ public final class CompletionTimeNormaliser {
             }
         }
         return (aMin == null && aMax == null)
-                ? new int[]{Integer.MIN_VALUE, Integer.MAX_VALUE}
+                ? new int[]{Integer.MIN_VALUE, Integer.MIN_VALUE}
                 : new int[]{aMin, aMax};
     }
 
@@ -175,10 +177,18 @@ public final class CompletionTimeNormaliser {
     /* -- Detects route type based on description containing description -- */
     public static RouteType detectForm(String string) {
 
+        if (string == null) {
+            return RouteType.UNKNOWN;
+        }
+        string = string.toLowerCase();
+
         boolean oneWay = string.contains("one way");
         boolean returnTrip = string.contains("return");
         boolean loop = string.contains("loop");
 
+        if (oneWay && returnTrip) {
+            return RouteType.EITHER;
+        }
         if (oneWay) {
             return RouteType.ONE_WAY;
         }
@@ -187,9 +197,6 @@ public final class CompletionTimeNormaliser {
         }
         if (loop) {
             return RouteType.LOOP;
-        }
-        if (oneWay && returnTrip) {
-            return RouteType.EITHER;
         }
         return RouteType.UNKNOWN;
     }

@@ -26,13 +26,13 @@ public class CompletionTimeNormaliserTest {
 
         @Test
         void parsesSingleHoursAndMinutes() {
-            var ct = CompletionTimeNormaliser.parse("1.5");
+            var ct = CompletionTimeNormaliser.parse("1.5 hr");
             assertEquals(90, ct.minMinutes());
             assertEquals(90, ct.maxMinutes());
         }
 
         @Test
-        void daysAreElapsed() {
+        void daysAreCalculated() {
             var ct = CompletionTimeNormaliser.parse("1-2 days");
             assertEquals(24 * 60, ct.minMinutes());
             assertEquals(48 * 60, ct.maxMinutes());
@@ -82,8 +82,5 @@ public class CompletionTimeNormaliserTest {
             assertEquals(CompletionTimeNormaliser.RouteType.ONE_WAY, type);
         }
     }
-
-
-
-
 }
+
