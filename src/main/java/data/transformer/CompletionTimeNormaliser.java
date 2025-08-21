@@ -54,7 +54,6 @@ public final class CompletionTimeNormaliser {
     private static final Pattern RANGE_COMPOSITE = Pattern.compile(
             "(?i)(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN + "\\s*" + RANGE + "\\s*"
                     + "(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN);
-
     // TODO: Implement pattern to detect "to x" as type ONE_WAY - NOT A BLOCKER
 
     private CompletionTimeNormaliser() {
@@ -86,6 +85,7 @@ public final class CompletionTimeNormaliser {
 
     /**
      * Turns strings with multiple ranges/options into one range
+     * @param string to be parsed to determine range of
      * @return int[] of min and max found in parsed string
      */
     private static int[] rangeParser(String string) {
@@ -166,7 +166,9 @@ public final class CompletionTimeNormaliser {
 
     /**
      * Converts parsed unit to minutes based on first char of unit
-     * @return value minutes from unit conversion
+     * @param value the value to be converted
+     * @param unit the unit to be converted
+     * @return value in minutes from unit conversion
      */
 
     private static int unitToMinutes(double value, String unit) {
@@ -182,8 +184,9 @@ public final class CompletionTimeNormaliser {
     }
 
     /**
-     * Detects route type based on description containing description
-     * @return RouteType type of route
+     * Detects route type based on completion time keywords
+     * @param string of completion time
+     * @return the type of route
      */
     public static RouteType detectForm(String string) {
 
