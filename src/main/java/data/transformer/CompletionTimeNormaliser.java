@@ -84,7 +84,10 @@ public final class CompletionTimeNormaliser {
     }
 
 
-    /* -- Turns strings with multiple ranges/options into one range -- */
+    /**
+     * Turns strings with multiple ranges/options into one range
+     * @return int[] of min and max found in parsed string
+     */
     private static int[] rangeParser(String string) {
 
         Integer aMin = null, aMax = null;
@@ -161,7 +164,11 @@ public final class CompletionTimeNormaliser {
     }
 
 
-    /* -- Converts parsed unit to minutes based on first char of unit -- */
+    /**
+     * Converts parsed unit to minutes based on first char of unit
+     * @return value minutes from unit conversion
+     */
+
     private static int unitToMinutes(double value, String unit) {
         String u = unit.toLowerCase();
 
@@ -174,7 +181,10 @@ public final class CompletionTimeNormaliser {
         return (int) (Math.round(value));
     }
 
-    /* -- Detects route type based on description containing description -- */
+    /**
+     * Detects route type based on description containing description
+     * @return RouteType type of route
+     */
     public static RouteType detectForm(String string) {
 
         if (string == null) {
