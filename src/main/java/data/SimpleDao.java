@@ -8,7 +8,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -61,23 +60,6 @@ public final class SimpleDao implements Dao {
     public List<WalkingRoute> getWalkingRoutes(FilterParameters filterParameters) {
         if (filterParameters == null)
             return Collections.unmodifiableList(walkingRoutes);
-        throw new NotImplementedException();
-    }
-
-    @Override
-    public Map<? extends MapPoint, CulturalContent> getPointsWithCulturalContent(FilterParameters filterParameters) {
-        if (filterParameters == null)
-            return Stream.concat(
-                            hutContent.entrySet().stream(),
-                            campsiteContent.entrySet().stream()
-                    ).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        throw new NotImplementedException();
-    }
-
-    @Override
-    public Map<? extends MapRoute, CulturalContent> getRoutesWithCulturalContent(FilterParameters filterParameters) {
-        if (filterParameters == null)
-            return Collections.unmodifiableMap(walkingRouteContent);
         throw new NotImplementedException();
     }
 

@@ -3,7 +3,6 @@ package data;
 import filter.FilterParameters;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * The base interface for all data access objects.
@@ -42,32 +41,15 @@ public interface Dao {
     default List<? extends MapRoute> getRoutes(FilterParameters filterParameters) {
         return getWalkingRoutes(filterParameters);
     }
-
-    /**
-     * @param filterParameters Filter parameters to filter points by. Pass null for no filtering.
-     * @return A map of points that match the filter to the cultural content for that point, or null if no content exists.
-     */
-    Map<? extends MapPoint, CulturalContent> getPointsWithCulturalContent(FilterParameters filterParameters);
-
-    /**
-     * @param filterParameters Filter parameters to filter routes by. Pass null for no filtering.
-     * @return A map of routes that match the filter to the cultural content for that route, or null if no content exists.
-     */
-    Map<? extends MapRoute, CulturalContent> getRoutesWithCulturalContent(FilterParameters filterParameters);
-
     /**
      * @return The cultural content for the provided point, or null if no content exists.
      */
-    default CulturalContent getCulturalContent(MapPoint point) {
-        return getPointsWithCulturalContent(null).get(point);
-    }
+    CulturalContent getCulturalContent(MapPoint point);
 
     /**
      * @return The cultural content for the provided route, or null if no content exists.
      */
-    default CulturalContent getCulturalContent(MapRoute route) {
-        return getRoutesWithCulturalContent(null).get(route);
-    }
+    CulturalContent getCulturalContent(MapRoute route);
 
     /**
      * @return All current cultural content. There is no guarantee that this list is mutable, so copy it if you wish to mutate it.
