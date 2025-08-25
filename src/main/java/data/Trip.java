@@ -13,6 +13,8 @@ public class Trip {
     private List<String> notes;
     private List<String> gear;
 
+    //TODO: Add a hut/walkingroute/
+
     public Trip(String tripName, LocalDate startDate, LocalDate endDate, List<String> notes, List<String> gear, float lat, float lon) {
         this.id = -1;
         this.tripName = tripName;
@@ -62,5 +64,7 @@ public class Trip {
         if (!(o instanceof Trip trip)) return false;
         return id == trip.id;
     }
+
+    // TODO: add jsono converter
 
 }
