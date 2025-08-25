@@ -1,6 +1,6 @@
 package data;
 
-public class WalkingRoute extends MapRoute {
+public class WalkingRoute extends MapPoint {
     private int objectId;
     private String name;
     private String description;
@@ -11,12 +11,26 @@ public class WalkingRoute extends MapRoute {
     // TODO: MapRoute
 
 
-    public WalkingRoute(int objectId, String name, String description, String difficulty, String completionTime) {
+    public WalkingRoute(int objectId, String name, String description, String difficulty, String completionTime, Point point) {
+        super(point);
         this.objectId = objectId;
         this.name = name;
         this.description = description;
         this.difficulty = difficulty;
         this.completionTime = completionTime;
+    }
+
+    public WalkingRoute(int objectId, String name, String description, String difficulty, String completionTime, double latitude, double longitude) {
+        super(longitude, latitude);
+        this.objectId = objectId;
+        this.name = name;
+        this.description = description;
+        this.difficulty = difficulty;
+        this.completionTime = completionTime;
+    }
+
+    public String getMapIcon() {
+        throw new UnsupportedOperationException("Not supported yet.");
     }
 
     public String getName() {
