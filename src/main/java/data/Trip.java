@@ -4,29 +4,67 @@ import java.time.LocalDate;
 import java.util.List;
 
 public class Trip {
-
+    private int id;
+    private final float lat;
+    private final float lon;
     private String tripName;
     private LocalDate startDate;
     private LocalDate endDate;
-    private String notes;
+    private List<String> notes;
     private List<String> gear;
 
-    public Trip(String tripName, LocalDate startDate, LocalDate endDate, String notes, List<String> gear) {
+    //TODO: Add a hut/walkingroute/
+
+    public Trip(String tripName, LocalDate startDate, LocalDate endDate, List<String> notes, List<String> gear, float lat, float lon) {
+        this.id = -1;
         this.tripName = tripName;
         this.startDate = startDate;
         this.endDate = endDate;
         this.notes = notes;
         this.gear = gear;
+        this.lat = lat;
+        this.lon = lon;
     }
 
+    public Trip(int id, String tripName, LocalDate startDate, LocalDate endDate, List<String> notes, List<String> gear,  float lat, float lon) {
+        this.id = id;
+        this.tripName = tripName;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.notes = notes;
+        this.gear = gear;
+        this.lat = lat;
+        this.lon = lon;
+    }
+
+    public int getId() { return id; }
     public String getTripName() { return tripName; }
     public LocalDate getStartDate() { return startDate; }
     public LocalDate getEndDate() { return endDate; }
-    public String getNotes() { return notes; }
+    public List<String> getNotes() { return notes; }
     public List<String> getGear() { return gear;}
+    public float getLat() { return lat; }
+    public float getLon() { return lon; }
 
+    public void setId(int id) { this.id = id; }
     public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
     public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
-    public void setNotes(String notes) { this.notes = notes; }
+    public void setNotes(List<String> notes) { this.notes = notes; }
     public void setGear(List<String> gear) { this.gear = gear;}
+
+    @Override
+    public String toString() {
+        return String.format("Trip{id=%d, name='%s', start=%s, end=%s, lat=%.2f, lon=%.2f}",
+                id, tripName, startDate, endDate, lat, lon);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Trip trip)) return false;
+        return id == trip.id;
+    }
+
+    // TODO: add jsono converter
+
 }
