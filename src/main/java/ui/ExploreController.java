@@ -3,9 +3,12 @@ package ui;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ExploreController extends ScreenController {
 
+    private static final Logger logger = LogManager.getLogger(ExploreController.class);
 
     @FXML
     private TextField searchBar;
@@ -22,7 +25,6 @@ public class ExploreController extends ScreenController {
         populateWalkingRoutes();
 
         searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
-            System.out.println(newValue);
             populateWalkingRoutes(newValue);
         });
     }
