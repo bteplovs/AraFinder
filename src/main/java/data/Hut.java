@@ -1,12 +1,37 @@
 package data;
 
+import java.net.URL;
+import java.util.List;
+
 public class Hut extends MapPoint {
-    public Hut(Point point) {
-        super(point);
+
+    private final boolean bookable;
+    private final List<String> facilities;
+    private final String region;
+    private final String place;
+
+    protected Hut(int objectId, Point point, String name, String webpage, URL thumbnail, boolean bookable, List<String> facilities, String region, String place) {
+        super(objectId, point, name, webpage, thumbnail);
+        this.bookable = bookable;
+        this.facilities = facilities;
+        this.region = region;
+        this.place = place;
     }
 
-    public Hut(Double longitude, Double latitude) {
-        super(longitude, latitude);
+    public boolean isBookable() {
+        return bookable;
+    }
+
+    public List<String> getFacilities() {
+        return facilities;
+    }
+
+    public String getRegion() {
+        return region;
+    }
+
+    public String getPlace() {
+        return place;
     }
 
     @Override
