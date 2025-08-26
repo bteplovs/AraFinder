@@ -17,17 +17,27 @@ public class DatabaseManager {
     public DatabaseManager() {
         // Todo: add functionality to set db url from param (for testing)
         this.url = getDatabasePath();
+        logger.debug("Database url: {}", this.url);
 
         if (!checkDatabaseExists(this.url)) {
-            logger.info("Database does not exist: " + this.url);
             logger.info("Creating new database");
             createDatabaseFile(this.url);
+
+            // Todo: Remove this (just temporary code for now to test connection and executing sql)
+            logger.info("Creating Point table");
+            runSql("CREATE TABLE IF NOT EXISTS point "
+                    + "(id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                    + "name VARCHAR(255) NOT NULL, "
+                    + "latitude DOUBLE NOT NULL, "
+                    + "longitude DOUBLE NOT NULL); "
+            );
         }
     }
 
 
     /**
      * Gets the database filepath
+     *
      * @return path as a string
      */
     private String getDatabasePath() {
@@ -35,7 +45,7 @@ public class DatabaseManager {
         path = URLDecoder.decode(path, StandardCharsets.UTF_8);
 
         File jarDir = new File(path);
-        return "jdbc:sqlite:"+jarDir.getParentFile()+"/exampleDatabase.db";
+        return "jdbc:sqlite:" + jarDir.getParentFile() + "/exampleDatabase.db";
     }
 
     private boolean checkDatabaseExists(String url) {
@@ -43,7 +53,7 @@ public class DatabaseManager {
         return database.exists();
     }
 
-    public Connection connect(){
+    public Connection connect() {
         Connection conn = null;
         try {
             conn = DriverManager.getConnection(this.url);
@@ -53,7 +63,7 @@ public class DatabaseManager {
         return conn;
     }
 
-    private void createDatabaseFile(String url){
+    private void createDatabaseFile(String url) {
         try (Connection conn = DriverManager.getConnection(url)) {
             if (conn != null) {
                 DatabaseMetaData meta = conn.getMetaData();
@@ -63,6 +73,15 @@ public class DatabaseManager {
         } catch (SQLException e) {
             logger.error("Error creating new database file url:{}", url);
             logger.error(e);
+        }
+    }
+
+    public void runSql(String sql) {
+        try (Connection conn = this.connect();
+             Statement stmt = conn.createStatement()) {
+            stmt.execute(sql);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
         }
     }
 
