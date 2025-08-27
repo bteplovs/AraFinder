@@ -131,8 +131,9 @@ public class DatabaseManager {
                 // we reached the end of the query
                 if (line.endsWith(";")) {
                     String query = content.toString().trim();
-                    if (!query.isEmpty()) {
-                        conn.prepareStatement(query).executeUpdate();
+                    if (query.isEmpty()) continue;
+                    try (PreparedStatement ps = conn.prepareStatement(query)) {
+                        ps.executeUpdate();
                         content.setLength(0); // clear query
                     }
                 }
