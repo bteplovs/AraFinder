@@ -3,10 +3,14 @@ package data.repository;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.sql.*;
+import java.util.Objects;
 
 public class DatabaseManager {
 
@@ -26,14 +30,8 @@ public class DatabaseManager {
             logger.info("Creating new database");
             createDatabaseFile(this.url);
 
-            // Todo: Remove this (just temporary code for now to test connection and executing sql)
             logger.info("Creating Point table");
-            runSql("CREATE TABLE IF NOT EXISTS point "
-                    + "(id INTEGER PRIMARY KEY AUTOINCREMENT, "
-                    + "name VARCHAR(255) NOT NULL, "
-                    + "latitude DOUBLE NOT NULL, "
-                    + "longitude DOUBLE NOT NULL); "
-            );
+            runSqlFromFile("initialize_database.sql");
         }
     }
 
@@ -71,8 +69,7 @@ public class DatabaseManager {
         try (Connection conn = DriverManager.getConnection(url)) {
             if (conn != null) {
                 DatabaseMetaData meta = conn.getMetaData();
-                String metaDriverLog = String.format("A new database has been created. The driver name is %s", meta.getDriverName());
-                logger.info(metaDriverLog);
+                logger.info("A new database has been created. The driver name is {}", meta.getDriverName());
             }
         } catch (SQLException e) {
             logger.error("Error creating new database file url:{}", url);
@@ -106,6 +103,46 @@ public class DatabaseManager {
             stmt.execute(sql);
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    public void runSqlFromFile(String filename) {
+        try (BufferedReader br = new BufferedReader(
+                new InputStreamReader(
+                        Objects.requireNonNull(getClass().getResourceAsStream("/sql/" + filename))
+                ));
+             Connection conn = this.connect()) {
+
+            // use a transaction
+            conn.setAutoCommit(false);
+
+            StringBuilder content = new StringBuilder();
+
+            String line;
+            while ((line = br.readLine()) != null) {
+                line = line.trim();
+
+                if (line.isEmpty() || line.startsWith("--")) {
+                    continue;
+                }
+
+                content.append(line).append(" ");
+
+                // we reached the end of the query
+                if (line.endsWith(";")) {
+                    String query = content.toString().trim();
+                    if (!query.isEmpty()) {
+                        conn.prepareStatement(query).executeUpdate();
+                        content.setLength(0); // clear query
+                    }
+                }
+            }
+
+            conn.commit();
+        } catch (IOException e) {
+            logger.warn(e.getMessage());
+        } catch (SQLException e) {
+            logger.error(e.getMessage());
         }
     }
 }
