@@ -106,6 +106,13 @@ public class DatabaseManager {
         }
     }
 
+    /**
+     * Executes sql statements from file.<br>
+     * Each statement <b>must end with a semicolon</b>. Statements are executed in order
+     * as a single transaction.
+     *
+     * @param filename the SQL file name (relative to {@code /resources/sql/})
+     */
     public void runSqlFromFile(String filename) {
         try (BufferedReader br = new BufferedReader(
                 new InputStreamReader(
