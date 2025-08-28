@@ -84,4 +84,8 @@ public class ExploreController extends ScreenController {
         return "Explore";
     }
 
+    @Override
+    public Screen getScreen() {
+        return Screen.EXPLORE;
+    }
 }

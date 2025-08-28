@@ -18,4 +18,9 @@ public class WelcomeController extends ScreenController {
     public String getTitle() {
         return "WELCOME";
     }
+
+    @Override
+    public Screen getScreen() {
+        return Screen.WELCOME;
+    }
 }

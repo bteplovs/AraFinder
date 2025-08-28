@@ -15,5 +15,10 @@ public class DetailedViewController extends ScreenController {
     public String getTitle() {
         return "";
     }
+
+    @Override
+    public Screen getScreen() {
+        return Screen.DETAILED;
+    }
 }
 

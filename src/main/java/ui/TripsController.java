@@ -11,4 +11,9 @@ public class TripsController extends ScreenController {
     public String getTitle() {
         return "My Trips";
     }
+
+    @Override
+    public Screen getScreen() {
+        return Screen.TRIPS;
+    }
 }

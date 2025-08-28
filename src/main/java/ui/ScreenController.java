@@ -40,4 +40,11 @@ public abstract class ScreenController {
      */
     public abstract String getTitle();
 
+    /**
+     * Returns the id of the screen
+     * Provides a unique identifier for each screen.
+     * @return {@link Screen} of the screen
+     */
+    public abstract Screen getScreen();
+
 }
