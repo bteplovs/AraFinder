@@ -13,7 +13,7 @@ public class TripsController extends ScreenController {
     }
 
     @Override
-    public Screen getScreen() {
+    public Screen getScreenId() {
         return Screen.TRIPS;
     }
 }

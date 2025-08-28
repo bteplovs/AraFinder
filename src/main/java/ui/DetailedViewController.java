@@ -17,7 +17,7 @@ public class DetailedViewController extends ScreenController {
     }
 
     @Override
-    public Screen getScreen() {
+    public Screen getScreenId() {
         return Screen.DETAILED;
     }
 }

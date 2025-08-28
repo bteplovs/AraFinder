@@ -45,6 +45,6 @@ public abstract class ScreenController {
      * Provides a unique identifier for each screen.
      * @return {@link Screen} of the screen
      */
-    public abstract Screen getScreen();
+    public abstract Screen getScreenId();
 
 }

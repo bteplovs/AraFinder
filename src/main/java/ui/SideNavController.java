@@ -37,8 +37,8 @@ public class SideNavController {
     private void hideSelectedNavButton() {
         ScreenController current = navigationManager.getCurrentScreen();
 
-        tripsNavButton.setDisable(current instanceof TripsController );
-        exploreNavButton.setDisable(current instanceof ExploreController );
+        tripsNavButton.setDisable(current.getScreenId().equals(Screen.TRIPS));
+        exploreNavButton.setDisable(current.getScreenId().equals(Screen.EXPLORE));
     }
 
 
