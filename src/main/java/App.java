@@ -22,14 +22,20 @@ public class App extends Application {
         primaryStage.setScene(scene);
         primaryStage.setResizable(true);
 
-        // Set minimum window size
-        primaryStage.setMinWidth(600);
-        primaryStage.setMinHeight(400);
+        // Sets the minimum size to 400 (content) + decoration
+        primaryStage.setOnShown(e -> {
+            double decorationWidth = primaryStage.getWidth() - scene.getWidth();
+            double decorationHeight = primaryStage.getHeight() - scene.getHeight();
+
+            primaryStage.setMinWidth(600 + decorationWidth);
+            primaryStage.setMinHeight(400 + decorationHeight);
+        });
 
         // set window size
         primaryStage.setWidth(1200.0);
         primaryStage.setHeight(800.0);
 
+        // Set icon of stage
         try {
             Image icon = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/assets/Icon.png")));
             primaryStage.getIcons().add(icon);
