@@ -1,8 +1,11 @@
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import ui.NavigationManager;
 import ui.WelcomeController;
 
@@ -22,18 +25,24 @@ public class App extends Application {
         primaryStage.setScene(scene);
         primaryStage.setResizable(true);
 
-        // Sets the minimum size to 400 (content) + decoration
-        primaryStage.setOnShown(e -> {
-            double decorationWidth = primaryStage.getWidth() - scene.getWidth();
-            double decorationHeight = primaryStage.getHeight() - scene.getHeight();
-
-            primaryStage.setMinWidth(600 + decorationWidth);
-            primaryStage.setMinHeight(400 + decorationHeight);
-        });
 
         // set window size
         primaryStage.setWidth(1200.0);
         primaryStage.setHeight(800.0);
+
+        // Sets the minimum size to 400 (content) + decoration
+        primaryStage.setOnShown(e -> {
+            // Timeline is required for Linux to allow an adequate delay
+            Timeline timeline = new Timeline(new KeyFrame(Duration.millis(150), event -> {
+                double decorationWidth = primaryStage.getWidth() - scene.getWidth();
+                double decorationHeight = primaryStage.getHeight() - scene.getHeight();
+
+                primaryStage.setMinWidth(600 + decorationWidth);
+                primaryStage.setMinHeight(400 + decorationHeight);
+            })
+            );
+            timeline.play();
+        });
 
         // Set icon of stage
         try {
