@@ -10,8 +10,8 @@ public class WelcomeController extends ScreenController {
 
     @FXML
     private void onContinueButtonClicked() {
-        getScreensController().setScreen(new ExploreController());
-        getScreensController().setSideNavIsVisible(true);
+        getNavigationManager().setScreen(new ExploreController());
+        getNavigationManager().setSideNavIsVisible(true);
     }
 
     @Override

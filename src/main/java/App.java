@@ -1,3 +1,5 @@
+import data.Dao;
+import data.SimpleDao;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Application;
@@ -24,6 +26,11 @@ public class App extends Application {
     @Override
     public void start(Stage primaryStage) throws IOException {
         NavigationManager navigationManager = new NavigationManager(primaryStage);
+
+        // Set the DAO
+        //TODO: the dao will likely have some overhead when its being created so should be moved to a run later.
+        Dao dao = new SimpleDao();
+        navigationManager.setDao(dao);
 
         AnchorPane root = new AnchorPane();
         root.getChildren().addAll(navigationManager);
