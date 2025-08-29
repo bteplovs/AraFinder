@@ -20,4 +20,9 @@ public class TripPlannerController extends ScreenController {
         // TODO: ADD FXML
         return "";
     }
+
+    @Override
+    public Screen getScreenId() {
+        return Screen.TRIP;
+    }
 }
