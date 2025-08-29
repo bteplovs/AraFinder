@@ -1,18 +1,14 @@
 package ui;
 
-import data.DataService;
 import javafx.fxml.FXML;
-import javafx.geometry.Insets;
-import javafx.geometry.Orientation;
-import javafx.scene.control.Label;
-import javafx.scene.control.Separator;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
-import javafx.scene.text.Font;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ExploreController extends ScreenController {
 
-    private final DataService dataService;
+    private static final Logger logger = LogManager.getLogger(ExploreController.class);
 
     @FXML
     private TextField searchBar;
@@ -21,7 +17,6 @@ public class ExploreController extends ScreenController {
     private VBox dataScrollPane;
 
     public ExploreController() {
-        dataService = new DataService();
     }
 
 
@@ -30,7 +25,6 @@ public class ExploreController extends ScreenController {
         populateWalkingRoutes();
 
         searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
-            System.out.println(newValue);
             populateWalkingRoutes(newValue);
         });
     }
@@ -44,25 +38,6 @@ public class ExploreController extends ScreenController {
     private void populateWalkingRoutes(String filterText) {
         dataScrollPane.getChildren().clear(); // clear children
 
-        dataService.getWalkingRouteDao().getAll().stream().filter(walkingRoute -> walkingRoute.getName().toLowerCase().startsWith(filterText.toLowerCase())).forEach((walkingRoute) -> {
-            Pane dataElement = new VBox();
-
-            dataElement.setPadding(new Insets(10));
-
-            Label nameLabel = new Label(walkingRoute.getName());
-            nameLabel.setFont(new Font(20));
-
-            Label descriptionLabel = new Label(walkingRoute.getDescription());
-
-            descriptionLabel.setWrapText(true);
-            descriptionLabel.setMaxWidth(Region.USE_PREF_SIZE);
-
-            dataElement.getChildren().addAll(nameLabel, descriptionLabel);
-
-            Separator horizontalSeparator = new Separator(Orientation.HORIZONTAL);
-
-            dataScrollPane.getChildren().addAll(dataElement, horizontalSeparator);
-        });
     }
 
     /**
