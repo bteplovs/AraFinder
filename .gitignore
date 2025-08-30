@@ -1,7 +1,10 @@
 # Intellij
-.idea/
+.idea/*
 *.iml
 *.iws
+# Include icon and name from the .idea folder
+!.idea/icon.svg
+!.idea/.name
 
 # Mac
 .DS_Store
