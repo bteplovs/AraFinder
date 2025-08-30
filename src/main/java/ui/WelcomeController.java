@@ -8,6 +8,7 @@ import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.RowConstraints;
+import javafx.scene.shape.Line;
 import org.apache.logging.log4j.core.appender.db.jdbc.ColumnConfig;
 
 public class WelcomeController extends ScreenController {
@@ -22,41 +23,32 @@ public class WelcomeController extends ScreenController {
     private ImageView iconImageView;
     @FXML
     private GridPane welcomeGridPane;
+    @FXML
+    private Line navigationBorder;
 
     @FXML
     private void initialize() {
 
-        /*
-        // Add column constraints
-        ColumnConstraints columnConstraints1 = new ColumnConstraints();
-        columnConstraints1.setPercentWidth(80);
-        columnConstraints1.setHgrow(Priority.ALWAYS);
-
-        ColumnConstraints columnConstraints2 = new ColumnConstraints();
-        columnConstraints2.setPercentWidth(20);
-        columnConstraints1.setHgrow(Priority.ALWAYS);
-
-        // Add row constraints
-        RowConstraints rowConstraints1 = new RowConstraints();
-        rowConstraints1.setPercentHeight(50);
-        rowConstraints1.setVgrow(Priority.ALWAYS);
-
-        RowConstraints rowConstraints2 = new RowConstraints();
-        rowConstraints2.setPercentHeight(50);
-        rowConstraints2.setVgrow(Priority.ALWAYS);
-
-
-        // Set grid-pane column and row constraints
-        welcomeGridPane.getColumnConstraints().addAll(columnConstraints1, columnConstraints2);
-        welcomeGridPane.getRowConstraints().addAll(rowConstraints1, rowConstraints2);
-
-         */
 
         hikingImageView.setPreserveRatio(true);
         hikingImageView.fitWidthProperty().bind(welcomeGridPane.widthProperty().multiply(0.7));
-        hikingImageView.fitHeightProperty().bind(welcomeGridPane.heightProperty().multiply(0.7));
-        iconImageView.setPreserveRatio(true);
+        hikingImageView.fitHeightProperty().bind(welcomeGridPane.heightProperty().multiply(1));
 
+
+        iconImageView.setPreserveRatio(true);
+        iconImageView.fitWidthProperty().bind(welcomeGridPane.widthProperty().multiply(0.25));
+        iconImageView.fitHeightProperty().bind(welcomeGridPane.heightProperty().multiply(0.4));
+
+        continueButton.prefWidthProperty().bind(welcomeGridPane.widthProperty().multiply(0.18));
+        continueButton.prefHeightProperty().bind(welcomeGridPane.heightProperty().multiply(0.1));
+
+        araFinderText.scaleXProperty().bind(welcomeGridPane.widthProperty().divide(600));
+        araFinderText.scaleYProperty().bind(welcomeGridPane.heightProperty().divide(300));
+
+        navigationBorder.scaleYProperty().bind(welcomeGridPane.heightProperty());
+
+        // Additional colors - #34b8fa #e8f6fc
+        welcomeGridPane.setStyle("-fx-background-color: #d9f2fc;");
 
     }
 
