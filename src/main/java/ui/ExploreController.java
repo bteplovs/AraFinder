@@ -3,10 +3,13 @@ package ui;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 import javafx.util.StringConverter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -23,26 +26,12 @@ public class ExploreController extends ScreenController {
     @FXML
     private TextField searchBar;
 
-    @FXML
-    private VBox dataScrollPane;
-
-    @FXML
-    private SplitPane mainContentSplitPane;
-
-    @FXML
-    private VBox filterVBox;
 
     @FXML
     private Button testFilterButton;
 
     @FXML
     private ChoiceBox<String> sortByChoiceBox;
-
-    @FXML
-    private Label lengthRangeLabel;
-
-    @FXML
-    private Button toggleFilterButton;
 
 
     private static final int MAX_LENGTH_RANGE = 15;
@@ -58,67 +47,73 @@ public class ExploreController extends ScreenController {
         );
         sortByChoiceBox.getSelectionModel().selectFirst();
 
+        initializeRangeSliderButton();
 
-        toggleFilterButton.setOnAction(event -> {
-            if (mainContentSplitPane.getItems().contains(filterVBox)) {
-                mainContentSplitPane.getItems().remove(filterVBox);
-            } else {
-                mainContentSplitPane.getItems().add(filterVBox);
-                mainContentSplitPane.setDividerPosition(0,0.8);
-            }
-        });
+    }
 
-        initializeRangeSlider();
+    private void setLengthRangeLabel() {
+
+    }
 
 
-        Label lengthRangeLabel = new Label();
-        RangeSlider lengthRangeSlider = new RangeSlider();
-        lengthRangeSlider.setShowTickLabels(true);
-        lengthRangeSlider.setShowTickMarks(true);
-        lengthRangeSlider.setSnapToTicks(true);
 
-        lengthRangeSlider.setMajorTickUnit(3.0);
-        lengthRangeSlider.setMinorTickCount(2);
-        lengthRangeSlider.setBlockIncrement(1.0);
+    private void initializeRangeSliderButton() {
+
+        HBox distanceTextField = new HBox();
+
+        TextField minDistanceTextField = new TextField();
+        HBox.setHgrow(minDistanceTextField, Priority.ALWAYS);
+        TextField maxDistanceTextField = new TextField();
+        HBox.setHgrow(maxDistanceTextField, Priority.ALWAYS);
+
+        distanceTextField.getChildren().addAll(minDistanceTextField, maxDistanceTextField);
+
+
+
+
+        RangeSlider distanceRangeSlider = new RangeSlider();
+        distanceRangeSlider.setShowTickLabels(true);
+        distanceRangeSlider.setShowTickMarks(true);
+        distanceRangeSlider.setSnapToTicks(true);
+
+        distanceRangeSlider.setMajorTickUnit(3.0);
+        distanceRangeSlider.setMinorTickCount(2);
+        distanceRangeSlider.setBlockIncrement(1.0);
 
         // Set min max
-        lengthRangeSlider.setMin(0);
-        lengthRangeSlider.setMax(MAX_LENGTH_RANGE);
+        distanceRangeSlider.setMin(0);
+        distanceRangeSlider.setMax(MAX_LENGTH_RANGE);
 
         // Set initial values
-        lengthRangeSlider.setLowValue(5);
-        lengthRangeSlider.setHighValue(MAX_LENGTH_RANGE);
+        distanceRangeSlider.setLowValue(5);
+        distanceRangeSlider.setHighValue(MAX_LENGTH_RANGE);
 
 
-        lengthRangeSlider.lowValueProperty().addListener((observable, oldValue, newValue) -> {
-            int minLength = (int) lengthRangeSlider.getLowValue();
-            int maxLength = (int) lengthRangeSlider.getHighValue();
+        distanceRangeSlider.lowValueProperty().addListener((observable, oldValue, newValue) -> {
+            int minLength = (int) distanceRangeSlider.getLowValue();
+            int maxLength = (int) distanceRangeSlider.getHighValue();
 
             if (maxLength ==MAX_LENGTH_RANGE) {
-                lengthRangeLabel.setText(String.format("Between %d km and %d+ km", minLength,MAX_LENGTH_RANGE));
                 testFilterButton.setText(String.format("Distance: Between %d km and %d+ km", minLength,MAX_LENGTH_RANGE));
             } else {
-                lengthRangeLabel.setText(String.format("Between %d km and %d km", minLength, maxLength));
                 testFilterButton.setText(String.format("Distance: Between %d km and %d km", minLength, maxLength));
             }
 
         });
 
-        lengthRangeSlider.highValueProperty().addListener((observable, oldValue, newValue) -> {
-            int minLength = (int) lengthRangeSlider.getLowValue();
-            int maxLength = (int) lengthRangeSlider.getHighValue();
+        distanceRangeSlider.highValueProperty().addListener((observable, oldValue, newValue) -> {
+            int minLength = (int) distanceRangeSlider.getLowValue();
+            int maxLength = (int) distanceRangeSlider.getHighValue();
 
             if (maxLength ==MAX_LENGTH_RANGE) {
-                lengthRangeLabel.setText(String.format("Between %d km and %d+ km", minLength,MAX_LENGTH_RANGE));
                 testFilterButton.setText(String.format("Distance: Between %d km and %d+ km", minLength,MAX_LENGTH_RANGE));
             } else {
-                lengthRangeLabel.setText(String.format("Between %d km and %d km", minLength, maxLength));
                 testFilterButton.setText(String.format("Distance: Between %d km and %d km", minLength, maxLength));
 
             }
         });
 
-        lengthRangeSlider.setLabelFormatter(new StringConverter<Number>() {
+        distanceRangeSlider.setLabelFormatter(new StringConverter<Number>() {
             @Override
             public String toString(Number value) {
                 int intValue = value.intValue();
@@ -131,35 +126,44 @@ public class ExploreController extends ScreenController {
             }
         });
 
+        // Header
+        VBox popupHeader = new VBox();
+        Label popupTitle = new Label("Distance");
+        Label popupDescription = new Label("Distance filter by range. ");
+        popupHeader.getChildren().addAll(popupTitle,popupDescription);
 
 
-        VBox vBox = new VBox();
-        vBox.setPrefWidth(300);
-        vBox.setPrefHeight(100);
-        vBox.setPadding(new Insets(10));
+        // Footer
+        HBox popUpFooter = new HBox();
 
-        HBox hBox = new HBox();
+        popUpFooter.getChildren().add(new Button("Apply"));
+        popUpFooter.setAlignment(Pos.BOTTOM_RIGHT);
+        VBox.setVgrow(popUpFooter, Priority.ALWAYS);
 
-        vBox.getChildren().addAll(lengthRangeLabel, lengthRangeSlider);
 
-        PopOver popOver = new PopOver(vBox);
-        popOver.setArrowLocation(PopOver.ArrowLocation.TOP_CENTER);
-        popOver.setArrowSize(5);
+
+        // popup content
+        VBox popUpContentVBox = new VBox();
+
+        popUpContentVBox.setPrefWidth(300);
+        popUpContentVBox.setPadding(new Insets(10));
+        popUpContentVBox.setSpacing(10);
+
+        popUpContentVBox.getChildren().addAll(popupHeader, distanceTextField,distanceRangeSlider, popUpFooter);
+
+
+
+        PopOver popOver = new PopOver(popUpContentVBox);
+        popOver.setArrowLocation(PopOver.ArrowLocation.TOP_LEFT);
+        popOver.setArrowSize(0);
+        popOver.setDetachable(false);
+        popOver.setFadeInDuration(Duration.seconds(0.3));
+        popOver.setFadeInDuration(Duration.seconds(0.3));
 
         testFilterButton.onActionProperty().set(event -> {
             popOver.show(testFilterButton);
         });
 
-    }
-
-    private void setLengthRangeLabel() {
-
-    }
-
-
-
-    private void initializeRangeSlider() {
-        setLengthRangeLabel();
     }
 
 

@@ -3,71 +3,42 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ChoiceBox?>
-<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
-<?import org.controlsfx.control.RangeSlider?>
 
-
-<VBox minHeight="400.0" minWidth="400.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.ExploreController">
+<VBox minHeight="400.0" minWidth="400.0" spacing="10.0" xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.ExploreController">
    <children>
-      <HBox maxWidth="1.7976931348623157E308" prefHeight="30.0">
+      <HBox maxWidth="1.7976931348623157E308" prefHeight="20.0">
          <children>
-         
+
                                            <TextField fx:id="searchBar" maxHeight="1.7976931348623157E308" maxWidth="400.0" minWidth="100.0" promptText="Search" HBox.hgrow="ALWAYS" />
-            <Button fx:id="testFilterButton" maxHeight="1.7976931348623157E308" mnemonicParsing="false" text="TestLENFILTer" />
-            <HBox spacing="5.0" HBox.hgrow="NEVER">
-               <children>
-                  <ChoiceBox fx:id="sortByChoiceBox" maxHeight="1.7976931348623157E308" prefWidth="150.0" />
-                  <Button fx:id="toggleFilterButton" mnemonicParsing="false" prefHeight="30.0" prefWidth="30.0" text="F">
-                     <tooltip>
-                        <Tooltip text="Filter" />
-                     </tooltip>
-                  </Button>
-               </children>
-            </HBox>
+            <Pane prefHeight="200.0" prefWidth="200.0" HBox.hgrow="ALWAYS" />
+            <ChoiceBox fx:id="sortByChoiceBox" maxHeight="1.7976931348623157E308" prefWidth="175.0" />
          </children>
       </HBox>
-      <SplitPane fx:id="mainContentSplitPane" dividerPositions="0.8" VBox.vgrow="ALWAYS">
-        <items>
-            <VBox>
-            
-                                                                   <!-- ScrollPane takes remaining space -->
-                <ScrollPane fitToHeight="true" fitToWidth="true" VBox.vgrow="ALWAYS">
-            
-                                                                       <!-- This VBox is the scrollable content -->
-                    <VBox fx:id="dataScrollPane" spacing="10" />
-                </ScrollPane>
-            
-                                                      </VBox>
-            <VBox fx:id="filterVBox" maxWidth="300.0" minWidth="100.0">
+      <ScrollPane fitToHeight="true" maxWidth="1.7976931348623157E308" nodeOrientation="LEFT_TO_RIGHT" pannable="true" prefHeight="45.0" style="-fx-border-width: 0 0 0 0; -fx-background-color: transparent; -fx-border-color: transparent;" vbarPolicy="NEVER">
+         <content>
+            <HBox maxWidth="1.7976931348623157E308" prefHeight="20.0">
                <children>
-                  <Label maxWidth="1.7976931348623157E308" text="Filter">
-                     <font>
-                        <Font size="24.0" />
-                     </font>
-                  </Label>
-                  <VBox>
-                     <children>
-                        <Label maxWidth="1.7976931348623157E308" text="Length" VBox.vgrow="ALWAYS" />
-                        <Label fx:id="lengthRangeLabel" />
-                        <RangeSlider fx:id="lengthRangeSlider" blockIncrement="1.0" highValue="0.0" lowValue="0.0" majorTickUnit="3.0" max="15.0" minorTickCount="2" showTickLabels="true" showTickMarks="true" snapToTicks="true" />
-                        <Label text="Time" />
-                     </children>
-                  </VBox>
-                  <Label text="Difficultry" />
+                  <Button fx:id="testFilterButton" mnemonicParsing="false" prefHeight="20.0" text="length" />
+                  <Button mnemonicParsing="false" prefWidth="500.0" text="Button" />
                </children>
-               <padding>
-                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-               </padding>
-            </VBox>
-        </items>
-      </SplitPane>
+            </HBox>
+         </content>
+      </ScrollPane>
+      <VBox VBox.vgrow="ALWAYS">
+
+                                                             <!-- ScrollPane takes remaining space -->
+          <ScrollPane fitToHeight="true" fitToWidth="true" VBox.vgrow="ALWAYS">
+
+                                                                 <!-- This VBox is the scrollable content -->
+                  <VBox fx:id="dataScrollPane" spacing="10" />
+          </ScrollPane>
+
+                                                </VBox>
    </children>
    <padding>
       <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
