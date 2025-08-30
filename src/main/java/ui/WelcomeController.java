@@ -4,14 +4,15 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.RowConstraints;
 import javafx.scene.shape.Line;
-import org.apache.logging.log4j.core.appender.db.jdbc.ColumnConfig;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class WelcomeController extends ScreenController {
+
+    private static final Logger logger = LogManager.getLogger(WelcomeController.class);
+
 
     @FXML
     private Label araFinderText;
@@ -66,5 +67,10 @@ public class WelcomeController extends ScreenController {
     @Override
     public String getTitle() {
         return "WELCOME";
+    }
+
+    @Override
+    public Screen getScreenId() {
+        return Screen.WELCOME;
     }
 }

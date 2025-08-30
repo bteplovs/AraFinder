@@ -1,6 +1,6 @@
 package data;
 
-public class WalkingRoute {
+public class WalkingRoute extends MapRoute {
     private int objectId;
     private String name;
     private String description;

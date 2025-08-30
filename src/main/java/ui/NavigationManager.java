@@ -4,24 +4,27 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
 
 public class NavigationManager extends BorderPane {
 
+    private static final Logger logger = LogManager.getLogger(NavigationManager.class);
+
     Stage stage;
 
     Boolean navIsVisible;
+    ScreenController currentScreen;
 
     public NavigationManager(Stage stage) {
         super();
         this.stage = stage;
-
-
-
     }
 
     public void setScreen(ScreenController screenController) {
+        this.currentScreen=screenController;
         try {
             FXMLLoader Loader = new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
 
@@ -35,7 +38,7 @@ public class NavigationManager extends BorderPane {
             this.setCenter(loadScreen);
             stage.show();
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Failed to load screen",e);
         }
     }
 
@@ -48,12 +51,14 @@ public class NavigationManager extends BorderPane {
                 Parent loadNav = Loader.load();
                 this.setLeft(loadNav);
             } catch (IOException e) {
-                e.printStackTrace();
+                logger.error("Failed to load sideNav",e);
             }
         } else {
             this.setLeft(null);
         }
     }
 
-
+    public ScreenController getCurrentScreen() {
+        return currentScreen;
+    }
 }
