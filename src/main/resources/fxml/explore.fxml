@@ -9,7 +9,6 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 <?import org.controlsfx.control.RangeSlider?>
@@ -21,11 +20,7 @@
          <children>
          
                                            <TextField fx:id="searchBar" maxHeight="1.7976931348623157E308" maxWidth="400.0" minWidth="100.0" promptText="Search" HBox.hgrow="ALWAYS" />
-            <Pane HBox.hgrow="ALWAYS">
-               <HBox.margin>
-                  <Insets />
-               </HBox.margin>
-            </Pane>
+            <Button fx:id="testFilterButton" maxHeight="1.7976931348623157E308" mnemonicParsing="false" text="TestLENFILTer" />
             <HBox spacing="5.0" HBox.hgrow="NEVER">
                <children>
                   <ChoiceBox fx:id="sortByChoiceBox" maxHeight="1.7976931348623157E308" prefWidth="150.0" />
@@ -62,8 +57,10 @@
                         <Label maxWidth="1.7976931348623157E308" text="Length" VBox.vgrow="ALWAYS" />
                         <Label fx:id="lengthRangeLabel" />
                         <RangeSlider fx:id="lengthRangeSlider" blockIncrement="1.0" highValue="0.0" lowValue="0.0" majorTickUnit="3.0" max="15.0" minorTickCount="2" showTickLabels="true" showTickMarks="true" snapToTicks="true" />
+                        <Label text="Time" />
                      </children>
                   </VBox>
+                  <Label text="Difficultry" />
                </children>
                <padding>
                   <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
@@ -72,4 +69,7 @@
         </items>
       </SplitPane>
    </children>
+   <padding>
+      <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+   </padding>
 </VBox>

@@ -2,12 +2,15 @@ package ui;
 
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.controlsfx.control.PopOver;
 import org.controlsfx.control.RangeSlider;
 
 import java.nio.file.Path;
@@ -30,6 +33,9 @@ public class ExploreController extends ScreenController {
     private VBox filterVBox;
 
     @FXML
+    private Button testFilterButton;
+
+    @FXML
     private ChoiceBox<String> sortByChoiceBox;
 
     @FXML
@@ -38,8 +44,6 @@ public class ExploreController extends ScreenController {
     @FXML
     private Button toggleFilterButton;
 
-    @FXML
-    private RangeSlider lengthRangeSlider;
 
     private static final int MAX_LENGTH_RANGE = 15;
 
@@ -66,21 +70,16 @@ public class ExploreController extends ScreenController {
 
         initializeRangeSlider();
 
-    }
 
-    private void setLengthRangeLabel() {
-        int minLength = (int) lengthRangeSlider.getLowValue();
-        int maxLength = (int) lengthRangeSlider.getHighValue();
+        Label lengthRangeLabel = new Label();
+        RangeSlider lengthRangeSlider = new RangeSlider();
+        lengthRangeSlider.setShowTickLabels(true);
+        lengthRangeSlider.setShowTickMarks(true);
+        lengthRangeSlider.setSnapToTicks(true);
 
-        if (maxLength ==MAX_LENGTH_RANGE) {
-            lengthRangeLabel.setText(String.format("%d km - %d+ km", minLength,MAX_LENGTH_RANGE));
-        } else {
-            lengthRangeLabel.setText(String.format("%d km - %d km", minLength, maxLength));
-        }
-
-    }
-
-    private void initializeRangeSlider() {
+        lengthRangeSlider.setMajorTickUnit(3.0);
+        lengthRangeSlider.setMinorTickCount(2);
+        lengthRangeSlider.setBlockIncrement(1.0);
 
         // Set min max
         lengthRangeSlider.setMin(0);
@@ -92,11 +91,31 @@ public class ExploreController extends ScreenController {
 
 
         lengthRangeSlider.lowValueProperty().addListener((observable, oldValue, newValue) -> {
-            setLengthRangeLabel();
+            int minLength = (int) lengthRangeSlider.getLowValue();
+            int maxLength = (int) lengthRangeSlider.getHighValue();
+
+            if (maxLength ==MAX_LENGTH_RANGE) {
+                lengthRangeLabel.setText(String.format("Between %d km and %d+ km", minLength,MAX_LENGTH_RANGE));
+                testFilterButton.setText(String.format("Distance: Between %d km and %d+ km", minLength,MAX_LENGTH_RANGE));
+            } else {
+                lengthRangeLabel.setText(String.format("Between %d km and %d km", minLength, maxLength));
+                testFilterButton.setText(String.format("Distance: Between %d km and %d km", minLength, maxLength));
+            }
+
         });
 
         lengthRangeSlider.highValueProperty().addListener((observable, oldValue, newValue) -> {
-            setLengthRangeLabel();
+            int minLength = (int) lengthRangeSlider.getLowValue();
+            int maxLength = (int) lengthRangeSlider.getHighValue();
+
+            if (maxLength ==MAX_LENGTH_RANGE) {
+                lengthRangeLabel.setText(String.format("Between %d km and %d+ km", minLength,MAX_LENGTH_RANGE));
+                testFilterButton.setText(String.format("Distance: Between %d km and %d+ km", minLength,MAX_LENGTH_RANGE));
+            } else {
+                lengthRangeLabel.setText(String.format("Between %d km and %d km", minLength, maxLength));
+                testFilterButton.setText(String.format("Distance: Between %d km and %d km", minLength, maxLength));
+
+            }
         });
 
         lengthRangeSlider.setLabelFormatter(new StringConverter<Number>() {
@@ -112,6 +131,34 @@ public class ExploreController extends ScreenController {
             }
         });
 
+
+
+        VBox vBox = new VBox();
+        vBox.setPrefWidth(300);
+        vBox.setPrefHeight(100);
+        vBox.setPadding(new Insets(10));
+
+        HBox hBox = new HBox();
+
+        vBox.getChildren().addAll(lengthRangeLabel, lengthRangeSlider);
+
+        PopOver popOver = new PopOver(vBox);
+        popOver.setArrowLocation(PopOver.ArrowLocation.TOP_CENTER);
+        popOver.setArrowSize(5);
+
+        testFilterButton.onActionProperty().set(event -> {
+            popOver.show(testFilterButton);
+        });
+
+    }
+
+    private void setLengthRangeLabel() {
+
+    }
+
+
+
+    private void initializeRangeSlider() {
         setLengthRangeLabel();
     }
 
