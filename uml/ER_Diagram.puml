@@ -8,6 +8,13 @@ EndDate
 }
 
 entity MAP_ELEMENT {
+    ID <<key>>
+    Name
+    Description
+    Coordinate {
+        Longitude
+        Latitude
+    }
 }
 
 entity CULTURAL_CONTENT {
@@ -18,47 +25,35 @@ entity CULTURAL_CONTENT {
 }
 
 entity TRACK {
-    ID <<key>>
-    TrackName
-    Description
     Difficulty
     CompletionTime
 }
 
 entity CAMPSITE {
-    ID <<key>>
-    Coordinate {
-        Longitude
-        Latitude
-    }
-    SiteName
     Place
     Region
     Category
     Bookable
     Accessible_Vehicles <<multi>>
+    Activities <<multi>>
+    Facilities <<multi>>
     }
 
 entity HUT {
-    ID <<key>>
-    Name
     Place
     Region
     Bookable
     Facilities <<multi>>
-    Coordinate {
-        Longitude
-        Latitude
-    }
+
 }
 
 relationship ATTACHED {
 }
 
 ATTACHED =N= CULTURAL_CONTENT
-ATTACHED -1- MAP_ELEMENT
+ATTACHED -N- MAP_ELEMENT
 
-MAP_ELEMENT =>= U {TRACK, CAMPSITE, HUT}
+MAP_ELEMENT =>= D {TRACK, CAMPSITE, HUT}
 
 
 @endchen
