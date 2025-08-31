@@ -1,8 +1,11 @@
 package ui;
 
+import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Bounds;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
@@ -12,6 +15,7 @@ import javafx.util.Duration;
 import javafx.util.StringConverter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.controlsfx.control.CheckComboBox;
 import org.controlsfx.control.PopOver;
 import org.controlsfx.control.RangeSlider;
 import org.jetbrains.annotations.NotNull;
@@ -24,17 +28,35 @@ public class ExploreController extends ScreenController {
     private static final Logger logger = LogManager.getLogger(ExploreController.class);
 
     @FXML
-    private TextField searchBar;
-
-
-    @FXML
-    private Button testFilterButton;
-
-    @FXML
     private ChoiceBox<String> sortByChoiceBox;
 
+    // Filters FXML
+    @FXML
+    private TextField textFilterTextField;
 
-    private static final int MAX_LENGTH_RANGE = 20;
+    @FXML
+    private CheckComboBox<String> difficultyFilterCheckComboBox;
+
+    @FXML
+    private CheckComboBox<String> regionsFilterCheckComboBox;
+
+    @FXML
+    private CheckComboBox<String> facilitiesFilterCheckComboBox;
+
+    @FXML
+    private CheckComboBox<String> activityFilterCheckComboBox;
+
+    @FXML
+    private CheckComboBox<String> accessFilterCheckComboBox;
+
+    @FXML
+    private CheckComboBox<String> landscapesFilterCheckComboBox;
+
+    @FXML
+    private Button distanceFilterButton;
+
+
+    private static final int MAX_DISTANCE_RANGE = 20;
 
     public ExploreController() {
     }
@@ -48,7 +70,55 @@ public class ExploreController extends ScreenController {
         sortByChoiceBox.getSelectionModel().selectFirst();
 
         initializeRangeSliderButton();
+        initializeDifficultyFilter();
+        initializeRegionsFilter();
+        initializeFacilitiesFilter();
+        initializeActivityFilter();
+        initializeAccessFilter();
+        initializeLandscapesFilter();
 
+
+
+
+    }
+
+
+    private void initializeRegionsFilter() {
+        // Todo: Add values
+        regionsFilterCheckComboBox.setTitle("Regions: Any");
+    }
+
+    private void initializeFacilitiesFilter() {
+        // Todo: Add values
+        facilitiesFilterCheckComboBox.setTitle("Facilities: Any");
+    }
+
+    private void initializeActivityFilter() {
+        // Todo: Add values
+        activityFilterCheckComboBox.setTitle("Activity: Any");
+    }
+
+    private void initializeAccessFilter() {
+        // Todo: Add values
+        accessFilterCheckComboBox.setTitle("Access: Any");
+    }
+
+    private void initializeLandscapesFilter() {
+        // Todo: Add values
+        landscapesFilterCheckComboBox.setTitle("Landscapes: Any");
+    }
+
+    private void initializeDifficultyFilter() {
+        difficultyFilterCheckComboBox.getItems().addAll(List.of("Easy", "Medium", "Hard"));
+        difficultyFilterCheckComboBox.getCheckModel().checkAll();
+
+        difficultyFilterCheckComboBox.setTitle(formatDifficultyCheckComboBoxText(difficultyFilterCheckComboBox.getCheckModel().getCheckedItems()));
+
+        difficultyFilterCheckComboBox.getCheckModel().getCheckedItems().addListener(
+                (javafx.collections.ListChangeListener<String>) change -> {
+                    difficultyFilterCheckComboBox.setTitle(formatDifficultyCheckComboBoxText(difficultyFilterCheckComboBox.getCheckModel().getCheckedItems()));
+                }
+        );
     }
 
 
@@ -57,7 +127,6 @@ public class ExploreController extends ScreenController {
 
         PopOver popOver = PopOverBuilder.create()
                 .withTitle("Distance Filter")
-                .withDescription("Range distance Filter; chose the min and max range.")
                 .withWidth(300)
                 .withContent(popOverContentVBox)
                 .withActionButton("Apply", event -> {
@@ -65,18 +134,26 @@ public class ExploreController extends ScreenController {
                 })
                 .build();
 
-        popOver.setArrowIndent(40);
+        popOver.setArrowIndent(0);
         popOver.setDetachable(false);
         popOver.setFadeInDuration(Duration.seconds(0.3));
         popOver.setFadeInDuration(Duration.seconds(0.3));
 
-        testFilterButton.onActionProperty().set(event -> {
-            popOver.show(testFilterButton);
+        distanceFilterButton.setText(formatDistanceButtonText(0, MAX_DISTANCE_RANGE));
+        distanceFilterButton.onActionProperty().set(event -> {
+            Platform.runLater(
+                    () -> {
+                        // Put it 5px below the bottom of the button
+                        Bounds bounds = distanceFilterButton.localToScreen(distanceFilterButton.getBoundsInLocal());
+                        popOver.show(distanceFilterButton, bounds.getMinX(), bounds.getMaxY() + 5);
+                    }
+            );
         });
     }
 
     private @NotNull VBox getPopOverContentVBox() {
-        Label distanceRangeLabel = new Label(String.format("Between 0 and %d+ km", MAX_LENGTH_RANGE));
+        Label distanceRangeLabel = new Label();
+        distanceRangeLabel.setText(formatDistanceLabelText(0, MAX_DISTANCE_RANGE));
 
         RangeSlider distanceRangeSlider = new RangeSlider();
         distanceRangeSlider.setShowTickLabels(true);
@@ -89,23 +166,23 @@ public class ExploreController extends ScreenController {
 
         // Set min max
         distanceRangeSlider.setMin(0);
-        distanceRangeSlider.setMax(MAX_LENGTH_RANGE);
+        distanceRangeSlider.setMax(MAX_DISTANCE_RANGE);
 
         // Set initial values
         distanceRangeSlider.setLowValue(0);
-        distanceRangeSlider.setHighValue(MAX_LENGTH_RANGE);
-
+        distanceRangeSlider.setHighValue(MAX_DISTANCE_RANGE);
 
         // change listener
         ChangeListener<Number> distanceRangeChangeListener = (obs, oldVal, newVal) -> {
-            int minLength = (int) distanceRangeSlider.getLowValue();
-            int maxLength = (int) distanceRangeSlider.getHighValue();
+            int minDistance = (int) distanceRangeSlider.getLowValue();
+            int maxDistance = (int) distanceRangeSlider.getHighValue();
 
-            if (maxLength ==MAX_LENGTH_RANGE) {
-                distanceRangeLabel.setText(String.format("Between %d and %d+ km", minLength,MAX_LENGTH_RANGE));
-            } else {
-                distanceRangeLabel.setText(String.format("Between %d and %d km", minLength, maxLength));
-            }
+
+            String labelText = formatDistanceLabelText(minDistance, maxDistance);
+            String buttonText = formatDistanceButtonText(minDistance, maxDistance);
+
+            distanceRangeLabel.setText(labelText);
+            distanceFilterButton.setText(buttonText);
         };
 
         distanceRangeSlider.lowValueProperty().addListener(distanceRangeChangeListener);
@@ -115,12 +192,12 @@ public class ExploreController extends ScreenController {
             @Override
             public String toString(Number value) {
                 int intValue = value.intValue();
-                return intValue >= MAX_LENGTH_RANGE ? String.format("%d+",MAX_LENGTH_RANGE) : String.valueOf(intValue);
+                return intValue >= MAX_DISTANCE_RANGE ? String.format("%d+", MAX_DISTANCE_RANGE) : String.valueOf(intValue);
             }
 
             @Override
             public Number fromString(String string) {
-                return String.format("%d+",MAX_LENGTH_RANGE).equals(string) ? MAX_LENGTH_RANGE : Integer.parseInt(string);
+                return String.format("%d+", MAX_DISTANCE_RANGE).equals(string) ? MAX_DISTANCE_RANGE : Integer.parseInt(string);
             }
         });
 
@@ -132,6 +209,37 @@ public class ExploreController extends ScreenController {
         return popOverContentVBox;
     }
 
+    private String formatDistanceLabelText(int min, int max) {
+        if (min == MAX_DISTANCE_RANGE) {
+            return String.format("More than %d km", MAX_DISTANCE_RANGE);
+        } else if (max == MAX_DISTANCE_RANGE) {
+            return String.format("Between %d and %d+ km", min, MAX_DISTANCE_RANGE);
+        } else {
+            return String.format("Between %d and %d km", min, max);
+        }
+    }
+
+    private String formatDistanceButtonText(int min, int max) {
+        if (min == MAX_DISTANCE_RANGE) {
+            return String.format("Distance: %d+ km", MAX_DISTANCE_RANGE);
+        } else if (max == MAX_DISTANCE_RANGE) {
+            return String.format("Distance: %d–%d+ km", min, MAX_DISTANCE_RANGE);
+        } else {
+            return String.format("Distance: %d–%d km", min, max);
+        }
+    }
+
+    private String formatDifficultyCheckComboBoxText(ObservableList<String> selected) {
+        if (selected.isEmpty()) {
+            return "Difficulty: None";
+        } else if (selected.size() == 3) {
+            return "Difficulty: All";
+        } else if (selected.size() == 1) {
+            return "Difficulty: " + selected.getFirst();
+        } else {
+            return "Difficulty: " + String.join(", ", selected);
+        }
+    }
 
     @Override
     public String getFxmlFile() {

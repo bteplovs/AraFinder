@@ -8,23 +8,29 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.VBox?>
+<?import org.controlsfx.control.CheckComboBox?>
 
-<VBox minHeight="400.0" minWidth="400.0" spacing="10.0" xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.ExploreController">
+<VBox minHeight="400.0" minWidth="400.0" spacing="10.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.ExploreController">
    <children>
       <HBox maxWidth="1.7976931348623157E308" prefHeight="20.0">
          <children>
 
-                                           <TextField fx:id="searchBar" maxHeight="1.7976931348623157E308" maxWidth="400.0" minWidth="100.0" promptText="Search" HBox.hgrow="ALWAYS" />
+                                           <TextField fx:id="textFilterTextField" maxHeight="1.7976931348623157E308" maxWidth="400.0" minWidth="100.0" promptText="Search" HBox.hgrow="ALWAYS" />
             <Pane prefHeight="200.0" prefWidth="200.0" HBox.hgrow="ALWAYS" />
             <ChoiceBox fx:id="sortByChoiceBox" maxHeight="1.7976931348623157E308" prefWidth="175.0" />
          </children>
       </HBox>
-      <ScrollPane fitToHeight="true" maxWidth="1.7976931348623157E308" nodeOrientation="LEFT_TO_RIGHT" pannable="true" prefHeight="45.0" style="-fx-border-width: 0 0 0 0; -fx-background-color: transparent; -fx-border-color: transparent;" vbarPolicy="NEVER">
+       <ScrollPane fitToHeight="true" fitToWidth="true" maxWidth="1.7976931348623157E308" nodeOrientation="LEFT_TO_RIGHT" pannable="true" prefHeight="45.0" style="-fx-border-width: 0 0 0 0; -fx-background-color: transparent; -fx-border-color: transparent;" vbarPolicy="NEVER">
          <content>
-            <HBox maxWidth="1.7976931348623157E308" prefHeight="20.0">
+             <HBox maxWidth="1.7976931348623157E308" prefHeight="20.0" spacing="5.0">
                <children>
-                  <Button fx:id="testFilterButton" mnemonicParsing="false" prefHeight="20.0" text="length" />
-                  <Button mnemonicParsing="false" prefWidth="500.0" text="Button" />
+                  <Button fx:id="distanceFilterButton" minWidth="130.0" mnemonicParsing="false" prefHeight="20.0" text="Distance: 0–15+ km" />
+                   <CheckComboBox fx:id="difficultyFilterCheckComboBox" minWidth="110.0" />
+                  <CheckComboBox fx:id="regionsFilterCheckComboBox" minWidth="110.0" />
+                  <CheckComboBox fx:id="facilitiesFilterCheckComboBox" minWidth="110.0" />
+                  <CheckComboBox fx:id="activityFilterCheckComboBox" minWidth="110.0" />
+                  <CheckComboBox fx:id="accessFilterCheckComboBox" minWidth="100.0" />
+                  <CheckComboBox fx:id="landscapesFilterCheckComboBox" minWidth="120.0" />
                </children>
             </HBox>
          </content>
