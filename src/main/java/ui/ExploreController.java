@@ -1,13 +1,12 @@
 package ui;
 
+import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.control.*;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.Priority;
+import javafx.scene.control.Button;
+import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
@@ -15,8 +14,9 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.controlsfx.control.PopOver;
 import org.controlsfx.control.RangeSlider;
+import org.jetbrains.annotations.NotNull;
+import ui.utils.PopOverBuilder;
 
-import java.nio.file.Path;
 import java.util.List;
 
 public class ExploreController extends ScreenController {
@@ -34,7 +34,7 @@ public class ExploreController extends ScreenController {
     private ChoiceBox<String> sortByChoiceBox;
 
 
-    private static final int MAX_LENGTH_RANGE = 15;
+    private static final int MAX_LENGTH_RANGE = 20;
 
     public ExploreController() {
     }
@@ -51,17 +51,32 @@ public class ExploreController extends ScreenController {
 
     }
 
-    private void setLengthRangeLabel() {
-
-    }
-
-
 
     private void initializeRangeSliderButton() {
+        VBox popOverContentVBox = getPopOverContentVBox();
 
+        PopOver popOver = PopOverBuilder.create()
+                .withTitle("Distance Filter")
+                .withDescription("Range distance Filter; chose the min and max range.")
+                .withWidth(300)
+                .withContent(popOverContentVBox)
+                .withActionButton("Apply", event -> {
+                    logger.info("Applying filter");
+                })
+                .build();
 
+        popOver.setArrowIndent(40);
+        popOver.setDetachable(false);
+        popOver.setFadeInDuration(Duration.seconds(0.3));
+        popOver.setFadeInDuration(Duration.seconds(0.3));
 
-        Label distanceRangeLabel = new Label("Between 5 and 15+ km");
+        testFilterButton.onActionProperty().set(event -> {
+            popOver.show(testFilterButton);
+        });
+    }
+
+    private @NotNull VBox getPopOverContentVBox() {
+        Label distanceRangeLabel = new Label(String.format("Between 0 and %d+ km", MAX_LENGTH_RANGE));
 
         RangeSlider distanceRangeSlider = new RangeSlider();
         distanceRangeSlider.setShowTickLabels(true);
@@ -77,11 +92,12 @@ public class ExploreController extends ScreenController {
         distanceRangeSlider.setMax(MAX_LENGTH_RANGE);
 
         // Set initial values
-        distanceRangeSlider.setLowValue(5);
+        distanceRangeSlider.setLowValue(0);
         distanceRangeSlider.setHighValue(MAX_LENGTH_RANGE);
 
 
-        distanceRangeSlider.lowValueProperty().addListener((observable, oldValue, newValue) -> {
+        // change listener
+        ChangeListener<Number> distanceRangeChangeListener = (obs, oldVal, newVal) -> {
             int minLength = (int) distanceRangeSlider.getLowValue();
             int maxLength = (int) distanceRangeSlider.getHighValue();
 
@@ -90,18 +106,10 @@ public class ExploreController extends ScreenController {
             } else {
                 distanceRangeLabel.setText(String.format("Between %d and %d km", minLength, maxLength));
             }
-        });
+        };
 
-        distanceRangeSlider.highValueProperty().addListener((observable, oldValue, newValue) -> {
-            int minLength = (int) distanceRangeSlider.getLowValue();
-            int maxLength = (int) distanceRangeSlider.getHighValue();
-
-            if (maxLength ==MAX_LENGTH_RANGE) {
-                distanceRangeLabel.setText(String.format("Between %d and %d+ km", minLength,MAX_LENGTH_RANGE));
-            } else {
-                distanceRangeLabel.setText(String.format("Between %d and %d km", minLength, maxLength));
-            }
-        });
+        distanceRangeSlider.lowValueProperty().addListener(distanceRangeChangeListener);
+        distanceRangeSlider.highValueProperty().addListener(distanceRangeChangeListener);
 
         distanceRangeSlider.setLabelFormatter(new StringConverter<Number>() {
             @Override
@@ -116,51 +124,12 @@ public class ExploreController extends ScreenController {
             }
         });
 
-        // Header
-        VBox popOverHeader = new VBox();
-        Label popOverTitle = new Label("Distance");
-        Label popOverDescription = new Label("Distance filter by range. ");
-        popOverHeader.getChildren().addAll(popOverTitle,popOverDescription);
-
-
-        // Footer
-        HBox popOverFooter = new HBox();
-
-        Button popOverFooterCancelButton = new Button("Cancel");
-        Button popOverFooterApplyButton = new Button("Apply");
-
-        Pane popUpFooterSpacer = new Pane();
-        HBox.setHgrow(popUpFooterSpacer, Priority.ALWAYS);
-
-        popOverFooter.getChildren().addAll(popOverFooterCancelButton,popUpFooterSpacer,popOverFooterApplyButton);
-        popOverFooter.setAlignment(Pos.BOTTOM_CENTER);
-        VBox.setVgrow(popOverFooter, Priority.ALWAYS);
-
-
-        // popup content
+        // popup content Vbox
         VBox popOverContentVBox = new VBox();
-
-        popOverContentVBox.setPrefWidth(300);
-        popOverContentVBox.setPadding(new Insets(10));
         popOverContentVBox.setSpacing(10);
+        popOverContentVBox.getChildren().addAll(distanceRangeLabel, distanceRangeSlider);
 
-        popOverContentVBox.getChildren().addAll(popOverHeader, distanceRangeLabel,distanceRangeSlider, popOverFooter);
-
-
-
-        PopOver popOver = new PopOver(popOverContentVBox);
-        popOver.setArrowLocation(PopOver.ArrowLocation.TOP_LEFT);
-        popOver.setArrowSize(0);
-        popOver.setDetachable(false);
-        popOver.setFadeInDuration(Duration.seconds(0.3));
-        popOver.setFadeInDuration(Duration.seconds(0.3));
-
-        popOverFooterCancelButton.setOnAction(event -> {popOver.hide();});
-
-        testFilterButton.onActionProperty().set(event -> {
-            popOver.show(testFilterButton);
-        });
-
+        return popOverContentVBox;
     }
 
 
