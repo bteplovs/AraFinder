@@ -59,17 +59,9 @@ public class ExploreController extends ScreenController {
 
     private void initializeRangeSliderButton() {
 
-        HBox distanceTextField = new HBox();
-
-        TextField minDistanceTextField = new TextField();
-        HBox.setHgrow(minDistanceTextField, Priority.ALWAYS);
-        TextField maxDistanceTextField = new TextField();
-        HBox.setHgrow(maxDistanceTextField, Priority.ALWAYS);
-
-        distanceTextField.getChildren().addAll(minDistanceTextField, maxDistanceTextField);
 
 
-
+        Label distanceRangeLabel = new Label("Between 5 and 15+ km");
 
         RangeSlider distanceRangeSlider = new RangeSlider();
         distanceRangeSlider.setShowTickLabels(true);
@@ -94,11 +86,10 @@ public class ExploreController extends ScreenController {
             int maxLength = (int) distanceRangeSlider.getHighValue();
 
             if (maxLength ==MAX_LENGTH_RANGE) {
-                testFilterButton.setText(String.format("Distance: Between %d km and %d+ km", minLength,MAX_LENGTH_RANGE));
+                distanceRangeLabel.setText(String.format("Between %d and %d+ km", minLength,MAX_LENGTH_RANGE));
             } else {
-                testFilterButton.setText(String.format("Distance: Between %d km and %d km", minLength, maxLength));
+                distanceRangeLabel.setText(String.format("Between %d and %d km", minLength, maxLength));
             }
-
         });
 
         distanceRangeSlider.highValueProperty().addListener((observable, oldValue, newValue) -> {
@@ -106,10 +97,9 @@ public class ExploreController extends ScreenController {
             int maxLength = (int) distanceRangeSlider.getHighValue();
 
             if (maxLength ==MAX_LENGTH_RANGE) {
-                testFilterButton.setText(String.format("Distance: Between %d km and %d+ km", minLength,MAX_LENGTH_RANGE));
+                distanceRangeLabel.setText(String.format("Between %d and %d+ km", minLength,MAX_LENGTH_RANGE));
             } else {
-                testFilterButton.setText(String.format("Distance: Between %d km and %d km", minLength, maxLength));
-
+                distanceRangeLabel.setText(String.format("Between %d and %d km", minLength, maxLength));
             }
         });
 
@@ -149,7 +139,7 @@ public class ExploreController extends ScreenController {
         popUpContentVBox.setPadding(new Insets(10));
         popUpContentVBox.setSpacing(10);
 
-        popUpContentVBox.getChildren().addAll(popupHeader, distanceTextField,distanceRangeSlider, popUpFooter);
+        popUpContentVBox.getChildren().addAll(popupHeader, distanceRangeLabel,distanceRangeSlider, popUpFooter);
 
 
 
