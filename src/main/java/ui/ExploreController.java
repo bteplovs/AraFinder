@@ -117,38 +117,45 @@ public class ExploreController extends ScreenController {
         });
 
         // Header
-        VBox popupHeader = new VBox();
-        Label popupTitle = new Label("Distance");
-        Label popupDescription = new Label("Distance filter by range. ");
-        popupHeader.getChildren().addAll(popupTitle,popupDescription);
+        VBox popOverHeader = new VBox();
+        Label popOverTitle = new Label("Distance");
+        Label popOverDescription = new Label("Distance filter by range. ");
+        popOverHeader.getChildren().addAll(popOverTitle,popOverDescription);
 
 
         // Footer
-        HBox popUpFooter = new HBox();
+        HBox popOverFooter = new HBox();
 
-        popUpFooter.getChildren().add(new Button("Apply"));
-        popUpFooter.setAlignment(Pos.BOTTOM_RIGHT);
-        VBox.setVgrow(popUpFooter, Priority.ALWAYS);
+        Button popOverFooterCancelButton = new Button("Cancel");
+        Button popOverFooterApplyButton = new Button("Apply");
 
+        Pane popUpFooterSpacer = new Pane();
+        HBox.setHgrow(popUpFooterSpacer, Priority.ALWAYS);
+
+        popOverFooter.getChildren().addAll(popOverFooterCancelButton,popUpFooterSpacer,popOverFooterApplyButton);
+        popOverFooter.setAlignment(Pos.BOTTOM_CENTER);
+        VBox.setVgrow(popOverFooter, Priority.ALWAYS);
 
 
         // popup content
-        VBox popUpContentVBox = new VBox();
+        VBox popOverContentVBox = new VBox();
 
-        popUpContentVBox.setPrefWidth(300);
-        popUpContentVBox.setPadding(new Insets(10));
-        popUpContentVBox.setSpacing(10);
+        popOverContentVBox.setPrefWidth(300);
+        popOverContentVBox.setPadding(new Insets(10));
+        popOverContentVBox.setSpacing(10);
 
-        popUpContentVBox.getChildren().addAll(popupHeader, distanceRangeLabel,distanceRangeSlider, popUpFooter);
+        popOverContentVBox.getChildren().addAll(popOverHeader, distanceRangeLabel,distanceRangeSlider, popOverFooter);
 
 
 
-        PopOver popOver = new PopOver(popUpContentVBox);
+        PopOver popOver = new PopOver(popOverContentVBox);
         popOver.setArrowLocation(PopOver.ArrowLocation.TOP_LEFT);
         popOver.setArrowSize(0);
         popOver.setDetachable(false);
         popOver.setFadeInDuration(Duration.seconds(0.3));
         popOver.setFadeInDuration(Duration.seconds(0.3));
+
+        popOverFooterCancelButton.setOnAction(event -> {popOver.hide();});
 
         testFilterButton.onActionProperty().set(event -> {
             popOver.show(testFilterButton);
