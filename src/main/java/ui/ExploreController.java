@@ -44,13 +44,7 @@ public class ExploreController extends ScreenController {
     private CheckComboBox<String> facilitiesFilterCheckComboBox;
 
     @FXML
-    private CheckComboBox<String> activityFilterCheckComboBox;
-
-    @FXML
     private CheckComboBox<String> accessFilterCheckComboBox;
-
-    @FXML
-    private CheckComboBox<String> landscapesFilterCheckComboBox;
 
     @FXML
     private Button distanceFilterButton;
@@ -70,43 +64,35 @@ public class ExploreController extends ScreenController {
         sortByChoiceBox.getSelectionModel().selectFirst();
 
         initializeRangeSliderButton();
+        initializeTextFilter();
         initializeDifficultyFilter();
         initializeRegionsFilter();
         initializeFacilitiesFilter();
-        initializeActivityFilter();
         initializeAccessFilter();
-        initializeLandscapesFilter();
+    }
 
 
-
-
+    private void initializeTextFilter() {
+        // Todo: Add Change listener (should have debounce or apply button)
     }
 
 
     private void initializeRegionsFilter() {
-        // Todo: Add values
+        // Todo: Add values and Change listener (should have debounce or apply button)
         regionsFilterCheckComboBox.setTitle("Regions: Any");
     }
 
     private void initializeFacilitiesFilter() {
-        // Todo: Add values
+        // Todo: Add values and  Change listener (should have debounce or apply button)
         facilitiesFilterCheckComboBox.setTitle("Facilities: Any");
     }
 
-    private void initializeActivityFilter() {
-        // Todo: Add values
-        activityFilterCheckComboBox.setTitle("Activity: Any");
-    }
 
     private void initializeAccessFilter() {
-        // Todo: Add values
+        // Todo: Add values and Change listener (should have debounce or apply button)
         accessFilterCheckComboBox.setTitle("Access: Any");
     }
 
-    private void initializeLandscapesFilter() {
-        // Todo: Add values
-        landscapesFilterCheckComboBox.setTitle("Landscapes: Any");
-    }
 
     private void initializeDifficultyFilter() {
         difficultyFilterCheckComboBox.getItems().addAll(List.of("Easy", "Medium", "Hard"));
@@ -114,6 +100,7 @@ public class ExploreController extends ScreenController {
 
         difficultyFilterCheckComboBox.setTitle(formatDifficultyCheckComboBoxText(difficultyFilterCheckComboBox.getCheckModel().getCheckedItems()));
 
+        // Todo: Change listener should have debounce (or apply button)
         difficultyFilterCheckComboBox.getCheckModel().getCheckedItems().addListener(
                 (javafx.collections.ListChangeListener<String>) change -> {
                     difficultyFilterCheckComboBox.setTitle(formatDifficultyCheckComboBoxText(difficultyFilterCheckComboBox.getCheckModel().getCheckedItems()));
@@ -188,7 +175,7 @@ public class ExploreController extends ScreenController {
         distanceRangeSlider.lowValueProperty().addListener(distanceRangeChangeListener);
         distanceRangeSlider.highValueProperty().addListener(distanceRangeChangeListener);
 
-        distanceRangeSlider.setLabelFormatter(new StringConverter<Number>() {
+        distanceRangeSlider.setLabelFormatter(new StringConverter<>() {
             @Override
             public String toString(Number value) {
                 int intValue = value.intValue();
