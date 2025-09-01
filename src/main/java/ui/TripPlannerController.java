@@ -1,6 +1,8 @@
 package ui;
 
+import data.Dao;
 import data.Trip;
+import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import org.apache.logging.log4j.LogManager;
@@ -17,13 +19,7 @@ public class TripPlannerController extends ScreenController {
 
     private static final Logger logger = LogManager.getLogger(TripPlannerController.class);
 
-    // private final DataService dataService;
-
-    // Dao dao = this.getDao();
-
-    public TripPlannerController() {
-        // dataService = new DataService();
-    }
+    Dao dao;
 
     @FXML private Label pointNameLabel;
     @FXML private Label pointDescriptionLabel;
@@ -43,6 +39,9 @@ public class TripPlannerController extends ScreenController {
 
     @FXML
     private void initialize() {
+
+        dao = this.getDao();
+
         pointNameLabel.setText("Point");
         pointDescriptionLabel.setText("This is a description");
 
@@ -50,36 +49,80 @@ public class TripPlannerController extends ScreenController {
         addGearButton.setDisable(true);
         SaveTripButton.setDisable(true);
 
-        removeNotesButton.disableProperty().bind(
-                notesListView.getSelectionModel().selectedItemProperty().isNull()
-        );
+        validName(tripNameTxtField);
+        validDates(startDatePicker, endDatePicker);
 
-        removeGearButton.disableProperty().bind(
-                gearListView.getSelectionModel().selectedItemProperty().isNull()
-        );
+        // Disables button unless an item has been selected.
+        disableButtonIfNoSelection(removeNotesButton, notesListView);
+        disableButtonIfNoSelection(removeGearButton, gearListView);
 
-        addNotesTxtField.textProperty().addListener((obs, oldText, newText) ->
-                addNotesButton.setDisable(newText.trim().isEmpty())
-        );
+        // activates add button only when text appears in
+        activateButtonIfText(addNotesTxtField, addNotesButton);
+        activateButtonIfText(addGearTxtField, addGearButton);
 
-        addGearTxtField.textProperty().addListener((obs, oldText, newText) ->
-                addGearButton.setDisable(newText.trim().isEmpty())
-        );
+        //Listens for all essential trip fields to be full then activate save button
+        //TODO: refactor
+        tripNameTxtField.textProperty().addListener((obs, oldVal, newVal) -> {
+            validName(tripNameTxtField);
+            updateSaveButtonState();
+        });
+        startDatePicker.valueProperty().addListener((obs, oldVal, newVal) -> {
+            validDates(startDatePicker, endDatePicker);
+            updateSaveButtonState();
+        });
+        endDatePicker.valueProperty().addListener((obs, oldVal, newVal) -> {
+            validDates(startDatePicker, endDatePicker);
+            updateSaveButtonState();
+        });
+    }
 
-        tripNameTxtField.textProperty().addListener((obs, oldVal, newVal) -> updateSaveButtonState());
-        startDatePicker.valueProperty().addListener((obs, oldVal, newVal) -> updateSaveButtonState());
-        endDatePicker.valueProperty().addListener((obs, oldVal, newVal) -> updateSaveButtonState());
+    private void disableButtonIfNoSelection(Button button, ListView<?> listView) {
+        button.disableProperty().bind(listView.getSelectionModel().selectedItemProperty().isNull());
+    }
+
+    private void activateButtonIfText(TextField tf, Button button) {
+        tf.textProperty().addListener((obs, oldText, newText) ->
+                button.setDisable(newText.trim().isEmpty())
+        );
     }
 
     private void updateSaveButtonState() {
-        SaveTripButton.setDisable(!checkFields());
+        SaveTripButton.setDisable(!isFormValid());
     }
+
+    private boolean validName(TextField tf) {
+        if (tf.getText().trim().isEmpty()) {
+            tf.setStyle("-fx-text-box-border: red;");
+            return false;
+        } else {
+            tf.setStyle("-fx-text-box-border: green;");
+            return true;
+        }
+    }
+
+    private boolean validDates(DatePicker startDatePicker, DatePicker endDatePicker) {
+        LocalDate start = startDatePicker.getValue();
+        LocalDate end = endDatePicker.getValue();
+
+        boolean isValid = start != null && end != null && !end.isBefore(start);
+
+        if (isValid) {
+            startDatePicker.getEditor().setStyle("-fx-border-color: green;");
+            endDatePicker.getEditor().setStyle("-fx-border-color: green;");
+        } else {
+            startDatePicker.getEditor().setStyle("-fx-border-color: red;");
+            endDatePicker.getEditor().setStyle("-fx-border-color: red;");
+        }
+
+        return isValid;
+    }
+
+
+    //TODO: Add trip itself to constructor!
 
     @FXML
     private void handleButtonSave() {
-        if (!checkFields()) {
-            return;
-        }
+        if (!isFormValid()) { return; }
 
         String tripName = tripNameTxtField.getText().trim();
         LocalDate startDate = startDatePicker.getValue();
@@ -91,12 +134,20 @@ public class TripPlannerController extends ScreenController {
                 endDate,
                 new ArrayList<>(notesListView.getItems()),
                 new ArrayList<>(gearListView.getItems()),
-                0.0f,  // Replace with real coordinates
+                0.0f,
                 0.0f);
 
-        System.out.println(trip.toString());
         clearFields();
-        // dao.saveTrip(trip)
+        dao.saveTrip(trip);
+
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Trip Saved");
+        alert.setHeaderText(null);
+        alert.setContentText(tripName + " been successfully saved!");
+        alert.showAndWait();
+
+        // TODO: Boot the user out of plan trip page because why would user stay on the page of the trip they just planned?!
+
     }
 
     @FXML
@@ -104,15 +155,10 @@ public class TripPlannerController extends ScreenController {
         clearFields();
     }
 
-    private boolean checkFields() {
-        String tripName = tripNameTxtField.getText().trim();
-        LocalDate start = startDatePicker.getValue();
-        LocalDate end = endDatePicker.getValue();
-
-        return !tripName.isEmpty()
-                && start != null
-                && end != null
-                && !end.isBefore(start);
+    private boolean isFormValid() {
+        boolean isNameValid = validName(tripNameTxtField);
+        boolean areDatesValid = validDates(startDatePicker, endDatePicker);
+        return isNameValid && areDatesValid;
     }
 
     @FXML
@@ -144,11 +190,11 @@ public class TripPlannerController extends ScreenController {
 
     private void handleAddItem(TextField textField, ListView<String> listView) {
         String text = textField.getText().trim();
+        text = text.substring(0, 1).toUpperCase() + text.substring(1);
         if (!text.isEmpty()) {
             listView.getItems().add(text);
             textField.clear();
         }
-        // TODO: capitlize first letter of field, change font family and size
     }
 
     private void clearFields() {
