@@ -129,6 +129,7 @@ public class TripPlannerController extends ScreenController {
         LocalDate endDate = endDatePicker.getValue();
 
         Trip trip = new Trip(
+                // mapPoint object saved here too!
                 tripName,
                 startDate,
                 endDate,
