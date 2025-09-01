@@ -172,8 +172,14 @@ public class TripPlannerController extends ScreenController {
         return "/fxml/tripPlanner.fxml";
     }
 
+
     @Override
     public String getTitle() {
         return "Trip Planner";
+    }
+
+    @Override
+    public Screen getScreenId() {
+        return Screen.TRIP;
     }
 }

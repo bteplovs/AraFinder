@@ -10,8 +10,8 @@ public class WelcomeController extends ScreenController {
 
     @FXML
     private void onContinueButtonClicked() {
-        getScreensController().setScreen(new ExploreController());
-        getScreensController().setSideNavIsVisible(true);
+        getNavigationManager().setScreen(new ExploreController());
+        getNavigationManager().setSideNavIsVisible(true);
     }
 
     @Override
@@ -22,5 +22,10 @@ public class WelcomeController extends ScreenController {
     @Override
     public String getTitle() {
         return "WELCOME";
+    }
+
+    @Override
+    public Screen getScreenId() {
+        return Screen.WELCOME;
     }
 }
