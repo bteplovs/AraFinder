@@ -5,6 +5,7 @@ import java.util.List;
 
 public class Trip {
     private int id;
+    MapPoint destination;
     private final float lat;
     private final float lon;
     private String tripName;
@@ -13,9 +14,7 @@ public class Trip {
     private List<String> notes;
     private List<String> gear;
 
-    //TODO: Add a hut/walkingroute/
-
-    public Trip(String tripName, LocalDate startDate, LocalDate endDate, List<String> notes, List<String> gear, float lat, float lon) {
+    public Trip(String tripName, LocalDate startDate, LocalDate endDate, List<String> notes, List<String> gear, float lat, float lon, MapPoint destination) {
         this.id = -1;
         this.tripName = tripName;
         this.startDate = startDate;
@@ -24,9 +23,11 @@ public class Trip {
         this.gear = gear;
         this.lat = lat;
         this.lon = lon;
+
+        this.destination = destination;
     }
 
-    public Trip(int id, String tripName, LocalDate startDate, LocalDate endDate, List<String> notes, List<String> gear,  float lat, float lon) {
+    public Trip(int id, String tripName, LocalDate startDate, LocalDate endDate, List<String> notes, List<String> gear,  float lat, float lon, MapPoint destination) {
         this.id = id;
         this.tripName = tripName;
         this.startDate = startDate;
@@ -35,6 +36,8 @@ public class Trip {
         this.gear = gear;
         this.lat = lat;
         this.lon = lon;
+
+        this.destination = destination;
     }
 
     public int getId() { return id; }
@@ -45,6 +48,7 @@ public class Trip {
     public List<String> getGear() { return gear;}
     public float getLat() { return lat; }
     public float getLon() { return lon; }
+    public MapPoint getDestination() { return destination; }
 
     public void setId(int id) { this.id = id; }
     public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
