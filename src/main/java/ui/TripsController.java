@@ -49,39 +49,6 @@ public class TripsController extends ScreenController {
         loadTripCards(trips);
     }
 
-    @FXML
-    private void handleButtonEdit() {
-        System.out.println("Edit button clicked");
-        // your edit logic
-    }
-
-    @FXML
-    private void handleButtonDelete() {
-        System.out.println("Delete button clicked");
-        // your delete logic
-    }
-
-    @FXML
-    private void handleButtonExport() {
-        System.out.println("Export button clicked");
-        // your export logic
-    }
-
-    @Override
-    public String getFxmlFile() {
-        return "/fxml/trips.fxml";
-    }
-
-    @Override
-    public String getTitle() {
-        return "My Trips";
-    }
-
-    @Override
-    public Screen getScreenId() {
-        return Screen.TRIPS;
-    }
-
     public void loadTripCards(List<Trip> trips) {
         myTripsCardContainer.getChildren().clear();
 
@@ -99,9 +66,42 @@ public class TripsController extends ScreenController {
 
                 myTripsCardContainer.getChildren().add(card);
             } catch (IOException e) {
-                e.printStackTrace(); // or use logger
+                e.printStackTrace();
             }
         }
     }
 
+
+    @FXML
+    private void handleButtonEdit() {
+        // TODO: requires knowing what data item was selected, and sending user with the trip to the edit screen!
+        System.out.println("Edit button clicked");
+    }
+
+    @FXML
+    private void handleButtonDelete() {
+        // TODO: Handle Delete in DOA, requires knowing what data item was selected
+        System.out.println("Delete button clicked");
+    }
+
+    @FXML
+    private void handleButtonExport() {
+        // TODO: look at itext or apache PDFBox , BASIC!
+        System.out.println("Export button clicked");
+    }
+
+    @Override
+    public String getFxmlFile() {
+        return "/fxml/trips.fxml";
+    }
+
+    @Override
+    public String getTitle() {
+        return "My Trips";
+    }
+
+    @Override
+    public Screen getScreenId() {
+        return Screen.TRIPS;
+    }
 }
