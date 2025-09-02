@@ -72,28 +72,43 @@ public class ExploreController extends ScreenController {
     }
 
 
+    /**
+     * Initializes the text filter text box.
+     */
     private void initializeTextFilter() {
         // Todo: Add Change listener (should have debounce or apply button)
     }
 
 
+    /**
+     * Initializes the regions filter combo box with predefined difficulty levels.
+     */
     private void initializeRegionsFilter() {
         // Todo: Add values and Change listener (should have debounce or apply button)
         regionsFilterCheckComboBox.setTitle("Regions: Any");
     }
 
+
+    /**
+     * Initializes the facilities filter combo box with predefined difficulty levels.
+     */
     private void initializeFacilitiesFilter() {
         // Todo: Add values and  Change listener (should have debounce or apply button)
         facilitiesFilterCheckComboBox.setTitle("Facilities: Any");
     }
 
-
+    /**
+     * Initializes the access filter combo box with predefined difficulty levels.
+     */
     private void initializeAccessFilter() {
         // Todo: Add values and Change listener (should have debounce or apply button)
         accessFilterCheckComboBox.setTitle("Access: Any");
     }
 
 
+    /**
+     * Initializes the difficulty filter combo box with predefined difficulty levels.
+     */
     private void initializeDifficultyFilter() {
         difficultyFilterCheckComboBox.getItems().addAll(List.of("Easy", "Medium", "Hard"));
         difficultyFilterCheckComboBox.getCheckModel().checkAll();
@@ -109,6 +124,9 @@ public class ExploreController extends ScreenController {
     }
 
 
+    /**
+     * Initializes the distance filter button and its associated popup.
+     */
     private void initializeRangeSliderButton() {
         VBox popOverContentVBox = getPopOverContentVBox();
 
@@ -138,6 +156,11 @@ public class ExploreController extends ScreenController {
         });
     }
 
+    /**
+     * Creates and configures the content for the distance filter popup.
+     *
+     * @return a VBox containing the configured distance filter controls
+     */
     private @NotNull VBox getPopOverContentVBox() {
         Label distanceRangeLabel = new Label();
         distanceRangeLabel.setText(formatDistanceLabelText(0, MAX_DISTANCE_RANGE));
@@ -196,6 +219,13 @@ public class ExploreController extends ScreenController {
         return popOverContentVBox;
     }
 
+    /**
+     * Formats the distance range text for display in the popup label.
+     *
+     * @param min the minimum distance value in kilometers
+     * @param max the maximum distance value in kilometers
+     * @return formatted string describing the distance range (e.g., "Between 5 and 15 km")
+     */
     private String formatDistanceLabelText(int min, int max) {
         if (min == MAX_DISTANCE_RANGE) {
             return String.format("More than %d km", MAX_DISTANCE_RANGE);
@@ -206,6 +236,13 @@ public class ExploreController extends ScreenController {
         }
     }
 
+    /**
+     * Formats the distance range text for display on the filter button.
+     *
+     * @param min the minimum distance value in kilometers
+     * @param max the maximum distance value in kilometers
+     * @return formatted string for button display (e.g., "Distance: 5–15 km")
+     */
     private String formatDistanceButtonText(int min, int max) {
         if (min == MAX_DISTANCE_RANGE) {
             return String.format("Distance: %d+ km", MAX_DISTANCE_RANGE);
@@ -216,6 +253,13 @@ public class ExploreController extends ScreenController {
         }
     }
 
+    /**
+     * Formats the difficulty filter combo box title based on selected items.
+     *
+     * @param selected the observable list of selected difficulty levels
+     * @return formatted string describing the selection (e.g., "Difficulty: All",
+     * "Difficulty: Easy", "Difficulty: Easy, Medium")
+     */
     private String formatDifficultyCheckComboBoxText(ObservableList<String> selected) {
         if (selected.isEmpty()) {
             return "Difficulty: None";
