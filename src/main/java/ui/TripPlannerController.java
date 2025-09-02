@@ -141,11 +141,7 @@ public class TripPlannerController extends ScreenController {
         clearFields();
         dao.saveTrip(trip);
 
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Trip Saved");
-        alert.setHeaderText(null);
-        alert.setContentText(tripName + " been successfully saved!");
-        alert.showAndWait();
+        successPopup(tripName);
 
         // TODO: Boot the user out of plan trip page because why would user stay on the page of the trip they just planned?!
 
@@ -212,6 +208,14 @@ public class TripPlannerController extends ScreenController {
         SaveTripButton.setDisable(true);
         addNotesButton.setDisable(true);
         addGearButton.setDisable(true);
+    }
+
+    private void successPopup(String tripName) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Trip Saved");
+        alert.setHeaderText(null);
+        alert.setContentText(tripName + " has been successfully saved!");
+        alert.showAndWait();
     }
 
     @Override
