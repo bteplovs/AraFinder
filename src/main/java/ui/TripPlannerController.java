@@ -27,7 +27,6 @@ public class TripPlannerController extends ScreenController {
     @FXML private DatePicker endDatePicker;
     @FXML private ListView<String> notesListView;
     @FXML private ListView<String> gearListView;
-    @FXML private Button clearFieldsButton;
     @FXML private Button SaveTripButton;
     @FXML private Button addNotesButton;
     @FXML private Button addGearButton;
@@ -39,8 +38,6 @@ public class TripPlannerController extends ScreenController {
 
     @FXML
     private void initialize() {
-
-        dao = this.getDao();
 
         pointNameLabel.setText("Point");
         pointDescriptionLabel.setText("This is a description");
@@ -139,7 +136,7 @@ public class TripPlannerController extends ScreenController {
                 0.0f);
 
         clearFields();
-        dao.saveTrip(trip);
+        getDao().saveTrip(trip);
 
         successPopup(tripName);
 
