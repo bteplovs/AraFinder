@@ -1,50 +1,73 @@
 DROP TABLE IF EXISTS trips;
---SPLIT
 CREATE TABLE IF NOT EXISTS trips (
-    tripNumber INTEGER PRIMARY KEY AUTOINCREMENT,
-    gearList TEXT,
+    trip_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    gear_list TEXT,
     notes TEXT,
-    startDate DATE,
-    endDate Date
+    start_date DATE,
+    end_date DATE
 );
---SPLIT
-DROP TABLE IF EXISTS culturalContent;
---SPLIT
-CREATE TABLE IF NOT EXISTS culturalContent (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    image BLOB,
-    textInfo TEXT,
-    URL VARCHAR(255),
-    mapElement INTEGER,
-    FOREIGN KEY (mapElement) REFERENCES mapElement(elementID)
+
+DROP TABLE IF EXISTS cultural_content;
+CREATE TABLE IF NOT EXISTS cultural_content (
+    content_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    image VARCHAR(255),
+    text_info TEXT,
+    url VARCHAR(255),
+    campsite INTEGER,
+    hut INTEGER,
+    track INTEGER,
+    FOREIGN KEY (campsite) REFERENCES campsites(camp_id),
+    FOREIGN KEY (hut) REFERENCES huts(hut_id),
+    FOREIGN KEY (track) REFERENCES tracks(track_id)
 );
---SPLIT
-DROP TABLE IF EXISTS mapElement;
---SPLIT
-CREATE TABLE IF NOT EXISTS mapElement (
-    elementID INTEGER PRIMARY KEY AUTOINCREMENT,
-    name VARCHAR(255),
+
+DROP TABLE IF EXISTS campsites;
+CREATE TABLE IF NOT EXISTS campsites (
+    camp_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name VARCHAR(64),
     description TEXT,
     longitude REAL,
-    latitude REAL,
-    difficulty VARCHAR(64),
-    completionTime VARCHAR(64),
+    latitdue REAL,
     place VARCHAR(128),
     region VARCHAR(128),
     bookable INTEGER,
     facilities VARCHAR(255),
     category VARCHAR(16),
     activities VARCHAR(255),
-    accessibleVehicles VARCHAR(64),
-    elementType VARCHAR(16),
+    accessible_vehicles VARCHAR(64),
     UNIQUE (longitude, latitude)
 );
---SPLIT
-DROP TABLE IF EXISTS tripTracks;
---SPLIT
-CREATE TABLE IF NOT EXISTS tripTracks (
+
+DROP TABLE IF EXISTS huts;
+CREATE TABLE IF NOT EXISTS huts (
+    hut_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name VARCHAR(64),
+    description TEXT,
+    longitude REAL,
+    latitdue REAL,
+    place VARCHAR(128),
+    region VARCHAR(128),
+    bookable INTEGER,
+    facilities VARCHAR(255),
+    UNIQUE (longitude, latitude)
+);
+
+DROP TABLE IF EXISTS tracks;
+CREATE TABLE IF NOT EXISTS tracks (
+    track_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name VARCHAR(64),
+    description TEXT,
+    longitude REAL,
+    latitdue REAL,
+    difficulty VARCHAR(64),
+    completion_time VARCHAR(64),
+    UNIQUE (longitude, latitude)
+);
+
+DROP TABLE IF EXISTS trip_tracks;
+CREATE TABLE IF NOT EXISTS trip_tracks (
     trip INTEGER,
-    mapElement INTEGER,
-    FOREIGN KEY (trip) REFERENCES trips(tripNumber),
-    FOREIGN KEY (mapElement) REFERENCES mapElement(elementID)
+    track INTEGER,
+    FOREIGN KEY (trip) REFERENCES trips(trip_id),
+    FOREIGN KEY (track) REFERENCES tracks(track_id)
 );
