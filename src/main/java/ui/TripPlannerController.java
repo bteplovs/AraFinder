@@ -2,7 +2,7 @@ package ui;
 
 import data.Dao;
 import data.Trip;
-import javafx.beans.value.ObservableValue;
+import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import org.apache.logging.log4j.LogManager;
@@ -71,6 +71,20 @@ public class TripPlannerController extends ScreenController {
             validDates(startDatePicker, endDatePicker);
             updateSaveButtonState();
         });
+
+
+        // allows the list views to dynamically resize based on the number of elements they contain.
+        notesListView.prefHeightProperty().bind(
+                Bindings.size(notesListView.getItems())
+                        .multiply(notesListView.getFixedCellSize())
+                        .add(2) // For borders
+        );
+
+        gearListView.prefHeightProperty().bind(
+                Bindings.size(gearListView.getItems())
+                        .multiply(gearListView.getFixedCellSize())
+                        .add(2) // For borders
+        );
     }
 
     private void disableButtonIfNoSelection(Button button, ListView<?> listView) {

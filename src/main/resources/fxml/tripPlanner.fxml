@@ -5,6 +5,7 @@
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
@@ -13,159 +14,169 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<GridPane minHeight="400.0" minWidth="600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.TripPlannerController">
+<GridPane hgap="5.0" minHeight="400.0" minWidth="390.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.TripPlannerController">
     <columnConstraints>
-        <ColumnConstraints hgrow="SOMETIMES" maxWidth="457.0" minWidth="10.0" prefWidth="446.0" />
-        <ColumnConstraints hgrow="SOMETIMES" maxWidth="1.7976931348623157E308" />
+        <ColumnConstraints hgrow="SOMETIMES" maxWidth="1.7976931348623157E308" percentWidth="80.0" />
+        <ColumnConstraints hgrow="SOMETIMES" maxWidth="1.7976931348623157E308" minWidth="100.0" percentWidth="20.0" />
     </columnConstraints>
     <rowConstraints>
         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
     </rowConstraints>
     <children>
-        <VBox prefHeight="200.0" prefWidth="100.0">
-            <children>
-                <Label fx:id="pointNameLabel" text="&lt;NAME&gt;">
-                    <font>
-                        <Font size="24.0" />
-                    </font>
-                    <VBox.margin>
-                        <Insets left="20.0" top="5.0" />
-                    </VBox.margin>
-                </Label>
-                <Label fx:id="pointDescriptionLabel" text="&lt;DESCRIPTION/LOCATION&gt;">
-                    <VBox.margin>
-                        <Insets left="20.0" top="5.0" />
-                    </VBox.margin>
-                    <font>
-                        <Font size="16.0" />
-                    </font>
-                </Label>
-                <TextField fx:id="tripNameTxtField" promptText="Trip name">
-                    <VBox.margin>
-                        <Insets left="20.0" right="20.0" top="5.0" />
-                    </VBox.margin>
-                </TextField>
-                <HBox prefHeight="34.0" prefWidth="460.0">
-                    <children>
-                        <Label text="From:">
-                            <HBox.margin>
-                                <Insets top="3.0" />
-                            </HBox.margin>
-                        </Label>
-                        <DatePicker fx:id="startDatePicker" promptText="Start date">
-                            <HBox.margin>
-                                <Insets left="5.0" />
-                            </HBox.margin>
-                        </DatePicker>
-                        <Label text="to">
-                            <HBox.margin>
-                                <Insets left="5.0" top="3.0" />
-                            </HBox.margin>
-                        </Label>
-                        <DatePicker fx:id="endDatePicker" promptText="End date">
-                            <HBox.margin>
-                                <Insets left="5.0" />
-                            </HBox.margin>
-                        </DatePicker>
-                    </children>
-                    <VBox.margin>
-                        <Insets left="20.0" right="20.0" top="5.0" />
-                    </VBox.margin>
-                </HBox>
-                <VBox prefHeight="135.0" prefWidth="460.0">
-                    <children>
-                        <Label text="Notes">
-                            <VBox.margin>
-                                <Insets left="20.0" top="5.0" />
-                            </VBox.margin>
-                        </Label>
-                        <HBox prefHeight="32.0" prefWidth="460.0">
-                            <children>
-                                <TextField fx:id="addNotesTxtField" prefHeight="25.0" prefWidth="230.0" promptText="Add notes" />
-                                <Button fx:id="addNotesButton" mnemonicParsing="false" onAction="#handleAddNote" text="Add">
-                                    <HBox.margin>
-                                        <Insets left="20.0" />
-                                    </HBox.margin>
-                                </Button>
-                                <Button fx:id="removeNotesButton" mnemonicParsing="false" onAction="#handleRemoveNote" text="Remove">
-                                    <HBox.margin>
-                                        <Insets left="20.0" />
-                                    </HBox.margin>
-                                </Button>
-                            </children>
-                            <VBox.margin>
-                                <Insets left="20.0" top="5.0" />
-                            </VBox.margin>
-                        </HBox>
-                        <ListView fx:id="notesListView" prefHeight="200.0" prefWidth="200.0">
-                            <VBox.margin>
-                                <Insets left="20.0" right="20.0" top="5.0" />
-                            </VBox.margin>
-                        </ListView>
-                    </children>
-                    <VBox.margin>
-                        <Insets />
-                    </VBox.margin>
-                </VBox>
-                <VBox prefHeight="135.0" prefWidth="460.0">
-                    <children>
-                        <Label text="Gear">
-                            <VBox.margin>
-                                <Insets left="20.0" top="5.0" />
-                            </VBox.margin>
-                        </Label>
-                        <HBox prefHeight="32.0" prefWidth="460.0">
-                            <children>
-                                <TextField fx:id="addGearTxtField" prefHeight="25.0" prefWidth="230.0" promptText="Add gear">
-                                    <HBox.margin>
-                                        <Insets left="20.0" />
-                                    </HBox.margin>
-                                </TextField>
-                                <Button fx:id="addGearButton" mnemonicParsing="false" onAction="#handleAddGear" text="Add">
-                                    <HBox.margin>
-                                        <Insets left="20.0" />
-                                    </HBox.margin>
-                                </Button>
-                                <Button fx:id="removeGearButton" mnemonicParsing="false" onAction="#handleRemoveGear" text="Remove">
-                                    <HBox.margin>
-                                        <Insets left="20.0" />
-                                    </HBox.margin>
-                                </Button>
-                            </children>
-                            <VBox.margin>
-                                <Insets top="5.0" />
-                            </VBox.margin>
-                        </HBox>
-                        <ListView fx:id="gearListView" prefHeight="200.0" prefWidth="200.0">
-                            <VBox.margin>
-                                <Insets left="20.0" right="20.0" top="5.0" />
-                            </VBox.margin>
-                        </ListView>
-                    </children>
-                    <VBox.margin>
-                        <Insets />
-                    </VBox.margin>
-                </VBox>
-            </children>
-        </VBox>
-        <VBox alignment="BASELINE_CENTER" prefHeight="400.0" prefWidth="140.0" GridPane.columnIndex="1">
+      <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;">
+         <content>
+              <VBox maxWidth="1.7976931348623157E308" spacing="5.0">
+                  <children>
+                      <Label fx:id="pointNameLabel" text="&lt;NAME&gt;">
+                          <font>
+                              <Font size="24.0" />
+                          </font>
+                          <VBox.margin>
+                              <Insets />
+                          </VBox.margin>
+                      </Label>
+                      <Label fx:id="pointDescriptionLabel" text="&lt;DESCRIPTION/LOCATION&gt;">
+                          <VBox.margin>
+                              <Insets />
+                          </VBox.margin>
+                          <font>
+                              <Font size="16.0" />
+                          </font>
+                      </Label>
+                      <TextField fx:id="tripNameTxtField" maxWidth="1.7976931348623157E308" promptText="Trip name">
+                          <VBox.margin>
+                              <Insets />
+                          </VBox.margin>
+                      </TextField>
+                      <HBox alignment="CENTER_LEFT" maxWidth="450.0">
+                          <children>
+                              <Label alignment="CENTER" maxWidth="1.7976931348623157E308" minWidth="40.0" text="From:" HBox.hgrow="ALWAYS">
+                                  <HBox.margin>
+                                      <Insets />
+                                  </HBox.margin>
+                              </Label>
+                              <DatePicker fx:id="startDatePicker" promptText="Start date" HBox.hgrow="NEVER">
+                                  <HBox.margin>
+                                      <Insets />
+                                  </HBox.margin>
+                              </DatePicker>
+                              <Label alignment="CENTER" maxWidth="1.7976931348623157E308" minWidth="20.0" text="to" HBox.hgrow="ALWAYS">
+                                  <HBox.margin>
+                                      <Insets />
+                                  </HBox.margin>
+                              </Label>
+                              <DatePicker fx:id="endDatePicker" promptText="End date" HBox.hgrow="NEVER">
+                                  <HBox.margin>
+                                      <Insets />
+                                  </HBox.margin>
+                              </DatePicker>
+                          </children>
+                          <VBox.margin>
+                              <Insets />
+                          </VBox.margin>
+                      </HBox>
+                      <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="5.0" VBox.vgrow="ALWAYS">
+                          <children>
+                              <Label text="Notes">
+                                  <VBox.margin>
+                                      <Insets />
+                                  </VBox.margin>
+                              </Label>
+                              <HBox prefHeight="32.0" prefWidth="460.0" spacing="5.0">
+                                  <children>
+                                      <TextField fx:id="addNotesTxtField" prefHeight="25.0" promptText="Add notes" HBox.hgrow="ALWAYS" />
+                                      <Button fx:id="addNotesButton" mnemonicParsing="false" onAction="#handleAddNote" text="Add">
+                                          <HBox.margin>
+                                              <Insets />
+                                          </HBox.margin>
+                                      </Button>
+                                      <Button fx:id="removeNotesButton" mnemonicParsing="false" onAction="#handleRemoveNote" text="Remove">
+                                          <HBox.margin>
+                                              <Insets />
+                                          </HBox.margin>
+                                      </Button>
+                                  </children>
+                                  <VBox.margin>
+                                      <Insets />
+                                  </VBox.margin>
+                              </HBox>
+                              <ListView fx:id="notesListView" fixedCellSize="25.0" maxHeight="1.7976931348623157E308" minHeight="100.0" prefHeight="100.0" VBox.vgrow="ALWAYS">
+                                  <VBox.margin>
+                                      <Insets />
+                                  </VBox.margin>
+                              </ListView>
+                          </children>
+                          <VBox.margin>
+                              <Insets />
+                          </VBox.margin>
+                      </VBox>
+                      <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="5.0" VBox.vgrow="ALWAYS">
+                          <children>
+                              <Label text="Gear">
+                                  <VBox.margin>
+                                      <Insets />
+                                  </VBox.margin>
+                              </Label>
+                              <HBox prefHeight="32.0" prefWidth="460.0" spacing="5.0">
+                                  <children>
+                                      <TextField fx:id="addGearTxtField" prefHeight="25.0" promptText="Add gear" HBox.hgrow="ALWAYS">
+                                          <HBox.margin>
+                                              <Insets />
+                                          </HBox.margin>
+                                      </TextField>
+                                      <Button fx:id="addGearButton" mnemonicParsing="false" onAction="#handleAddGear" text="Add">
+                                          <HBox.margin>
+                                              <Insets />
+                                          </HBox.margin>
+                                      </Button>
+                                      <Button fx:id="removeGearButton" mnemonicParsing="false" onAction="#handleRemoveGear" text="Remove">
+                                          <HBox.margin>
+                                              <Insets />
+                                          </HBox.margin>
+                                      </Button>
+                                  </children>
+                                  <VBox.margin>
+                                      <Insets />
+                                  </VBox.margin>
+                              </HBox>
+                              <ListView fx:id="gearListView" fixedCellSize="25.0" maxHeight="1.7976931348623157E308" minHeight="100.0" prefHeight="100.0" VBox.vgrow="ALWAYS">
+                                  <VBox.margin>
+                                      <Insets />
+                                  </VBox.margin>
+                              </ListView>
+                          </children>
+                          <VBox.margin>
+                              <Insets />
+                          </VBox.margin>
+                      </VBox>
+                  </children>
+               <padding>
+                  <Insets right="5.0" />
+               </padding>
+              </VBox>
+         </content>
+      </ScrollPane>
+        <VBox maxHeight="1.7976931348623157E308" maxWidth="200.0" spacing="10.0" GridPane.columnIndex="1">
             <children>
                 <Label text="Actions">
                     <VBox.margin>
-                        <Insets right="50.0" top="20.0" />
+                        <Insets />
                     </VBox.margin>
                 </Label>
-                <Button fx:id="clearFieldsButton" mnemonicParsing="false" onAction="#handleButtonClear" prefHeight="25.0" prefWidth="93.0" text="Clear">
+                <Button fx:id="clearFieldsButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleButtonClear" prefHeight="25.0" text="Clear">
                     <VBox.margin>
-                        <Insets top="20.0" />
+                        <Insets />
                     </VBox.margin>
                 </Button>
-                <Button fx:id="SaveTripButton" mnemonicParsing="false" onAction="#handleButtonSave" prefHeight="25.0" prefWidth="93.0" text="Save">
+                <Button fx:id="SaveTripButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleButtonSave" prefHeight="25.0" text="Save">
                     <VBox.margin>
-                        <Insets top="20.0" />
+                        <Insets />
                     </VBox.margin>
                 </Button>
             </children>
         </VBox>
     </children>
+   <padding>
+      <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+   </padding>
 </GridPane>
