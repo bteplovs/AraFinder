@@ -11,8 +11,7 @@ public class DetailedViewController extends ScreenController {
 
     @Override
     public String getFxmlFile() {
-        // TODO: ADD FXML
-        return "";
+        return "/fxml/moreDetails.fxml";
     }
 
     @Override
