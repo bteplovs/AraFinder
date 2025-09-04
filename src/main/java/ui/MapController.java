@@ -1,6 +1,7 @@
 package ui;
 
 import com.sun.javafx.webkit.WebConsoleListener;
+import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
@@ -24,6 +25,16 @@ public class MapController extends ScreenController{
 
         webEngine.load(getClass().getClassLoader().getResource("html/map.html").toExternalForm());
 
+        // setup so console.log is outputted from the logger.
+        WebConsoleListener.setDefaultListener((view, message, lineNumber, sourceId) ->
+                logger.info(String.format("Map WebView console log line: %d, message : %s", lineNumber, message)));
+
+        webEngine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+            if (newState == Worker.State.SUCCEEDED) {
+                // initialize map
+                webEngine.executeScript("initMap()");
+            }
+        });
 
     }
 
