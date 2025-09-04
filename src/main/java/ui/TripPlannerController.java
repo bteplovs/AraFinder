@@ -15,6 +15,8 @@ import java.util.ArrayList;
 // TODO: Future consideration: what happens if someone wants to change their trip or make a mistake
 // TODO: Give user confirmation that the trip was saved.
 
+// TODO: add CRUD, potential create mode, edit mode, read mode.. add delete button, add reset (checks if changes are made on the form and if true activate reset button to how the trip was opened)
+
 public class TripPlannerController extends ScreenController {
 
     private static final Logger logger = LogManager.getLogger(TripPlannerController.class);
