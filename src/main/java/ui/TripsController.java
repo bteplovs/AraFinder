@@ -7,7 +7,9 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import org.apache.commons.lang3.ObjectUtils;
@@ -28,22 +30,31 @@ public class TripsController extends ScreenController {
 
     private static final Logger logger = LogManager.getLogger(TripsController.class);
 
+    private Trip selectedTrip;
 
-    @FXML
-    private VBox myTripsCardContainer;
+    @FXML private VBox myTripsCardContainer;
+    @FXML private Button editTripButton;
+    @FXML private Button deleteTripButton;
+    @FXML private Button exportTripButton;
+    @FXML private TextField myTripsSearchBar;
 
     @FXML
     public void initialize() {
+        // TODO: DAO has all saved trips so load all trips into the form
         // Dao tripDao = new Dao();
         // loadTripCards(tripDao.getTrips());
 
         ObservableList<Trip> trips = FXCollections.observableArrayList(
-                new Trip("Greece", LocalDate.of(2025, 10, 10), LocalDate.of(2025, 10, 15), "5 Days", null),
-                new Trip("Italy", LocalDate.of(2025, 10, 10), LocalDate.of(2025, 10, 15), "5 Days", null),
-                new Trip("Argentina", LocalDate.of(2025, 10, 10), LocalDate.of(2025, 10, 15), "5 Days", null),
-                new Trip("Greece", LocalDate.of(2025, 10, 10), LocalDate.of(2025, 10, 15), "5 Days", null),
-                new Trip("Italy", LocalDate.of(2025, 10, 10), LocalDate.of(2025, 10, 15), "5 Days", null),
-                new Trip("Argentina", LocalDate.of(2025, 10, 10), LocalDate.of(2025, 10, 15), "5 Days", null)
+                new Trip(
+                        1,
+                        "Team 2's Trip",
+                        LocalDate.of(2025, 10, 10),
+                        LocalDate.of(2025, 10, 15),
+                        null,
+                        null,
+                        1.0f,
+                        0.0f,
+                        null)
         );
 
         loadTripCards(trips);
@@ -58,11 +69,7 @@ public class TripsController extends ScreenController {
                 Region card = loader.load();
 
                 TripCardController controller = loader.getController();
-                controller.setData(
-                        trip.getTripName(),
-                        trip.getEndDate(),
-                        trip.getStartDate()
-                );
+                controller.setData(trip, this);
 
                 myTripsCardContainer.getChildren().add(card);
             } catch (IOException e) {
@@ -86,8 +93,12 @@ public class TripsController extends ScreenController {
 
     @FXML
     private void handleButtonExport() {
-        // TODO: look at itext or apache PDFBox , BASIC!
+        // TODO: look at iText or apache PDFBox , BASIC!
         System.out.println("Export button clicked");
+    }
+
+    public void setSelectedTrip(Trip trip) {
+        this.selectedTrip = trip;
     }
 
     @Override
