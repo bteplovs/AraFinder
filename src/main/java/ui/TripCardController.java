@@ -9,6 +9,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 public class TripCardController {
 
@@ -16,6 +17,7 @@ public class TripCardController {
 
     private Trip trip;
     private TripsController parentController;
+    private String[] listStartDate;
 
     @FXML private Label tripNameLabel;
     @FXML private Label dataPointLabel;
@@ -33,51 +35,48 @@ public class TripCardController {
         // TODO: Use set data to set the fields of the trip from dao!
     }
 
-    public String formatDate() {
-        return "";
-        // TODO: get the trip start/end date from Dao and format it for printing on screen
-    }
-
-    public String formatDuration() {
-        return "";
-    }
-
-    public String formatStatus() {
-        return "";
-    }
-
     @FXML
-    private void dataPointLabelClicked() {
-        // TODO: send user to more info page of datapoint!
-        System.out.println("Data point clicked");
+    private void handleCardClicked() {
+        parentController.setSelectedTrip(trip);
+        // TODO: change css?! to green shadow?
     }
 
-    // TODO: eventually replace this with css styling e.g .dataPointLabel:hover
-    @FXML
-    private void dataPointLabelMouseEntered() {
-        dataPointLabel.setStyle("-fx-underline: true; -fx-text-fill: blue;");
+    public String[] parseDate(LocalDate date) {
+        return date.toString().split("-");
     }
 
-    @FXML
-    private void dataPointLabelMouseExited() {
-        dataPointLabel.setStyle("-fx-underline: false; -fx-text-fill: black;");
+    public String formatDate(String[] startDate, String[] endDate) {
+        return startDate[2] + "/" + startDate[1] + " - " + endDate[2] + "/" + endDate[1];
+    }
+
+    public String formatDuration(LocalDate startDate, LocalDate endDate) {
+        long daysBetween = ChronoUnit.DAYS.between(startDate, endDate);
+        return Long.toString(daysBetween);
+    }
+
+    public String formatStatus(LocalDate startDate, LocalDate endDate) {
+        LocalDate today = LocalDate.now();
+        if (today.isBefore(startDate)) {
+            return "Upcoming";
+        } else if (today.isAfter(endDate)) {
+            return "Past";
+        } else {
+            return "In Progress";
+        }
     }
 
     public void setData(Trip trip, TripsController parentController) {
         this.trip = trip;
         this.parentController = parentController;
 
+        String[] listStartDate = parseDate(trip.getStartDate());
+        String[] listEndDate = parseDate(trip.getEndDate());
+
         tripNameLabel.setText(trip.getTripName());
-        tripDateLabel.setText(formatDate());
-        tripDurationLabel.setText(formatDuration());
-        tripStatusLabel.setText(formatStatus());
+        tripDateLabel.setText(formatDate(listStartDate, listEndDate));
+        tripDurationLabel.setText(formatDuration(trip.getStartDate(), trip.getEndDate()));
+        tripStatusLabel.setText(formatStatus(trip.getStartDate(), trip.getEndDate()));
         // dataPointImage.setImage(trip.getDestination().getURL()); IF DATAPOINT HAS IMAGE!
+        // dataPointLabel.setText(trip.getDestination().getName()); Data point name
     }
-
-    @FXML
-    private void handleCardClicked() {
-        parentController.setSelectedTrip(trip);
-        System.out.println("Card clicked");
-    }
-
 }

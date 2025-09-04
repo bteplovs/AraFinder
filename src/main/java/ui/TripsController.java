@@ -97,10 +97,6 @@ public class TripsController extends ScreenController {
         System.out.println("Export button clicked");
     }
 
-    public void setSelectedTrip(Trip trip) {
-        this.selectedTrip = trip;
-    }
-
     @Override
     public String getFxmlFile() {
         return "/fxml/trips.fxml";
@@ -115,4 +111,8 @@ public class TripsController extends ScreenController {
     public Screen getScreenId() {
         return Screen.TRIPS;
     }
+
+    public Trip getSelectedTrip() { return selectedTrip; }
+    public void setSelectedTrip(Trip trip) { this.selectedTrip = trip; }
+
 }

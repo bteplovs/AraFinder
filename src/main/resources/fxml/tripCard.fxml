@@ -35,7 +35,7 @@
                         <Insets left="20.0" top="10.0" />
                      </VBox.margin>
                   </Label>
-                  <Label fx:id="dataPointLabel" onMouseClicked="#dataPointLabelClicked" onMouseEntered="#dataPointLabelMouseEntered" onMouseExited="#dataPointLabelMouseExited" text="Map point name">
+                  <Label fx:id="dataPointLabel" text="Map point name">
                      <VBox.margin>
                         <Insets left="20.0" />
                      </VBox.margin>
