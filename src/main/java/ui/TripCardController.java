@@ -2,9 +2,12 @@ package ui;
 
 import data.Trip;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -13,12 +16,15 @@ import java.time.temporal.ChronoUnit;
 
 public class TripCardController {
 
+    // TODO: CONSIDERATIONS: ONCE THE USER LEAVES TGE SCREEN.. SELECTED TRIP MUST BE SET TO NONE!
+
     private static final Logger logger = LogManager.getLogger(TripCardController.class);
 
     private Trip trip;
     private TripsController parentController;
     private String[] listStartDate;
 
+    @FXML private GridPane tripCardGrid;
     @FXML private Label tripNameLabel;
     @FXML private Label dataPointLabel;
     @FXML private Label tripDateLabel;
@@ -26,19 +32,29 @@ public class TripCardController {
     @FXML private Label tripStatusLabel;
     @FXML private ImageView dataPointImage;
 
-
     // TODO: add this to plan trip page as well!!!!!!!!!!!!
 
     @FXML
     public void initialize() {
-        logger.debug("TripCardController initialized.");
-        // TODO: Use set data to set the fields of the trip from dao!
+
     }
 
     @FXML
     private void handleCardClicked() {
         parentController.setSelectedTrip(trip);
         // TODO: change css?! to green shadow?
+        tripCardGrid.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,100,0,0.75), 15, 0, 0, 5);");
+    }
+
+    @FXML
+    private void handleOnMouseEnteredCard() {
+        tripCardGrid.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 20, 0, 0, 5);");
+    }
+
+    @FXML
+    private void handleOnMouseExitedCard() {
+        // TODO: if user selects it then it must remain green!
+        tripCardGrid.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);");
     }
 
     public String[] parseDate(LocalDate date) {
@@ -46,12 +62,13 @@ public class TripCardController {
     }
 
     public String formatDate(String[] startDate, String[] endDate) {
-        return startDate[2] + "/" + startDate[1] + " - " + endDate[2] + "/" + endDate[1];
+        return startDate[2] + "/" + startDate[1] + "  -  " + endDate[2] + "/" + endDate[1];
     }
 
     public String formatDuration(LocalDate startDate, LocalDate endDate) {
-        long daysBetween = ChronoUnit.DAYS.between(startDate, endDate);
-        return Long.toString(daysBetween);
+        // TODO: THIS REQUIRES A LOT OF EXTRA VALIDATION (what if 1 month trip...)... MUST DO AT SOME POINT... zzZZZzz
+        String daysBetween = Long.toString(ChronoUnit.DAYS.between(startDate, endDate));
+        return daysBetween + " days";
     }
 
     public String formatStatus(LocalDate startDate, LocalDate endDate) {
