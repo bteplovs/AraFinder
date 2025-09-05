@@ -52,6 +52,9 @@ dependencies {
 
     // Jetbrains annotations for better static analysis. Only need to be present at compile time, they are stripped and so are not present at runtime.
     compileOnly 'org.jetbrains:annotations:26.0.2'
+
+    // Database - jdbc
+    implementation 'org.xerial:sqlite-jdbc:3.50.3.0'
 }
 
 application {
