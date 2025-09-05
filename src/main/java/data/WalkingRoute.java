@@ -1,30 +1,25 @@
 package data;
 
 import java.net.URL;
-import java.util.List;
+import java.time.Duration;
 
 public class WalkingRoute extends MapRoute {
 
-    private final String description;
-    private final String difficulty; // TODO: make Enum
-    private final String completionTime; // TODO: This should not be string. Should be the type of a LocalTime but this requires processing from csv
+    private final Difficulty difficulty;
+    private final Duration completionTime;
 
-    protected WalkingRoute(int objectId, Point point, String name, String webpage, URL thumbnail, String description, String difficulty, String completionTime, List<Point> route) {
-        super(objectId, point, name, webpage, thumbnail, route);
-        this.description = description;
+    protected WalkingRoute(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String route, int length, Difficulty difficulty, Duration completionTime) {
+        super(objectId, name, description, location, webpage, thumbnail, route, length);
         this.difficulty = difficulty;
         this.completionTime = completionTime;
     }
 
-    public String getDescription() {
-        return description;
-    }
 
-    public String getDifficulty() {
+    public Difficulty getDifficulty() {
         return difficulty;
     }
 
-    public String getCompletionTime() {
+    public Duration getCompletionTime() {
         return completionTime;
     }
 

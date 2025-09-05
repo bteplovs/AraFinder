@@ -5,15 +5,17 @@ import java.net.URL;
 public abstract class MapPoint {
 
     private final int objectId;
-    private final Point point;
     private final String name;
+    protected final String description;
+    private final Point location;
     private final String webpage;
     private final URL thumbnail;
 
-    protected MapPoint(int objectId, Point point, String name, String webpage, URL thumbnail) {
+    protected MapPoint(int objectId, String name, String description, Point location, String webpage, URL thumbnail) {
         this.objectId = objectId;
-        this.point = point;
         this.name = name;
+        this.description = description;
+        this.location = location;
         this.webpage = webpage;
         this.thumbnail = thumbnail;
     }
@@ -22,12 +24,16 @@ public abstract class MapPoint {
         return objectId;
     }
 
-    public Point getPoint() {
-        return point;
-    }
-
     public String getName() {
         return name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public Point getLocation() {
+        return location;
     }
 
     public String getWebpage() {

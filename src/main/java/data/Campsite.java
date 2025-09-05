@@ -1,23 +1,27 @@
 package data;
 
 import java.net.URL;
-import java.util.List;
+import java.util.Set;
 
 public class Campsite extends MapPoint {
 
-    private final List<String> accessibleVehicles;
     private final String place;
     private final String region;
+    private final boolean bookable;
+    private final Set<String> facilities; 
+    private final String category;
+    private final Set<String> activities; 
+    private final String accessibleVehicles;
 
-    protected Campsite(int objectId, Point point, String name, String webpage, URL thumbnail, List<String> accessibleVehicles, String place, String region) {
-        super(objectId, point, name, webpage, thumbnail);
-        this.accessibleVehicles = accessibleVehicles;
+    protected Campsite(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String place, String region, boolean bookable, Set<String> facilities, String category, Set<String> activities, String accessibleVehicles) {
+        super(objectId, name, description, location, webpage, thumbnail);
         this.place = place;
         this.region = region;
-    }
-
-    public List<String> getAccessibleVehicles() {
-        return accessibleVehicles;
+        this.bookable = bookable;
+        this.facilities = facilities;
+        this.category = category;
+        this.activities = activities;
+        this.accessibleVehicles = accessibleVehicles;
     }
 
     public String getPlace() {
@@ -26,6 +30,26 @@ public class Campsite extends MapPoint {
 
     public String getRegion() {
         return region;
+    }
+
+    public boolean isBookable() {
+        return bookable;
+    }
+
+    public Set<String> getFacilities() {
+        return facilities;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public Set<String> getActivities() {
+        return activities;
+    }
+
+    public String getAccessibleVehicles() {
+        return accessibleVehicles;
     }
 
     @Override
