@@ -5,8 +5,8 @@ CREATE TABLE IF NOT EXISTS trips (
     notes TEXT,
     start_date DATE,
     end_date DATE,
-    track INTEGER,
-    FOREIGN KEY (track) REFERENCES tracks(track_id)
+    route INTEGER,
+    FOREIGN KEY (route) REFERENCES routes(route_id)
 );
 
 DROP TABLE IF EXISTS cultural_content;
@@ -17,10 +17,10 @@ CREATE TABLE IF NOT EXISTS cultural_content (
     url VARCHAR(255),
     campsite INTEGER,
     hut INTEGER,
-    track INTEGER,
+    route INTEGER,
     FOREIGN KEY (campsite) REFERENCES campsites(camp_id),
     FOREIGN KEY (hut) REFERENCES huts(hut_id),
-    FOREIGN KEY (track) REFERENCES tracks(track_id)
+    FOREIGN KEY (route) REFERENCES routes(route_id)
 );
 
 DROP TABLE IF EXISTS campsites;
@@ -50,15 +50,15 @@ CREATE TABLE IF NOT EXISTS huts (
     latitude REAL,
     place VARCHAR(128),
     region VARCHAR(128),
-    bookable INTEGER,
+    bookable INTEGER CHECK (bookable in (0,1)),
     facilities VARCHAR(255),
     url VARCHAR(255),
     UNIQUE (longitude, latitude)
 );
 
-DROP TABLE IF EXISTS tracks;
-CREATE TABLE IF NOT EXISTS tracks (
-    track_id INTEGER PRIMARY KEY AUTOINCREMENT,
+DROP TABLE IF EXISTS routes;
+CREATE TABLE IF NOT EXISTS routes (
+    route_id INTEGER PRIMARY KEY AUTOINCREMENT,
     name VARCHAR(64),
     description TEXT,
     longitude REAL,
