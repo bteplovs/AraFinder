@@ -33,10 +33,6 @@ public class TripsController extends ScreenController {
     private Trip selectedTrip;
 
     @FXML private VBox myTripsCardContainer;
-    @FXML private Button editTripButton;
-    @FXML private Button deleteTripButton;
-    @FXML private Button exportTripButton;
-    @FXML private TextField myTripsSearchBar;
 
     @FXML
     public void initialize() {
@@ -91,7 +87,7 @@ public class TripsController extends ScreenController {
     }
 
     public void loadTripCards(List<Trip> trips) {
-        myTripsCardContainer.getChildren().clear();
+        myTripsCardContainer.getChildren().clear(); // Clears scroll pane of elemets
 
         for (Trip trip : trips) {
             try {
@@ -99,32 +95,13 @@ public class TripsController extends ScreenController {
                 Region card = loader.load();
 
                 TripCardController controller = loader.getController();
-                controller.setData(trip, this);
+                controller.setData(trip);
 
                 myTripsCardContainer.getChildren().add(card);
             } catch (IOException e) {
                 e.printStackTrace();
             }
         }
-    }
-
-
-    @FXML
-    private void handleButtonEdit() {
-        // TODO: requires knowing what data item was selected, and sending user with the trip to the edit screen!
-        System.out.println("Edit button clicked");
-    }
-
-    @FXML
-    private void handleButtonDelete() {
-        // TODO: Handle Delete in DOA, requires knowing what data item was selected
-        System.out.println("Delete button clicked");
-    }
-
-    @FXML
-    private void handleButtonExport() {
-        // TODO: look at iText or apache PDFBox , BASIC!
-        System.out.println("Export button clicked");
     }
 
     @Override

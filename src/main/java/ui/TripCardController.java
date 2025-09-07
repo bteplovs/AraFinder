@@ -3,6 +3,8 @@ package ui;
 import data.Trip;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -21,8 +23,6 @@ public class TripCardController {
     private static final Logger logger = LogManager.getLogger(TripCardController.class);
 
     private Trip trip;
-    private TripsController parentController;
-    private String[] listStartDate;
 
     @FXML private GridPane tripCardGrid;
     @FXML private Label tripNameLabel;
@@ -32,29 +32,45 @@ public class TripCardController {
     @FXML private Label tripStatusLabel;
     @FXML private ImageView dataPointImage;
 
+    //Buttons
+    @FXML private Button editTripButton;
+    @FXML private Button deleteTripButton;
+    @FXML private Button viewMoreTripDetailsButton;
+    @FXML private CheckBox tripCompletedCheckBox;
+
     // TODO: add this to plan trip page as well!!!!!!!!!!!!
 
     @FXML
-    public void initialize() {
+    public void initialize() {}
+
+    @FXML
+    private void handleEditTrip() {
 
     }
 
     @FXML
-    private void handleCardClicked() {
-        parentController.setSelectedTrip(trip);
-        // TODO: change css?! to green shadow?
-        tripCardGrid.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,100,0,0.75), 15, 0, 0, 5);");
+    private void handleDeleteTrip() {
+
+    }
+
+    @FXML
+    private void handleMoreDetails() {
+
+    }
+
+    @FXML
+    private void handleTripCompleted() {
+
     }
 
     @FXML
     private void handleOnMouseEnteredCard() {
-        tripCardGrid.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 20, 0, 0, 5);");
+
     }
 
     @FXML
     private void handleOnMouseExitedCard() {
-        // TODO: if user selects it then it must remain green!
-        tripCardGrid.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);");
+
     }
 
     public String[] parseDate(LocalDate date) {
@@ -82,9 +98,8 @@ public class TripCardController {
         }
     }
 
-    public void setData(Trip trip, TripsController parentController) {
+    public void setData(Trip trip) {
         this.trip = trip;
-        this.parentController = parentController;
 
         String[] listStartDate = parseDate(trip.getStartDate());
         String[] listEndDate = parseDate(trip.getEndDate());
