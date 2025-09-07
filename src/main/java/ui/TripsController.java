@@ -36,9 +36,6 @@ public class TripsController extends ScreenController {
 
     @FXML
     public void initialize() {
-        // TODO: DAO has all saved trips so load all trips into the form
-        // Dao tripDao = new Dao();
-        // loadTripCards(tripDao.getTrips());
 
         ObservableList<Trip> trips = FXCollections.observableArrayList(
                 new Trip(
@@ -52,7 +49,7 @@ public class TripsController extends ScreenController {
                         0.0f,
                         null),
                 new Trip(
-                        1,
+                        2,
                         "Bogdan's Trip",
                         LocalDate.of(2024, 10, 14),
                         LocalDate.of(2024, 11, 15),
@@ -62,7 +59,7 @@ public class TripsController extends ScreenController {
                         0.0f,
                         null),
                 new Trip(
-                        1,
+                        3,
                         "Trip up Rapaki",
                         LocalDate.of(2025, 9, 2),
                         LocalDate.of(2025, 9, 7),
@@ -72,7 +69,7 @@ public class TripsController extends ScreenController {
                         0.0f,
                         null),
                 new Trip(
-                        1,
+                        4,
                         "Ryde falls",
                         LocalDate.of(2025, 10, 1),
                         LocalDate.of(2025, 10, 2),
@@ -83,7 +80,11 @@ public class TripsController extends ScreenController {
                         null)
         );
 
-        loadTripCards(trips);
+        for (Trip trip : trips) {
+            getDao().saveTrip(trip);
+        }
+
+        loadTripCards(getDao().getTrips());
     }
 
     public void loadTripCards(List<Trip> trips) {
@@ -92,10 +93,11 @@ public class TripsController extends ScreenController {
         for (Trip trip : trips) {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/tripCard.fxml"));
-                Region card = loader.load();
+                VBox card = loader.load();
 
                 TripCardController controller = loader.getController();
-                controller.setData(trip);
+                controller.setDao(this.getDao());
+                controller.setCard(trip, myTripsCardContainer, card);
 
                 myTripsCardContainer.getChildren().add(card);
             } catch (IOException e) {
@@ -118,8 +120,5 @@ public class TripsController extends ScreenController {
     public Screen getScreenId() {
         return Screen.TRIPS;
     }
-
-    public Trip getSelectedTrip() { return selectedTrip; }
-    public void setSelectedTrip(Trip trip) { this.selectedTrip = trip; }
 
 }
