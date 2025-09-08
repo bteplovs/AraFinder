@@ -24,41 +24,78 @@ public final class CompletionTimeNormaliser {
         ONE_WAY, RETURN, LOOP, EITHER, UNKNOWN
     }
 
+    /**
+     * Normalised completion time:
+     * @param minMinutes lowest minutes found across all alternatives
+     * @param maxMinutes highest minutes found accross all alternatives
+     * @param routeType route type (key-word based)
+     */
+
     public record CompletionTime(Integer minMinutes, Integer maxMinutes, RouteType routeType) {
     }
 
-    /* -- Regex Patterns -- */
+    private CompletionTimeNormaliser() {
+    }
+
+    /* -- Regex Units -- */
     private static final String MIN = "(?:m|min|mins|minute|minutes)";
     private static final String HR = "(?:h|hr|hrs|hour|hours)";
     private static final String DAY = "(?:d|day|days)";
     private static final String RANGE = "(?:-|\\bto\\b)";
+    private static final String EXTERNAL_RANGE = "(\\s*(?:\\||,|\\bor\\b)\\s*)";
     // TODO: check if dashes are consistent - en/em dashes may need a normaliser -  NOT A BLOCKER
 
 
+
+    /* -- HOURS_MIN --
+     *
+     * Examples: "1 hr 30 min" , "2.5 h 5 m"
+     * Groups: (1) hours - decimal ok, (2) minutes (1-2 digits)
+     */
     private static final Pattern HOURS_MIN = Pattern.compile(
             "(?i)(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN);
 
+    /* -- HOURS_ONLY --
+     *
+     * Examples: "1 hr", "2.5 hours"
+     * Groups (1) hours - decimal ok
+     */
     private static final Pattern HOURS_ONLY = Pattern.compile(
             "(?i)(\\d+(?:\\.\\d+)?)\\s*" + HR);
 
+    /* -- MINUTES_ONLY --
+     *
+     * Examples: "2 hours", "1 h"
+     * Groups (1) minutes (1-3) digits
+     */
     private static final Pattern MINUTES_ONLY = Pattern.compile(
             "(?i)\\b(\\d{1,3})\\s*" + MIN + "\\b");
 
+    /* ---- DAYS_ONLY ----
+     *
+     * Examples: "1 days", 3.5 days"
+     * Groups (1) days - decimal ok
+     */
     private static final Pattern DAYS_ONLY = Pattern.compile(
             "(?i)(\\d+(?:\\.\\d+)?)\\s*" + DAY + "\\b");
 
+    /* ---- RANGE_SAME_UNIT ----
+     *
+     * Examples: "15-30 min", "1-2 hr", "3 to 5 days"
+     * Groups: (1) left num, (2) right num, (3) shared unit
+     */
     private static final Pattern RANGE_SAME_UNIT = Pattern.compile(
             "(?i)(\\d+(?:\\.\\d+)?)\\s*" + RANGE + "\\s*(\\d+(?:\\.\\d+)?)\\s*(" + MIN + "|" + HR + "|" + DAY + ")");
 
-
+    /* ---- RANGE_COMPOSITE ----
+     *
+     * Examples: "1 hr 30 min - 2 hr 15 min"
+     * Groups: (1) left hrs, (2) left minutes, (3) right hours, (4) right minutes
+     */
     private static final Pattern RANGE_COMPOSITE = Pattern.compile(
             "(?i)(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN + "\\s*" + RANGE + "\\s*"
                     + "(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN);
     // TODO: Implement pattern to detect "to x" as type ONE_WAY - NOT A BLOCKER
-
-    private CompletionTimeNormaliser() {
-
-    }
 
     public static CompletionTime parse(String raw) {
 
@@ -66,11 +103,12 @@ public final class CompletionTimeNormaliser {
             return new CompletionTime(null, null, RouteType.UNKNOWN);
         }
 
-        RouteType routeType = detectForm(raw.toLowerCase());
+
+        final RouteType routeType = detectForm(raw.toLowerCase());
 
         Integer minValue = null, maxValue = null;
 
-        for (String alt : raw.split("\\s*(?:\\||,|\\bor\\b)\\s*")) {
+        for (String alt : raw.split(EXTERNAL_RANGE)) {
 
             int[] mm = rangeParser(alt);
             if (mm[0] != Integer.MIN_VALUE) {
@@ -81,7 +119,6 @@ public final class CompletionTimeNormaliser {
         }
         return new CompletionTime(minValue, maxValue, routeType);
     }
-
 
     /**
      * Turns strings with multiple ranges/options into one range
