@@ -13,6 +13,8 @@ public class FilterParametersTest {
         String textQuery = "Cool";
 
         Set<String> regions = new LinkedHashSet<>(List.of("west coast", "canterbury"));
+        Double minDistance = 3.0;
+        Double maxDistance = 5.0;
         Set<String> difficulties = new LinkedHashSet<>(List.of("easy", "medium"));
         Set<String> facilities = new LinkedHashSet<>(List.of("toilet", "water"));
         Set<String> activities = new LinkedHashSet<>(List.of("walking", "tramping"));
@@ -20,7 +22,7 @@ public class FilterParametersTest {
         Set<String> landscapes = new LinkedHashSet<>(List.of("coastal"));
 
         FilterParameters p = new FilterParameters(
-                textQuery, regions, difficulties, facilities, activities, accessByAnyOf, landscapes
+                textQuery, minDistance, maxDistance, regions, difficulties, facilities, activities, accessByAnyOf, landscapes
         );
 
         assertEquals(textQuery, p.getTextQuery());
@@ -30,6 +32,7 @@ public class FilterParametersTest {
         assertEquals(List.of("walking", "tramping"), new ArrayList<>(p.getActivitiesAnyOf()));
         assertEquals(List.of("road", "walking"), new ArrayList<>(p.getAccessByAnyOf()));
         assertEquals(List.of("coastal"), new ArrayList<>(p.getLandscapesAnyOf()));
-
+        assertEquals(3.0, p.getMinDistance());
+        assertEquals(5.0, p.getMaxDistance());
     }
 }

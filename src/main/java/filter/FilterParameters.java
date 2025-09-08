@@ -10,6 +10,8 @@ public class FilterParameters {
     private static final Logger logger = LogManager.getLogger(FilterParameters.class);
 
     private final String textQuery;
+    private final Double minDistance;
+    private final Double maxDistance;
     private final Set<String> regionsAnyOf;
     private final Set<String> difficultiesAnyOf;
     private final Set<String> facilitiesAnyOf;
@@ -19,6 +21,8 @@ public class FilterParameters {
 
     FilterParameters(
             String textQuery,
+            Double minDistance,
+            Double maxDistance,
             Set<String> regionsAnyOf,
             Set<String> difficultiesAnyOf,
             Set<String> facilitiesAnyOf,
@@ -27,6 +31,8 @@ public class FilterParameters {
             Set <String> landscapesAnyOf
     ) {
         this.textQuery = textQuery;
+        this.minDistance = minDistance;
+        this.maxDistance = maxDistance;
         this.regionsAnyOf = regionsAnyOf;
         this.difficultiesAnyOf = difficultiesAnyOf;
         this.facilitiesAnyOf = facilitiesAnyOf;
@@ -36,13 +42,14 @@ public class FilterParameters {
     }
 
     public String getTextQuery() { return textQuery; }
+    public Double getMinDistance() { return minDistance; }
+    public Double getMaxDistance() { return maxDistance; }
     public Set<String> getRegionsAnyOf() { return regionsAnyOf; }
     public Set<String> getDifficultiesAnyOf() { return difficultiesAnyOf; }
     public Set<String> getFacilitiesAnyOf() { return facilitiesAnyOf; }
     public Set<String> getActivitiesAnyOf() { return activitiesAnyOf; }
     public Set<String> getAccessByAnyOf() { return accessByAnyOf; }
     public Set<String> getLandscapesAnyOf() { return landscapesAnyOf; }
-
 
     /**
      * @param string String to be determined if is null/blank or not

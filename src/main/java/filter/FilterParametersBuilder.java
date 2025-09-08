@@ -16,6 +16,8 @@ public class FilterParametersBuilder {
     private Set<String> activitiesAnyOf;
     private Set<String> accessByAnyOf;
     private Set<String> landscapesAnyOf;
+    private Double minDistance;
+    private Double maxDistance;
 
     /**
      * Normalises a string by trimming it, collapsing whitespace and converting to lowercase.
@@ -70,10 +72,14 @@ public class FilterParametersBuilder {
     public FilterParametersBuilder accessByAnyOf(String... var) { return accessByAnyOf(var == null ? null : Arrays.asList(var)); }
     public FilterParametersBuilder landscapesAnyOf(String... var) { return landscapesAnyOf(var == null ? null : Arrays.asList(var)); }
 
+    public FilterParametersBuilder minDistance(Double var) { this.minDistance = var; return this; }
+    public FilterParametersBuilder maxDistance(Double var) { this.maxDistance = var; return this; }
 
     public FilterParameters build() {
         return new FilterParameters(
                 textQuery,
+                minDistance,
+                maxDistance,
                 regionsAnyOf,
                 difficultiesAnyOf,
                 facilitiesAnyOf,
