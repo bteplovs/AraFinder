@@ -107,13 +107,13 @@ public class DatabaseManagerTest {
 
         @Test
         void testRunSQL() throws SQLException {
-            Statement stmt = Mockito.mock(Statement.class);
-            doReturn(stmt).when(connection).createStatement();
+            Statement statement = Mockito.mock(Statement.class);
+            doReturn(statement).when(connection).createStatement();
 
             String query = "Select * FROM test";
             databaseManager.runSql(query);
 
-            verify(stmt).execute(query);
+            verify(statement).execute(query);
         }
 
         @Test
@@ -122,6 +122,18 @@ public class DatabaseManagerTest {
             doReturn(preparedStatement).when(connection).prepareStatement(Mockito.anyString());
 
             databaseManager.runSqlFromFile("test.sql");
+
+            verify(connection).setAutoCommit(false);
+            verify(connection).prepareStatement(    "CREATE TABLE test ( id   INTEGER PRIMARY KEY, name TEXT );");
+            verify(connection).prepareStatement(    "INSERT INTO test (name) VALUES ('Alice');");
+        }
+
+        @Test
+        void testRunSqlFromFileWithComments() throws SQLException {
+            PreparedStatement preparedStatement = Mockito.mock(PreparedStatement.class);
+            doReturn(preparedStatement).when(connection).prepareStatement(Mockito.anyString());
+
+            databaseManager.runSqlFromFile("test_comment.sql");
 
             verify(connection).setAutoCommit(false);
             verify(connection).prepareStatement(    "CREATE TABLE test ( id   INTEGER PRIMARY KEY, name TEXT );");

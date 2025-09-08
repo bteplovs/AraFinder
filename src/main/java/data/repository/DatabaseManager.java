@@ -18,9 +18,10 @@ public class DatabaseManager {
 
     private final String url;
 
-    public DatabaseManager(){
+    public DatabaseManager() {
         this(getDatabasePath());
     }
+
     public DatabaseManager(String url) {
         this.url = url;
 
@@ -31,7 +32,6 @@ public class DatabaseManager {
             createDatabaseFile(this.url);
 
             logger.info("Creating Point table");
-            runSqlFromFile("initialize_database.sql");
         }
     }
 
@@ -98,8 +98,7 @@ public class DatabaseManager {
      * @param sql the statement to be executed.
      */
     public void runSql(String sql) {
-        try (Connection conn = this.connect();
-             Statement stmt = conn.createStatement()) {
+        try (Connection conn = this.connect(); Statement stmt = conn.createStatement()) {
             stmt.execute(sql);
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -114,11 +113,7 @@ public class DatabaseManager {
      * @param filename the SQL file name (relative to {@code /resources/sql/})
      */
     public void runSqlFromFile(String filename) {
-        try (BufferedReader br = new BufferedReader(
-                new InputStreamReader(
-                        Objects.requireNonNull(getClass().getResourceAsStream("/sql/" + filename))
-                ));
-             Connection conn = this.connect()) {
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(Objects.requireNonNull(getClass().getResourceAsStream("/sql/" + filename)))); Connection conn = this.connect()) {
 
             // use a transaction
             conn.setAutoCommit(false);
@@ -127,17 +122,19 @@ public class DatabaseManager {
 
             String line;
             while ((line = br.readLine()) != null) {
-                line = line.trim();
+                line = line.replaceAll("--.*$", "").trim();
 
-                if (line.isEmpty() || line.startsWith("--")) {
-                    continue;
-                }
+                if (line.isEmpty() ) continue;
+
 
                 content.append(line).append(" ");
 
                 // we reached the end of the query
                 if (line.endsWith(";")) {
-                    String query = content.toString().trim();
+                    String query = content
+                            .toString()
+                            .replaceAll("/\\*[\\s\\S]*?\\*/","") // remove multiline comments
+                            .trim();
                     if (query.isEmpty()) continue;
                     try (PreparedStatement ps = conn.prepareStatement(query)) {
                         ps.executeUpdate();
