@@ -1,5 +1,6 @@
 package data.transformer;
 
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -101,18 +102,17 @@ public final class CompletionTimeNormaliser {
         }
 
 
-        final RouteType routeType = detectForm(raw.toLowerCase());
+        final RouteType routeType = detectForm(raw);
 
         Integer minValue = null, maxValue = null;
 
         for (String alt : raw.split(EXTERNAL_RANGE)) {
 
             int[] mm = rangeParser(alt);
-            if (mm[0] != Integer.MIN_VALUE) {
+            if (mm != null) {
                 minValue = (minValue == null) ? mm[0] : Math.min(minValue, mm[0]);
                 maxValue = (maxValue == null) ? mm[1] : Math.max(maxValue, mm[1]);
             }
-
         }
         return new CompletionTime(minValue, maxValue, routeType);
     }
@@ -206,7 +206,7 @@ public final class CompletionTimeNormaliser {
      */
     // TODO: integrate with diff normaliser
     private static int unitToMinutes(double value, String unit) {
-        String u = unit.toLowerCase();
+        String u = unit.toLowerCase(Locale.ROOT);
 
         if (u.startsWith("m")) { return (int) Math.round(value); }
 
@@ -227,7 +227,7 @@ public final class CompletionTimeNormaliser {
         if (string == null) {
             return RouteType.UNKNOWN;
         }
-        string = string.toLowerCase();
+        string = string.toLowerCase(Locale.ROOT);
 
         boolean oneWay = string.contains("one way");
         boolean returnTrip = string.contains("return");
