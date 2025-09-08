@@ -124,7 +124,7 @@ public class DatabaseManagerTest {
             databaseManager.runSqlFromFile("test.sql");
 
             verify(connection).setAutoCommit(false);
-            verify(connection).prepareStatement(    "CREATE TABLE test ( id   INTEGER PRIMARY KEY, name TEXT );");
+            verify(connection).prepareStatement(    "CREATE TABLE test ( id INTEGER PRIMARY KEY, name TEXT );");
             verify(connection).prepareStatement(    "INSERT INTO test (name) VALUES ('Alice');");
         }
 
@@ -136,7 +136,7 @@ public class DatabaseManagerTest {
             databaseManager.runSqlFromFile("test_comment.sql");
 
             verify(connection).setAutoCommit(false);
-            verify(connection).prepareStatement(    "CREATE TABLE test ( id   INTEGER PRIMARY KEY, name TEXT );");
+            verify(connection).prepareStatement(    "CREATE TABLE test ( id INTEGER PRIMARY KEY, name TEXT );");
             verify(connection).prepareStatement(    "INSERT INTO test (name) VALUES ('Alice');");
         }
     }

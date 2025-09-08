@@ -133,7 +133,8 @@ public class DatabaseManager {
                 if (line.endsWith(";")) {
                     String query = content
                             .toString()
-                            .replaceAll("/\\*[\\s\\S]*?\\*/","") // remove multiline comments
+                            .replaceAll("/\\*.*?\\*/", "")                  // remove multiline comments
+                            .replaceAll("\\s+", " ")                        // normalize all whitespace
                             .trim();
                     if (query.isEmpty()) continue;
                     try (PreparedStatement ps = conn.prepareStatement(query)) {
