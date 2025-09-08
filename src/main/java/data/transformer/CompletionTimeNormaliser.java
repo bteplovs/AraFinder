@@ -5,15 +5,38 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Normalises "Completion time" values from DOC Walking Experiences dataset into a standardised, machine-readable format (minutes)
- * Understands singles: {@code "30 min"}, {@code "1.5 hr"}, {@code "1 hr 30 min"}, {@code 7 days}
- * Understands ranges: {@code "15-30 min"}, {@code "1-2 hr"}, {@code "1 hr 30 min - 1 hr 45 min"}, {@code "3 to 5 days"}
- * Handles multiple alternatives separated by comma/|/or and returns overall range e.g., {@code "8 hr return, 3-4 hr one way"}
- * Detects route type from hints: ONE_WAY, RETURN, LOOP, EITHER when both appear; otherwise UNKNOWN
- * Assumptions: Dashes are the same
- * Improvements: A way to detect uses like "3-4 hr to hut" as one way - looking at structure of Completion time str's
- *               I could see a pattern of "(unit) to (place)" or "(duration) from (start)" being implemented to detect one-way
+ * Normalises "Completion time" values from DOC Walking Experiences dataset
+ * into a standardised, machine-readable format (minutes).
+ *
+ * <p>Understands:</p>
+ *
+ * <pre>
+ * Singles:   "30 min", "1.5 hr", "1 hr 30 min", "7 days"
+ * Ranges:    "15-30 min", "1-2 hr", "1 hr 30 min - 1 hr 45 min", "3 to 5 days"
+ * Multiple:  "8 hr return, 3-4 hr one way"
+ * </pre>
+ *
+ * Detects route type from hints:
+ * ONE_WAY, RETURN, LOOP, EITHER (if both appear), otherwise UNKNOWN.
+ *
+ * <p>Assumptions:</p>
+ * <ul>
+ *   <li>Dashes are the same (hyphen/en dash)</li>
+ *   <li>Future improvement: detect "3-4 hr to hut" as ONE_WAY</li>
+ * </ul>
+ *
+ * <hr>
+ * <p><b>Regex atoms & notation guide</b> (defined once, reused in patterns):</p>
+ * <pre>
+ * CASE_I   = (?i)               // case-insensitive flag for the whole pattern
+ * NUM_DEC  = (\d+(?:\.\d+)?)    // integer or decimal number (e.g., 2, 2.5)
+ * INT_1_2  = (\d{1,2})          // 1–2 digit integer (e.g., 5, 30)
+ * INT_1_3  = (\d{1,3})          // 1–3 digit integer (e.g., 5, 90, 120)
+ * WS       = \s*                // optional whitespace
+ * WB       = \b                 // word boundary
+ * </pre>
  */
+
 
 public final class CompletionTimeNormaliser {
 
@@ -42,8 +65,6 @@ public final class CompletionTimeNormaliser {
     private static final String RANGE = "(?:-|\\bto\\b)";
     private static final String EXTERNAL_RANGE = "\\s*(?:\\||,|\\bor\\b)\\s*";
     // TODO: check if dashes are consistent - en/em dashes may need a normaliser -  NOT A BLOCKER
-
-
 
     /* -- HOURS_MIN --
      *
@@ -124,8 +145,7 @@ public final class CompletionTimeNormaliser {
      */
     private static int[] rangeParser(String string) {
 
-        Integer aMin = null, aMax = null;
-        boolean match = false;
+        int aMin = Integer.MAX_VALUE, aMax = Integer.MIN_VALUE;
 
         // 1) Composite ranges: hr, min range e.g., "1 hr 30 min - 2 hr 15 min"
         Matcher compositeRange = RANGE_COMPOSITE.matcher(string);
@@ -133,9 +153,9 @@ public final class CompletionTimeNormaliser {
             int left = toMinutes(Double.parseDouble(compositeRange.group(1)), Double.parseDouble(compositeRange.group(2)));
             int right = toMinutes(Double.parseDouble(compositeRange.group(3)), Double.parseDouble(compositeRange.group(4)));
             int lo = Math.min(left, right), hi = Math.max(left, right);
-            aMin = (aMin == null) ? lo : Math.min(aMin, lo);
-            aMax = (aMax == null) ? hi : Math.max(aMax, hi);
-            match = true;
+            aMin = Math.min(aMin, lo);
+            aMax = Math.max(aMax, hi);
+
         }
 
         // 2) Same-unit ranges: e.g., "15-30 min", "5-7 days"
@@ -144,19 +164,19 @@ public final class CompletionTimeNormaliser {
             int left = unitToMinutes(Double.parseDouble(sameRange.group(1)), sameRange.group(3));
             int right = unitToMinutes(Double.parseDouble(sameRange.group(2)), sameRange.group(3));
             int lo = Math.min(left, right), hi = Math.max(left, right);
-            aMin = (aMin == null) ? lo : Math.min(aMin, lo);
-            aMax = (aMax == null) ? hi : Math.max(aMax, hi);
-            match = true;
+            aMin = Math.min(aMin, lo);
+            aMax = Math.max(aMax, hi);
+
         }
 
         // 3) Singles - only if range not matched
-        if (!match) {
+        if (aMin == Integer.MAX_VALUE && aMax == Integer.MIN_VALUE) {
             // X hr Y min
             Matcher hourMinute = HOURS_MIN.matcher(string);
             while (hourMinute.find()) {
                 int v = toMinutes(Double.parseDouble(hourMinute.group(1)), Double.parseDouble(hourMinute.group(2)));
-                aMin = (aMin == null) ? v : Math.min(aMin, v);
-                aMax = (aMax == null) ? v : Math.max(aMax, v);
+                aMin = Math.min(aMin, v);
+                aMax = Math.max(aMax, v);
 
             }
 
@@ -164,8 +184,8 @@ public final class CompletionTimeNormaliser {
             Matcher hour = HOURS_ONLY.matcher(string);
             while (hour.find()) {
                 int v = unitToMinutes(Double.parseDouble(hour.group(1)), "hr");
-                aMin = (aMin == null) ? v : Math.min(aMin, v);
-                aMax = (aMax == null) ? v : Math.max(aMax, v);
+                aMin = Math.min(aMin, v);
+                aMax = Math.max(aMax, v);
 
             }
 
@@ -173,8 +193,8 @@ public final class CompletionTimeNormaliser {
             Matcher minute = MINUTES_ONLY.matcher(string);
             while (minute.find()) {
                 int v = Integer.parseInt(minute.group(1));
-                aMin = (aMin == null) ? v : Math.min(aMin, v);
-                aMax = (aMax == null) ? v : Math.max(aMax, v);
+                aMin = Math.min(aMin, v);
+                aMax = Math.max(aMax, v);
 
             }
 
@@ -182,12 +202,12 @@ public final class CompletionTimeNormaliser {
             Matcher day = DAYS_ONLY.matcher(string);
             while (day.find()) {
                 int v = unitToMinutes(Double.parseDouble(day.group(1)), "day");
-                aMin = (aMin == null) ? v : Math.min(aMin, v);
-                aMax = (aMax == null) ? v : Math.max(aMax, v);
+                aMin = Math.min(aMin, v);
+                aMax = Math.max(aMax, v);
 
             }
         }
-        return (aMin == null)
+        return (aMin == Integer.MAX_VALUE)
                 ? null
                 : new int[]{aMin, aMax};
     }
