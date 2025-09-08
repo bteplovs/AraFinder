@@ -5,14 +5,11 @@ import java.util.regex.Pattern;
 
 /**
  * Normalises "Completion time" values from DOC Walking Experiences dataset into a standardised, machine-readable format (minutes)
- *
  * Understands singles: {@code "30 min"}, {@code "1.5 hr"}, {@code "1 hr 30 min"}, {@code 7 days}
  * Understands ranges: {@code "15-30 min"}, {@code "1-2 hr"}, {@code "1 hr 30 min - 1 hr 45 min"}, {@code "3 to 5 days"}
  * Handles multiple alternatives separated by comma/|/or and returns overall range e.g., {@code "8 hr return, 3-4 hr one way"}
  * Detects route type from hints: ONE_WAY, RETURN, LOOP, EITHER when both appear; otherwise UNKNOWN
- *
  * Assumptions: Dashes are the same
- *
  * Improvements: A way to detect uses like "3-4 hr to hut" as one way - looking at structure of Completion time str's
  *               I could see a pattern of "(unit) to (place)" or "(duration) from (start)" being implemented to detect one-way
  */
@@ -27,7 +24,7 @@ public final class CompletionTimeNormaliser {
     /**
      * Normalised completion time:
      * @param minMinutes lowest minutes found across all alternatives
-     * @param maxMinutes highest minutes found accross all alternatives
+     * @param maxMinutes highest minutes found across all alternatives
      * @param routeType route type (key-word based)
      */
 
@@ -42,7 +39,7 @@ public final class CompletionTimeNormaliser {
     private static final String HR = "(?:h|hr|hrs|hour|hours)";
     private static final String DAY = "(?:d|day|days)";
     private static final String RANGE = "(?:-|\\bto\\b)";
-    private static final String EXTERNAL_RANGE = "(\\s*(?:\\||,|\\bor\\b)\\s*)";
+    private static final String EXTERNAL_RANGE = "\\s*(?:\\||,|\\bor\\b)\\s*";
     // TODO: check if dashes are consistent - en/em dashes may need a normaliser -  NOT A BLOCKER
 
 
@@ -160,7 +157,7 @@ public final class CompletionTimeNormaliser {
                 int v = toMinutes(Double.parseDouble(hourMinute.group(1)), Double.parseDouble(hourMinute.group(2)));
                 aMin = (aMin == null) ? v : Math.min(aMin, v);
                 aMax = (aMax == null) ? v : Math.max(aMax, v);
-                match = true;
+
             }
 
             // X hr/s
@@ -169,7 +166,7 @@ public final class CompletionTimeNormaliser {
                 int v = unitToMinutes(Double.parseDouble(hour.group(1)), "hr");
                 aMin = (aMin == null) ? v : Math.min(aMin, v);
                 aMax = (aMax == null) ? v : Math.max(aMax, v);
-                match = true;
+
             }
 
             // Y min/s
@@ -178,7 +175,7 @@ public final class CompletionTimeNormaliser {
                 int v = Integer.parseInt(minute.group(1));
                 aMin = (aMin == null) ? v : Math.min(aMin, v);
                 aMax = (aMax == null) ? v : Math.max(aMax, v);
-                match = true;
+
             }
 
             // Z day/s
@@ -187,11 +184,11 @@ public final class CompletionTimeNormaliser {
                 int v = unitToMinutes(Double.parseDouble(day.group(1)), "day");
                 aMin = (aMin == null) ? v : Math.min(aMin, v);
                 aMax = (aMax == null) ? v : Math.max(aMax, v);
-                match = true;
+
             }
         }
-        return (aMin == null && aMax == null)
-                ? new int[]{Integer.MIN_VALUE, Integer.MIN_VALUE}
+        return (aMin == null)
+                ? null
                 : new int[]{aMin, aMax};
     }
 
@@ -207,7 +204,7 @@ public final class CompletionTimeNormaliser {
      * @param unit the unit to be converted
      * @return value in minutes from unit conversion
      */
-
+    // TODO: integrate with diff normaliser
     private static int unitToMinutes(double value, String unit) {
         String u = unit.toLowerCase();
 
