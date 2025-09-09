@@ -1,41 +1,29 @@
 package data;
 
+import java.net.URL;
+import java.time.Duration;
+
 public class WalkingRoute extends MapRoute {
-    private int objectId;
-    private String name;
-    private String description;
-    private String difficulty; // TODO: make Enum
-    private String completionTime; // TODO: This should not be string. Should be the type of a LocalTime but this requires processing from csv
 
-    // TODO: URL for thumbnail, webpage
-    // TODO: MapRoute
+    private final Difficulty difficulty;
+    private final Duration completionTime;
 
-
-    public WalkingRoute(int objectId, String name, String description, String difficulty, String completionTime) {
-        this.objectId = objectId;
-        this.name = name;
-        this.description = description;
+    protected WalkingRoute(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String route, int length, Difficulty difficulty, Duration completionTime) {
+        super(objectId, name, description, location, webpage, thumbnail, route, length);
         this.difficulty = difficulty;
         this.completionTime = completionTime;
     }
 
-    public String getName() {
-        return name;
-    }
 
-    public String getDescription() {
-        return description;
-    }
-
-    public String getDifficulty() {
+    public Difficulty getDifficulty() {
         return difficulty;
     }
 
-    public String getCompletionTime() {
+    public Duration getCompletionTime() {
         return completionTime;
     }
 
-    public int getObjectId() {
-        return objectId;
+    public String getMapIcon() {
+        throw new UnsupportedOperationException("Not supported yet.");
     }
 }

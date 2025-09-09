@@ -19,6 +19,9 @@ public class SideNavController {
     @FXML
     private Button exploreNavButton;
 
+    @FXML
+    private Button mapNavButton;
+
     public SideNavController(NavigationManager navigationManager) {
         this.navigationManager = navigationManager;
     }
@@ -36,6 +39,11 @@ public class SideNavController {
             navigationManager.setScreen(new ExploreController());
             hideSelectedNavButton();
         });
+
+        mapNavButton.setOnAction((event) -> {
+            navigationManager.setScreen(new MapController());
+            hideSelectedNavButton();
+        });
     }
 
     private void hideSelectedNavButton() {
@@ -43,6 +51,7 @@ public class SideNavController {
 
         tripsNavButton.setDisable(current.getScreenId().equals(Screen.TRIPS));
         exploreNavButton.setDisable(current.getScreenId().equals(Screen.EXPLORE));
+        mapNavButton.setDisable(current.getScreenId().equals(Screen.MAP));
     }
 
 
@@ -50,10 +59,4 @@ public class SideNavController {
     public void onExitButtonClicked() {
         Platform.exit();
     }
-
-    @FXML
-    public void openTrips() {
-        navigationManager.setScreen(new TripsController());
-    }
-
 }
