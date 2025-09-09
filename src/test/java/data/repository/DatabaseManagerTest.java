@@ -45,14 +45,10 @@ public class DatabaseManagerTest {
         }
 
         @Test
-        public void testRunSQL() {
-            try {
-                databaseManager.runSql("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)");
-                databaseManager.runSql("INSERT INTO test (name) VALUES ('Alice')");
-            } catch (SQLException e) {
-                e.printStackTrace();
-                fail();
-            }
+        public void testRunSQL() throws SQLException{
+
+            databaseManager.runSql("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)");
+            databaseManager.runSql("INSERT INTO test (name) VALUES ('Alice')");
 
 
             try (Connection conn = databaseManager.connect(); Statement stmt = conn.createStatement()) {
@@ -71,6 +67,28 @@ public class DatabaseManagerTest {
 
 
         @Test
+        public void testRunSQLWithArgs() throws SQLException{
+
+            databaseManager.runSql("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)");
+            databaseManager.runSql("INSERT INTO test (name) VALUES (?)","Alice");
+
+            try (Connection conn = databaseManager.connect(); Statement stmt = conn.createStatement()) {
+
+                // test does table exist have expected rows
+                ResultSet rs = stmt.executeQuery("SELECT name FROM test WHERE id = 1");
+                assertTrue(rs.next());
+                assertEquals("Alice", rs.getString("name"));
+                assertFalse(rs.next(), "Should only be one row");
+
+            } catch (SQLException e) {
+                System.out.println(e.getMessage());
+                fail();
+            }
+        }
+
+
+
+        @Test
         void testRunSqlFromFile() {
             databaseManager.runSqlFromFile("test.sql");
 
@@ -86,6 +104,8 @@ public class DatabaseManagerTest {
                 fail();
             }
         }
+
+
     }
 
     @Nested
@@ -120,8 +140,32 @@ public class DatabaseManagerTest {
 
             databaseManager.runSql(query);
 
-            verify(preparedStatement).execute();
             verify(connection).prepareStatement(query);
+            verify(preparedStatement).execute();
+        }
+
+        @Test
+        void testRunSQLWithCorrectArgs() throws SQLException {
+
+            PreparedStatement preparedStatement = Mockito.mock(PreparedStatement.class);
+            doReturn(preparedStatement).when(connection).prepareStatement(Mockito.anyString());
+
+            String query = "INSERT INTO users (name, age) VALUES (?, ?)";
+
+            databaseManager.runSql(query, "Alice", 30);
+
+            verify(connection).prepareStatement(query);
+            verify(preparedStatement).setObject(1, "Alice");
+            verify(preparedStatement).setObject(2, 30);
+            verify(preparedStatement).execute();
+        }
+
+
+        @Test
+        void testRunSQLWithIncorrectNumberOfArgs() {
+            assertThrows(IllegalArgumentException.class, () -> databaseManager.runSql("Select * FROM test", 30));
+            assertThrows(IllegalArgumentException.class, () -> databaseManager.runSql("INSERT INTO users (name, age) VALUES (?, ?)", 30));
+            assertThrows(IllegalArgumentException.class, () -> databaseManager.runSql("INSERT INTO users (name, age) VALUES (?, ?)", "Hello World",20,20));
         }
 
         @Test
