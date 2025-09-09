@@ -29,8 +29,6 @@ public class Trip {
     public LocalDate getEndDate() { return endDate; }
     public String getNotes() { return notes; }
     public HashMap<String, Boolean> getGear() { return gear;}
-    public float getLat() { return lat; }
-    public float getLon() { return lon; }
     public MapPoint getDestination() { return destination; }
 
     public void setId(int id) { this.id = id; }
@@ -42,8 +40,8 @@ public class Trip {
 
     @Override
     public String toString() {
-        return String.format("Trip{id=%d, name='%s', start=%s, end=%s, lat=%.2f, lon=%.2f}",
-                id, tripName, startDate, endDate, lat, lon);
+        return String.format("Trip{id=%d, name='%s', start=%s, end=%s}",
+                id, tripName, startDate, endDate);
     }
 
     @Override
