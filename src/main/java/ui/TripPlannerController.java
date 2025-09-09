@@ -61,26 +61,27 @@ public class TripPlannerController extends ScreenController {
     private void initialize() {
 
         if (editMode) {
+
             tripNameTxtField.setText(editedTrip.getTripName());
             startDatePicker.setValue(editedTrip.getStartDate());
             endDatePicker.setValue(editedTrip.getEndDate());
-            // notesTextArea.setText(editedTrip.getNotes());
+            notesTextArea.setText(editedTrip.getNotes());
 
-            //Map<String, Boolean> gearState = editedTrip.getGear();
-//            gearListView.setItems(FXCollections.observableArrayList(gearState.keySet()));
-//            gearState.forEach((item, checked) -> {
-//                if (checked) {
-//                    gearListView.getCheckModel().check(item);
-//                }
-//            });
+            Map<String, Boolean> gearState = editedTrip.getGear();
+            gearListView.setItems(FXCollections.observableArrayList(gearState.keySet()));
+            gearState.forEach((item, checked) -> {
+                if (checked) {
+                    gearListView.getCheckModel().check(item);
+                }
+            });
         }
 
 
         pointNameLabel.setText("<Datapoint>");
         pointDescriptionLabel.setText("Description of datapoint");
 
-        // pointNameLabel.setText(selectedMapRoute.getName());
-        // pointDescriptionLabel.setText(selectedMapRoute.getDescription());
+        //pointNameLabel.setText(selectedMapRoute.getName());
+        //pointDescriptionLabel.setText(selectedMapRoute.getDescription());
 
 
         pointNameLabel.setText("<Datapoint>");
@@ -183,38 +184,39 @@ public class TripPlannerController extends ScreenController {
         String tripName = tripNameTxtField.getText().trim();
         LocalDate startDate = startDatePicker.getValue();
         LocalDate endDate = endDatePicker.getValue();
+        String description = notesTextArea.getText();
+        HashMap<String, Boolean> gearList = createGearMap(gearListView);
 
-        // TODO: MUST ADD CONTRUCTOR!
-        Trip trip = new Trip(
-                // mapPoint object saved here too!
-                tripName,
-                startDate,
-                endDate,
-                // TODO: add string to constructor of..
-                //notesTextArea.getText(),
-                null,
-                // TODO: add map to constructor of...
-                // createGearMap(gearListView),
-                null,
-                0.0f,
-                0.0f);
 
-        getDao().saveTrip(trip);
 
-        System.out.println(trip.getGear());
+        if (editMode) {
+            editedTrip.setTripName(tripName);
+            editedTrip.setStartDate(startDate);
+            editedTrip.setEndDate(endDate);
+            editedTrip.setNotes(description);
+            editedTrip.setGear(gearList);
+        } else {
+            Trip trip = new Trip(
+                    tripName,
+                    startDate,
+                    endDate,
+                    description,
+                    gearList,
+                    0.0F,
+                    0.0F,
+                    selectedMapRoute);
+            getDao().saveTrip(trip);
+        }
 
         clearFields();
         successPopup(tripName);
 
         // TODO: boot to trip page in future!
         getNavigationManager().setScreen(new ExploreController());
-
     }
 
-    private
-
     @FXML
-    void handleButtonClear() {
+    private void handleButtonClear() {
         clearFields();
     }
 
