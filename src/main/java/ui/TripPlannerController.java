@@ -3,13 +3,19 @@ package ui;
 import data.Dao;
 import data.Trip;
 import javafx.beans.binding.Bindings;
+import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.controlsfx.control.CheckListView;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 
 // TODO: Future consideration: what happens if someone wants to change their trip or make a mistake
@@ -28,7 +34,7 @@ public class TripPlannerController extends ScreenController {
     @FXML private DatePicker startDatePicker;
     @FXML private DatePicker endDatePicker;
     @FXML private TextArea notesTextArea;
-    @FXML private ListView<String> gearListView;
+    @FXML private CheckListView<String> gearListView;
     @FXML private Button SaveTripButton;
     @FXML private Button addGearButton;
     @FXML private Button removeGearButton;
@@ -38,8 +44,9 @@ public class TripPlannerController extends ScreenController {
     @FXML
     private void initialize() {
 
-        pointNameLabel.setText("Point");
-        pointDescriptionLabel.setText("This is a description");
+
+        pointNameLabel.setText("<Datapoint>");
+        pointDescriptionLabel.setText("Description of datapoint");
 
         addGearButton.setDisable(true);
         SaveTripButton.setDisable(true);
@@ -119,6 +126,15 @@ public class TripPlannerController extends ScreenController {
         return isValid;
     }
 
+    private HashMap<String, Boolean> createGearMap(CheckListView gearList) {
+        HashMap<String, Boolean> gearState = new HashMap<>();
+        for (String item : gearListView.getItems()) {
+            boolean checked = gearListView.getCheckModel().isChecked(item);
+            gearState.put(item, checked);
+        }
+
+        return gearState;
+    }
 
     //TODO: Add trip itself to constructor!
 
@@ -135,23 +151,30 @@ public class TripPlannerController extends ScreenController {
                 tripName,
                 startDate,
                 endDate,
+                // TODO: add string to constructor of..
                 //notesTextArea.getText(),
                 null,
-                new ArrayList<>(gearListView.getItems()),
+                // TODO: add map to constructor of...
+                // createGearMap(gearListView),
+                null,
                 0.0f,
                 0.0f);
 
-        clearFields();
         getDao().saveTrip(trip);
 
+        System.out.println(trip.getGear());
+
+        clearFields();
         successPopup(tripName);
 
         // TODO: Boot the user out of plan trip page because why would user stay on the page of the trip they just planned?!
 
     }
 
+    private
+
     @FXML
-    private void handleButtonClear() {
+    void handleButtonClear() {
         clearFields();
     }
 

@@ -4,6 +4,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
+<?import org.controlsfx.control.*?>
 
 <GridPane hgap="5.0" minHeight="400.0" minWidth="390.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.TripPlannerController">
     <columnConstraints>
@@ -28,7 +29,7 @@
                       </Label>
                       <Label fx:id="pointDescriptionLabel" text="&lt;DESCRIPTION/LOCATION&gt;">
                           <VBox.margin>
-                              <Insets />
+                              <Insets top="5.0" />
                           </VBox.margin>
                           <font>
                               <Font size="16.0" />
@@ -36,7 +37,7 @@
                       </Label>
                       <TextField fx:id="tripNameTxtField" maxWidth="1.7976931348623157E308" promptText="Trip name">
                           <VBox.margin>
-                              <Insets />
+                              <Insets top="10.0" />
                           </VBox.margin>
                       </TextField>
                       <HBox alignment="CENTER_LEFT" maxWidth="450.0">
@@ -65,6 +66,9 @@
                           <VBox.margin>
                               <Insets />
                           </VBox.margin>
+                     <padding>
+                        <Insets top="5.0" />
+                     </padding>
                       </HBox>
                       <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="5.0" VBox.vgrow="ALWAYS">
                           <children>
@@ -72,7 +76,7 @@
                            <children>
                                     <Label prefHeight="17.0" prefWidth="447.0" text="Notes">
                                  <HBox.margin>
-                                    <Insets top="3.0" />
+                                    <Insets top="5.0" />
                                  </HBox.margin>
                                     </Label>
                            </children>
@@ -112,11 +116,11 @@
                                       <Insets />
                                   </VBox.margin>
                               </HBox>
-                              <ListView fx:id="gearListView" fixedCellSize="25.0" maxHeight="1.7976931348623157E308" minHeight="100.0" prefHeight="100.0" VBox.vgrow="ALWAYS">
+                              <CheckListView fx:id="gearListView" fixedCellSize="25.0" maxHeight="1.7976931348623157E308" minHeight="100.0" prefHeight="100.0" VBox.vgrow="ALWAYS">
                                   <VBox.margin>
                                       <Insets />
                                   </VBox.margin>
-                              </ListView>
+                              </CheckListView>
                           </children>
                           <VBox.margin>
                               <Insets />
