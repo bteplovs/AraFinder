@@ -31,7 +31,7 @@ public class TripPlannerController extends ScreenController {
 
     boolean editMode = false;
     Trip editedTrip;
-    MapRoute selectedMapRoute;
+    MapPoint selectedMapRoute;
 
     @FXML private Label pointNameLabel;
     @FXML private Label pointDescriptionLabel;
@@ -47,7 +47,7 @@ public class TripPlannerController extends ScreenController {
 
     public TripPlannerController() {}
 
-    public TripPlannerController(MapRoute mapRoute) {
+    public TripPlannerController(MapPoint mapRoute) {
         this.selectedMapRoute = mapRoute;
     }
 
@@ -184,6 +184,7 @@ public class TripPlannerController extends ScreenController {
         LocalDate startDate = startDatePicker.getValue();
         LocalDate endDate = endDatePicker.getValue();
 
+        // TODO: MUST ADD CONTRUCTOR!
         Trip trip = new Trip(
                 // mapPoint object saved here too!
                 tripName,
