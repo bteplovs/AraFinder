@@ -121,7 +121,9 @@ public final class SimpleDao implements Dao {
 
     @Override
     public Trip saveNewTrip(String tripName, LocalDate startDate, LocalDate endDate, MapPoint destination) {
-        return new Trip(currentMaxTripId++, tripName, startDate, endDate, "", new HashMap<>(), destination);
+        Trip trip = new Trip(currentMaxTripId++, tripName, startDate, endDate, "", new HashMap<>(), destination);
+        this.trips.add(trip);
+        return trip;
     }
 
     @Override
