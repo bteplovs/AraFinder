@@ -51,6 +51,7 @@ public class TripCardController extends ScreenController {
     @FXML
     private void handleEditTrip() {
         // TODO: Navigate to edit page with selected trip, make sure to add in trip planner constructor a trip so it can be injected into the page
+        getNavigationManager().setScreen(new TripPlannerController(trip));
     }
 
     @FXML

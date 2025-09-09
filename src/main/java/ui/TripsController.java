@@ -1,23 +1,17 @@
 package ui;
 
-import data.Dao;
-import data.SimpleDao;
 import data.Trip;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.control.Button;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import org.apache.commons.lang3.ObjectUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 
 public class TripsController extends ScreenController {
@@ -47,8 +41,8 @@ public class TripsController extends ScreenController {
                     "Trip " + id,
                     LocalDate.of(2025, 1, 1).plusDays(i),
                     LocalDate.of(2025, 1, 1).plusDays(i + 5),
-                    null,
-                    null,
+                    "hello",
+                    new HashMap<>() {{ put("Tent", true); }},
                     1.0f,
                     0.0f,
                     null
@@ -73,6 +67,7 @@ public class TripsController extends ScreenController {
 
                 TripCardController controller = loader.getController();
                 controller.setDao(this.getDao());
+                controller.setNavigationManager(this.getNavigationManager());
                 controller.setCard(trip, myTripsCardContainer, card);
 
                 myTripsCardContainer.getChildren().add(card);
