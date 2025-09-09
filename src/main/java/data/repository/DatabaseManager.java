@@ -93,17 +93,64 @@ public class DatabaseManager {
     }
 
     /**
-     * Executes sql statement.
+     * Executes an SQL statement.
      *
-     * @param sql the statement to be executed.
+     * <h1>WARNING:</h1>
+     * This method executes SQL directly. You should not use format strings or string concatenation
+     * to generate the SQL string, as this can lead to SQL injection. Instead, use the overloaded
+     * version of this method to pass arguments in.
+     *
+     * @param sql the SQL statement to be executed
+     *
+     * @throws IllegalArgumentException if the SQL string is null, empty.
+     * @throws SQLException if a database access error occurs or the SQL statement is invalid
      */
-    public void runSql(String sql) {
-        try (Connection conn = this.connect(); Statement stmt = conn.createStatement()) {
-            stmt.execute(sql);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+    public void runSql(String sql) throws SQLException ,IllegalArgumentException{
+        // empty or null sql statement
+        if (sql == null || sql.trim().isEmpty()) {
+            throw new IllegalArgumentException("SQL statement must not be null or empty");
+        }
+
+        try (Connection conn = this.connect(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.execute();
         }
     }
+
+    /**
+     * Executes a parameterized SQL statement using a prepared statement.
+     *
+     * <p>This method is the recommended and safe way to execute SQL queries, as it uses parameter
+     * binding to prevent SQL injection attacks. The SQL string should contain placeholders (e.g., {@code ?})
+     * for each parameter, which will be safely substituted by the provided arguments.</p>
+     *
+     * @param sql  the SQL statement to be executed, with {@code ?} placeholders for parameters
+     * @param args the parameters to bind to the SQL statement
+     *
+     * @throws IllegalArgumentException if the SQL string is null, empty, or if the number of arguments does not match
+     * the number of SQL placeholders
+     * @throws SQLException if a database access error occurs or the SQL statement is invalid
+     */
+    public void runSql(String sql, Object... args) throws SQLException, IllegalArgumentException {
+        // empty or null sql statement
+        if (sql == null || sql.trim().isEmpty()) {
+            throw new IllegalArgumentException("SQL statement must not be null or empty");
+        }
+
+        // incorrect num of args
+        if (args.length != (int) sql.chars().filter(ch -> ch == '?').count()) {
+            throw new IllegalArgumentException("SQL argument count mismatch");
+        }
+
+        try (Connection conn = this.connect(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            for (int i = 0; i < args.length; i++) {
+                stmt.setObject(i + 1, args[i]); // JDBC uses 1-based indexing
+            }
+
+            stmt.execute();
+        }
+    }
+
 
     /**
      * Executes sql statements from file.<br>
@@ -122,20 +169,18 @@ public class DatabaseManager {
 
             String line;
             while ((line = br.readLine()) != null) {
-                line = line.replaceAll("--.*$", "").trim();
+                if (line.isEmpty()) continue;
 
-                if (line.isEmpty() ) continue;
-
-
-                content.append(line).append(" ");
+                content.append(line).append("\n");
 
                 // we reached the end of the query
                 if (line.endsWith(";")) {
-                    String query = content
-                            .toString()
-                            .replaceAll("/\\*.*?\\*/", "")                  // remove multiline comments
-                            .replaceAll("\\s+", " ")                        // normalize all whitespace
+                    String query = content.toString()
+                            .replaceAll("(?s)/\\*.*?\\*/", "")   // remove multiline comments
+                            .replaceAll("(?m)--.*$", "")         // remove line comments
+                            .replaceAll("\\s+", " ")             // normalize whitespace
                             .trim();
+
                     if (query.isEmpty()) continue;
                     try (PreparedStatement ps = conn.prepareStatement(query)) {
                         ps.executeUpdate();

@@ -46,9 +46,14 @@ public class DatabaseManagerTest {
 
         @Test
         public void testRunSQL() {
+            try {
+                databaseManager.runSql("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)");
+                databaseManager.runSql("INSERT INTO test (name) VALUES ('Alice')");
+            } catch (SQLException e) {
+                e.printStackTrace();
+                fail();
+            }
 
-            databaseManager.runSql("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)");
-            databaseManager.runSql("INSERT INTO test (name) VALUES ('Alice')");
 
             try (Connection conn = databaseManager.connect(); Statement stmt = conn.createStatement()) {
 
@@ -107,13 +112,16 @@ public class DatabaseManagerTest {
 
         @Test
         void testRunSQL() throws SQLException {
-            Statement statement = Mockito.mock(Statement.class);
-            doReturn(statement).when(connection).createStatement();
+
+            PreparedStatement preparedStatement = Mockito.mock(PreparedStatement.class);
+            doReturn(preparedStatement).when(connection).prepareStatement(Mockito.anyString());
 
             String query = "Select * FROM test";
+
             databaseManager.runSql(query);
 
-            verify(statement).execute(query);
+            verify(preparedStatement).execute();
+            verify(connection).prepareStatement(query);
         }
 
         @Test
@@ -124,8 +132,8 @@ public class DatabaseManagerTest {
             databaseManager.runSqlFromFile("test.sql");
 
             verify(connection).setAutoCommit(false);
-            verify(connection).prepareStatement(    "CREATE TABLE test ( id INTEGER PRIMARY KEY, name TEXT );");
-            verify(connection).prepareStatement(    "INSERT INTO test (name) VALUES ('Alice');");
+            verify(connection).prepareStatement("CREATE TABLE test ( id INTEGER PRIMARY KEY, name TEXT );");
+            verify(connection).prepareStatement("INSERT INTO test (name) VALUES ('Alice');");
         }
 
         @Test
@@ -136,8 +144,8 @@ public class DatabaseManagerTest {
             databaseManager.runSqlFromFile("test_comment.sql");
 
             verify(connection).setAutoCommit(false);
-            verify(connection).prepareStatement(    "CREATE TABLE test ( id INTEGER PRIMARY KEY, name TEXT );");
-            verify(connection).prepareStatement(    "INSERT INTO test (name) VALUES ('Alice');");
+            verify(connection).prepareStatement("CREATE TABLE test ( id INTEGER PRIMARY KEY, name TEXT );");
+            verify(connection).prepareStatement("INSERT INTO test (name) VALUES ('Alice');");
         }
     }
 }
