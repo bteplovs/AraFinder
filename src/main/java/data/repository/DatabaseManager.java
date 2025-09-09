@@ -31,7 +31,7 @@ public class DatabaseManager {
             createDatabaseFile(this.url);
 
             logger.info("Creating Point table");
-            runSqlFromFile("initialize_database.sql");
+            runSqlFromFile("initialise_database.sql");
         }
     }
 
