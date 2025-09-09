@@ -154,21 +154,22 @@ public class DatabaseManager {
 
     /**
      * Executes sql statements from file.<br>
-     * Each statement <b>must end with a semicolon</b>. Statements are executed in order
-     * as a single transaction.
+     * Statements are executed in order as a single transaction.
      *
      * @param filename the SQL file name (relative to {@code /resources/sql/})
+     * @throws IOException  if there is an error reading the SQL file
+     * @throws SQLException if there is an error executing the SQL statements or managing the transaction
      */
-    public void runSqlFromFile(String filename) throws IOException, SQLException, IllegalArgumentException {
+    public void runSqlFromFile(String filename) throws IOException, SQLException {
 
         // declare conn here because we are using transactions and may need to rollback in the event of an error.
         Connection conn = null;
 
-        try (InputStream is=Objects.requireNonNull(getClass().getResourceAsStream("/sql/" + filename))) {
+        try (InputStream is = Objects.requireNonNull(getClass().getResourceAsStream("/sql/" + filename))) {
 
-            conn =this.connect();
+            conn = this.connect();
 
-            String sql = new String(is.readAllBytes(),StandardCharsets.UTF_8);
+            String sql = new String(is.readAllBytes(), StandardCharsets.UTF_8);
             Statements statements = CCJSqlParserUtil.parseStatements(sql);
 
             // use a transaction
@@ -181,22 +182,14 @@ public class DatabaseManager {
             }
 
             conn.commit();
-        } catch ( SQLException | JSQLParserException e) {
+        } catch (SQLException | JSQLParserException e) {
             if (conn != null) {
-                try {
-                    conn.rollback();  // Rollback only on error
-                } catch (SQLException rollbackEx) {
-                    // Optionally log rollback failure here
-                }
+                conn.rollback();  // Rollback on error
             }
-            throw new SQLException(e);  // Rethrow original exception wrapped in SQLException
+            throw new SQLException(e);
         } finally {
             if (conn != null) {
-                try {
-                    conn.close();  // Always close connection
-                } catch (SQLException closeEx) {
-                    // Optionally log connection close failure here
-                }
+                conn.close();  // Always close connection
             }
         }
     }
