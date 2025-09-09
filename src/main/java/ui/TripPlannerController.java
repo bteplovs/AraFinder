@@ -1,6 +1,8 @@
 package ui;
 
 import data.Dao;
+import data.MapPoint;
+import data.MapRoute;
 import data.Trip;
 import javafx.beans.binding.Bindings;
 import javafx.collections.FXCollections;
@@ -27,7 +29,9 @@ public class TripPlannerController extends ScreenController {
 
     private static final Logger logger = LogManager.getLogger(TripPlannerController.class);
 
-    Dao dao;
+    boolean editMode = false;
+    Trip editedTrip;
+    MapRoute selectedMapRoute;
 
     @FXML private Label pointNameLabel;
     @FXML private Label pointDescriptionLabel;
@@ -41,8 +45,42 @@ public class TripPlannerController extends ScreenController {
     @FXML private TextField tripNameTxtField;
     @FXML private TextField addGearTxtField;
 
+    public TripPlannerController() {}
+
+    public TripPlannerController(MapRoute mapRoute) {
+        this.selectedMapRoute = mapRoute;
+    }
+
+    public TripPlannerController(Trip trip) {
+        this.editMode = true;
+        this.editedTrip = trip;
+    }
+
+
     @FXML
     private void initialize() {
+
+        if (editMode) {
+            tripNameTxtField.setText(editedTrip.getTripName());
+            startDatePicker.setValue(editedTrip.getStartDate());
+            endDatePicker.setValue(editedTrip.getEndDate());
+            // notesTextArea.setText(editedTrip.getNotes());
+
+            //Map<String, Boolean> gearState = editedTrip.getGear();
+//            gearListView.setItems(FXCollections.observableArrayList(gearState.keySet()));
+//            gearState.forEach((item, checked) -> {
+//                if (checked) {
+//                    gearListView.getCheckModel().check(item);
+//                }
+//            });
+        }
+
+
+        pointNameLabel.setText("<Datapoint>");
+        pointDescriptionLabel.setText("Description of datapoint");
+
+        // pointNameLabel.setText(selectedMapRoute.getName());
+        // pointDescriptionLabel.setText(selectedMapRoute.getDescription());
 
 
         pointNameLabel.setText("<Datapoint>");
@@ -167,7 +205,8 @@ public class TripPlannerController extends ScreenController {
         clearFields();
         successPopup(tripName);
 
-        // TODO: Boot the user out of plan trip page because why would user stay on the page of the trip they just planned?!
+        // TODO: boot to trip page in future!
+        getNavigationManager().setScreen(new ExploreController());
 
     }
 

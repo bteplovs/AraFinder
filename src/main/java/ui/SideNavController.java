@@ -28,7 +28,7 @@ public class SideNavController {
         hideSelectedNavButton();
 
         tripsNavButton.setOnAction((event) -> {
-            navigationManager.setScreen(new TripPlannerController());
+            navigationManager.setScreen(new TripsController());
             hideSelectedNavButton();
         });
 
