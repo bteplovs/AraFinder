@@ -1,20 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.DatePicker?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ListView?>
-<?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.ColumnConstraints?>
-<?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.RowConstraints?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
-<GridPane hgap="5.0" minHeight="400.0" minWidth="390.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.TripPlannerController">
+<GridPane hgap="5.0" minHeight="400.0" minWidth="390.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.TripPlannerController">
     <columnConstraints>
         <ColumnConstraints hgrow="SOMETIMES" maxWidth="1.7976931348623157E308" percentWidth="80.0" />
         <ColumnConstraints hgrow="SOMETIMES" maxWidth="1.7976931348623157E308" minWidth="100.0" percentWidth="20.0" />
@@ -77,34 +68,16 @@
                       </HBox>
                       <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="5.0" VBox.vgrow="ALWAYS">
                           <children>
-                              <Label text="Notes">
-                                  <VBox.margin>
-                                      <Insets />
-                                  </VBox.margin>
-                              </Label>
-                              <HBox prefHeight="32.0" prefWidth="460.0" spacing="5.0">
-                                  <children>
-                                      <TextField fx:id="addNotesTxtField" prefHeight="25.0" promptText="Add notes" HBox.hgrow="ALWAYS" />
-                                      <Button fx:id="addNotesButton" mnemonicParsing="false" onAction="#handleAddNote" text="Add">
-                                          <HBox.margin>
-                                              <Insets />
-                                          </HBox.margin>
-                                      </Button>
-                                      <Button fx:id="removeNotesButton" mnemonicParsing="false" onAction="#handleRemoveNote" text="Remove">
-                                          <HBox.margin>
-                                              <Insets />
-                                          </HBox.margin>
-                                      </Button>
-                                  </children>
-                                  <VBox.margin>
-                                      <Insets />
-                                  </VBox.margin>
-                              </HBox>
-                              <ListView fx:id="notesListView" fixedCellSize="25.0" maxHeight="1.7976931348623157E308" minHeight="100.0" prefHeight="100.0" VBox.vgrow="ALWAYS">
-                                  <VBox.margin>
-                                      <Insets />
-                                  </VBox.margin>
-                              </ListView>
+                        <HBox prefHeight="0.0" prefWidth="494.0">
+                           <children>
+                                    <Label prefHeight="17.0" prefWidth="447.0" text="Notes">
+                                 <HBox.margin>
+                                    <Insets top="3.0" />
+                                 </HBox.margin>
+                                    </Label>
+                           </children>
+                        </HBox>
+                        <TextArea fx:id="notesTextArea" maxHeight="1.7976931348623157E308" minHeight="100.0" prefHeight="100.0" promptText="Write Notes" wrapText="true" />
                           </children>
                           <VBox.margin>
                               <Insets />

@@ -27,15 +27,12 @@ public class TripPlannerController extends ScreenController {
     @FXML private Label pointDescriptionLabel;
     @FXML private DatePicker startDatePicker;
     @FXML private DatePicker endDatePicker;
-    @FXML private ListView<String> notesListView;
+    @FXML private TextArea notesTextArea;
     @FXML private ListView<String> gearListView;
     @FXML private Button SaveTripButton;
-    @FXML private Button addNotesButton;
     @FXML private Button addGearButton;
-    @FXML private Button removeNotesButton;
     @FXML private Button removeGearButton;
     @FXML private TextField tripNameTxtField;
-    @FXML private TextField addNotesTxtField;
     @FXML private TextField addGearTxtField;
 
     @FXML
@@ -44,7 +41,6 @@ public class TripPlannerController extends ScreenController {
         pointNameLabel.setText("Point");
         pointDescriptionLabel.setText("This is a description");
 
-        addNotesButton.setDisable(true);
         addGearButton.setDisable(true);
         SaveTripButton.setDisable(true);
 
@@ -52,11 +48,9 @@ public class TripPlannerController extends ScreenController {
         validDates(startDatePicker, endDatePicker);
 
         // Disables button unless an item has been selected.
-        disableButtonIfNoSelection(removeNotesButton, notesListView);
         disableButtonIfNoSelection(removeGearButton, gearListView);
 
         // activates add button only when text appears in
-        activateButtonIfText(addNotesTxtField, addNotesButton);
         activateButtonIfText(addGearTxtField, addGearButton);
 
         //Listens for all essential trip fields to be full then activate save button
@@ -74,19 +68,14 @@ public class TripPlannerController extends ScreenController {
             updateSaveButtonState();
         });
 
-
-        // allows the list views to dynamically resize based on the number of elements they contain.
-        notesListView.prefHeightProperty().bind(
-                Bindings.size(notesListView.getItems())
-                        .multiply(notesListView.getFixedCellSize())
-                        .add(2) // For borders
-        );
-
         gearListView.prefHeightProperty().bind(
                 Bindings.size(gearListView.getItems())
                         .multiply(gearListView.getFixedCellSize())
                         .add(2) // For borders
         );
+
+        //TODO: dyanamic resizing based on the amount of text in the text area!?
+
     }
 
     private void disableButtonIfNoSelection(Button button, ListView<?> listView) {
@@ -146,7 +135,8 @@ public class TripPlannerController extends ScreenController {
                 tripName,
                 startDate,
                 endDate,
-                new ArrayList<>(notesListView.getItems()),
+                //notesTextArea.getText(),
+                null,
                 new ArrayList<>(gearListView.getItems()),
                 0.0f,
                 0.0f);
@@ -171,19 +161,10 @@ public class TripPlannerController extends ScreenController {
         return isNameValid && areDatesValid;
     }
 
-    @FXML
-    private void handleAddNote() {
-        handleAddItem(addNotesTxtField, notesListView);
-    }
 
     @FXML
     private void handleAddGear() {
         handleAddItem(addGearTxtField, gearListView);
-    }
-
-    @FXML
-    private void handleRemoveNote() {
-        handleRemoveItem(notesListView);
     }
 
     @FXML
@@ -212,14 +193,13 @@ public class TripPlannerController extends ScreenController {
         startDatePicker.setValue(null);
         endDatePicker.setValue(null);
 
-        addNotesTxtField.clear();
+        notesTextArea.clear();
         addGearTxtField.clear();
 
-        notesListView.getItems().clear();
         gearListView.getItems().clear();
 
+        notesTextArea.clear();
         SaveTripButton.setDisable(true);
-        addNotesButton.setDisable(true);
         addGearButton.setDisable(true);
     }
 
