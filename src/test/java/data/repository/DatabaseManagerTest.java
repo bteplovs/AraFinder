@@ -9,6 +9,7 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.Spy;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.sql.*;
 
@@ -89,7 +90,7 @@ public class DatabaseManagerTest {
 
 
         @Test
-        void testRunSqlFromFile() {
+        void testRunSqlFromFile() throws SQLException, IOException {
             databaseManager.runSqlFromFile("test.sql");
 
             try (Connection conn = databaseManager.connect(); Statement stmt = conn.createStatement()) {
@@ -169,27 +170,27 @@ public class DatabaseManagerTest {
         }
 
         @Test
-        void testRunSqlFromFile() throws SQLException {
+        void testRunSqlFromFile() throws SQLException, IOException {
             PreparedStatement preparedStatement = Mockito.mock(PreparedStatement.class);
             doReturn(preparedStatement).when(connection).prepareStatement(Mockito.anyString());
 
             databaseManager.runSqlFromFile("test.sql");
 
             verify(connection).setAutoCommit(false);
-            verify(connection).prepareStatement("CREATE TABLE test ( id INTEGER PRIMARY KEY, name TEXT );");
-            verify(connection).prepareStatement("INSERT INTO test (name) VALUES ('Alice');");
+            verify(connection).prepareStatement("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)");
+            verify(connection).prepareStatement("INSERT INTO test (name) VALUES ('Alice')");
         }
 
         @Test
-        void testRunSqlFromFileWithComments() throws SQLException {
+        void testRunSqlFromFileWithComments() throws SQLException, IOException {
             PreparedStatement preparedStatement = Mockito.mock(PreparedStatement.class);
             doReturn(preparedStatement).when(connection).prepareStatement(Mockito.anyString());
 
             databaseManager.runSqlFromFile("test_comment.sql");
 
             verify(connection).setAutoCommit(false);
-            verify(connection).prepareStatement("CREATE TABLE test ( id INTEGER PRIMARY KEY, name TEXT );");
-            verify(connection).prepareStatement("INSERT INTO test (name) VALUES ('Alice');");
+            verify(connection).prepareStatement("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)");
+            verify(connection).prepareStatement("INSERT INTO test (name) VALUES ('Alice')");
         }
     }
 }

@@ -16,3 +16,10 @@ INSERT INTO test (name)
 mid statement multiline comment
 */
 VALUES ('Alice');
+
+
+INSERT INTO test (name)
+/*
+mid statement multiline comment
+-- a multiline comment inside  */
+VALUES ('Brian');

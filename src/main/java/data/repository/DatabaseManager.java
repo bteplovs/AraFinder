@@ -1,14 +1,16 @@
 package data.repository;
 
+import net.sf.jsqlparser.JSQLParserException;
+import net.sf.jsqlparser.parser.CCJSqlParserUtil;
+import net.sf.jsqlparser.statement.Statements;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.sql.*;
 import java.util.Objects;
 
@@ -101,11 +103,10 @@ public class DatabaseManager {
      * version of this method to pass arguments in.
      *
      * @param sql the SQL statement to be executed
-     *
      * @throws IllegalArgumentException if the SQL string is null, empty.
-     * @throws SQLException if a database access error occurs or the SQL statement is invalid
+     * @throws SQLException             if a database access error occurs or the SQL statement is invalid
      */
-    public void runSql(String sql) throws SQLException ,IllegalArgumentException{
+    public void runSql(String sql) throws SQLException, IllegalArgumentException {
         // empty or null sql statement
         if (sql == null || sql.trim().isEmpty()) {
             throw new IllegalArgumentException("SQL statement must not be null or empty");
@@ -125,10 +126,9 @@ public class DatabaseManager {
      *
      * @param sql  the SQL statement to be executed, with {@code ?} placeholders for parameters
      * @param args the parameters to bind to the SQL statement
-     *
      * @throws IllegalArgumentException if the SQL string is null, empty, or if the number of arguments does not match
-     * the number of SQL placeholders
-     * @throws SQLException if a database access error occurs or the SQL statement is invalid
+     *                                  the number of SQL placeholders
+     * @throws SQLException             if a database access error occurs or the SQL statement is invalid
      */
     public void runSql(String sql, Object... args) throws SQLException, IllegalArgumentException {
         // empty or null sql statement
@@ -159,41 +159,45 @@ public class DatabaseManager {
      *
      * @param filename the SQL file name (relative to {@code /resources/sql/})
      */
-    public void runSqlFromFile(String filename) {
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(Objects.requireNonNull(getClass().getResourceAsStream("/sql/" + filename)))); Connection conn = this.connect()) {
+    public void runSqlFromFile(String filename) throws IOException, SQLException, IllegalArgumentException {
+
+        // declare conn here because we are using transactions and may need to rollback in the event of an error.
+        Connection conn = null;
+
+        try (InputStream is=Objects.requireNonNull(getClass().getResourceAsStream("/sql/" + filename))) {
+
+            conn =this.connect();
+
+            String sql = new String(is.readAllBytes(),StandardCharsets.UTF_8);
+            Statements statements = CCJSqlParserUtil.parseStatements(sql);
 
             // use a transaction
             conn.setAutoCommit(false);
 
-            StringBuilder content = new StringBuilder();
-
-            String line;
-            while ((line = br.readLine()) != null) {
-                if (line.isEmpty()) continue;
-
-                content.append(line).append("\n");
-
-                // we reached the end of the query
-                if (line.endsWith(";")) {
-                    String query = content.toString()
-                            .replaceAll("(?s)/\\*.*?\\*/", "")   // remove multiline comments
-                            .replaceAll("(?m)--.*$", "")         // remove line comments
-                            .replaceAll("\\s+", " ")             // normalize whitespace
-                            .trim();
-
-                    if (query.isEmpty()) continue;
-                    try (PreparedStatement ps = conn.prepareStatement(query)) {
-                        ps.executeUpdate();
-                        content.setLength(0); // clear query
-                    }
+            for (var stmt : statements.getStatements()) {
+                try (PreparedStatement ps = conn.prepareStatement(stmt.toString())) {
+                    ps.executeUpdate();
                 }
             }
 
             conn.commit();
-        } catch (IOException e) {
-            logger.warn(e.getMessage());
-        } catch (SQLException e) {
-            logger.error(e.getMessage());
+        } catch ( SQLException | JSQLParserException e) {
+            if (conn != null) {
+                try {
+                    conn.rollback();  // Rollback only on error
+                } catch (SQLException rollbackEx) {
+                    // Optionally log rollback failure here
+                }
+            }
+            throw new SQLException(e);  // Rethrow original exception wrapped in SQLException
+        } finally {
+            if (conn != null) {
+                try {
+                    conn.close();  // Always close connection
+                } catch (SQLException closeEx) {
+                    // Optionally log connection close failure here
+                }
+            }
         }
     }
 }
