@@ -1,21 +1,22 @@
 package data;
 
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.HashMap;
 import java.util.List;
 
 public class Trip {
     private int id;
+    MapPoint destination;
     private final float lat;
     private final float lon;
     private String tripName;
     private LocalDate startDate;
     private LocalDate endDate;
-    private List<String> notes;
-    private List<String> gear;
+    private String notes;
+    private HashMap<String, Boolean> gear;
 
-    //TODO: Add a hut/walkingroute/
-
-    public Trip(String tripName, LocalDate startDate, LocalDate endDate, List<String> notes, List<String> gear, float lat, float lon) {
+    public Trip(String tripName, LocalDate startDate, LocalDate endDate, String notes, HashMap<String, Boolean> gear, float lat, float lon, MapPoint destination) {
         this.id = -1;
         this.tripName = tripName;
         this.startDate = startDate;
@@ -24,9 +25,10 @@ public class Trip {
         this.gear = gear;
         this.lat = lat;
         this.lon = lon;
+        this.destination = destination;
     }
 
-    public Trip(int id, String tripName, LocalDate startDate, LocalDate endDate, List<String> notes, List<String> gear,  float lat, float lon) {
+    public Trip(int id, String tripName, LocalDate startDate, LocalDate endDate, String notes, HashMap<String, Boolean> gear, float lat, float lon, MapPoint destination) {
         this.id = id;
         this.tripName = tripName;
         this.startDate = startDate;
@@ -35,22 +37,24 @@ public class Trip {
         this.gear = gear;
         this.lat = lat;
         this.lon = lon;
+        this.destination = destination;
     }
 
     public int getId() { return id; }
     public String getTripName() { return tripName; }
     public LocalDate getStartDate() { return startDate; }
     public LocalDate getEndDate() { return endDate; }
-    public List<String> getNotes() { return notes; }
-    public List<String> getGear() { return gear;}
+    public String getNotes() { return notes; }
+    public HashMap<String, Boolean> getGear() { return gear;}
     public float getLat() { return lat; }
     public float getLon() { return lon; }
+    public MapPoint getDestination() { return destination; }
 
     public void setId(int id) { this.id = id; }
     public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
     public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
-    public void setNotes(List<String> notes) { this.notes = notes; }
-    public void setGear(List<String> gear) { this.gear = gear;}
+    public void setNotes(String notes) { this.notes = notes; }
+    public void setGear(HashMap<String, Boolean> gear) { this.gear = gear;}
 
     @Override
     public String toString() {
@@ -64,7 +68,4 @@ public class Trip {
         if (!(o instanceof Trip trip)) return false;
         return id == trip.id;
     }
-
-    // TODO: add jsono converter
-
 }
