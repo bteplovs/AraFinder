@@ -37,48 +37,24 @@ public class TripsController extends ScreenController {
     @FXML
     public void initialize() {
 
-        ObservableList<Trip> trips = FXCollections.observableArrayList(
-                new Trip(
-                        1,
-                        "Team 2's Trip",
-                        LocalDate.of(2026, 10, 10),
-                        LocalDate.of(2026, 10, 15),
-                        null,
-                        null,
-                        1.0f,
-                        0.0f,
-                        null),
-                new Trip(
-                        2,
-                        "Bogdan's Trip",
-                        LocalDate.of(2024, 10, 14),
-                        LocalDate.of(2024, 11, 15),
-                        null,
-                        null,
-                        1.0f,
-                        0.0f,
-                        null),
-                new Trip(
-                        3,
-                        "Trip up Rapaki",
-                        LocalDate.of(2025, 9, 2),
-                        LocalDate.of(2025, 9, 7),
-                        null,
-                        null,
-                        1.0f,
-                        0.0f,
-                        null),
-                new Trip(
-                        4,
-                        "Ryde falls",
-                        LocalDate.of(2025, 10, 1),
-                        LocalDate.of(2025, 10, 2),
-                        null,
-                        null,
-                        1.0f,
-                        0.0f,
-                        null)
-        );
+        ObservableList<Trip> trips = FXCollections.observableArrayList();
+        int numberOfTrips = 20;
+        int id = 1;
+
+        for (int i = 0; i < numberOfTrips; i++) {
+            trips.add(new Trip(
+                    id,
+                    "Trip " + id,
+                    LocalDate.of(2025, 1, 1).plusDays(i),
+                    LocalDate.of(2025, 1, 1).plusDays(i + 5),
+                    null,
+                    null,
+                    1.0f,
+                    0.0f,
+                    null
+            ));
+            id++;
+        }
 
         for (Trip trip : trips) {
             getDao().saveTrip(trip);
