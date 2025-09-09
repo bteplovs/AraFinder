@@ -37,21 +37,12 @@ import java.util.regex.Pattern;
  * </pre>
  */
 
-
 public final class CompletionTimeNormaliser {
 
     /* --  Route types present in dataset -- */
-    public enum RouteType {
-        ONE_WAY, RETURN, LOOP, EITHER, UNKNOWN
-    }
+    public enum RouteType { ONE_WAY, RETURN, LOOP, EITHER, UNKNOWN }
 
-    /**
-     * Normalised completion time:
-     * @param minMinutes lowest minutes found across all alternatives
-     * @param maxMinutes highest minutes found across all alternatives
-     * @param routeType route type (key-word based)
-     */
-
+    /* -- Normalised completion time (minutes) with detected route type -- */
     public record CompletionTime(Integer minMinutes, Integer maxMinutes, RouteType routeType) {
     }
 
@@ -63,51 +54,48 @@ public final class CompletionTimeNormaliser {
     private static final String HR = "(?:h|hr|hrs|hour|hours)";
     private static final String DAY = "(?:d|day|days)";
     private static final String RANGE = "(?:-|\\bto\\b)";
-    private static final String EXTERNAL_RANGE = "\\s*(?:\\||,|\\bor\\b)\\s*";
+    private static final String EXTERNAL_RANGE = "(?i)\\s*(?:\\||,|\\bor\\b)\\s*";
     // TODO: check if dashes are consistent - en/em dashes may need a normaliser -  NOT A BLOCKER
 
-    /* -- HOURS_MIN --
-     *
+    /* -- Regex Patterns -- */
+
+    /* HOURS_MIN
      * Examples: "1 hr 30 min" , "2.5 h 5 m"
      * Groups: (1) hours - decimal ok, (2) minutes (1-2 digits)
      */
     private static final Pattern HOURS_MIN = Pattern.compile(
             "(?i)(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN);
 
-    /* -- HOURS_ONLY --
-     *
+    /* HOURS_ONLY
      * Examples: "1 hr", "2.5 hours"
      * Groups (1) hours - decimal ok
      */
     private static final Pattern HOURS_ONLY = Pattern.compile(
-            "(?i)(\\d+(?:\\.\\d+)?)\\s*" + HR);
+            "(?i)(\\d+(?:\\.\\d+)?)\\s*" + HR + "(?!\\s*\\d{1,2}\\s*" + MIN + ")");
 
-    /* -- MINUTES_ONLY --
-     *
-     * Examples: "2 hours", "1 h"
+    /* MINUTES_ONLY
+     * Examples: "120 minutes", "20 minutes"
      * Groups (1) minutes (1-3) digits
      */
     private static final Pattern MINUTES_ONLY = Pattern.compile(
             "(?i)\\b(\\d{1,3})\\s*" + MIN + "\\b");
 
-    /* ---- DAYS_ONLY ----
-     *
-     * Examples: "1 days", 3.5 days"
+    /* DAYS_ONLY
+     * Examples: "1 days", "3.5 days"
      * Groups (1) days - decimal ok
      */
     private static final Pattern DAYS_ONLY = Pattern.compile(
             "(?i)(\\d+(?:\\.\\d+)?)\\s*" + DAY + "\\b");
 
-    /* ---- RANGE_SAME_UNIT ----
-     *
+    /* RANGE_SAME_UNIT
      * Examples: "15-30 min", "1-2 hr", "3 to 5 days"
      * Groups: (1) left num, (2) right num, (3) shared unit
      */
     private static final Pattern RANGE_SAME_UNIT = Pattern.compile(
-            "(?i)(\\d+(?:\\.\\d+)?)\\s*" + RANGE + "\\s*(\\d+(?:\\.\\d+)?)\\s*(" + MIN + "|" + HR + "|" + DAY + ")");
-
-    /* ---- RANGE_COMPOSITE ----
-     *
+            "(?i)(\\d+(?:\\.\\d+)?)(?:\\s*(?:" + MIN + "|" + HR + "|" + DAY + "))?\\s*"
+                    + RANGE + "\\s*(\\d+(?:\\.\\d+)?)\\s*(" + MIN + "|" + HR + "|" + DAY + ")"
+    );
+    /* RANGE_COMPOSITE
      * Examples: "1 hr 30 min - 2 hr 15 min"
      * Groups: (1) left hrs, (2) left minutes, (3) right hours, (4) right minutes
      */
@@ -115,6 +103,9 @@ public final class CompletionTimeNormaliser {
             "(?i)(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN + "\\s*" + RANGE + "\\s*"
                     + "(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN);
     // TODO: Implement pattern to detect "to x" as type ONE_WAY - NOT A BLOCKER
+    // TODO: Add more variations of range? e.g 1 hr 30 to 2 hr
+
+
 
     public static CompletionTime parse(String raw) {
 
@@ -122,13 +113,10 @@ public final class CompletionTimeNormaliser {
             return new CompletionTime(null, null, RouteType.UNKNOWN);
         }
 
-
         final RouteType routeType = detectForm(raw);
-
         Integer minValue = null, maxValue = null;
 
         for (String alt : raw.split(EXTERNAL_RANGE)) {
-
             int[] mm = rangeParser(alt);
             if (mm != null) {
                 minValue = (minValue == null) ? mm[0] : Math.min(minValue, mm[0]);
@@ -157,7 +145,6 @@ public final class CompletionTimeNormaliser {
             aMax = Math.max(aMax, hi);
 
         }
-
         // 2) Same-unit ranges: e.g., "15-30 min", "5-7 days"
         Matcher sameRange = RANGE_SAME_UNIT.matcher(string);
         while (sameRange.find()) {
@@ -166,9 +153,7 @@ public final class CompletionTimeNormaliser {
             int lo = Math.min(left, right), hi = Math.max(left, right);
             aMin = Math.min(aMin, lo);
             aMax = Math.max(aMax, hi);
-
         }
-
         // 3) Singles - only if range not matched
         if (aMin == Integer.MAX_VALUE && aMax == Integer.MIN_VALUE) {
             // X hr Y min
@@ -177,34 +162,27 @@ public final class CompletionTimeNormaliser {
                 int v = toMinutes(Double.parseDouble(hourMinute.group(1)), Double.parseDouble(hourMinute.group(2)));
                 aMin = Math.min(aMin, v);
                 aMax = Math.max(aMax, v);
-
             }
-
             // X hr/s
             Matcher hour = HOURS_ONLY.matcher(string);
             while (hour.find()) {
                 int v = unitToMinutes(Double.parseDouble(hour.group(1)), "hr");
                 aMin = Math.min(aMin, v);
                 aMax = Math.max(aMax, v);
-
             }
-
             // Y min/s
             Matcher minute = MINUTES_ONLY.matcher(string);
             while (minute.find()) {
                 int v = Integer.parseInt(minute.group(1));
                 aMin = Math.min(aMin, v);
                 aMax = Math.max(aMax, v);
-
             }
-
             // Z day/s
             Matcher day = DAYS_ONLY.matcher(string);
             while (day.find()) {
                 int v = unitToMinutes(Double.parseDouble(day.group(1)), "day");
                 aMin = Math.min(aMin, v);
                 aMax = Math.max(aMax, v);
-
             }
         }
         return (aMin == Integer.MAX_VALUE)
@@ -212,11 +190,9 @@ public final class CompletionTimeNormaliser {
                 : new int[]{aMin, aMax};
     }
 
-
     private static int toMinutes(double hours, double minutes) {
         return (int) Math.round(hours * 60.0 + minutes);
     }
-
 
     /**
      * Converts parsed unit to minutes based on first char of unit
