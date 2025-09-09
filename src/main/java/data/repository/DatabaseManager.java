@@ -6,11 +6,11 @@ import net.sf.jsqlparser.statement.Statements;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.io.*;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.sql.*;
 import java.util.Objects;
 
@@ -80,9 +80,11 @@ public class DatabaseManager {
     }
 
     /**
-     * returns a new connection
+     * <H1>Important:</H1> When using the connection, it should be
+     * closed by calling {@link java.sql.Connection#close()} or
+     * by using a try-with-resources statement.
      *
-     * @return a new {@link Connection}
+     * @return a new {@link java.sql.Connection} to the database
      */
     public Connection connect() {
         Connection conn = null;
@@ -100,7 +102,7 @@ public class DatabaseManager {
      * <h1>WARNING:</h1>
      * This method executes SQL directly. You should not use format strings or string concatenation
      * to generate the SQL string, as this can lead to SQL injection. Instead, use the overloaded
-     * version of this method to pass arguments in.
+     * version of this method to pass arguments in. The method is: {@link #runSql(String, Object...)} 
      *
      * @param sql the SQL statement to be executed
      * @throws IllegalArgumentException if the SQL string is null, empty.
