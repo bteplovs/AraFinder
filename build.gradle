@@ -25,6 +25,7 @@ dependencies {
     implementation "org.openjfx:javafx-controls:${javafxVersion}"
     implementation "org.openjfx:javafx-fxml:${javafxVersion}"
     implementation "org.openjfx:javafx-swing:${javafxVersion}"
+    implementation "org.openjfx:javafx-web:${javafxVersion}"
 
     // JUnit 5
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
@@ -64,7 +65,7 @@ application {
 
 javafx {
     version = javafxVersion
-    modules = ['javafx.controls', 'javafx.fxml', 'javafx.swing']
+    modules = ['javafx.controls', 'javafx.fxml', 'javafx.swing', 'javafx.web']
 }
 
 test {
@@ -77,6 +78,12 @@ test {
     // Generate coverage report after tests run
     finalizedBy jacocoTestReport
 }
+
+run {
+    // Add the internal JavaFX API to the module path
+    jvmArgs = ['--module-path', classpath.asPath, '--add-exports', 'javafx.web/com.sun.javafx.webkit=ALL-UNNAMED']
+}
+
 
 jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE

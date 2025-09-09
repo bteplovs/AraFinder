@@ -9,8 +9,7 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-
-  <GridPane hgap="5.0" minHeight="400.0" prefWidth="200.0" style="-fx-border-color: #000000; -fx-border-width: 0 2 0 0;" vgap="5.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.SideNavController">
+<GridPane hgap="5.0" minHeight="400.0" prefWidth="200.0" style="-fx-border-color: #000000; -fx-border-width: 0 2 0 0;" vgap="5.0" xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.SideNavController">
       <columnConstraints>
           <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
       </columnConstraints>
@@ -25,6 +24,7 @@
                   <Button fx:id="exploreNavButton" maxWidth="1.7976931348623157E308" prefHeight="40.0">
                             Explore
                         </Button>
+            <Button fx:id="mapNavButton" maxWidth="1.7976931348623157E308" prefHeight="40.0" text="Map" />
                   <Button fx:id="tripsNavButton" maxWidth="1.7976931348623157E308" prefHeight="40.0">
                             Trips
                         </Button>
