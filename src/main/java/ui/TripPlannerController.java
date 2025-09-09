@@ -61,6 +61,8 @@ public class TripPlannerController extends ScreenController {
     private void initialize() {
 
         if (editMode) {
+            pointNameLabel.setText(editedTrip.getDestination().getName());
+            pointDescriptionLabel.setText(editedTrip.getDestination().getDescription());
 
             tripNameTxtField.setText(editedTrip.getTripName());
             startDatePicker.setValue(editedTrip.getStartDate());
@@ -76,13 +78,8 @@ public class TripPlannerController extends ScreenController {
             });
         }
 
-
-        pointNameLabel.setText("<Datapoint>");
-        pointDescriptionLabel.setText("Description of datapoint");
-
-        //pointNameLabel.setText(selectedMapRoute.getName());
-        //pointDescriptionLabel.setText(selectedMapRoute.getDescription());
-
+//        pointNameLabel.setText(selectedMapRoute.getName());
+//        pointDescriptionLabel.setText(selectedMapRoute.getDescription());
 
         pointNameLabel.setText("<Datapoint>");
         pointDescriptionLabel.setText("Description of datapoint");
@@ -165,13 +162,12 @@ public class TripPlannerController extends ScreenController {
         return isValid;
     }
 
-    private HashMap<String, Boolean> createGearMap(CheckListView gearList) {
+    private HashMap<String, Boolean> createGearMap(CheckListView<String> gearList) {
         HashMap<String, Boolean> gearState = new HashMap<>();
-        for (String item : gearListView.getItems()) {
-            boolean checked = gearListView.getCheckModel().isChecked(item);
+        for (String item : gearList.getItems()) {
+            boolean checked = gearList.getCheckModel().isChecked(item);
             gearState.put(item, checked);
         }
-
         return gearState;
     }
 
@@ -225,7 +221,6 @@ public class TripPlannerController extends ScreenController {
         boolean areDatesValid = validDates(startDatePicker, endDatePicker);
         return isNameValid && areDatesValid;
     }
-
 
     @FXML
     private void handleAddGear() {
