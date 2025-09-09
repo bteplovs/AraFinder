@@ -15,19 +15,7 @@ public class Trip {
     private String notes;
     private HashMap<String, Boolean> gear;
 
-    public Trip(String tripName, LocalDate startDate, LocalDate endDate, String notes, HashMap<String, Boolean> gear, float lat, float lon, MapPoint destination) {
-        this.id = -1;
-        this.tripName = tripName;
-        this.startDate = startDate;
-        this.endDate = endDate;
-        this.notes = notes;
-        this.gear = gear;
-        this.lat = lat;
-        this.lon = lon;
-        this.destination = destination;
-    }
-
-    public Trip(int id, String tripName, LocalDate startDate, LocalDate endDate, String notes, HashMap<String, Boolean> gear, float lat, float lon, MapPoint destination) {
+    protected Trip(int id, String tripName, LocalDate startDate, LocalDate endDate, String notes, HashMap<String, Boolean> gear, float lat, float lon, MapPoint destination) {
         this.id = id;
         this.tripName = tripName;
         this.startDate = startDate;
