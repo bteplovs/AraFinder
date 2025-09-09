@@ -50,6 +50,7 @@ public class Trip {
     public MapPoint getDestination() { return destination; }
 
     public void setId(int id) { this.id = id; }
+    public void setTripName(String tripName) { this.tripName = tripName; }
     public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
     public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
     public void setNotes(String notes) { this.notes = notes; }
