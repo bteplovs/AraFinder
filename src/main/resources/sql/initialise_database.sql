@@ -3,8 +3,8 @@ CREATE TABLE IF NOT EXISTS trips (
     trip_id INTEGER PRIMARY KEY AUTOINCREMENT,
     gear_list TEXT,
     notes TEXT,
-    start_date DATE,
-    end_date DATE,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
     route INTEGER,
     FOREIGN KEY (route) REFERENCES routes(route_id)
 );
@@ -26,14 +26,14 @@ CREATE TABLE IF NOT EXISTS cultural_content (
 DROP TABLE IF EXISTS campsites;
 CREATE TABLE IF NOT EXISTS campsites (
     camp_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name VARCHAR(64),
+    name VARCHAR(64) NOT NULL UNIQUE,
     description TEXT,
-    longitude REAL,
-    latitude REAL,
+    longitude REAL NOT NULL,
+    latitude REAL NOT NULL,
     place VARCHAR(128),
-    region VARCHAR(128),
+    region VARCHAR(128) NOT NULL,
     bookable INTEGER CHECK (bookable in (0,1)),
-    facilities VARCHAR(255),
+    facilities VARCHAR(255) NOT NULL,
     category VARCHAR(16),
     activities VARCHAR(255),
     accessible_vehicles VARCHAR(64),
@@ -44,12 +44,12 @@ CREATE TABLE IF NOT EXISTS campsites (
 DROP TABLE IF EXISTS huts;
 CREATE TABLE IF NOT EXISTS huts (
     hut_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name VARCHAR(64),
+    name VARCHAR(64) NOT NULL UNIQUE,
     description TEXT,
-    longitude REAL,
-    latitude REAL,
+    longitude REAL NOT NULL,
+    latitude REAL NOT NULL,
     place VARCHAR(128),
-    region VARCHAR(128),
+    region VARCHAR(128) NOT NULL,
     bookable INTEGER CHECK (bookable in (0,1)),
     facilities VARCHAR(255),
     url VARCHAR(255),
@@ -59,11 +59,11 @@ CREATE TABLE IF NOT EXISTS huts (
 DROP TABLE IF EXISTS routes;
 CREATE TABLE IF NOT EXISTS routes (
     route_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name VARCHAR(64),
+    name VARCHAR(64) NOT NULL UNIQUE,
     description TEXT,
-    longitude REAL,
-    latitude REAL,
-    difficulty VARCHAR(64),
+    longitude REAL NOT NULL,
+    latitude REAL NOT NULL,
+    difficulty VARCHAR(64) NOT NULL,
     completion_time VARCHAR(64),
     url VARCHAR(255),
     UNIQUE (longitude, latitude)
