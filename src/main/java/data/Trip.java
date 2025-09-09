@@ -7,8 +7,6 @@ import java.util.List;
 public class Trip {
     private int id;
     MapPoint destination;
-    private final float lat;
-    private final float lon;
     private String tripName;
     private LocalDate startDate;
     private LocalDate endDate;
@@ -22,8 +20,6 @@ public class Trip {
         this.endDate = endDate;
         this.notes = notes;
         this.gear = gear;
-        this.lat = lat;
-        this.lon = lon;
         this.destination = destination;
     }
 
