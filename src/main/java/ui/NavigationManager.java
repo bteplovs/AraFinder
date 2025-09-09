@@ -1,5 +1,6 @@
 package ui;
 
+import data.Dao;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.layout.BorderPane;
@@ -14,24 +15,31 @@ public class NavigationManager extends BorderPane {
     private static final Logger logger = LogManager.getLogger(NavigationManager.class);
 
     Stage stage;
+    Dao dao;
 
     Boolean navIsVisible;
+    ScreenController currentScreen;
 
     public NavigationManager(Stage stage) {
         super();
         this.stage = stage;
-
-
-
     }
 
+    public void setDao(Dao dao) {
+        this.dao = dao;
+    }
+
+    public Dao getDao() { return dao; }
+
     public void setScreen(ScreenController screenController) {
+        this.currentScreen=screenController;
         try {
             FXMLLoader Loader = new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
 
             // set controller
             Loader.setControllerFactory(param -> screenController);
             screenController.setNavigationManager(this);
+            screenController.setDao(this.getDao());
 
             // set the title and content
             Parent loadScreen = Loader.load();
@@ -59,5 +67,7 @@ public class NavigationManager extends BorderPane {
         }
     }
 
-
+    public ScreenController getCurrentScreen() {
+        return currentScreen;
+    }
 }
