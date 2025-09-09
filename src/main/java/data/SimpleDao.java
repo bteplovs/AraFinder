@@ -3,6 +3,7 @@ package data;
 import filter.FilterParameters;
 import org.apache.commons.lang3.NotImplementedException;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -30,6 +31,7 @@ public final class SimpleDao implements Dao {
     private final Map<Campsite, CulturalContent> campsiteContent;
     private final Map<WalkingRoute, CulturalContent> walkingRouteContent;
     private final List<Trip> trips;
+    private int currentMaxTripId = 0;
 
     /** Make a new empty SimpleDao, with no data */
     public SimpleDao() {
@@ -113,8 +115,13 @@ public final class SimpleDao implements Dao {
 
     @Override
     public void saveTrip(Trip trip) {
-        this.trips.removeIf(tr1 -> tr1.equals(trip));
+        this.trips.removeIf(trip::equals);
         this.trips.add(trip);
+    }
+
+    @Override
+    public Trip saveNewTrip(String tripName, LocalDate startDate, LocalDate endDate, MapPoint destination) {
+        return new Trip(currentMaxTripId++, tripName, startDate, endDate, "", new HashMap<>(), destination);
     }
 
     @Override
