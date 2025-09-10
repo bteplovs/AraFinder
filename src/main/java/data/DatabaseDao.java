@@ -1,5 +1,6 @@
 package data;
 
+import data.repository.DatabaseManager;
 import filter.FilterParameters;
 import org.apache.commons.lang3.NotImplementedException;
 
@@ -9,6 +10,13 @@ import java.util.List;
  * A data access object implementation for accessing and modifying data stored via a database.
  */
 public class DatabaseDao implements Dao {
+
+    private final DatabaseManager database;
+
+    public DatabaseDao(DatabaseManager database) {
+        this.database = database;
+    }
+
 
     @Override
     public List<Hut> getHuts(FilterParameters filterParameters) {
