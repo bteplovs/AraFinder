@@ -1,5 +1,6 @@
 import data.Dao;
 import data.SimpleDao;
+import data.WalkingRoute;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Application;
@@ -12,6 +13,7 @@ import javafx.util.Duration;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import ui.DetailedViewController;
 import ui.NavigationManager;
 import ui.WelcomeController;
 
@@ -70,6 +72,7 @@ public class App extends Application {
         // This allows resizing of elements
         navigationManager.prefWidthProperty().bind(root.widthProperty());
         navigationManager.prefHeightProperty().bind(root.heightProperty());
+        // Change back to new WelcomeController(). Keep more Details for now
 
         navigationManager.setScreen(new WelcomeController());
     }
