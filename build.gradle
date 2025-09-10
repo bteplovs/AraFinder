@@ -51,6 +51,12 @@ dependencies {
     // https://mvnrepository.com/artifact/org.apache.logging.log4j/log4j-core
     implementation 'org.apache.logging.log4j:log4j-core:2.17.2'
 
+    // Database - jdbc
+    implementation 'org.xerial:sqlite-jdbc:3.50.3.0'
+
+    // https://mvnrepository.com/artifact/com.github.jsqlparser/jsqlparser
+    implementation 'com.github.jsqlparser:jsqlparser:4.6'
+
     // https://mvnrepository.com/artifact/org.controlsfx/controlsfx
     implementation 'org.controlsfx:controlsfx:11.2.1'
 
