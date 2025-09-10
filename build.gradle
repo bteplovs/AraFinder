@@ -25,6 +25,7 @@ dependencies {
     implementation "org.openjfx:javafx-controls:${javafxVersion}"
     implementation "org.openjfx:javafx-fxml:${javafxVersion}"
     implementation "org.openjfx:javafx-swing:${javafxVersion}"
+    implementation "org.openjfx:javafx-web:${javafxVersion}"
 
     // JUnit 5
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
@@ -50,6 +51,15 @@ dependencies {
     // https://mvnrepository.com/artifact/org.apache.logging.log4j/log4j-core
     implementation 'org.apache.logging.log4j:log4j-core:2.17.2'
 
+    // Database - jdbc
+    implementation 'org.xerial:sqlite-jdbc:3.50.3.0'
+
+    // https://mvnrepository.com/artifact/com.github.jsqlparser/jsqlparser
+    implementation 'com.github.jsqlparser:jsqlparser:4.6'
+
+    // https://mvnrepository.com/artifact/org.controlsfx/controlsfx
+    implementation 'org.controlsfx:controlsfx:11.2.1'
+
     // Jetbrains annotations for better static analysis. Only need to be present at compile time, they are stripped and so are not present at runtime.
     compileOnly 'org.jetbrains:annotations:26.0.2'
 }
@@ -61,7 +71,7 @@ application {
 
 javafx {
     version = javafxVersion
-    modules = ['javafx.controls', 'javafx.fxml', 'javafx.swing']
+    modules = ['javafx.controls', 'javafx.fxml', 'javafx.swing', 'javafx.web']
 }
 
 test {
@@ -74,6 +84,12 @@ test {
     // Generate coverage report after tests run
     finalizedBy jacocoTestReport
 }
+
+run {
+    // Add the internal JavaFX API to the module path
+    jvmArgs = ['--module-path', classpath.asPath, '--add-exports', 'javafx.web/com.sun.javafx.webkit=ALL-UNNAMED']
+}
+
 
 jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE

@@ -5,5 +5,6 @@ public enum Screen {
     EXPLORE,
     TRIPS,
     TRIP,
-    DETAILED
+    DETAILED,
+    MAP
 }
