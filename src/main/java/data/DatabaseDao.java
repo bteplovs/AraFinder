@@ -4,6 +4,7 @@ import data.repository.DatabaseManager;
 import filter.FilterParameters;
 import org.apache.commons.lang3.NotImplementedException;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -105,6 +106,11 @@ public class DatabaseDao implements Dao {
 
     @Override
     public void saveTrip(Trip trip) {
+        throw new NotImplementedException();
+    }
+
+    @Override
+    public Trip saveNewTrip(String tripName, LocalDate startDate, LocalDate endDate, MapPoint destination) {
         throw new NotImplementedException();
     }
 
