@@ -1,67 +1,80 @@
 @startchen
-entity TRIP {
-Number <<key>>
-GearList <<multi>>
-Notes
-StartDate
-EndDate
+entity trip {
+    trip_id <<key>>
+    trip_name
+    gear_list
+    notes
+    start_date
+    end_date
+    is_completed
 }
 
-entity MAP_ELEMENT {
-    ID <<key>>
-    Name
-    Description
-    Coordinate {
-        Longitude
-        Latitude
+
+entity cultural_content {
+    content_id <<key>>
+    image
+    text_info
+    url
+}
+
+entity route {
+    route_id
+    name
+    description
+    longitude
+    latitude
+    difficulty
+    completion_time
+}
+
+entity campsite {
+    camp_id
+    name
+    description
+    longitude
+    latitude
+    place
+    region
+    bookable
+    facilities
+    category
+    activities
+    accessible_vehicles
+    url
     }
-}
 
-entity CULTURAL_CONTENT {
-    ID <<key>>
-    Images
-    Text_Information
-    URL
-}
-
-entity TRACK {
-    Difficulty
-    CompletionTime
-}
-
-entity CAMPSITE {
-    Place
-    Region
-    Category
-    Bookable
-    Accessible_Vehicles <<multi>>
-    Activities <<multi>>
-    Facilities <<multi>>
-    }
-
-entity HUT {
-    Place
-    Region
-    Bookable
-    Facilities <<multi>>
-
-}
-
-relationship ATTACHED {
+entity hut {
+    hut_id
+    name
+    description
+    longitude
+    latitude
+    place
+    region
+    bookable
+    facilities
+    url
 }
 
 relationship INCLUDES {
 }
+INCLUDES =N= trip
+INCLUDES -1- route
 
-INCLUDES =N= TRIP
-INCLUDES -N- TRACK
+relationship HAS {
+}
+HAS =N= cultural_content
+HAS -1- route
 
-ATTACHED =N= CULTURAL_CONTENT
-ATTACHED -1- MAP_ELEMENT
+relationship ATTACHED {
+}
+ATTACHED =N= cultural_content
+ATTACHED -1- campsite
 
-
-
-MAP_ELEMENT =>= D {TRACK, CAMPSITE, HUT}
+relationship CONTAINS {
+}
+CONTAINS =N= cultural_content
+CONTAINS -1- hut
 
 
 @endchen
