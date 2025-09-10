@@ -56,25 +56,21 @@ entity hut {
     url
 }
 
+entity map_element {
+}
+
 relationship INCLUDES {
 }
 INCLUDES =N= trip
 INCLUDES -1- route
 
-relationship HAS {
-}
-HAS =N= cultural_content
-HAS -1- route
-
-relationship ATTACHED {
-}
-ATTACHED =N= cultural_content
-ATTACHED -1- campsite
+map_element =>- d {hut, campsite, route}
 
 relationship CONTAINS {
 }
+
 CONTAINS =N= cultural_content
-CONTAINS -1- hut
+CONTAINS -1- map_element
 
 
 @endchen
