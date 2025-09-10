@@ -2,6 +2,7 @@ package data;
 
 import filter.FilterParameters;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -84,6 +85,12 @@ public interface Dao {
      * @param trip The trip to save. Will override another trip with the same id, if it exists.
      */
     void saveTrip(Trip trip);
+
+    /**
+     * Save a new trip to the database
+     * @return The new trip instance with a guaranteed new unique Id
+     */
+    Trip saveNewTrip(String tripName, LocalDate startDate, LocalDate endDate, MapPoint destination);
 
     /**
      * @param point The point which this cultural content is for.

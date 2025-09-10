@@ -2,7 +2,6 @@ package data;
 
 import java.time.LocalDate;
 import java.util.HashMap;
-import java.util.List;
 
 public class Trip {
     private int id;
@@ -13,7 +12,7 @@ public class Trip {
     private String notes;
     private HashMap<String, Boolean> gear;
 
-    protected Trip(int id, String tripName, LocalDate startDate, LocalDate endDate, String notes, HashMap<String, Boolean> gear, float lat, float lon, MapPoint destination) {
+    protected Trip(int id, String tripName, LocalDate startDate, LocalDate endDate, String notes, HashMap<String, Boolean> gear, MapPoint destination) {
         this.id = id;
         this.tripName = tripName;
         this.startDate = startDate;
