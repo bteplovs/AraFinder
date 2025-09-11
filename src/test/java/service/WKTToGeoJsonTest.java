@@ -48,7 +48,7 @@ public class WKTToGeoJsonTest {
 
             @Test
             void shortLineWithFloats() {
-                var line = new WKTToGeoJson("LINESTRING (-50.60 165.97, -49.30, 164.02)", new HashMap<>()).parseToPoints();
+                var line = new WKTToGeoJson("LINESTRING (-50.60 165.97, -49.30 164.02)", new HashMap<>()).parseToPoints();
                 assertEquals(1, line.size());
                 assertEquals(2, line.getFirst().size());
                 assertArrayEquals(
