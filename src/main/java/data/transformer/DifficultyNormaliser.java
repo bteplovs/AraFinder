@@ -62,16 +62,16 @@ public class DifficultyNormaliser {
             switch (split) {
                 case "easy", "easiest":
                     normalised.add(Difficulty.EASY);
-
+                    break;
                 case "intermediate":
                     normalised.add(Difficulty.INTERMEDIATE);
-
+                    break;
                 case "advanced":
                     normalised.add(Difficulty.ADVANCED);
-
+                    break;
                case "expert":
                    normalised.add(Difficulty.EXPERT);
-
+                   break;
                default:
                    // ignore the unknown tokens
             }
