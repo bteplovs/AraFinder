@@ -22,42 +22,44 @@ public class WKTParser {
         this.string = string;
     }
 
-    /// @return if there is at least one more character left to be parsed
+    /** @return if there is at least one more character left to be parsed. */
     private boolean hasNext() {
         return hasNext(1);
     }
 
+    /** @return if there is at least {@code i} more character(s) left to be parsed. */
     private boolean hasNext(int i) {
         return (index + i) <= string.length();
     }
 
+    /** @return if we have reached the end of the string and there is nothing more to parse. */
     private boolean isEOF() {
         return !hasNext(0);
     }
 
+    /** advances the index by one. */
     private void next() {
         next(1);
     }
 
+    /** advances the index by {@code i}. */
     private void next(int i) {
         this.index += i;
     }
 
+    /** @return the current character. */
     private char peek() {
         if (isEOF()) throw new WKTParseException("!!?peek!!");
         return peek(0);
     }
 
+    /** @return the charater {@code lookahead} ahead. */
     private char peek(int lookahead) {
         if (!hasNext(lookahead)) throw new WKTParseException("!!?peek!!");
         return string.charAt(index + lookahead);
     }
 
-    private String peekTill(int lookahead) {
-        if (!hasNext(lookahead)) throw new WKTParseException("!!?peekTill!!");
-        return string.substring(index, index + lookahead);
-    }
-
+    /** @return true if the next character is {@code c}. if so it also advances the index by one. */
     private boolean consumeIf(char c) {
         if (isEOF()) throw new WKTParseException("!!?consumeIf '" + c + "'!!");
 
@@ -68,6 +70,7 @@ public class WKTParser {
         return false;
     }
 
+    /** @return true if {@code s} matches exactly, starting from index. if so it also advances the index to the end of the match */
     private boolean consumeIf(String s) {
         if (!hasNext(s.length())) throw new WKTParseException("!!?consumeIf '" + s + "'!!");
 
@@ -82,6 +85,7 @@ public class WKTParser {
         return true;
     }
 
+    /** @return true if the next character matches {@code predicate}. if so it aso advances the index by one. */
     private boolean consumeIf(CharacterPredicate predicate) {
         if (isEOF()) throw new WKTParseException("!!?consumeIf " + predicate + "!!");
 
@@ -92,6 +96,10 @@ public class WKTParser {
         return false;
     }
 
+    /**
+     * Consumes all characters that match the provided predicate.
+     * @return if any characters were consumed.
+     */
     private boolean consumeAll(CharacterPredicate predicate) {
         boolean consumed = false;
         while (hasNext() && consumeIf(predicate)) {
@@ -100,15 +108,24 @@ public class WKTParser {
         return consumed;
     }
 
+    /**
+     * Advances the index past all whitespace.
+     * @return if any whitespace was skipped over.
+     */
     private boolean skipWhitespace() {
         return consumeAll(Character::isWhitespace);
     }
 
+    /** @throws WKTParseException if the next character is not {@code c}. */
     private void throwIfNot(char c) {
         if (!consumeIf(c))
             throw new WKTParseException(String.valueOf(c));
     }
 
+    /**
+     * Parses a double from the current index until a non [0-9.-] character.
+     * @throws WKTParseException if parsing fails.
+     */
     private double parseNumber() {
         int i;
         try {
@@ -127,6 +144,10 @@ public class WKTParser {
         }
     }
 
+    /**
+     * Parses a list of points from the current index.
+     * @throws WKTParseException if the list format is malformed.
+     */
     List<Point> parseList() {
         skipWhitespace();
 
@@ -157,6 +178,10 @@ public class WKTParser {
         return collected;
     }
 
+    /**
+     * Parses a list of lists of points
+     * @throws WKTParseException if the list is malformed.
+     */
     List<List<Point>> parseListList() {
         skipWhitespace();
 
@@ -184,6 +209,11 @@ public class WKTParser {
         return collected;
     }
 
+    /**
+     * Parses and outputs the result of parsing.
+     * This method should only be called once!
+     * @throws WKTParseException if the input is malformed.
+     */
     @VisibleForTesting
     List<List<Point>> parse() {
         skipWhitespace();
@@ -214,19 +244,15 @@ public class WKTParser {
      */
      public class WKTParseException extends RuntimeException {
 
-        public WKTParseException(char expected, Throwable cause) {
-            super("Expected: '" + expected + "' but found '" + (hasNext() ? peek() : "!!EOF!!") + "' at index " + index + " while parsing '" + string + "'", cause);
-        }
-
         public WKTParseException(String expected) {
             this(expected, null);
         }
 
         public WKTParseException(String expected, Throwable cause) {
             super("Expected: '" + expected +
-                            "' but found '" +                       // This complicated ternary mess gets as much of a substring as we
-                            (hasNext(expected.length()) ?           // can without throwing an IndexOutOfBounds exception. Cannot be done neatly an if before this
-                                    peekTill(expected.length()) :   // as we cannot run code before a call to super (unless we update to Java 25).
+                                    "' but found '" +                                       // This complicated ternary mess gets as much of a substring as we
+                                    (hasNext(expected.length()) ?                           // can without throwing an IndexOutOfBounds exception. Cannot be done neatly an if before this
+                                    string.substring(index, index + expected.length()) :    // as we cannot run code before a call to super (unless we update to Java 25).
                                     (hasNext() ? string.substring(index) : "!!EOF!!")) +
                             "' at index " + index + " while parsing '" + string + "'"
                     , cause);
