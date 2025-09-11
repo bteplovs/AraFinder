@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * Parses a subset of WKT into {@code List<List<Point>>}. Only supports LINESTRING and MULTILINESTRING.
  */
-class WKTParser {
+public class WKTParser {
     private final String string;
     private int index = 0;
 
@@ -212,7 +212,7 @@ class WKTParser {
      * or {@code '!!number!!'} means it expected a number.
      * !!? indicates a method failing, ie {@code '!!?peek!!'}.
      */
-     class WKTParseException extends RuntimeException {
+     public class WKTParseException extends RuntimeException {
 
         public WKTParseException(char expected, Throwable cause) {
             super("Expected: '" + expected + "' but found '" + (hasNext() ? peek() : "!!EOF!!") + "' at index " + index + " while parsing '" + string + "'", cause);
