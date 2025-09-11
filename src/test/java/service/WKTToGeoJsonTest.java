@@ -30,7 +30,7 @@ public class WKTToGeoJsonTest {
                 assertEquals(1, line.size());
                 assertEquals(3, line.getFirst().size());
                 assertArrayEquals(
-                        new Point[]{new Point(0, 0), new Point(1, 1), new Point(1, 2)},
+                        new Point[]{new Point(0, 0), new Point(0, 1), new Point(1, 2)},
                         line.getFirst().toArray(new Point[]{})
                 );
             }
@@ -116,7 +116,7 @@ public class WKTToGeoJsonTest {
             void single() {
                 var line = new WKTToGeoJson("MULTILINESTRING ((1 2, 3 4, 5 6))", new HashMap<>()).parseToPoints();
                 assertEquals(1, line.size());
-                assertEquals(2, line.getFirst().size());
+                assertEquals(3, line.getFirst().size());
                 assertArrayEquals(
                         new Point[]{new Point(1, 2), new Point(3, 4), new Point(5, 6)},
                         line.getFirst().toArray(new Point[]{})
@@ -126,8 +126,7 @@ public class WKTToGeoJsonTest {
             @Test
             void someEmpty() {
                 var line = new WKTToGeoJson("MULTILINESTRING ((1 2, 3 4, 5 6), EMPTY, (2 3), EMPTY)", new HashMap<>()).parseToPoints();
-                assertEquals(1, line.size());
-                assertEquals(2, line.getFirst().size());
+                assertEquals(4, line.size());
                 assertArrayEquals(
                         new Point[]{new Point(1, 2), new Point(3, 4), new Point(5, 6)},
                         line.get(0).toArray(new Point[]{})
@@ -191,7 +190,7 @@ public class WKTToGeoJsonTest {
 
             @Test
             void inconsistentWhitespace() {
-                var line = new WKTToGeoJson(" MULTILINESTRING    ((1\t1)   ,  (0 0)  , ( -1 -1 ,  2 2 ) ,EMPTY, (10000    \t\t\t 40000))", new HashMap<>()).parseToPoints();
+                var line = new WKTToGeoJson(" MULTILINESTRING    ((1\t1)   ,  (0 0)  , ( -1 -1 ,  -2 2 ) ,EMPTY, (10000    \t\t\t 40000))", new HashMap<>()).parseToPoints();
 
                 assertEquals(5, line.size());
 
@@ -204,7 +203,7 @@ public class WKTToGeoJsonTest {
                         line.get(1).toArray(new Point[]{})
                 );
                 assertArrayEquals(
-                        new Point[]{new Point(-1,-1), new Point(-2, -2)},
+                        new Point[]{new Point(-1,-1), new Point(-2, 2)},
                         line.get(2).toArray(new Point[]{})
                 );
                 assertTrue(line.get(3).isEmpty());
