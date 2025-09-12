@@ -5,7 +5,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -14,10 +13,13 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.*;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
-
+/**
+ * Service class responsible for fetching five day / 3-hour weather forecast from OpenWeatherMap API.
+ * Handles construction of API requests, parsing of JSON responses, and transformation of data into a user-usable format
+ * Current a fallback mechanism to a default forecast - might need to change this to another system for offline use but fine for now
+ */
 public class WeatherService {
 
     private static final Logger logger = LogManager.getLogger(WeatherService.class);
@@ -27,6 +29,11 @@ public class WeatherService {
 
     private final HttpClient client;
     private final Gson gson;
+
+    /**
+     * Constructs a new WeatherService
+     * Initialises HttpClient for making Api requests and the GSON lib for JSON parsing
+     */
 
     public WeatherService() {
         this.client = HttpClient.newBuilder().build();
@@ -38,10 +45,10 @@ public class WeatherService {
     }
 
     /**
-     * Get the five-day weather forecast for a location
+     * Gets the five-day weather forecast for a location
      *
      * @param point the point to get weather data for
-     * @return CompletableFuture containing a list of weather forecasts
+     * @return A list of {@link WeatherForecast} objects, one per day. If Api call fails, falls back to default forecast
      */
     public List<WeatherForecast> getFiveDayForecast(Point point) {
         try {
@@ -52,6 +59,17 @@ public class WeatherService {
             return getDefaultForecast();
         }
     }
+
+    /**
+     * Executes an HTTP GET request to OpenWeatherMap API to fetch raw forecast data
+     * @param longitude the longitude of the request
+     * @param latitude the latitude of the request
+     * @return A {@link WeatherDTO}
+     * @throws URISyntaxException       if the API url is malformed
+     * @throws IOException              if an I/O error occurs during the request, or if server returns none 200 SC
+     * @throws InterruptedException     if the API is not configured
+     * @throws JsonSyntaxException      if the API response body cannot be parsed into WeatherDTO Object
+     */
 
     private WeatherDTO makeApiCall(double longitude, double latitude) throws URISyntaxException, IOException, InterruptedException {
 
@@ -75,6 +93,16 @@ public class WeatherService {
         }
     }
 
+    /**
+     * Parses the raw {@link WeatherDTO} from the API and transforms into list of {@link WeatherForecast} objects
+     * <p>
+     * The OpenWeatherMap 5-day Forecast API returns data in 3-hour intervals. This method processes this data
+     * by grouping data and selecting the entry closest to midday as the representative forecast for that day.
+     * It maps the relevant fields to a new {@link WeatherForecast} object.
+     * </p>
+     * @param response the raw {@link WeatherDTO} object deserialized from the APIs JSON response
+     * @return A sorted list of {@link WeatherForecast} objects for the next five days
+     */
 
     private List<WeatherForecast> parseApiResponse(WeatherDTO response) {
 
@@ -120,6 +148,11 @@ public class WeatherService {
                 .collect(Collectors.toList());
     }
 
+
+    /**
+     * Generates a default forecast - only used when API is unreachable or returns an error
+     * @return A list of 5 {@link WeatherForecast} objects with placeholder data
+     */
     private List<WeatherForecast> getDefaultForecast() {
             List<WeatherForecast> defaultForecast = new ArrayList<>();
 
@@ -139,5 +172,4 @@ public class WeatherService {
             }
             return defaultForecast;
         }
-
 }
