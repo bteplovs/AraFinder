@@ -31,6 +31,7 @@ public class WeatherForecast {
     public LocalDate getDate() { return date; }
     public double getTemp() { return temp; }
     public double getFeelsLike() { return feelsLike; }
+    public double getHumidity() { return humidity; }
     public double getWindSpeed() { return windSpeed; }
     public double getPrecipitationChance() { return precipitationChance; }
     public double getPrecipitationAmount() { return precipitationAmount; }

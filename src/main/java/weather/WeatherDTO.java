@@ -6,7 +6,10 @@ import java.util.List;
 import java.util.List;
 
 /**
- * Data Transfer Object
+ * Data Transfer Object (DTO) for deserializing the JSON response from the OpenWeatherMap Api
+ * <p>
+ * This class and its nested static classes map to the structure of the JSON
+ * @see <a href="https://openweathermap.org/forecast5">OpenWeatherMap 5-Day Forecast API Documentation</a>
  */
 
 public class WeatherDTO {
