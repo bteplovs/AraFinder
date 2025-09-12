@@ -3,8 +3,6 @@ package weather;
 import com.google.gson.annotations.SerializedName;
 import java.util.List;
 
-import java.util.List;
-
 /**
  * Data Transfer Object (DTO) for deserializing the JSON response from the OpenWeatherMap Api
  * <p>
@@ -58,6 +56,5 @@ public class WeatherDTO {
 
     public static class City {
         public String name;
-
     }
 }

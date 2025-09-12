@@ -25,7 +25,7 @@ public class WeatherForecast {
         this.icon = icon;
         this.precipitationChance = precipitationChance;
         this.precipitationAmount = precipitationAmount;
-      ;
+
     }
 
     public LocalDate getDate() { return date; }
