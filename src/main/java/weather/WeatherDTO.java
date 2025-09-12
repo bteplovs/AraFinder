@@ -12,31 +12,40 @@ import java.util.List;
 
 public class WeatherDTO {
 
-
     public List<WeatherData> list;
-    public City city;
 
     public static class WeatherData {
         @SerializedName("dt")
         public long dt;
         @SerializedName("dt_txt")
         public String dt_txt;
-
         public Main main;
         public List<Weather> weather;
         public Clouds clouds;
+        public int visibility;
+        public double pop;
         public Wind wind;
         public Rain rain;
-        public double pop;
+        public Snow snow;
+        public Sys sys;
+
     }
 
     public static class Main {
         public double temp;
         @SerializedName("feels_like")
         public double feelsLike;
+        @SerializedName("temp_min")
+        public double tempMin;
+        @SerializedName("temp_max")
+        public double tempMax;
+        public int pressure;
         public int humidity;
+
     }
     public static class Weather {
+        public int id;
+        public String main;
         public String description;
         public String icon;
     }
@@ -47,6 +56,8 @@ public class WeatherDTO {
 
     public static class Wind {
         public double speed;
+        public int deg;
+        public double gust;
     }
 
     public static class Rain {
@@ -54,7 +65,12 @@ public class WeatherDTO {
         public double threeHour;
     }
 
-    public static class City {
-        public String name;
+    public static class Snow {
+        @SerializedName("3h")
+        public double threeHour;
+    }
+
+    public static class Sys {
+        public String pod; // part of day
     }
 }
