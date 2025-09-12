@@ -34,7 +34,6 @@ public class WeatherService {
      * Constructs a new WeatherService
      * Initialises HttpClient for making Api requests and the GSON lib for JSON parsing
      */
-
     public WeatherService() {
         this.client = HttpClient.newBuilder().build();
         this.gson = new Gson();
@@ -80,7 +79,6 @@ public class WeatherService {
                 API_URL, latitude, longitude, API_KEY);
 
         HttpRequest request = (HttpRequest.newBuilder().uri(new URI(url)).timeout(Duration.ofSeconds(10)).GET().build());
-
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() != 200) {
@@ -129,20 +127,29 @@ public class WeatherService {
 
         return dailyForecasts.entrySet().stream().sorted(Map.Entry.comparingByKey()).limit(5)
                 .map(entry -> {
-                    LocalDate date = entry.getKey();
                     WeatherDTO.WeatherData data = entry.getValue();
                     WeatherDTO.Weather weatherInfo = data.weather.get(0);
 
+                    double rainAmount = (data.rain != null) ? data.rain.threeHour : 0.0;
+                    double snowAmount = (data.snow != null)  ? data.snow.threeHour : 0.0;
+
                     return new WeatherForecast(
-                            date,
+                            entry.getKey(),
                             data.main.temp,
+                            data.main.tempMin,
+                            data.main.tempMax,
                             data.main.feelsLike,
-                            data.main.humidity,
+                            (double) data.main.humidity,
+                            data.main.pressure,
                             data.wind.speed * 3.6,
+                            data.wind.deg,
                             weatherInfo.description,
                             weatherInfo.icon,
                             data.pop * 100,
-                            (data.rain != null) ? data.rain.threeHour : 0.0
+                            rainAmount,
+                            snowAmount,
+                            data.clouds.all,
+                            data.visibility
                     );
                 })
                 .collect(Collectors.toList());
@@ -160,14 +167,9 @@ public class WeatherService {
             for (int i = 0; i < 5; i++) {
                 defaultForecast.add(new WeatherForecast(
                         today.plusDays(i),
-                        0.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        "Weather Forecast Unavailable",
-                        "Weather Forecast Unavailable",
-                        0.0,
-                        0.0
+                        0.0, 0.0, 0.0, 0.0, 0.0,
+                        0, 0.0, 0, "Weather Forecast Unavailable", "na",
+                        0.0, 0.0, 0.0, 0, 0
                 ));
             }
             return defaultForecast;
