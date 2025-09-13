@@ -7,9 +7,9 @@ import org.junit.jupiter.api.Test;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static service.WKTToGeoJsonTest.Helpers.*;
 
 @Nested
 class WTKParserTest {
@@ -28,8 +28,8 @@ class WTKParserTest {
             assertEquals(1, line.size());
             assertEquals(3, line.getFirst().size());
             assertArrayEquals(
-                    new Point[]{new Point(0, 0), new Point(0, 1), new Point(1, 2)},
-                    line.getFirst().toArray(new Point[]{})
+                    line(0, 0, 0, 1, 1, 2).toArray(Point[]::new),
+                    line.getFirst().toArray(Point[]::new)
             );
         }
 
@@ -39,8 +39,8 @@ class WTKParserTest {
             assertEquals(1, line.size());
             assertEquals(3, line.getFirst().size());
             assertArrayEquals(
-                    new Point[]{new Point(-0.2, 0), new Point(0, -1), new Point(-2.5, -100)},
-                    line.getFirst().toArray(new Point[]{})
+                    line(-0.2, 0, 0, -1, -2.5, -100).toArray(Point[]::new),
+                    line.getFirst().toArray(Point[]::new)
             );
         }
 
@@ -50,8 +50,8 @@ class WTKParserTest {
             assertEquals(1, line.size());
             assertEquals(2, line.getFirst().size());
             assertArrayEquals(
-                    new Point[]{new Point(-50.60, 165.97), new Point(-49.30, 164.02)},
-                    line.getFirst().toArray(new Point[]{})
+                    line(-50.60, 165.97, -49.30, 164.02).toArray(Point[]::new),
+                    line.getFirst().toArray(Point[]::new)
             );
         }
 
@@ -69,7 +69,7 @@ class WTKParserTest {
             for (int i = 0; i < 1314; i++) {
                 result[i] = new Point(i / 2.d, i % 3);
             }
-            assertArrayEquals(result, line.getFirst().toArray(new Point[]{}));
+            assertArrayEquals(result, line.getFirst().toArray(Point[]::new));
         }
 
         @Test
@@ -78,8 +78,8 @@ class WTKParserTest {
             assertEquals(1, line.size());
             assertEquals(9, line.getFirst().size());
             assertArrayEquals(
-                    new Point[]{new Point(0, 0), new Point(0, 1), new Point(1, 2), new Point(2, 3), new Point(3, 3), new Point(4, 4), new Point(4, 5), new Point(5, 5), new Point(6, 6)},
-                    line.getFirst().toArray(new Point[]{})
+                    line(0, 0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6).toArray(Point[]::new),
+                    line.getFirst().toArray(Point[]::new)
             );
         }
 
@@ -89,8 +89,8 @@ class WTKParserTest {
             assertEquals(1, line.size());
             assertEquals(9, line.getFirst().size());
             assertArrayEquals(
-                    new Point[]{new Point(0, 0), new Point(0, 1), new Point(1, 2), new Point(2, 3), new Point(3, 3), new Point(4, 4), new Point(4, 5), new Point(5, 5), new Point(6, 6)},
-                    line.getFirst().toArray(new Point[]{})
+                    line(0, 0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6).toArray(Point[]::new),
+                    line.getFirst().toArray(Point[]::new)
             );
         }
 
@@ -136,8 +136,8 @@ class WTKParserTest {
             assertEquals(1, line.size());
             assertEquals(3, line.getFirst().size());
             assertArrayEquals(
-                    new Point[]{new Point(1, 2), new Point(3, 4), new Point(5, 6)},
-                    line.getFirst().toArray(new Point[]{})
+                    line(1, 2, 3, 4, 5, 6).toArray(Point[]::new),
+                    line.getFirst().toArray(Point[]::new)
             );
         }
 
@@ -146,13 +146,13 @@ class WTKParserTest {
             var line = new WKTParser("MULTILINESTRING ((1 2, 3 4, 5 6), EMPTY, (2 3), EMPTY)").parse();
             assertEquals(4, line.size());
             assertArrayEquals(
-                    new Point[]{new Point(1, 2), new Point(3, 4), new Point(5, 6)},
-                    line.get(0).toArray(new Point[]{})
+                    line(1, 2, 3, 4, 5, 6).toArray(Point[]::new),
+                    line.get(0).toArray(Point[]::new)
             );
             assertTrue(line.get(1).isEmpty());
             assertArrayEquals(
-                    new Point[]{new Point(2, 3)},
-                    line.get(2).toArray(new Point[]{})
+                    line(2, 3).toArray(Point[]::new),
+                    line.get(2).toArray(Point[]::new)
             );
             assertTrue(line.get(3).isEmpty());
         }
@@ -161,9 +161,9 @@ class WTKParserTest {
         void floats() {
             var line = new WKTParser("MULTILINESTRING ((-50.60 165.97), (-50.60 164.02, -0.002 0.2), (-50.60 165.97))").parse();
             assertEquals(3, line.size());
-            assertArrayEquals(new Point[]{new Point(-50.60, 165.97)}, line.get(0).toArray(new Point[]{}));
-            assertArrayEquals(new Point[]{new Point(-50.60, 164.02), new Point(-0.002, 0.2)}, line.get(1).toArray(new Point[]{}));
-            assertArrayEquals(new Point[]{new Point(-50.60, 165.97)}, line.get(2).toArray(new Point[]{}));
+            assertArrayEquals(line(-50.60, 165.97).toArray(Point[]::new), line.get(0).toArray(Point[]::new));
+            assertArrayEquals(line(-50.60, 164.02, -0.002, 0.2).toArray(Point[]::new), line.get(1).toArray(Point[]::new));
+            assertArrayEquals(line(-50.60, 165.97).toArray(Point[]::new), line.get(2).toArray(Point[]::new));
         }
 
         @Test
@@ -181,8 +181,8 @@ class WTKParserTest {
                 var l = line.get(i);
                 assertEquals(4, l.size());
 
-                var expected = new Point[]{new Point(i, i * 2), new Point(i * 3, i * 4), new Point(i * 5, i * 6), new Point(0, i * i)};
-                assertArrayEquals(expected, l.toArray(new Point[]{}));
+                var expected = line(i, i * 2, i * 3, i * 4, i * 5, i * 6, 0, i * i).toArray(Point[]::new);
+                assertArrayEquals(expected, l.toArray(Point[]::new));
             }
         }
 
@@ -202,7 +202,7 @@ class WTKParserTest {
                 assertEquals(90, l.size());
 
                 var expected = IntStream.range(0, 90).mapToObj(v -> new Point(v, v)).toArray(Point[]::new);
-                assertArrayEquals(expected, l.toArray(new Point[]{}));
+                assertArrayEquals(expected, l.toArray(Point[]::new));
             }
         }
 
@@ -213,21 +213,21 @@ class WTKParserTest {
             assertEquals(5, line.size());
 
             assertArrayEquals(
-                    new Point[]{new Point(1, 1)},
-                    line.get(0).toArray(new Point[]{})
+                    line(1, 1).toArray(Point[]::new),
+                    line.get(0).toArray(Point[]::new)
             );
             assertArrayEquals(
-                    new Point[]{new Point(0, 0)},
-                    line.get(1).toArray(new Point[]{})
+                    line(0, 0).toArray(Point[]::new),
+                    line.get(1).toArray(Point[]::new)
             );
             assertArrayEquals(
-                    new Point[]{new Point(-1, -1), new Point(-2, 2)},
-                    line.get(2).toArray(new Point[]{})
+                    line(-1, -1, -2, 2).toArray(Point[]::new),
+                    line.get(2).toArray(Point[]::new)
             );
             assertTrue(line.get(3).isEmpty());
             assertArrayEquals(
-                    new Point[]{new Point(10000, 40000)},
-                    line.get(4).toArray(new Point[]{})
+                    line(10000, 40000).toArray(Point[]::new),
+                    line.get(4).toArray(Point[]::new)
             );
         }
     }
