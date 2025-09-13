@@ -1,20 +1,56 @@
 package ui;
 
+import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Bounds;
+import javafx.scene.control.Button;
+import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.*;
+import javafx.scene.layout.VBox;
+import javafx.util.Duration;
+import javafx.util.StringConverter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.controlsfx.control.CheckComboBox;
+import org.controlsfx.control.PopOver;
+import org.controlsfx.control.RangeSlider;
+import org.jetbrains.annotations.NotNull;
+import ui.utils.PopOverBuilder;
+
+import java.util.List;
 
 public class ExploreController extends ScreenController {
 
     private static final Logger logger = LogManager.getLogger(ExploreController.class);
 
     @FXML
-    private TextField searchBar;
+    private ChoiceBox<String> sortByChoiceBox;
+
+    // Filters FXML
+    @FXML
+    private TextField textFilterTextField;
 
     @FXML
-    private VBox dataScrollPane;
+    private CheckComboBox<String> difficultyFilterCheckComboBox;
+
+    @FXML
+    private CheckComboBox<String> regionsFilterCheckComboBox;
+
+    @FXML
+    private CheckComboBox<String> facilitiesFilterCheckComboBox;
+
+    @FXML
+    private CheckComboBox<String> accessFilterCheckComboBox;
+
+    @FXML
+    private Button distanceFilterButton;
+
+
+    private static final int MAX_DISTANCE_RANGE = 20;
 
     public ExploreController() {
     }
@@ -22,32 +58,219 @@ public class ExploreController extends ScreenController {
 
     @FXML
     private void initialize() {
-        populateWalkingRoutes();
+        sortByChoiceBox.setItems(
+                FXCollections.observableList(List.of("Length (Low to High)", "Length (High to Low)", "Name (A-Z)", "Name (Z-A)"))
+        );
+        sortByChoiceBox.getSelectionModel().selectFirst();
 
-        searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
-            populateWalkingRoutes(newValue);
+        initializeRangeSliderButton();
+        initializeTextFilter();
+        initializeDifficultyFilter();
+        initializeRegionsFilter();
+        initializeFacilitiesFilter();
+        initializeAccessFilter();
+    }
+
+
+    /**
+     * Initializes the text filter text box.
+     */
+    private void initializeTextFilter() {
+        // Todo: Add Change listener (should have debounce or apply button)
+    }
+
+
+    /**
+     * Initializes the regions filter combo box with predefined difficulty levels.
+     */
+    private void initializeRegionsFilter() {
+        // Todo: Add values and Change listener (should have debounce or apply button)
+        regionsFilterCheckComboBox.setTitle("Regions: Any");
+    }
+
+
+    /**
+     * Initializes the facilities filter combo box with predefined difficulty levels.
+     */
+    private void initializeFacilitiesFilter() {
+        // Todo: Add values and  Change listener (should have debounce or apply button)
+        facilitiesFilterCheckComboBox.setTitle("Facilities: Any");
+    }
+
+    /**
+     * Initializes the access filter combo box with predefined difficulty levels.
+     */
+    private void initializeAccessFilter() {
+        // Todo: Add values and Change listener (should have debounce or apply button)
+        accessFilterCheckComboBox.setTitle("Access: Any");
+    }
+
+
+    /**
+     * Initializes the difficulty filter combo box with predefined difficulty levels.
+     */
+    private void initializeDifficultyFilter() {
+        difficultyFilterCheckComboBox.getItems().addAll(List.of("Easy", "Medium", "Hard"));
+        difficultyFilterCheckComboBox.getCheckModel().checkAll();
+
+        difficultyFilterCheckComboBox.setTitle(formatDifficultyCheckComboBoxText(difficultyFilterCheckComboBox.getCheckModel().getCheckedItems()));
+
+        // Todo: Change listener should have debounce (or apply button)
+        difficultyFilterCheckComboBox.getCheckModel().getCheckedItems().addListener(
+                (javafx.collections.ListChangeListener<String>) change -> {
+                    difficultyFilterCheckComboBox.setTitle(formatDifficultyCheckComboBoxText(difficultyFilterCheckComboBox.getCheckModel().getCheckedItems()));
+                }
+        );
+    }
+
+
+    /**
+     * Initializes the distance filter button and its associated popup.
+     */
+    private void initializeRangeSliderButton() {
+        VBox popOverContentVBox = getPopOverContentVBox();
+
+        PopOver popOver = PopOverBuilder.create()
+                .withTitle("Distance Filter")
+                .withWidth(300)
+                .withContent(popOverContentVBox)
+                .withActionButton("Apply", event -> {
+                    logger.info("Applying filter");
+                })
+                .build();
+
+        popOver.setArrowIndent(0);
+        popOver.setDetachable(false);
+        popOver.setFadeInDuration(Duration.seconds(0.3));
+        popOver.setFadeInDuration(Duration.seconds(0.3));
+
+        distanceFilterButton.setText(formatDistanceButtonText(0, MAX_DISTANCE_RANGE));
+        distanceFilterButton.onActionProperty().set(event -> {
+            Platform.runLater(
+                    () -> {
+                        // Put it 5px below the bottom of the button
+                        Bounds bounds = distanceFilterButton.localToScreen(distanceFilterButton.getBoundsInLocal());
+                        popOver.show(distanceFilterButton, bounds.getMinX(), bounds.getMaxY() + 5);
+                    }
+            );
         });
     }
 
     /**
-     * Populates the scroll pane with walking routes that match the specified filter criteria.
-     * Clears the current scroll pane.
+     * Creates and configures the content for the distance filter popup.
      *
-     * @param filterText text used filter walking routes by name
+     * @return a VBox containing the configured distance filter controls
      */
-    private void populateWalkingRoutes(String filterText) {
-        dataScrollPane.getChildren().clear(); // clear children
+    private @NotNull VBox getPopOverContentVBox() {
+        Label distanceRangeLabel = new Label();
+        distanceRangeLabel.setText(formatDistanceLabelText(0, MAX_DISTANCE_RANGE));
 
+        RangeSlider distanceRangeSlider = new RangeSlider();
+        distanceRangeSlider.setShowTickLabels(true);
+        distanceRangeSlider.setShowTickMarks(true);
+        distanceRangeSlider.setSnapToTicks(true);
+
+        distanceRangeSlider.setMajorTickUnit(3.0);
+        distanceRangeSlider.setMinorTickCount(2);
+        distanceRangeSlider.setBlockIncrement(1.0);
+
+        // Set min max
+        distanceRangeSlider.setMin(0);
+        distanceRangeSlider.setMax(MAX_DISTANCE_RANGE);
+
+        // Set initial values
+        distanceRangeSlider.setLowValue(0);
+        distanceRangeSlider.setHighValue(MAX_DISTANCE_RANGE);
+
+        // change listener
+        ChangeListener<Number> distanceRangeChangeListener = (obs, oldVal, newVal) -> {
+            int minDistance = (int) distanceRangeSlider.getLowValue();
+            int maxDistance = (int) distanceRangeSlider.getHighValue();
+
+
+            String labelText = formatDistanceLabelText(minDistance, maxDistance);
+            String buttonText = formatDistanceButtonText(minDistance, maxDistance);
+
+            distanceRangeLabel.setText(labelText);
+            distanceFilterButton.setText(buttonText);
+        };
+
+        distanceRangeSlider.lowValueProperty().addListener(distanceRangeChangeListener);
+        distanceRangeSlider.highValueProperty().addListener(distanceRangeChangeListener);
+
+        distanceRangeSlider.setLabelFormatter(new StringConverter<>() {
+            @Override
+            public String toString(Number value) {
+                int intValue = value.intValue();
+                return intValue >= MAX_DISTANCE_RANGE ? String.format("%d+", MAX_DISTANCE_RANGE) : String.valueOf(intValue);
+            }
+
+            @Override
+            public Number fromString(String string) {
+                return String.format("%d+", MAX_DISTANCE_RANGE).equals(string) ? MAX_DISTANCE_RANGE : Integer.parseInt(string);
+            }
+        });
+
+        // popup content Vbox
+        VBox popOverContentVBox = new VBox();
+        popOverContentVBox.setSpacing(10);
+        popOverContentVBox.getChildren().addAll(distanceRangeLabel, distanceRangeSlider);
+
+        return popOverContentVBox;
     }
 
     /**
-     * Populates the scroll pane with all available walking routes.
-     * This is a convenience method that calls {@link #populateWalkingRoutes(String)}
+     * Formats the distance range text for display in the popup label.
+     *
+     * @param min the minimum distance value in kilometers
+     * @param max the maximum distance value in kilometers
+     * @return formatted string describing the distance range (e.g., "Between 5 and 15 km")
      */
-    private void populateWalkingRoutes() {
-        populateWalkingRoutes("");
+    private String formatDistanceLabelText(int min, int max) {
+        if (min == MAX_DISTANCE_RANGE) {
+            return String.format("More than %d km", MAX_DISTANCE_RANGE);
+        } else if (max == MAX_DISTANCE_RANGE) {
+            return String.format("Between %d and %d+ km", min, MAX_DISTANCE_RANGE);
+        } else {
+            return String.format("Between %d and %d km", min, max);
+        }
     }
 
+    /**
+     * Formats the distance range text for display on the filter button.
+     *
+     * @param min the minimum distance value in kilometers
+     * @param max the maximum distance value in kilometers
+     * @return formatted string for button display (e.g., "Distance: 5–15 km")
+     */
+    private String formatDistanceButtonText(int min, int max) {
+        if (min == MAX_DISTANCE_RANGE) {
+            return String.format("Distance: %d+ km", MAX_DISTANCE_RANGE);
+        } else if (max == MAX_DISTANCE_RANGE) {
+            return String.format("Distance: %d–%d+ km", min, MAX_DISTANCE_RANGE);
+        } else {
+            return String.format("Distance: %d–%d km", min, max);
+        }
+    }
+
+    /**
+     * Formats the difficulty filter combo box title based on selected items.
+     *
+     * @param selected the observable list of selected difficulty levels
+     * @return formatted string describing the selection (e.g., "Difficulty: All",
+     * "Difficulty: Easy", "Difficulty: Easy, Medium")
+     */
+    private String formatDifficultyCheckComboBoxText(ObservableList<String> selected) {
+        if (selected.isEmpty()) {
+            return "Difficulty: None";
+        } else if (selected.size() == 3) {
+            return "Difficulty: All";
+        } else if (selected.size() == 1) {
+            return "Difficulty: " + selected.getFirst();
+        } else {
+            return "Difficulty: " + String.join(", ", selected);
+        }
+    }
 
     @Override
     public String getFxmlFile() {

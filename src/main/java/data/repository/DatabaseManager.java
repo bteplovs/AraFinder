@@ -1,12 +1,14 @@
 package data.repository;
 
+import net.sf.jsqlparser.JSQLParserException;
+import net.sf.jsqlparser.parser.CCJSqlParserUtil;
+import net.sf.jsqlparser.statement.Statements;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.InputStream;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.sql.*;
@@ -18,9 +20,10 @@ public class DatabaseManager {
 
     private final String url;
 
-    public DatabaseManager(){
+    public DatabaseManager() {
         this(getDatabasePath());
     }
+
     public DatabaseManager(String url) {
         this.url = url;
 
@@ -31,7 +34,6 @@ public class DatabaseManager {
             createDatabaseFile(this.url);
 
             logger.info("Creating Point table");
-            runSqlFromFile("initialise_database.sql");
         }
     }
 
@@ -78,9 +80,11 @@ public class DatabaseManager {
     }
 
     /**
-     * returns a new connection
+     * <H1>Important:</H1> When using the connection, it should be
+     * closed by calling {@link java.sql.Connection#close()} or
+     * by using a try-with-resources statement.
      *
-     * @return a new {@link Connection}
+     * @return a new {@link java.sql.Connection} to the database
      */
     public Connection connect() {
         Connection conn = null;
@@ -93,64 +97,102 @@ public class DatabaseManager {
     }
 
     /**
-     * Executes sql statement.
+     * Executes an SQL statement.
      *
-     * @param sql the statement to be executed.
+     * <h1>WARNING:</h1>
+     * This method executes SQL directly. You should not use format strings or string concatenation
+     * to generate the SQL string, as this can lead to SQL injection. Instead, use the overloaded
+     * version of this method to pass arguments in. The method is: {@link #runSql(String, Object...)} 
+     *
+     * @param sql the SQL statement to be executed
+     * @throws IllegalArgumentException if the SQL string is null, empty.
+     * @throws SQLException             if a database access error occurs or the SQL statement is invalid
      */
-    public void runSql(String sql) {
-        try (Connection conn = this.connect();
-             Statement stmt = conn.createStatement()) {
-            stmt.execute(sql);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+    public void runSql(String sql) throws SQLException, IllegalArgumentException {
+        // empty or null sql statement
+        if (sql == null || sql.trim().isEmpty()) {
+            throw new IllegalArgumentException("SQL statement must not be null or empty");
+        }
+
+        try (Connection conn = this.connect(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.execute();
         }
     }
 
     /**
+     * Executes a parameterized SQL statement using a prepared statement.
+     *
+     * <p>This method is the recommended and safe way to execute SQL queries, as it uses parameter
+     * binding to prevent SQL injection attacks. The SQL string should contain placeholders (e.g., {@code ?})
+     * for each parameter, which will be safely substituted by the provided arguments.</p>
+     *
+     * @param sql  the SQL statement to be executed, with {@code ?} placeholders for parameters
+     * @param args the parameters to bind to the SQL statement
+     * @throws IllegalArgumentException if the SQL string is null, empty, or if the number of arguments does not match
+     *                                  the number of SQL placeholders
+     * @throws SQLException             if a database access error occurs or the SQL statement is invalid
+     */
+    public void runSql(String sql, Object... args) throws SQLException, IllegalArgumentException {
+        // empty or null sql statement
+        if (sql == null || sql.trim().isEmpty()) {
+            throw new IllegalArgumentException("SQL statement must not be null or empty");
+        }
+
+        // incorrect num of args
+        if (args.length != (int) sql.chars().filter(ch -> ch == '?').count()) {
+            throw new IllegalArgumentException("SQL argument count mismatch");
+        }
+
+        try (Connection conn = this.connect(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            for (int i = 0; i < args.length; i++) {
+                stmt.setObject(i + 1, args[i]); // JDBC uses 1-based indexing
+            }
+
+            stmt.execute();
+        }
+    }
+
+
+    /**
      * Executes sql statements from file.<br>
-     * Each statement <b>must end with a semicolon</b>. Statements are executed in order
-     * as a single transaction.
+     * Statements are executed in order as a single transaction.
      *
      * @param filename the SQL file name (relative to {@code /resources/sql/})
+     * @throws IOException  if there is an error reading the SQL file
+     * @throws SQLException if there is an error executing the SQL statements or managing the transaction
      */
-    public void runSqlFromFile(String filename) {
-        try (BufferedReader br = new BufferedReader(
-                new InputStreamReader(
-                        Objects.requireNonNull(getClass().getResourceAsStream("/sql/" + filename))
-                ));
-             Connection conn = this.connect()) {
+    public void runSqlFromFile(String filename) throws IOException, SQLException {
+
+        // declare conn here because we are using transactions and may need to rollback in the event of an error.
+        Connection conn = null;
+
+        try (InputStream is = Objects.requireNonNull(getClass().getResourceAsStream("/sql/" + filename))) {
+
+            conn = this.connect();
+
+            String sql = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+            Statements statements = CCJSqlParserUtil.parseStatements(sql);
 
             // use a transaction
             conn.setAutoCommit(false);
 
-            StringBuilder content = new StringBuilder();
-
-            String line;
-            while ((line = br.readLine()) != null) {
-                line = line.trim();
-
-                if (line.isEmpty() || line.startsWith("--")) {
-                    continue;
-                }
-
-                content.append(line).append(" ");
-
-                // we reached the end of the query
-                if (line.endsWith(";")) {
-                    String query = content.toString().trim();
-                    if (query.isEmpty()) continue;
-                    try (PreparedStatement ps = conn.prepareStatement(query)) {
-                        ps.executeUpdate();
-                        content.setLength(0); // clear query
-                    }
+            for (var stmt : statements.getStatements()) {
+                try (PreparedStatement ps = conn.prepareStatement(stmt.toString())) {
+                    ps.executeUpdate();
                 }
             }
 
             conn.commit();
-        } catch (IOException e) {
-            logger.warn(e.getMessage());
-        } catch (SQLException e) {
-            logger.error(e.getMessage());
+        } catch (SQLException | JSQLParserException e) {
+            if (conn != null) {
+                conn.rollback();  // Rollback on error
+            }
+            throw new SQLException(e);
+        } finally {
+            if (conn != null) {
+                conn.close();  // Always close connection
+            }
         }
     }
 }
