@@ -1,10 +1,13 @@
-package weather;
+package service;
 
 import data.Point;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
+import weather.WeatherDTO;
+import weather.WeatherForecast;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -71,7 +74,7 @@ public class WeatherService {
      * @throws JsonSyntaxException      if the API response body cannot be parsed into WeatherDTO Object
      */
 
-    WeatherDTO makeApiCall(double latitude, double longitude) throws URISyntaxException, IOException, InterruptedException {
+    public WeatherDTO makeApiCall(double latitude, double longitude) throws URISyntaxException, IOException, InterruptedException {
 
         if (API_KEY == null || API_KEY.trim().isEmpty()) {
             throw new IllegalStateException("Weather API Key not found.");

@@ -4,6 +4,7 @@ import data.Point;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Assumptions;
+import service.WeatherService;
 
 import java.util.List;
 
