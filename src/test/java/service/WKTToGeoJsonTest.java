@@ -153,7 +153,7 @@ public class WKTToGeoJsonTest {
                    """;
             // compare the parsed jsons as key order may not be guaranteed and JsonObject equals contractually ignores order
             // also means the expected values don't have to be written minified
-            assertEquals(json(expected), json(WKTToGeoJson.parse(wkt, Map.of("name", "A test string", "url", "https://youtu.be/dqwx"))));
+            assertEquals(json(expected), json(WKTToGeoJson.convert(wkt, Map.of("name", "A test string", "url", "https://youtu.be/dqwx"))));
         }
 
         @Test
@@ -179,7 +179,7 @@ public class WKTToGeoJsonTest {
                     }
                     """;
             // compare the parsed jsons as key order may not be guaranteed and JsonObject equals contractually ignores order
-            assertEquals(json(expected), json(WKTToGeoJson.parse(wkt, Map.of("something", "bar", "foo", "c0bf0b45-b0ff-4dd6-8380-b2b3c88cd8cd"))));
+            assertEquals(json(expected), json(WKTToGeoJson.convert(wkt, Map.of("something", "bar", "foo", "c0bf0b45-b0ff-4dd6-8380-b2b3c88cd8cd"))));
         }
 
         // because the other tests assertEquals the parsed objects rather than the strings themselves, they do not test if it gets minified or not. this does that.
@@ -187,7 +187,7 @@ public class WKTToGeoJsonTest {
         @Test
         void writesMinified() {
             String wkt = "LINESTRING (1 2, 3 4, 5 6, 7 8)";
-            String processed = WKTToGeoJson.parse(wkt, null);
+            String processed = WKTToGeoJson.convert(wkt, null);
             // language=JSON
             assertThat(processed, anyOf(is("""
                     {"type":"Feature","geometry":{"type":"LineString","coordinates":[[1.0,2.0],[3.0,4.0],[5.0,6.0],[7.0,8.0]]}}"""), is("""

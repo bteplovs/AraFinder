@@ -17,11 +17,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Converts WKT to GeoJson through {@link WKTToGeoJson#parse(String, Map)}
+ * Converts some WKT to GEOJson
+ * @see WKTToGeoJson#convert(String, Map)
  */
 @NotNullByDefault
 public class WKTToGeoJson {
 
+    /** @return A GEOJson representation of a point. Not valid GEOJson on its own. */
     @VisibleForTesting
     static JsonElement writePoint(Point point) {
         var array = new JsonArray(2);
@@ -30,6 +32,7 @@ public class WKTToGeoJson {
         return array;
     }
 
+    /** @return A GEOJson representation of a list of points, or a line. Not valid GEOJson on its own. */
     @VisibleForTesting
     static JsonElement writeLine(List<Point> line) {
         var array = new JsonArray(line.size());
@@ -39,6 +42,7 @@ public class WKTToGeoJson {
         return array;
     }
 
+    /** @return A GEOJson representation of a list of list of points, or a list of lines. Not valid GEOJson on its own. */
     @VisibleForTesting
     static JsonElement writeLines(List<List<Point>> lines) {
         var array = new JsonArray(lines.size());
@@ -48,6 +52,7 @@ public class WKTToGeoJson {
         return array;
     }
 
+    /** @return A GEOJson representation of a line as a fully valid GeoJson Object */
     @VisibleForTesting
     static JsonObject writeLineString(List<Point> line) {
         var obj = new JsonObject();
@@ -56,6 +61,7 @@ public class WKTToGeoJson {
         return obj;
     }
 
+    /** @return A GEOJson representation of a multiline (list of lines) as a fully valid GeoJson Object */
     @VisibleForTesting
     static JsonObject writeMultiLineString(List<List<Point>> lines) {
         var obj = new JsonObject();
@@ -64,6 +70,7 @@ public class WKTToGeoJson {
         return obj;
     }
 
+    /** @return A GEOJson representation of a line or list of lines as a fully valid GeoJson Object */
     @VisibleForTesting
     static JsonObject writePointListToJson(List<List<Point>> points) {
         if (points.size() == 1) {
@@ -73,22 +80,29 @@ public class WKTToGeoJson {
         }
     }
 
-    public static String parse(String string, @Nullable Map<String, String> extraJsonData) {
+    /**
+     * Converts a minimal subset of WKT to GEOJson, with optional extra properties.
+     * @param wktString A {@code LINESTRING} or {@code MULTILINESTRING} WKT String to convert
+     * @param properties Any extra data to include in the {@code properties} field of the GEOJson.
+     * @return A minified string representation of the GEOJson form of the line(s) parsed from the WKT string, combined with any extra properties provided
+     */
+    public static String convert(String wktString, @Nullable Map<String, String> properties) {
         var obj = new JsonObject();
         obj.addProperty("type", "Feature");
 
-        var points = new WKTParser(string).parse();
-        var geometryJson = writePointListToJson(points);
+        var points = new WKTParser(wktString).parse();
+        var geometryObj = writePointListToJson(points);
 
-        obj.add("geometry", geometryJson);
+        obj.add("geometry", geometryObj);
 
-        if (extraJsonData != null && !extraJsonData.isEmpty()) {
-            var properties = new JsonObject();
-            extraJsonData.forEach(properties::addProperty);
-            obj.add("properties", properties);
+        // add extra properties if provided
+        if (properties != null && !properties.isEmpty()) {
+            var propertiesObj = new JsonObject();
+            properties.forEach(propertiesObj::addProperty);
+            obj.add("properties", propertiesObj);
         }
 
-        // write to a minified string
+        // write to a minified json string
         StringWriter stringWriter = new StringWriter();
         JsonWriter jsonWriter = new JsonWriter(stringWriter);
         jsonWriter.setFormattingStyle(FormattingStyle.COMPACT);
