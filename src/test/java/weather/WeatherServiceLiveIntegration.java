@@ -34,11 +34,11 @@ class WeatherServiceLiveIT {
         assertThat(forecasts).isNotEmpty();
         assertThat(forecasts.size()).isBetween(1, 5);
 
-        // Confirm we DID NOT hit the fallback path (these are the default markers)
+        // Confirm we DID NOT hit the fallback path (getDefaultForecast())
         assertThat(forecasts.get(0).getIcon()).isNotEqualTo("na");
         assertThat(forecasts.get(0).getCondition()).isNotEqualTo("Weather Forecast Unavailable");
 
-        // Sanity checks on values (don’t rely on exact weather)
+        // Ranges doesnt have to be exact at this point just not ridiculous
         var d0 = forecasts.get(0);
         assertThat(d0.getTemp()).isBetween(-30.0, 50.0);
         assertThat(d0.getHumidity()).isBetween(0.0, 100.0);
