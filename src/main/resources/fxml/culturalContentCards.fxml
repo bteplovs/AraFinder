@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<GridPane fx:id="culturalContentPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="200.0" prefWidth="465.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.CulturalCardController">
+<GridPane fx:id="culturalContentPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onMouseEntered="#onMouseHovered" onMouseExited="#onMouseLeft" prefHeight="200.0" prefWidth="465.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.CulturalCardController">
   <columnConstraints>
     <ColumnConstraints hgrow="SOMETIMES" maxWidth="236.00003662109376" minWidth="10.0" percentWidth="20.0" prefWidth="141.19998779296876" />
     <ColumnConstraints hgrow="SOMETIMES" maxWidth="344.8000122070313" minWidth="10.0" percentWidth="65.0" prefWidth="344.8000122070313" />
@@ -31,25 +31,33 @@
       </ImageView>
       <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1">
          <children>
-            <Label fx:id="headerLabel" alignment="CENTER" text="Cultural Content Label">
+            <Label fx:id="headerLabel" alignment="CENTER" contentDisplay="CENTER" prefHeight="38.0" prefWidth="306.0" text="Tuhinga" textAlignment="CENTER" wrapText="true">
                <VBox.margin>
-                  <Insets left="5.0" top="5.0" />
+                  <Insets top="5.0" />
                </VBox.margin>
                <font>
                   <Font name="System Bold" size="26.0" />
                </font>
             </Label>
-            <Label fx:id="textWall" alignment="CENTER" prefHeight="132.0" prefWidth="314.0" text="Cultural Content is like really great and cool. Here is a fun fact, did you know that Māori culture is based on legends about almost everything, from the wild animals to the mountains, lakes, rivers, and any other natural wonders  " textAlignment="CENTER" wrapText="true">
+            <Label fx:id="textWall" alignment="CENTER" prefHeight="132.0" prefWidth="314.0" text="Cultural Content" textAlignment="CENTER" wrapText="true">
                <VBox.margin>
                   <Insets left="5.0" top="10.0" />
                </VBox.margin>
             </Label>
          </children>
       </VBox>
-      <Button fx:id="editButton" mnemonicParsing="false" prefHeight="32.0" prefWidth="61.0" text="Edit" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.valignment="TOP">
+      <Button fx:id="editButton" mnemonicParsing="false" prefHeight="30.0" prefWidth="64.0" text="Edit" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.valignment="TOP">
          <GridPane.margin>
             <Insets top="5.0" />
          </GridPane.margin>
+      </Button>
+      <Button mnemonicParsing="false" onAction="#onInfoButtonClicked" prefHeight="30.0" prefWidth="64.0" text="More Info" wrapText="true" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.valignment="TOP">
+         <GridPane.margin>
+            <Insets top="40.0" />
+         </GridPane.margin>
+         <font>
+            <Font size="11.0" />
+         </font>
       </Button>
    </children>
 </GridPane>

@@ -7,6 +7,11 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 
+import java.awt.*;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+
 public class CulturalCardController extends ScreenController {
 
     CulturalContent culturalContent;
@@ -31,16 +36,52 @@ public class CulturalCardController extends ScreenController {
     @FXML
     void setSceneDetails() {
         textWall.setText(culturalContent.getInfo());
-        culturalContentPane.setStyle("-fx-border-color: black; " +
+        culturalContentPane.setStyle("-fx-border-color: #808080; " +
                 "-fx-border-width: 0.5; " +
                 "-fx-border-style: solid; " +
-                "-fx-border-radius: 3; " +
-                "-fx-border-insets: 3;");
+                "-fx-border-radius: 5; " +
+                "-fx-border-insets: 8;" +
+                "-fx-background-color: white;" +
+                "-fx-background-radius: 5"
+        );
         Image image = new Image(culturalContent.getImage());
         imageView.setImage(image);
     }
 
+    @FXML
+    void onMouseHovered() {
+        culturalContentPane.setStyle( "-fx-border-color: black; " +
+                        "-fx-background-color: #F0F0F0;" +
+                        "-fx-border-width: 1; " +
+                        "-fx-border-style: solid; " +
+                        "-fx-border-radius: 5; " +
+                        "-fx-border-insets: 8;" +
+                        "-fx-background-radius: 10");
+    }
 
+    @FXML
+    void onMouseLeft() {
+        culturalContentPane.setStyle("-fx-border-color:#808080; " +
+                "-fx-background-color: white;" +
+                "-fx-border-width: 0.5; " +
+                "-fx-border-style: solid; " +
+                "-fx-border-radius: 5; " +
+                "-fx-border-insets: 8;" +
+                "-fx-background-radius: 5");
+    }
+
+    @FXML
+    void onInfoButtonClicked() {
+        try {
+            URI website = new URI(culturalContent.getUrl());
+            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                Desktop desktop = Desktop.getDesktop();
+                desktop.browse(website);
+            }
+        } catch (URISyntaxException | IOException e) {
+            e.printStackTrace();
+        }
+    }
 
     @Override
     public String getFxmlFile() {
