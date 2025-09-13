@@ -21,7 +21,7 @@
     <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
   </rowConstraints>
    <children>
-      <ImageView fitHeight="89.0" fitWidth="84.0" pickOnBounds="true" preserveRatio="true" GridPane.valignment="TOP">
+      <ImageView fx:id="imageView" fitHeight="89.0" fitWidth="84.0" pickOnBounds="true" preserveRatio="true" GridPane.valignment="TOP">
          <GridPane.margin>
             <Insets left="5.0" />
          </GridPane.margin>
@@ -48,7 +48,7 @@
       </VBox>
       <Button fx:id="editButton" mnemonicParsing="false" prefHeight="32.0" prefWidth="61.0" text="Edit" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.valignment="TOP">
          <GridPane.margin>
-            <Insets top="10.0" />
+            <Insets top="5.0" />
          </GridPane.margin>
       </Button>
    </children>
