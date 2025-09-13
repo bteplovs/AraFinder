@@ -8,6 +8,7 @@ import com.google.gson.internal.Streams;
 import com.google.gson.stream.JsonWriter;
 import data.Point;
 import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
 
 import java.io.IOException;
@@ -72,11 +73,12 @@ public class WKTToGeoJson {
         }
     }
 
-    public static String parse(String string, Map<String, String> extraJsonData) {
+    public static String parse(String string, @Nullable Map<String, String> extraJsonData) {
         var points = new WKTParser(string).parse();
         var geometryJson = writePointListToJson(points);
 
-        extraJsonData.forEach(geometryJson::addProperty);
+        if (extraJsonData != null && !extraJsonData.isEmpty())
+            extraJsonData.forEach(geometryJson::addProperty);
 
         // write to a minified string
         StringWriter stringWriter = new StringWriter();

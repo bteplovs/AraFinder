@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static service.WKTToGeoJsonTest.Helpers.*;
@@ -130,6 +131,68 @@ public class WKTToGeoJsonTest {
 
     @Nested
     class Complete {
+        @Test
+        void convertLineString() {
+            String wkt = "LINESTRING (1 2, 2 3, 3 4, 5 6, 7 8)";
+            // language=JSON
+            String expected = """
+                   {
+                     "type": "Feature",
+                     "geometry": {
+                       "type": "LineString",
+                       "coordinates": [[1,2],[2,3],[3,4],[5,6],[7,8]]
+                     },
+                     "properties": {
+                       "name": "A test string",
+                       "url": "https://youtu.be/dqwx"
+                     }
+                   }
+                   """;
+            // compare the parsed jsons as key order may not be guaranteed and JsonObject equals contractually ignores order
+            // also means the expected values don't have to be written minified
+            assertEquals(json(expected), json(WKTToGeoJson.parse(wkt, Map.of("name", "A test string", "url", "https://youtu.be/dqwx"))));
+        }
 
+        @Test
+        void convertMultiLineString() {
+            String wkt = "MULTILINESTRING ((1 2, 3 4, 5 6, 7 8), (3 4, 5 1), (5 6, -2 -4), (-7 -8, 0 0, 1 1))";
+            // language=JSON
+            String expected = """
+                    {
+                      "type": "Feature",
+                      "geometry": {
+                        "type": "MultiLineString",
+                        "coordinates": [
+                          [1, 2], [3, 4],[5, 6], [7, 8],
+                          [3, 4], [5, 1],
+                          [5, 6], [-2 , 4],
+                          [-7, -8] ,[0, 0], [1, 1]
+                        ]
+                      },
+                      "properties": {
+                        "something": "bar",
+                        "foo": "c0bf0b45-b0ff-4dd6-8380-b2b3c88cd8cd"
+                      }
+                    }
+                    """;
+            // compare the parsed jsons as key order may not be guaranteed and JsonObject equals contractually ignores order
+            assertEquals(json(expected), json(WKTToGeoJson.parse(wkt, Map.of("something", "bar", "foo", "c0bf0b45-b0ff-4dd6-8380-b2b3c88cd8cd"))));
+        }
+
+        // because the other tests assertEquals the parsed objects rather than the strings themselves, they do not test if it gets minified or not. this does that.
+        // note this does mean it is sensitive to order, so we test against all possible map orders in this minimal example
+        @Test
+        void writesMinified() {
+            String wkt = "LINESTRING (1 2, 3 4, 5 6, 7 8)";
+            // language=JSON
+            List<String> expected = List.of("""
+                    {"feature":"Feature","geometry":{"type":"LineString","coordinates":[[1,2],[3,4],[5,6],[7,8]]}}""", """
+                    {"feature":"Feature","geometry":{"coordinates":[[1,2],[3,4],[5,6],[7,8]],"type":"LineString"}}""", """
+                    {"geometry":{"type":"LineString","coordinates":[[1,2],[3,4],[5,6],[7,8]]},"feature":"Feature"}""", """
+                    {"geometry":{"coordinates":[[1,2],[3,4],[5,6],[7,8]],"type":"LineString"},"feature":"Feature"}"""
+                    );
+            String processed = WKTToGeoJson.parse(wkt, null);
+            assertTrue(expected.stream().anyMatch(processed::equals));
+        }
     }
 }
