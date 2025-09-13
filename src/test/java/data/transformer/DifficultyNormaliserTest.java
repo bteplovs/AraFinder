@@ -2,7 +2,9 @@ package data.transformer;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import static data.transformer.DifficultyNormaliser.Difficulty.*;
+import service.DifficultyNormaliser;
+
+import static service.DifficultyNormaliser.Difficulty.*;
 
 import java.util.EnumSet;
 

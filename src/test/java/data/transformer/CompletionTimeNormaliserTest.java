@@ -2,6 +2,8 @@ package data.transformer;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import service.CompletionTimeNormaliser;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class CompletionTimeNormaliserTest {
