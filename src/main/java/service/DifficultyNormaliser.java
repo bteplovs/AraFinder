@@ -2,7 +2,7 @@ package service;
 
 import java.util.EnumSet;
 import java.util.Locale;
-import data.WalkingRoute.Difficulty;
+
 
 /**
  * Converts DOC-style difficulty strings into a set of normalised {@link Difficulty} levels.
@@ -28,11 +28,15 @@ import data.WalkingRoute.Difficulty;
 
 public class DifficultyNormaliser {
 
+    public enum Difficulty {
+        EASY, INTERMEDIATE, ADVANCED, EXPERT, UNKNOWN;
+    }
+
     private DifficultyNormaliser() {}
 
     /**
      * Converts a raw difficulty string to a set of {@link Difficulty} enums
-     * @param raw is the faw field from the dataset (may be null or blank)
+     * @param raw is the faw field from the dataset (can be null or blank)
      * @return an {@link EnumSet} of matched difficulties
      */
 
@@ -66,7 +70,7 @@ public class DifficultyNormaliser {
                    normalised.add(Difficulty.EXPERT);
                    break;
                default:
-                   // ignore the unknown tokens
+                   // ignores the unknown tokens
             }
         }
         return normalised.isEmpty() ? EnumSet.of(Difficulty.UNKNOWN) : normalised;
