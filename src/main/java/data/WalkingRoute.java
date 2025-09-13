@@ -4,7 +4,13 @@ public class WalkingRoute {
     private int objectId;
     private String name;
     private String description;
-    private String difficulty; // TODO: make Enum
+    public enum Difficulty {
+        EASY,
+        INTERMEDIATE,
+        ADVANCED,
+        EXPERT,
+        UNKNOWN
+    }
     private String completionTime; // TODO: This should not be string. Should be the type of a LocalTime but this requires processing from csv
 
     // TODO: URL for thumbnail, webpage
