@@ -74,18 +74,26 @@ public class WKTToGeoJson {
     }
 
     public static String parse(String string, @Nullable Map<String, String> extraJsonData) {
+        var obj = new JsonObject();
+        obj.addProperty("type", "Feature");
+
         var points = new WKTParser(string).parse();
         var geometryJson = writePointListToJson(points);
 
-        if (extraJsonData != null && !extraJsonData.isEmpty())
-            extraJsonData.forEach(geometryJson::addProperty);
+        obj.add("geometry", geometryJson);
+
+        if (extraJsonData != null && !extraJsonData.isEmpty()) {
+            var properties = new JsonObject();
+            extraJsonData.forEach(properties::addProperty);
+            obj.add("properties", properties);
+        }
 
         // write to a minified string
         StringWriter stringWriter = new StringWriter();
         JsonWriter jsonWriter = new JsonWriter(stringWriter);
         jsonWriter.setFormattingStyle(FormattingStyle.COMPACT);
         try {
-            Streams.write(geometryJson, jsonWriter);
+            Streams.write(obj, jsonWriter);
             return stringWriter.toString();
         } catch (IOException e) {
             throw new RuntimeException(e);
