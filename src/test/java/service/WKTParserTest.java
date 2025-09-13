@@ -11,8 +11,7 @@ import java.util.stream.IntStream;
 import static org.junit.jupiter.api.Assertions.*;
 import static service.WKTToGeoJsonTest.Helpers.*;
 
-@Nested
-class WTKParserTest {
+class WKTParserTest {
     @Nested
     class LineString {
         @Test
