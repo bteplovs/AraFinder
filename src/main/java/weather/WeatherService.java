@@ -70,7 +70,7 @@ public class WeatherService {
      * @throws JsonSyntaxException      if the API response body cannot be parsed into WeatherDTO Object
      */
 
-    private WeatherDTO makeApiCall(double longitude, double latitude) throws URISyntaxException, IOException, InterruptedException {
+    WeatherDTO makeApiCall(double longitude, double latitude) throws URISyntaxException, IOException, InterruptedException {
 
         if (API_KEY == null || API_KEY.trim().isEmpty()) {
             throw new IllegalStateException("Weather API Key not found.");
