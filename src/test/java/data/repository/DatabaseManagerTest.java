@@ -192,6 +192,7 @@ public class DatabaseManagerTest {
             verify(connection).prepareStatement("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)");
             verify(connection).prepareStatement("INSERT INTO test (name) VALUES ('Alice')");
         }
+
     }
 }
 
