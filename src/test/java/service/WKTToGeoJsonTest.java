@@ -10,6 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static org.hamcrest.CoreMatchers.anyOf;
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static service.WKTToGeoJsonTest.Helpers.*;
 
@@ -163,10 +166,10 @@ public class WKTToGeoJsonTest {
                       "geometry": {
                         "type": "MultiLineString",
                         "coordinates": [
-                          [1, 2], [3, 4],[5, 6], [7, 8],
-                          [3, 4], [5, 1],
-                          [5, 6], [-2 , 4],
-                          [-7, -8] ,[0, 0], [1, 1]
+                          [[1, 2], [3, 4],[5, 6], [7, 8]],
+                          [[3, 4], [5, 1]],
+                          [[5, 6], [-2 , -4]],
+                          [[-7, -8] ,[0, 0], [1, 1]]
                         ]
                       },
                       "properties": {
@@ -184,15 +187,14 @@ public class WKTToGeoJsonTest {
         @Test
         void writesMinified() {
             String wkt = "LINESTRING (1 2, 3 4, 5 6, 7 8)";
-            // language=JSON
-            List<String> expected = List.of("""
-                    {"feature":"Feature","geometry":{"type":"LineString","coordinates":[[1,2],[3,4],[5,6],[7,8]]}}""", """
-                    {"feature":"Feature","geometry":{"coordinates":[[1,2],[3,4],[5,6],[7,8]],"type":"LineString"}}""", """
-                    {"geometry":{"type":"LineString","coordinates":[[1,2],[3,4],[5,6],[7,8]]},"feature":"Feature"}""", """
-                    {"geometry":{"coordinates":[[1,2],[3,4],[5,6],[7,8]],"type":"LineString"},"feature":"Feature"}"""
-                    );
             String processed = WKTToGeoJson.parse(wkt, null);
-            assertTrue(expected.stream().anyMatch(processed::equals));
+            // language=JSON
+            assertThat(processed, anyOf(is("""
+                    {"type":"Feature","geometry":{"type":"LineString","coordinates":[[1.0,2.0],[3.0,4.0],[5.0,6.0],[7.0,8.0]]}}"""), is("""
+                    {"type":"Feature","geometry":{"coordinates":[[1.0,2.0],[3.0,4.0],[5.0,6.0],[7.0,8.0]],"type":"LineString"}}"""), is("""
+                    {"geometry":{"type":"LineString","coordinates":[[1.0,2.0],[3.0,4.0],[5.0,6.0],[7.0,8.0]]},"type":"Feature"}"""), is("""
+                    {"geometry":{"coordinates":[[1.0,2.0],[3.0,4.0],[5.0,6.0],[7.0,8.0]],"type":"LineString"},"type":"Feature"}""")
+            ));
         }
     }
 }
