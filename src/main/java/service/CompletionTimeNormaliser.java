@@ -64,7 +64,7 @@ public final class CompletionTimeNormaliser {
     private static final String DAY = "(?:d|day|days)";
     private static final String RANGE = "(?:-|\\bto\\b)";
     private static final String EXTERNAL_RANGE = "\\s*(?:\\||,|\\bor\\b)\\s*";
-    // TODO: check if dashes are consistent - en/em dashes may need a normaliser -  NOT A BLOCKER
+
 
     /* -- HOURS_MIN --
      *
@@ -224,7 +224,6 @@ public final class CompletionTimeNormaliser {
      * @param unit the unit to be converted
      * @return value in minutes from unit conversion
      */
-    // TODO: integrate with diff normaliser
     private static int unitToMinutes(double value, String unit) {
         String u = unit.toLowerCase(Locale.ROOT);
 
