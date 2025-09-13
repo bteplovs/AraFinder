@@ -70,7 +70,7 @@ public class WeatherService {
      * @throws JsonSyntaxException      if the API response body cannot be parsed into WeatherDTO Object
      */
 
-    private WeatherDTO makeApiCall(double longitude, double latitude) throws URISyntaxException, IOException, InterruptedException {
+    WeatherDTO makeApiCall(double longitude, double latitude) throws URISyntaxException, IOException, InterruptedException {
 
         if (API_KEY == null || API_KEY.trim().isEmpty()) {
             throw new IllegalStateException("Weather API Key not found.");
@@ -132,6 +132,9 @@ public class WeatherService {
 
                     double rainAmount = (data.rain != null) ? data.rain.threeHour : 0.0;
                     double snowAmount = (data.snow != null)  ? data.snow.threeHour : 0.0;
+
+                    System.out.println("DEBUG: Mapping data for date: " + entry.getKey());
+                    System.out.println("DEBUG: Raw temp value from DTO: " + data.main.temp);
 
                     return new WeatherForecast(
                             entry.getKey(),
