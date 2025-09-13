@@ -18,7 +18,7 @@ entity cultural_content {
 }
 
 entity route {
-    route_id
+    route_id <<key>>
     name
     description
     longitude
@@ -28,7 +28,7 @@ entity route {
 }
 
 entity campsite {
-    camp_id
+    camp_id <<key>>
     name
     description
     longitude
@@ -44,7 +44,7 @@ entity campsite {
     }
 
 entity hut {
-    hut_id
+    hut_id <<key>>
     name
     description
     longitude
