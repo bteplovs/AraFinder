@@ -61,8 +61,9 @@ public class WeatherService {
 
     /**
      * Executes an HTTP GET request to OpenWeatherMap API to fetch raw forecast data
-     * @param longitude the longitude of the request
+     *
      * @param latitude the latitude of the request
+     * @param longitude the longitude of the request
      * @return A {@link WeatherDTO}
      * @throws URISyntaxException       if the API url is malformed
      * @throws IOException              if an I/O error occurs during the request, or if server returns none 200 SC
@@ -70,7 +71,7 @@ public class WeatherService {
      * @throws JsonSyntaxException      if the API response body cannot be parsed into WeatherDTO Object
      */
 
-    WeatherDTO makeApiCall(double longitude, double latitude) throws URISyntaxException, IOException, InterruptedException {
+    WeatherDTO makeApiCall(double latitude, double longitude) throws URISyntaxException, IOException, InterruptedException {
 
         if (API_KEY == null || API_KEY.trim().isEmpty()) {
             throw new IllegalStateException("Weather API Key not found.");

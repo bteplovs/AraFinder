@@ -114,5 +114,4 @@ public class WeatherServiceTest {
         assertThat(firstDay.getCondition()).isEqualTo("breeze");
 
     }
-
 }
