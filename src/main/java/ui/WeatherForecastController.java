@@ -30,17 +30,12 @@ import java.util.Locale;
 public class WeatherForecastController extends ScreenController {
 
 
-    // ===== Days list =====
     @FXML
     private ListView<DailyWeatherSummary> daysList;
 
-    // ===== Status / actions =====
-    @FXML
-    private Label statusLabel;
-
-
     private final WeatherService service = new WeatherService(new OpenWeatherMapClient());
     private final ForecastAnalyser forecastAnalyser = new ForecastAnalyser();
+    // hard coded to here for now
     private Point currentPoint = new Point(172.6363, 43.5321);
 
     private static final DecimalFormat dp = new DecimalFormat("0.0");
