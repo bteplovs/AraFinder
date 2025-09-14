@@ -19,45 +19,41 @@ import java.net.http.HttpClient;
 import java.net.http.HttpResponse;
 import java.time.LocalDate;
 import java.util.List;
-
+import weather.OpenWeatherMapClient;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.when;
 
 
 @ExtendWith(MockitoExtension.class)
 public class WeatherServiceTest {
 
-    @Spy
-    private Gson gson = new Gson();
+    private final Gson gson = new Gson();
 
     @Mock
-    private HttpClient httpClient;
+    private OpenWeatherMapClient mockClient;
 
-    @Mock
-    private HttpResponse<String> httpResponse;
-
-    @Spy
-    @InjectMocks
     private WeatherService weatherService;
     private Point testPoint;
 
 
     @BeforeEach
     void setUp() throws URISyntaxException, IOException, InterruptedException {
-        // CHCH coords
-        testPoint = new Point(172.6363, -43.5321);
+        weatherService = new WeatherService(mockClient);
+        // Christchurch coords
+        testPoint = new Point(-43.5321, 172.6363);
     }
 
     @Test
     @DisplayName("Should return a valid 5 day forecast on successful API call")
-    void getFiveDayForecast() throws Exception {
+    void getFiveDayThreeHourForecast() throws Exception {
         // configure mock client to return a successful response
         WeatherDTO mockWeatherDTO = gson.fromJson(TestUtils.validJSONResponse(), WeatherDTO.class);
-        doReturn(mockWeatherDTO).when(weatherService).makeApiCall(anyDouble(), anyDouble());
+        when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockWeatherDTO);
 
-        List<WeatherForecast> forecasts = weatherService.getFiveDayForecast(testPoint);
+        List<WeatherForecast> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
 
         assertThat(forecasts).hasSize(5);
 
@@ -101,9 +97,9 @@ public class WeatherServiceTest {
         }
         """;
         WeatherDTO mockWeatherDTO = gson.fromJson(json, WeatherDTO.class);
-        doReturn(mockWeatherDTO).when(weatherService).makeApiCall(anyDouble(), anyDouble());
+        when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockWeatherDTO);
 
-        List<WeatherForecast> forecasts = weatherService.getFiveDayForecast(testPoint);
+        List<WeatherForecast> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
 
         assertThat(forecasts).hasSize(1);
         WeatherForecast firstDay = forecasts.get(0);

@@ -1,22 +1,16 @@
 package service;
 
 import data.Point;
+import weather.OpenWeatherMapClient;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import com.google.gson.Gson;
-import com.google.gson.JsonSyntaxException;
 import weather.WeatherDTO;
 import weather.WeatherForecast;
 
-import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.time.*;
 import java.util.*;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -27,24 +21,14 @@ import java.util.stream.Collectors;
 public class WeatherService {
 
     private static final Logger logger = LogManager.getLogger(WeatherService.class);
-
-    private static final String API_KEY = System.getenv("API_KEY");
-    private static final String API_URL = "https://api.openweathermap.org/data/2.5/forecast";
-
-    private final HttpClient client;
-    private final Gson gson;
+    private final OpenWeatherMapClient weatherClient;
 
     /**
      * Constructs a new WeatherService
-     * Initialises HttpClient for making Api requests and the GSON lib for JSON parsing
+     * @param weatherClient The client used to fetch the data from OpenWeatherMap API
      */
-    public WeatherService() {
-        this.client = HttpClient.newBuilder().build();
-        this.gson = new Gson();
-
-        if (API_KEY == null || API_KEY.trim().isEmpty()) {
-            logger.warn("Weather API Key not found.");
-        }
+    public WeatherService(OpenWeatherMapClient weatherClient) {
+        this.weatherClient = weatherClient;
     }
 
     /**
@@ -53,61 +37,16 @@ public class WeatherService {
      * @param point the point to get weather data for
      * @return A list of {@link WeatherForecast} objects, one per day. If Api call fails, falls back to default forecast
      */
-    public List<WeatherForecast> getFiveDayForecast(Point point) {
+    public List<WeatherForecast> getFiveDayThreeHourForecast(Point point) {
         try {
-            WeatherDTO response = makeApiCall(point.getLatitude(), point.getLongitude());
+            WeatherDTO response = weatherClient.fetchForecastData(point.getLatitude(), point.getLongitude());
             return parseApiResponse(response);
         } catch (Exception e) {
             logger.error("Failed to fetch or parse weather data for location = {}", point, e);
-            return getDefaultForecast();
+            return Collections.emptyList();
         }
     }
 
-    /**
-     * Gets the five-day weather forecast grouped by date with all three-hour intervals
-     *
-     * @param point the point to get weather data for
-     * @return A map of dates to lists of three-hour intervals for that day
-     */
-
-    public Map<LocalDate, List<WeatherForecast>> getForecastGroupedByDay(Point point) {
-        List<WeatherForecast> forecasts = getFiveDayForecast(point);
-        return forecasts.stream().collect(Collectors.groupingBy(WeatherForecast::getDate,
-                TreeMap::new, Collectors.toList()));
-    }
-
-    /**
-     * Executes an HTTP GET request to OpenWeatherMap API to fetch raw forecast data
-     *
-     * @param latitude the latitude of the request
-     * @param longitude the longitude of the request
-     * @return A {@link WeatherDTO}
-     * @throws URISyntaxException       if the API url is malformed
-     * @throws IOException              if an I/O error occurs during the request, or if server returns none 200 SC
-     * @throws InterruptedException     if the API is not configured
-     * @throws JsonSyntaxException      if the API response body cannot be parsed into WeatherDTO Object
-     */
-
-    public WeatherDTO makeApiCall(double latitude, double longitude) throws URISyntaxException, IOException, InterruptedException {
-
-        if (API_KEY == null || API_KEY.trim().isEmpty()) {
-            throw new IllegalStateException("Weather API Key not found.");
-        }
-        String url = String.format("%s?lat=%.6f&lon=%.6f&appid=%s&units=metric",
-                API_URL, latitude, longitude, API_KEY);
-
-        HttpRequest request = (HttpRequest.newBuilder().uri(new URI(url)).timeout(Duration.ofSeconds(10)).GET().build());
-        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-
-        if (response.statusCode() != 200) {
-            throw new IOException("Unexpected response code: " + response.statusCode());
-        }
-        try {
-            return gson.fromJson(response.body(), WeatherDTO.class);
-        } catch (JsonSyntaxException e) {
-            throw new JsonSyntaxException("Failed to parse weather API response", e);
-        }
-    }
 
     /**
      * Parses the raw {@link WeatherDTO} from the API and transforms into list of {@link WeatherForecast} objects
@@ -124,65 +63,36 @@ public class WeatherService {
 
         if (response == null || response.list == null || response.list.isEmpty()) {
             logger.warn("Empty or invalid API response received");
-            return getDefaultForecast();
+            return Collections.emptyList();
         }
 
-        List<WeatherForecast> fiveDayForecast = new ArrayList<>();
-        Set<LocalDate> daysAdded = new HashSet<>();
+        return response.list.stream()
+                .map(data -> {
+                    WeatherDTO.Weather weatherData = data.weather.get(0);
+                    double rainAmount = (data.rain != null) ? data.rain.threeHour : 0.0;
+                    double snowAmount = (data.snow != null) ? data.snow.threeHour : 0.0;
 
-        for (WeatherDTO.WeatherData data : response.list) {
-            LocalDate date = Instant.ofEpochSecond(data.dt)
-                    .atZone(ZoneId.of("Pacific/Auckland"))
-                    .toLocalDate();
+                    ZoneId nzZone = ZoneId.of("Pacific/Auckland");
 
-            // If we haven't added this day yet and we still need more days
-            if (!daysAdded.contains(date) && fiveDayForecast.size() < 5) {
-                daysAdded.add(date);
-
-                WeatherDTO.Weather weatherInfo = data.weather.get(0);
-                double rainAmount = (data.rain != null) ? data.rain.threeHour : 0.0;
-                double snowAmount = (data.snow != null) ? data.snow.threeHour : 0.0;
-
-                WeatherForecast forecast = new WeatherForecast(
-                        date,
-                        data.main.temp,
-                        data.main.tempMin,
-                        data.main.tempMax,
-                        data.main.feelsLike,
-                        (double) data.main.humidity,
-                        data.main.pressure,
-                        data.wind.speed * 3.6, // Convert m/s to km/h
-                        data.wind.deg,
-                        weatherInfo.description,
-                        weatherInfo.icon,
-                        data.pop * 100, // Convert probability to percentage
-                        rainAmount,
-                        snowAmount,
-                        data.clouds.all,
-                        data.visibility
-                );
-                fiveDayForecast.add(forecast);
-            }
-        }
-        return fiveDayForecast;
+                    return new WeatherForecast(
+                            Instant.ofEpochSecond(data.dt).atZone(nzZone).toLocalDate(),
+                            data.main.temp,
+                            data.main.tempMin,
+                            data.main.tempMax,
+                            data.main.feelsLike,
+                            data.main.humidity,
+                            data.main.pressure,
+                            data.wind.speed * 3.6,
+                            data.wind.deg,
+                            weatherData.description,
+                            weatherData.icon,
+                            data.pop * 100,
+                            rainAmount,
+                            snowAmount,
+                            data.clouds.all,
+                            data.visibility
+                    );
+                })
+                .collect(Collectors.toList());
     }
-
-    /**
-     * Generates a default forecast - only used when API is unreachable or returns an error
-     * @return A list of 5 {@link WeatherForecast} objects with placeholder data
-     */
-    private List<WeatherForecast> getDefaultForecast() {
-            List<WeatherForecast> defaultForecast = new ArrayList<>();
-
-            LocalDate today = LocalDate.now(ZoneId.of("Pacific/Auckland"));
-            for (int i = 0; i < 5; i++) {
-                defaultForecast.add(new WeatherForecast(
-                        today.plusDays(i),
-                        0.0, 0.0, 0.0, 0.0, 0.0,
-                        0, 0.0, 0, "Weather Forecast Unavailable", "na",
-                        0.0, 0.0, 0.0, 0, 0
-                ));
-            }
-            return defaultForecast;
-        }
 }
