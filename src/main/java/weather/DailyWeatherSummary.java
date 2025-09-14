@@ -16,6 +16,7 @@ public class DailyWeatherSummary {
     private final String dominantIcon;
     private final double averageWindSpeed;
 
+
     public DailyWeatherSummary(LocalDate date, double minTemp, double maxTemp, double totalRain, double totalSnow,
                                double averageHumidity, double averagePressure, String dominantCondition, String dominantIcon, double averageWindSpeed) {
         this.date = date;
