@@ -157,7 +157,7 @@ public class WeatherForecastController extends ScreenController {
                 } else {
                     icon.setImage(loadIcon(summary.getDominantIcon()));
                     day.setText(formatDayName(summary.getDate()));
-                    minMax.setText(summary.getMinTemp() + "° / " + summary.getMaxTemp() + "°");
+                    minMax.setText(oneDp(summary.getMinTemp()) + "° / " + oneDp(summary.getMaxTemp()) + "°");
 
                     // --- Populate Expanded View Data ---
                     expandedDay.setText(formatDayName(summary.getDate()));
