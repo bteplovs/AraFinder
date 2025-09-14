@@ -1,0 +1,85 @@
+package importer;
+
+
+
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.Row;
+
+import java.net.URL;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+
+/**
+ * Where all the helper methods for the XLSX importer feature will sit
+ */
+public final class ParserUtils {
+
+    private ParserUtils() {}
+
+    public static Cell getCell(Row row, Map<String, Integer> headerMap, String headerName) {
+        Integer index = headerMap.get(headerName);
+        if (index == null) {
+            return null;
+        }
+        return row.getCell(index);
+    }
+
+
+    public static String getStringValue(Row row, Map<String, Integer> headerMap, String headerName) {
+        Cell cell = getCell(row, headerMap, headerName);
+        if (cell == null) {
+            return null;
+        }
+        if (cell.getCellType() == CellType.STRING) {
+            return cell.getStringCellValue();
+        }
+
+        if (cell.getCellType() == CellType.NUMERIC) {
+            String numericString = String.valueOf(cell.getNumericCellValue());
+            return numericString.endsWith(".0") ? numericString.substring(0, numericString.length() - 2) : numericString;
+        }
+        return null;
+    }
+
+    public static Double getNumericValue(Row row, Map<String, Integer> headerMap, String headerName) {
+        Cell cell = getCell(row, headerMap, headerName);
+        if (cell == null || cell.getCellType() != CellType.NUMERIC) {
+            return null;
+        }
+        return cell.getNumericCellValue();
+    }
+
+    public static boolean getBooleanValue(Row row, Map<String, Integer> headerMap, String headerName) {
+        String value = ParserUtils.getStringValue(row, headerMap, headerName);
+        return "yes".equalsIgnoreCase(value);
+    }
+
+    public static URL getURLValue(Row row, Map<String, Integer> headerMap, String headerName) {
+        String urlString = getStringValue(row, headerMap, headerName);
+        if (urlString == null || urlString.isEmpty()) {
+            return null;
+        }
+
+        try {
+            return new URL(urlString);
+        } catch (Exception e) {
+            System.err.println("Could not parse URL: " + urlString);
+            return null;
+        }
+    }
+
+    public static Set<String> parseCsvToSet(String csv) {
+        if (csv == null || csv.isEmpty()) {
+            return new HashSet<>();
+        }
+        return Arrays.stream(csv.split(","))
+                .map(String::trim)
+                .collect(Collectors.toSet());
+    }
+
+}
