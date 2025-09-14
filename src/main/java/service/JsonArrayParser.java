@@ -5,24 +5,25 @@ import com.google.gson.reflect.TypeToken;
 
 import java.lang.reflect.Type;
 import java.util.List;
+import java.util.Set;
 
 
 /**
- * Utility class for converting between JSON array strings and {@link List} of {@link String}.
+ * Utility class for converting between JSON array strings and {@link Set} of {@link String}.
  */
 public class JsonArrayParser {
     /**
-     * Converts a JSON array string into a list of strings.
+     * Converts a JSON array string into a set of strings.
      *
      * @param json the JSON array string to convert
-     * @return a list of strings parsed from the JSON array
+     * @return a set of strings parsed from the JSON array
      */
-    public List<String> toList(String json) {
+    public Set<String> toSet(String json) {
         Gson gson = new Gson();
 
-        Type listType = new TypeToken<List<String>>(){}.getType();
+        Type setType = new TypeToken<Set<String>>(){}.getType();
 
-        return gson.fromJson(json, listType);
+        return gson.fromJson(json, setType);
     }
 
     /**
@@ -31,7 +32,7 @@ public class JsonArrayParser {
      * @param elements the list of strings to convert
      * @return a JSON string representing the list as a JSON array
      */
-    public String toJsonArray(List<String> elements) {
+    public String toJsonArray(Set<String> elements) {
         Gson gson = new Gson();
 
         return gson.toJson(elements);
