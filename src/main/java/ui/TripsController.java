@@ -2,63 +2,54 @@ package ui;
 
 import data.Trip;
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
-import java.time.LocalDate;
-import java.util.HashMap;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class TripsController extends ScreenController {
 
-    // TODO: add filter parameters based on:
-    // Upcoming trips (start date after today)
-    // past trips (end date is before today)
-    // trips within range
-    // This year / last year / next 30 days
-
     private static final Logger logger = LogManager.getLogger(TripsController.class);
 
-    private Trip selectedTrip;
-
     @FXML private VBox myTripsCardContainer;
+    @FXML private TextField filterTripsTextField;
+    @FXML private ChoiceBox<String> filterTripsChoiceBox;
 
     @FXML
     public void initialize() {
+        filterTripsChoiceBox.setItems(
+                FXCollections.observableList(List.of(
+                        "None",
+                        "Name (A-Z)",
+                        "Name (Z-A)",
+                        "Date (Newest First)",
+                        "Date (Oldest First)"
+                ))
+        );
+        filterTripsChoiceBox.getSelectionModel().selectFirst();
 
-        ObservableList<Trip> trips = FXCollections.observableArrayList();
-        int numberOfTrips = 20;
-        int id = 1;
+        filterTripsTextField.textProperty().addListener((observable, oldValue, newValue) -> {
+            applySearchAndFilter();
+        });
 
-        for (int i = 0; i < numberOfTrips; i++) {
-            trips.add(new Trip(
-                    id,
-                    "Trip " + id,
-                    LocalDate.of(2025, 1, 1).plusDays(i),
-                    LocalDate.of(2025, 1, 1).plusDays(i + 5),
-                    "hello",
-                    new HashMap<>() {{ put("Tent", true); }},
-                    1.0f,
-                    0.0f,
-                    null
-            ));
-            id++;
-        }
-
-        for (Trip trip : trips) {
-            getDao().saveTrip(trip);
-        }
+        filterTripsChoiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            applySearchAndFilter();
+        });
 
         loadTripCards(getDao().getTrips());
+
     }
 
     public void loadTripCards(List<Trip> trips) {
-        myTripsCardContainer.getChildren().clear(); // Clears scroll pane of elemets
+        myTripsCardContainer.getChildren().clear();
 
         for (Trip trip : trips) {
             try {
@@ -75,6 +66,25 @@ public class TripsController extends ScreenController {
                 e.printStackTrace();
             }
         }
+    }
+
+    private void applySearchAndFilter() {
+        String searchText = filterTripsTextField.getText().toLowerCase().trim();
+        String selectedFilter = filterTripsChoiceBox.getValue();
+
+        List<Trip> allTrips = getDao().getTrips();
+
+        List<Trip> filteredTrips = allTrips.stream()
+                .filter(trip -> trip.getTripName() != null && trip.getTripName().toLowerCase().contains(searchText))
+                .collect(Collectors.toList());
+
+        switch (selectedFilter) {
+            case "Name (A-Z)" -> filteredTrips.sort(Comparator.comparing(Trip::getTripName, String.CASE_INSENSITIVE_ORDER));
+            case "Name (Z-A)" -> filteredTrips.sort(Comparator.comparing(Trip::getTripName, String.CASE_INSENSITIVE_ORDER).reversed());
+            case "Date (Newest First)" -> filteredTrips.sort(Comparator.comparing(Trip::getStartDate).reversed());
+            case "Date (Oldest First)" -> filteredTrips.sort(Comparator.comparing(Trip::getStartDate));
+        }
+        loadTripCards(filteredTrips);
     }
 
     @Override

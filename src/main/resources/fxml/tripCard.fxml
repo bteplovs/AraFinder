@@ -36,7 +36,7 @@
                         <Insets left="20.0" top="10.0" />
                      </VBox.margin>
                   </Label>
-                  <Label fx:id="dataPointLabel" text="Map point name">
+                  <Label fx:id="dataPointLabel" onMouseClicked="#handleLocationClicked" onMouseEntered="#handleLocationEntered" onMouseExited="#handleLocationExited" text="Map point name">
                      <VBox.margin>
                         <Insets left="20.0" />
                      </VBox.margin>
@@ -44,6 +44,7 @@
                         <Font size="22.0" />
                      </font>
                   </Label>
+                  <Pane prefHeight="32.0" prefWidth="544.0" />
                   <HBox spacing="40.0">
                      <VBox.margin>
                         <Insets left="20.0" right="20.0" top="20.0" />
@@ -66,21 +67,6 @@
                         </Label>
                      </children>
                   </HBox>
-                  <HBox spacing="40.0">
-                     <VBox.margin>
-                        <Insets bottom="20.0" left="20.0" right="10.0" top="20.0" />
-                     </VBox.margin>
-                     <children>
-                        <CheckBox fx:id="tripCompletedCheckBox" alignment="CENTER" maxWidth="1.7976931348623157E308" mnemonicParsing="false" nodeOrientation="RIGHT_TO_LEFT" onAction="#handleTripCompleted" text="Completed:">
-                           <font>
-                              <Font name="System Bold" size="14.0" />
-                           </font>
-                           <HBox.margin>
-                              <Insets top="2.0" />
-                           </HBox.margin>
-                        </CheckBox>
-                     </children>
-                  </HBox>
                </children>
                <GridPane.margin>
                   <Insets top="10.0" />
@@ -93,14 +79,9 @@
                         <Insets left="20.0" right="20.0" top="20.0" />
                      </VBox.margin>
                   </Button>
-                  <Button fx:id="viewMoreTripDetailsButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleMoreDetails" prefHeight="25.0" prefWidth="100.0" text="More details">
-                     <VBox.margin>
-                        <Insets left="20.0" right="20.0" top="20.0" />
-                     </VBox.margin>
-                  </Button>
                   <Button fx:id="deleteTripButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleDeleteTrip" prefHeight="25.0" prefWidth="100.0" text="Delete">
                      <VBox.margin>
-                        <Insets left="20.0" right="20.0" top="55.0" />
+                        <Insets left="20.0" right="20.0" top="20.0" />
                      </VBox.margin>
                   </Button>
                </children>
