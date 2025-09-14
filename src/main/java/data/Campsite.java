@@ -11,9 +11,9 @@ public class Campsite extends MapPoint {
     private final Set<String> facilities; 
     private final String category;
     private final Set<String> activities; 
-    private final String accessibleVehicles;
+    private final Set<String> accessibleVehicles;
 
-    protected Campsite(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String place, String region, boolean bookable, Set<String> facilities, String category, Set<String> activities, String accessibleVehicles) {
+    protected Campsite(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String place, String region, boolean bookable, Set<String> facilities, String category, Set<String> activities, Set<String> accessibleVehicles) {
         super(objectId, name, description, location, webpage, thumbnail);
         this.place = place;
         this.region = region;
@@ -23,6 +23,18 @@ public class Campsite extends MapPoint {
         this.activities = activities;
         this.accessibleVehicles = accessibleVehicles;
     }
+
+    protected Campsite(int objectId, String name, String description, Double longitude,Double latitude, String webpage, URL thumbnail, String place, String region, boolean bookable, Set<String> facilities, String category, Set<String> activities, Set<String> accessibleVehicles) {
+        super(objectId, name, description, new Point(longitude,latitude), webpage, thumbnail);
+        this.place = place;
+        this.region = region;
+        this.bookable = bookable;
+        this.facilities = facilities;
+        this.category = category;
+        this.activities = activities;
+        this.accessibleVehicles = accessibleVehicles;
+    }
+
 
     public String getPlace() {
         return place;
@@ -48,7 +60,7 @@ public class Campsite extends MapPoint {
         return activities;
     }
 
-    public String getAccessibleVehicles() {
+    public Set<String > getAccessibleVehicles() {
         return accessibleVehicles;
     }
 

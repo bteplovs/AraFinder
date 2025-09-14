@@ -187,4 +187,14 @@ public class DatabaseManager {
             throw new Sql2oException(e);
         }
     }
+
+    //TODo: javadoc +tests
+    public boolean isEmpty(String tableName) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM " + tableName;
+        try (Connection conn = getSql2o().open()) {
+            Integer count = conn.createQuery(sql).executeScalar(Integer.class);
+            return count == 0;
+        }
+    }
+
 }
