@@ -39,7 +39,8 @@ CREATE TABLE IF NOT EXISTS campsites (
     category VARCHAR(16),
     activities VARCHAR(255),
     accessible_vehicles VARCHAR(64),
-    url VARCHAR(255) UNIQUE,
+    webpage VARCHAR(255) UNIQUE,
+    thumbnail VARCHAR(225),
     UNIQUE (longitude, latitude)
 );
 
@@ -55,6 +56,7 @@ CREATE TABLE IF NOT EXISTS huts (
     bookable INTEGER CHECK (bookable in (0,1)),
     facilities VARCHAR(255),
     url VARCHAR(255) UNIQUE,
+    thumbnail VARCHAR(225),
     UNIQUE (longitude, latitude)
 );
 
@@ -68,6 +70,7 @@ CREATE TABLE IF NOT EXISTS routes (
     difficulty VARCHAR(64) NOT NULL,
     completion_time VARCHAR(64),
     url VARCHAR(255) UNIQUE,
+    thumbnail VARCHAR(225),
     UNIQUE (longitude, latitude)
 );
 
