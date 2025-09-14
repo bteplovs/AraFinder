@@ -4,11 +4,8 @@ import filter.FilterParameters;
 import org.apache.commons.lang3.NotImplementedException;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -27,9 +24,9 @@ public final class SimpleDao implements Dao {
     private final List<Hut> huts;
     private final List<Campsite> campsites;
     private final List<WalkingRoute> walkingRoutes;
-    private final Map<Hut, CulturalContent> hutContent;
-    private final Map<Campsite, CulturalContent> campsiteContent;
-    private final Map<WalkingRoute, CulturalContent> walkingRouteContent;
+    private final Map<Hut, ArrayList<CulturalContent>> hutContent;
+    private final Map<Campsite, ArrayList<CulturalContent>> campsiteContent;
+    private final Map<WalkingRoute, ArrayList<CulturalContent>> walkingRouteContent;
     private final List<Trip> trips;
     private int currentMaxTripId = 0;
 
@@ -66,7 +63,7 @@ public final class SimpleDao implements Dao {
     }
 
     @Override
-    public CulturalContent getCulturalContent(MapPoint point) {
+    public List<CulturalContent> getCulturalContent(MapPoint point) {
         if (point instanceof Hut hut)
             return hutContent.get(hut);
         if (point instanceof Campsite campsite)
@@ -75,7 +72,7 @@ public final class SimpleDao implements Dao {
     }
 
     @Override
-    public CulturalContent getCulturalContent(MapRoute route) {
+    public List<CulturalContent> getCulturalContent(MapRoute route) {
         if (route instanceof WalkingRoute walkingRoute)
             return walkingRouteContent.get(walkingRoute);
         throw new IllegalStateException("Unknown subclass of MapRoute: " + route.getClass());
@@ -83,11 +80,15 @@ public final class SimpleDao implements Dao {
 
     @Override
     public List<CulturalContent> getAllCulturalContent() {
-        return Stream.concat(Stream.concat(
+        List<ArrayList<CulturalContent>> culturalArrays =  Stream.concat(Stream.concat(
                     hutContent.values().stream(),
                     campsiteContent.values().stream()
                 ), walkingRouteContent.values().stream()
         ).toList();
+        List<CulturalContent> culturalContents = culturalArrays.stream()
+                .flatMap(Collection::stream)
+                .collect(Collectors.toList());
+        return culturalContents;
     }
 
     @Override
@@ -129,19 +130,46 @@ public final class SimpleDao implements Dao {
     @Override
     public void saveCulturalContent(MapPoint point, CulturalContent culturalContent) {
         if (point instanceof Hut hut)
-            hutContent.put(hut, culturalContent);
+            if (hutContent.containsKey(hut)) {
+                ArrayList<CulturalContent> newCulturalContent = hutContent.get(hut);
+                newCulturalContent.add(culturalContent);
+                hutContent.put(hut, newCulturalContent);
+            } else {
+                ArrayList<CulturalContent> newCulturalContent = new ArrayList<>();
+                newCulturalContent.add(culturalContent);
+                hutContent.put(hut, newCulturalContent);
+            }
         else if (point instanceof Campsite campsite)
-            campsiteContent.put(campsite, culturalContent);
-        else
-            throw new IllegalStateException("Unknown subclass of MapPoint: " + point.getClass());
+            // campsiteContent.put(campsite, culturalContent);
+            if (campsiteContent.containsKey(campsite)) {
+                ArrayList<CulturalContent> newCulturalContent = campsiteContent.get(campsite);
+                newCulturalContent.add(culturalContent);
+                campsiteContent.put(campsite, newCulturalContent);
+            } else {
+                ArrayList<CulturalContent> newCulturalContent = new ArrayList<>();
+                newCulturalContent.add(culturalContent);
+                campsiteContent.put(campsite, newCulturalContent);
+            }
+        else {
+                throw new IllegalStateException("Unknown subclass of MapPoint: " + point.getClass());
+            }
     }
 
     @Override
     public void saveCulturalContent(MapRoute route, CulturalContent culturalContent) {
         if (route instanceof WalkingRoute walkingRoute)
-            walkingRouteContent.put(walkingRoute,  culturalContent);
-        else
+            if (walkingRouteContent.containsKey(walkingRoute)) {
+                ArrayList<CulturalContent> newCulturalContent = walkingRouteContent.get(walkingRoute);
+                newCulturalContent.add(culturalContent);
+                walkingRouteContent.put(walkingRoute,  newCulturalContent);
+            } else {
+                ArrayList<CulturalContent> newCulturalContent = new ArrayList<>();
+                newCulturalContent.add(culturalContent);
+                walkingRouteContent.put((WalkingRoute) route, newCulturalContent);
+            }
+        else {
             throw new IllegalStateException("Unknown subclass of MapRoute: " + route.getClass());
+        }
     }
 
     @Override

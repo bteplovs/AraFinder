@@ -3,6 +3,7 @@ package data;
 import filter.FilterParameters;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -45,12 +46,12 @@ public interface Dao {
     /**
      * @return The cultural content for the provided point, or null if no content exists.
      */
-    CulturalContent getCulturalContent(MapPoint point);
+    List<CulturalContent> getCulturalContent(MapPoint point);
 
     /**
      * @return The cultural content for the provided route, or null if no content exists.
      */
-    CulturalContent getCulturalContent(MapRoute route);
+    List<CulturalContent> getCulturalContent(MapRoute route);
 
     /**
      * @return All current cultural content. There is no guarantee that this list is mutable, so copy it if you wish to mutate it.
