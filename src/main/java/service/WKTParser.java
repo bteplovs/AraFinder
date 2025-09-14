@@ -2,13 +2,15 @@ package service;
 
 import data.Point;
 import org.apache.commons.text.CharacterPredicate;
-import org.jetbrains.annotations.VisibleForTesting;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Parses a subset of WKT into {@code List<List<Point>>}. Only supports LINESTRING and MULTILINESTRING.
+ * The class is only public to allow access to the non-static inner class {@link WKTParseException} for catching.
+ * It is not intended for use, or able to be used, outside this package.
  */
 public class WKTParser {
     private final String string;
@@ -148,7 +150,7 @@ public class WKTParser {
      * Parses a list of points from the current index.
      * @throws WKTParseException if the list format is malformed.
      */
-    List<Point> parseList() {
+    private List<Point> parseList() {
         skipWhitespace();
 
         if (consumeIf("EMPTY")) return List.of();
@@ -182,7 +184,7 @@ public class WKTParser {
      * Parses a list of lists of points
      * @throws WKTParseException if the list is malformed.
      */
-    List<List<Point>> parseListList() {
+    private List<List<Point>> parseListList() {
         skipWhitespace();
 
         if (consumeIf("EMPTY")) return List.of();
@@ -214,7 +216,6 @@ public class WKTParser {
      * This method should only be called once!
      * @throws WKTParseException if the input is malformed.
      */
-    @VisibleForTesting
     List<List<Point>> parse() {
         skipWhitespace();
 
@@ -244,15 +245,23 @@ public class WKTParser {
      */
      public class WKTParseException extends RuntimeException {
 
+         /** @see WKTParseException#WKTParseException(String, Throwable) */
         public WKTParseException(String expected) {
             this(expected, null);
         }
 
-        public WKTParseException(String expected, Throwable cause) {
+        /**
+         * @param expected The string that was expected to be found starting at the current index.
+         * @param cause The inner cause of the parse error, such as if a number failed to parse.
+         */
+        public WKTParseException(String expected, @Nullable Throwable cause) {
             super("Expected: '" + expected +
-                                    "' but found '" +                                       // This complicated ternary mess gets as much of a substring as we
-                                    (hasNext(expected.length()) ?                           // can without throwing an IndexOutOfBounds exception. Cannot be done neatly an if before this
-                                    string.substring(index, index + expected.length()) :    // as we cannot run code before a call to super (unless we update to Java 25).
+                                    "' but found '" +
+            // This complicated ternary mess gets as much of a substring as we
+            // can without throwing an IndexOutOfBounds exception. Cannot be done neatly in an if before this
+            // as we cannot have statements before a call to super (unless we update to Java 25).
+                                    (hasNext(expected.length()) ?
+                                    string.substring(index, index + expected.length()) :
                                     (hasNext() ? string.substring(index) : "!!EOF!!")) +
                             "' at index " + index + " while parsing '" + string + "'"
                     , cause);
