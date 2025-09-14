@@ -12,9 +12,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Service class responsible for fetching five day / 3-hour weather forecast from OpenWeatherMap API.
- * Handles construction of API requests, parsing of JSON responses, and transformation of data into a user-usable format
- * Current a fallback mechanism to a default forecast - might need to change this to another system for offline use but fine for now
+ * Service class acts as a coordinator for fetching the data from {@link OpenWeatherMapClient} and processing it.
+ * Uses a client to get raw data and then transforms it into a clean, usable format.
  */
 public class WeatherService {
 
@@ -30,10 +29,10 @@ public class WeatherService {
     }
 
     /**
-     * Gets the five-day weather forecast for a location
+     * Gets the five-day weather forecast for a location (Point)
      *
      * @param point the point to get weather data for
-     * @return A list of {@link WeatherForecast} objects, one per day. If Api call fails, falls back to default forecast
+     * @return A list of {@link WeatherForecast} objects, one per day. If Api call fails, falls back to empty list
      */
     public List<WeatherForecast> getFiveDayThreeHourForecast(Point point) {
         try {
@@ -48,11 +47,7 @@ public class WeatherService {
 
     /**
      * Parses the raw {@link WeatherDTO} from the API and transforms into list of {@link WeatherForecast} objects
-     * <p>
-     * The OpenWeatherMap 5-day Forecast API returns data in 3-hour intervals. This method processes this data
-     * by grouping data and selecting the entry closest to midday as the representative forecast for that day.
-     * It maps the relevant fields to a new {@link WeatherForecast} object.
-     * </p>
+     *
      * @param response the raw {@link WeatherDTO} object deserialized from the APIs JSON response
      * @return A sorted list of {@link WeatherForecast} objects for the next five days
      */

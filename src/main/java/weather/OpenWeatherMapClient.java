@@ -12,6 +12,11 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 
+/**
+ * Responsible for all communication with the OpenWeatherMap API.
+ * This class handles the building of HTTP requests, sending them, and deserializing the JSON responses
+ */
+
 public class OpenWeatherMapClient {
 
     private static final String API_KEY = System.getenv("API_KEY");
@@ -21,7 +26,7 @@ public class OpenWeatherMapClient {
     private final Gson gson;
 
     /**
-     * Constructs a new WeatherService
+     * Constructs a new OpenWeatherMapClient
      * Initialises HttpClient for making Api requests and the GSON lib for JSON parsing
      */
     public OpenWeatherMapClient() {
