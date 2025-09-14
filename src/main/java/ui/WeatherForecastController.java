@@ -1,0 +1,225 @@
+package ui;
+
+import service.WeatherService;
+import data.Point;
+import weather.WeatherForecast;
+
+import javafx.concurrent.Task;
+import javafx.fxml.FXML;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+
+import java.text.DecimalFormat;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.format.TextStyle;
+import java.util.List;
+import java.util.Locale;
+
+
+public class WeatherForecastController extends ScreenController {
+
+
+    // ===== Days list =====
+    @FXML
+    private ListView<WeatherForecast> daysList;
+
+    // ===== Status / actions =====
+    @FXML
+    private Label statusLabel;
+
+
+    private final WeatherService service = new WeatherService();
+    private Point currentPoint = new Point(172.6363, -43.5321);
+
+    private static final DecimalFormat dp = new DecimalFormat("0.0");
+    private static String oneDp(double v) { return dp.format(v); }
+    private static String oneDp(int v)    { return dp.format(v); }
+
+    @FXML
+    private void initialize() {
+        setUpListCellFactory();
+
+        fetchWeatherData();
+    }
+
+    private void fetchWeatherData() {
+        daysList.setDisable(true);
+        daysList.getItems().clear(); //clear old data
+
+        Task<List<WeatherForecast>> fetchTask = new Task<>() {
+            @Override
+            protected List<WeatherForecast> call() throws Exception {
+
+                return service.getFiveDayForecast(currentPoint);
+            }
+        };
+
+        fetchTask.setOnSucceeded(event -> {
+            List<WeatherForecast> forecasts = fetchTask.getValue();
+            daysList.getItems().setAll(forecasts);
+            daysList.getSelectionModel().selectFirst();
+            daysList.setDisable(false);
+        });
+
+        // if task fails
+        fetchTask.setOnFailed(event -> {
+            Throwable throwable = fetchTask.getException();
+            System.out.println("Weather fetch failed");
+            throwable.printStackTrace();
+            daysList.setDisable(false);
+        });
+
+        new Thread(fetchTask).start();
+    }
+
+
+    private void setUpListCellFactory() {
+        daysList.setCellFactory(listView -> new ListCell<WeatherForecast>() {
+
+            // standard view
+            private final HBox collapsedPane = new HBox(12);
+            private final ImageView icon = new ImageView();
+            private final Label day = new Label();
+            private final Region spacer = new Region();
+            private final Label minMax = new Label();
+            // expanded view
+            private final VBox expandedPane = new VBox(12);
+            private final HBox expandedTop = new HBox(20);
+            private final ImageView expandedIcon = new ImageView();
+            private final VBox expandedDetails = new VBox(4);
+            private final Label expandedDay = new Label();
+            private final Label expandedTemp = new Label();
+            private final Label expandedCondition = new Label();
+            private final Region expandedSpacer = new Region();
+            private final VBox expandedExtras = new VBox(8);
+            private final Label expandedMinMax = new Label();
+            private final Label expandedWind = new Label();
+            private final Label expandedRain = new Label();
+
+            private final BorderPane cellRoot = new BorderPane();
+
+
+            // initialiser block
+            {
+                icon.setFitHeight(32);
+                icon.setFitWidth(32);
+                day.setStyle("-fx-font-size: 16px;");
+                minMax.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+                HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
+                collapsedPane.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+                collapsedPane.getChildren().addAll(icon, day, spacer, minMax);
+
+                expandedIcon.setFitHeight(64.0);
+                expandedIcon.setFitWidth(64.0);
+                expandedDay.setStyle(expandedDay.getStyle() + "; -fx-text-fill: -fx-text-base-color;");
+                expandedTemp.setStyle(expandedTemp.getStyle() + "; -fx-text-fill: -fx-text-base-color;");
+                expandedCondition.setStyle(expandedCondition.getStyle() + "; -fx-text-fill: -fx-text-base-color;");
+                expandedMinMax.setStyle(expandedMinMax.getStyle() + "; -fx-text-fill: -fx-text-base-color;");
+                expandedWind.setStyle(expandedWind.getStyle() + "; -fx-text-fill: -fx-text-base-color;");
+                expandedRain.setStyle(expandedRain.getStyle() + "; -fx-text-fill: -fx-text-base-color;");
+
+                HBox.setHgrow(expandedSpacer, javafx.scene.layout.Priority.ALWAYS);
+
+
+                expandedDetails.getChildren().addAll(expandedDay, expandedTemp, expandedCondition);
+                expandedDetails.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+                expandedExtras.getChildren().addAll(expandedMinMax, expandedWind, expandedRain);
+                expandedExtras.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
+                expandedTop.getChildren().addAll(expandedIcon, expandedDetails, expandedSpacer, expandedExtras);
+                expandedTop.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+
+                expandedPane.getChildren().add(expandedTop);
+                expandedPane.setStyle("-fx-background-color: white; -fx-padding: 24; -fx-background-radius: 12; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 10, 0, 0, 2);");
+
+                cellRoot.setCenter(collapsedPane);
+                setPrefHeight(Region.USE_COMPUTED_SIZE);
+
+                // --- Logic to switch between views ---
+
+            }
+
+            @Override
+            protected void updateItem(WeatherForecast forecast, boolean empty) {
+                super.updateItem(forecast, empty);
+                if (empty || forecast == null) {
+                    setGraphic(null);
+                } else {
+                    icon.setImage(loadIcon(forecast.getIcon()));
+                    day.setText(formatDayName(forecast.getDate()));
+                    minMax.setText(forecast.getTempMin() + "° / " + forecast.getTempMax() + "°");
+
+                    // --- Populate Expanded View Data ---
+                    expandedDay.setText(formatDayName(forecast.getDate()));
+                    expandedIcon.setImage(loadIcon(forecast.getIcon()));
+                    expandedTemp.setText(oneDp(forecast.getTemp()) + "°");
+                    expandedCondition.setText(forecast.getCondition());
+                    String compassDir = formatWindDir(forecast.getWindDirection());
+                    expandedWind.setText(oneDp(forecast.getWindSpeed()) + " km/h " + compassDir);
+                    expandedRain.setText(oneDp(forecast.getPrecipitationChance()) + "% precip.");
+                    expandedMinMax.setText(oneDp(forecast.getTempMin()) + "° / " + oneDp(forecast.getTempMax()) + "°");
+
+                    // --- Set the correct initial view ---
+                    cellRoot.setCenter(isSelected() ? expandedPane : collapsedPane);
+                    setText(null);
+                    setGraphic(cellRoot);
+                }
+            }
+        });
+    }
+
+    private String formatDayName(LocalDate date) {
+        if (date.isEqual(LocalDate.now())) {
+            return "Today";
+        }
+        DayOfWeek dayOfWeek = date.getDayOfWeek();
+        return dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+    }
+
+    private String formatWindDir(int degrees) {
+        String[] directions = {"N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"};
+        int index = (int) Math.round(((double) degrees % 360) / 22.5);
+        return directions[index % 16];
+    }
+
+    private Image loadIcon(String iconId) {
+        String dayId = toDayIcon(iconId);
+        if (dayId == null || dayId.isBlank()) return null;
+        String url = "https://openweathermap.org/img/wn/" + dayId + "@4x.png";
+        return new Image(url, true);
+    }
+
+    private String toDayIcon(String id) {
+        if (id == null || id.length() < 3) return id;
+        // icon codes are like "01d" / "01n"
+        char last = id.charAt(id.length() - 1);
+        if (last == 'n') return id.substring(0, id.length() - 1) + 'd';
+        return id;
+    }
+
+
+
+    /* Screen Controller Overrides */
+
+    @Override
+    public String getFxmlFile() {
+        return "/fxml/WeatherForecast.fxml";
+    }
+
+    @Override
+    public String getTitle() {
+        return "WEATHER";
+    }
+
+    @Override
+    public Screen getScreenId() {
+        return Screen.WEATHER;
+    }
+}

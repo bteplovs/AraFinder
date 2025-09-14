@@ -16,6 +16,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.*;
 import java.util.*;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -60,6 +61,19 @@ public class WeatherService {
             logger.error("Failed to fetch or parse weather data for location = {}", point, e);
             return getDefaultForecast();
         }
+    }
+
+    /**
+     * Gets the five-day weather forecast grouped by date with all three-hour intervals
+     *
+     * @param point the point to get weather data for
+     * @return A map of dates to lists of three-hour intervals for that day
+     */
+
+    public Map<LocalDate, List<WeatherForecast>> getForecastGroupedByDay(Point point) {
+        List<WeatherForecast> forecasts = getFiveDayForecast(point);
+        return forecasts.stream().collect(Collectors.groupingBy(WeatherForecast::getDate,
+                TreeMap::new, Collectors.toList()));
     }
 
     /**
@@ -113,52 +127,45 @@ public class WeatherService {
             return getDefaultForecast();
         }
 
-        Map<LocalDate, WeatherDTO.WeatherData> dailyForecasts = response.list.stream().collect(
-                Collectors.toMap(
-                        data -> Instant.ofEpochSecond(data.dt)
-                                .atZone(ZoneId.of("Pacific/Auckland"))
-                                .toLocalDate(),
-                        data -> data,
-                        (existing, replacement) -> {
-                            ZonedDateTime existingTime = Instant.ofEpochSecond(existing.dt).atZone(ZoneId.of("Pacific/Auckland"));
-                            ZonedDateTime replacementTime = Instant.ofEpochSecond(replacement.dt).atZone(ZoneId.of("Pacific/Auckland"));
-                            int existingHrDiff = Math.abs(existingTime.getHour() - 12);
-                            int replacementHrDiff = Math.abs(replacementTime.getHour() - 12);
+        List<WeatherForecast> fiveDayForecast = new ArrayList<>();
+        Set<LocalDate> daysAdded = new HashSet<>();
 
-                            return replacementHrDiff < existingHrDiff ? replacement : existing;
-                        }
-                ));
+        for (WeatherDTO.WeatherData data : response.list) {
+            LocalDate date = Instant.ofEpochSecond(data.dt)
+                    .atZone(ZoneId.of("Pacific/Auckland"))
+                    .toLocalDate();
 
-        return dailyForecasts.entrySet().stream().sorted(Map.Entry.comparingByKey()).limit(5)
-                .map(entry -> {
-                    WeatherDTO.WeatherData data = entry.getValue();
-                    WeatherDTO.Weather weatherInfo = data.weather.get(0);
+            // If we haven't added this day yet and we still need more days
+            if (!daysAdded.contains(date) && fiveDayForecast.size() < 5) {
+                daysAdded.add(date);
 
-                    double rainAmount = (data.rain != null) ? data.rain.threeHour : 0.0;
-                    double snowAmount = (data.snow != null)  ? data.snow.threeHour : 0.0;
+                WeatherDTO.Weather weatherInfo = data.weather.get(0);
+                double rainAmount = (data.rain != null) ? data.rain.threeHour : 0.0;
+                double snowAmount = (data.snow != null) ? data.snow.threeHour : 0.0;
 
-                    return new WeatherForecast(
-                            entry.getKey(),
-                            data.main.temp,
-                            data.main.tempMin,
-                            data.main.tempMax,
-                            data.main.feelsLike,
-                            (double) data.main.humidity,
-                            data.main.pressure,
-                            data.wind.speed * 3.6,
-                            data.wind.deg,
-                            weatherInfo.description,
-                            weatherInfo.icon,
-                            data.pop * 100,
-                            rainAmount,
-                            snowAmount,
-                            data.clouds.all,
-                            data.visibility
-                    );
-                })
-                .collect(Collectors.toList());
+                WeatherForecast forecast = new WeatherForecast(
+                        date,
+                        data.main.temp,
+                        data.main.tempMin,
+                        data.main.tempMax,
+                        data.main.feelsLike,
+                        (double) data.main.humidity,
+                        data.main.pressure,
+                        data.wind.speed * 3.6, // Convert m/s to km/h
+                        data.wind.deg,
+                        weatherInfo.description,
+                        weatherInfo.icon,
+                        data.pop * 100, // Convert probability to percentage
+                        rainAmount,
+                        snowAmount,
+                        data.clouds.all,
+                        data.visibility
+                );
+                fiveDayForecast.add(forecast);
+            }
+        }
+        return fiveDayForecast;
     }
-
 
     /**
      * Generates a default forecast - only used when API is unreachable or returns an error
