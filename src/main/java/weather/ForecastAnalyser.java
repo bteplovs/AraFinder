@@ -70,7 +70,6 @@ public class ForecastAnalyser {
      * @param <T>               Type of property being counted
      * @return                  A map where the key if the most frequent item and value is count
      */
-
     private <T> Map.Entry<T, Long> findMostFrequent(List<WeatherForecast> list, Function<WeatherForecast, T> getter) {
         return list.stream()
                 .collect(Collectors.groupingBy(getter, Collectors.counting()))

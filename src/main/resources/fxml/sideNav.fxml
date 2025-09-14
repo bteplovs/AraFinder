@@ -24,10 +24,13 @@
                   <Button fx:id="exploreNavButton" maxWidth="1.7976931348623157E308" prefHeight="40.0">
                             Explore
                         </Button>
-            <Button fx:id="mapNavButton" maxWidth="1.7976931348623157E308" prefHeight="40.0" text="Map" />
+                  <Button fx:id="mapNavButton" maxWidth="1.7976931348623157E308" prefHeight="40.0" text="Map" />
                   <Button fx:id="tripsNavButton" maxWidth="1.7976931348623157E308" prefHeight="40.0">
                             Trips
-                        </Button>
+                  </Button>
+                  <Button fx:id="weatherNavButton" maxWidth="1.7976931348623157E308" prefHeight="40.0">
+                  Weather
+                  </Button>
               </children>
           </VBox>
           <Text strokeType="OUTSIDE" strokeWidth="0.0" text="AraFinder" GridPane.halignment="CENTER" GridPane.valignment="CENTER">

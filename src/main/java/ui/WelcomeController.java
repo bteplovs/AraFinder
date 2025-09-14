@@ -18,8 +18,7 @@ public class WelcomeController extends ScreenController {
     private Label araFinderText;
     @FXML
     private Button continueButton;
-    @FXML
-    private Button weatherButton;
+
     @FXML
     private ImageView hikingImageView;
     @FXML
@@ -45,8 +44,6 @@ public class WelcomeController extends ScreenController {
         continueButton.prefWidthProperty().bind(welcomeGridPane.widthProperty().multiply(0.18));
         continueButton.prefHeightProperty().bind(welcomeGridPane.heightProperty().multiply(0.1));
 
-        weatherButton.prefWidthProperty().bind(welcomeGridPane.widthProperty().multiply(0.18));
-        weatherButton.prefHeightProperty().bind(welcomeGridPane.heightProperty().multiply(0.1));
 
         araFinderText.scaleXProperty().bind(welcomeGridPane.widthProperty().divide(600));
         araFinderText.scaleYProperty().bind(welcomeGridPane.heightProperty().divide(300));
@@ -64,11 +61,6 @@ public class WelcomeController extends ScreenController {
         getNavigationManager().setSideNavIsVisible(true);
     }
 
-    @FXML
-    private void onWeatherButtonClicked() {
-        getNavigationManager().setScreen(new WeatherForecastController());
-        getNavigationManager().setSideNavIsVisible(true);
-    }
 
     @Override
     public String getFxmlFile() {
