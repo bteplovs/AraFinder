@@ -54,6 +54,9 @@ dependencies {
     // Database - jdbc
     implementation 'org.xerial:sqlite-jdbc:3.50.3.0'
 
+    // https://mvnrepository.com/artifact/org.sql2o/sql2o
+    implementation 'org.sql2o:sql2o:1.8.0'
+
     // https://mvnrepository.com/artifact/com.github.jsqlparser/jsqlparser
     implementation 'com.github.jsqlparser:jsqlparser:4.6'
 
