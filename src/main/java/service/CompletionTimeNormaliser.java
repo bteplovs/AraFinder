@@ -37,7 +37,6 @@ import java.util.regex.Pattern;
  * </pre>
  */
 
-
 public final class CompletionTimeNormaliser {
 
     /* --  Route types present in dataset -- */
@@ -58,6 +57,12 @@ public final class CompletionTimeNormaliser {
     private CompletionTimeNormaliser() {
     }
 
+    /* -- Regex Atoms -- */
+    private static final String NUM_DEC = "(\\d+(?:\\.\\d+)?)";
+    private static final String ONE_TWO_DIG_INT = "(\\d{1,2})";
+    private static final String WHITE_SPACE = "\\s*";
+    private static final String WORD_BOUNDARY = "\\b";
+
     /* -- Regex Units -- */
     private static final String MIN = "(?:m|min|mins|minute|minutes)";
     private static final String HR = "(?:h|hr|hrs|hour|hours)";
@@ -65,56 +70,58 @@ public final class CompletionTimeNormaliser {
     private static final String RANGE = "(?:-|\\bto\\b)";
     private static final String EXTERNAL_RANGE = "\\s*(?:\\||,|\\bor\\b)\\s*";
 
+    /* -- Compiled Patterns - (built from atoms) -- */
 
-    /* -- HOURS_MIN --
-     *
+    /**
+     *  HOURS_MIN
      * Examples: "1 hr 30 min" , "2.5 h 5 m"
      * Groups: (1) hours - decimal ok, (2) minutes (1-2 digits)
      */
     private static final Pattern HOURS_MIN = Pattern.compile(
-            "(?i)(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN);
+            NUM_DEC + WHITE_SPACE + HR + ONE_TWO_DIG_INT + WHITE_SPACE + MIN, Pattern.CASE_INSENSITIVE);
 
-    /* -- HOURS_ONLY --
-     *
+    /**
+     * HOURS_ONLY
      * Examples: "1 hr", "2.5 hours"
      * Groups (1) hours - decimal ok
      */
     private static final Pattern HOURS_ONLY = Pattern.compile(
-            "(?i)(\\d+(?:\\.\\d+)?)\\s*" + HR);
+            NUM_DEC + WHITE_SPACE + HR, Pattern.CASE_INSENSITIVE);
 
-    /* -- MINUTES_ONLY --
-     *
+    /**
+     * MINUTES_ONLY
      * Examples: "2 hours", "1 h"
      * Groups (1) minutes (1-3) digits
      */
     private static final Pattern MINUTES_ONLY = Pattern.compile(
-            "(?i)\\b(\\d{1,3})\\s*" + MIN + "\\b");
+            WORD_BOUNDARY + "(\\d{1,3})" + WHITE_SPACE + MIN + WORD_BOUNDARY, Pattern.CASE_INSENSITIVE);
 
-    /* ---- DAYS_ONLY ----
-     *
-     * Examples: "1 days", 3.5 days"
+    /**
+     * DAYS_ONLY
+     * Examples: "1 day", 3.5 days"
      * Groups (1) days - decimal ok
      */
     private static final Pattern DAYS_ONLY = Pattern.compile(
-            "(?i)(\\d+(?:\\.\\d+)?)\\s*" + DAY + "\\b");
+            NUM_DEC + WHITE_SPACE + DAY + WORD_BOUNDARY, Pattern.CASE_INSENSITIVE
+    );
 
-    /* ---- RANGE_SAME_UNIT ----
-     *
+    /**
+     * RANGE_SAME_UNIT
      * Examples: "15-30 min", "1-2 hr", "3 to 5 days"
      * Groups: (1) left num, (2) right num, (3) shared unit
      */
     private static final Pattern RANGE_SAME_UNIT = Pattern.compile(
-            "(?i)(\\d+(?:\\.\\d+)?)\\s*" + RANGE + "\\s*(\\d+(?:\\.\\d+)?)\\s*(" + MIN + "|" + HR + "|" + DAY + ")");
+            NUM_DEC + WHITE_SPACE + RANGE + WHITE_SPACE + NUM_DEC + WHITE_SPACE + "(" + MIN + "|" + HR + "|" + DAY + ")", Pattern.CASE_INSENSITIVE);
 
-    /* ---- RANGE_COMPOSITE ----
-     *
+    /**
+     * RANGE_COMPOSITE
      * Examples: "1 hr 30 min - 2 hr 15 min"
      * Groups: (1) left hrs, (2) left minutes, (3) right hours, (4) right minutes
      */
     private static final Pattern RANGE_COMPOSITE = Pattern.compile(
-            "(?i)(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN + "\\s*" + RANGE + "\\s*"
-                    + "(\\d+(?:\\.\\d+)?)\\s*" + HR + "\\s*(\\d{1,2})\\s*" + MIN);
-    // TODO: Implement pattern to detect "to x" as type ONE_WAY - NOT A BLOCKER
+            NUM_DEC + WHITE_SPACE + HR + WHITE_SPACE + ONE_TWO_DIG_INT + WHITE_SPACE + MIN + WHITE_SPACE + RANGE + WHITE_SPACE +
+                    NUM_DEC + WHITE_SPACE + HR + WHITE_SPACE + ONE_TWO_DIG_INT + WHITE_SPACE + MIN, Pattern.CASE_INSENSITIVE);
+
 
     public static CompletionTime parse(String raw) {
 
@@ -225,15 +232,14 @@ public final class CompletionTimeNormaliser {
      * @return value in minutes from unit conversion
      */
     private static int unitToMinutes(double value, String unit) {
-        String u = unit.toLowerCase(Locale.ROOT);
+        char unitChar = unit.toLowerCase(Locale.ROOT).charAt(0);
 
-        if (u.startsWith("m")) { return (int) Math.round(value); }
-
-        if (u.startsWith("h")) { return (int) Math.round(value * 60.0); }
-
-        if (u.startsWith("d")) { return (int) Math.round(value * 60.0 * 24.0); }
-
-        return (int) (Math.round(value));
+        return switch (unitChar) {
+            case 'm' -> (int) Math.round(value);
+            case 'h' -> (int) Math.round(value * 60.0);
+            case 'd' -> (int) Math.round(value * 24.0 * 60.0);
+            default -> throw new IllegalStateException("Unexpected value: " + unit);
+        };
     }
 
     /**

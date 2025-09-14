@@ -3,11 +3,16 @@ package data.dao;
 import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvValidationException;
 import data.WalkingRoute;
+import data.WalkingRoute.Difficulty;
 import filter.FilterParameters;
+import service.CompletionTimeNormaliser;
+import service.DifficultyNormaliser;
+
 
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 
@@ -28,7 +33,9 @@ public class WalkingRouteDao implements Dao<WalkingRoute> {
             String[] line;
 
             while ((line = reader.readNext()) != null) {
-                walkingRoutes.add(new WalkingRoute(Integer.parseInt(line[0]), line[1], line[2], line[3], line[4]));
+                EnumSet<Difficulty> difficulty = DifficultyNormaliser.normalise(line[3]);
+                CompletionTimeNormaliser.CompletionTime completionTime = CompletionTimeNormaliser.parse(line[4]);
+                walkingRoutes.add(new WalkingRoute(Integer.parseInt(line[0]), line[1], line[2], difficulty, completionTime));
             }
         } catch (IOException | CsvValidationException e) {
             e.printStackTrace();

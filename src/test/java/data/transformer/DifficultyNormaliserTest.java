@@ -4,7 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import service.DifficultyNormaliser;
 
-import static service.DifficultyNormaliser.Difficulty.*;
+import static data.WalkingRoute.Difficulty.*;
 
 import java.util.EnumSet;
 

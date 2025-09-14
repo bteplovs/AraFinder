@@ -3,6 +3,8 @@ package service;
 import java.util.EnumSet;
 import java.util.Locale;
 
+import data.WalkingRoute.Difficulty;
+
 
 /**
  * Converts DOC-style difficulty strings into a set of normalised {@link Difficulty} levels.
@@ -28,9 +30,6 @@ import java.util.Locale;
 
 public class DifficultyNormaliser {
 
-    public enum Difficulty {
-        EASY, INTERMEDIATE, ADVANCED, EXPERT, UNKNOWN;
-    }
 
     private DifficultyNormaliser() {}
 
