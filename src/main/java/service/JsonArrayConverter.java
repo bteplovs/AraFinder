@@ -2,39 +2,45 @@ package service;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import org.sql2o.converters.Converter;
+import org.sql2o.converters.ConverterException;
 
 import java.lang.reflect.Type;
-import java.util.List;
 import java.util.Set;
 
 
 /**
  * Utility class for converting between JSON array strings and {@link Set} of {@link String}.
+ * extends Sql2o's {@link Converter} to be used in {@link org.sql2o.Sql2o}
  */
-public class JsonArrayParser {
+public class JsonArrayConverter implements Converter<Set<String>> {
+
     /**
      * Converts a JSON array string into a set of strings.
      *
-     * @param json the JSON array string to convert
+     * @param o the JSON array string to convert
      * @return a set of strings parsed from the JSON array
      */
-    public Set<String> toSet(String json) {
+    @Override
+    public Set<String> convert(Object o) throws ConverterException {
         Gson gson = new Gson();
 
         Type setType = new TypeToken<Set<String>>(){}.getType();
 
-        return gson.fromJson(json, setType);
+        return gson.fromJson((String) o, setType);
     }
+
 
     /**
      * Converts a list of strings into a JSON array string.
      *
-     * @param elements the list of strings to convert
+     * @param strings the list of strings to convert
      * @return a JSON string representing the list as a JSON array
      */
-    public String toJsonArray(Set<String> elements) {
+    @Override
+    public Object toDatabaseParam(Set<String> strings) {
         Gson gson = new Gson();
 
-        return gson.toJson(elements);
+        return gson.toJson(strings);
     }
 }

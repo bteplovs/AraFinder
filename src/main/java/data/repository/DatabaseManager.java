@@ -8,7 +8,13 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.sql2o.*;
 import org.sql2o.Sql2oException;
+import org.sql2o.converters.Convert;
+import org.sql2o.quirks.NoQuirks;
+import org.sqlite.SQLiteConfig;
+import service.JsonArrayConverter;
+import org.sqlite.SQLiteDataSource;
 
+import javax.sql.DataSource;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -18,6 +24,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 public class DatabaseManager {
 
@@ -31,7 +38,14 @@ public class DatabaseManager {
     }
 
     public DatabaseManager(String url) {
-        this.sql2o = new Sql2o(url, null, null); // SQLite doesn't need username/password
+
+        SQLiteDataSource dataSource = new SQLiteDataSource();
+        dataSource.setUrl(url);
+
+        this.sql2o = new Sql2o(dataSource, new NoQuirks() {{
+            converters.put(Set.class, new JsonArrayConverter());
+        }});
+
         logger.debug("Database url: {}", url);
 
         if (!checkDatabaseExists(url)) {
