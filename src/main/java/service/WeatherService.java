@@ -4,11 +4,9 @@ import data.Point;
 import weather.OpenWeatherMapClient;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import com.google.gson.Gson;
+
 import weather.WeatherDTO;
 import weather.WeatherForecast;
-
-import java.net.http.HttpClient;
 import java.time.*;
 import java.util.*;
 import java.util.stream.Collectors;
