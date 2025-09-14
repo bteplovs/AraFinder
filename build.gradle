@@ -62,6 +62,10 @@ dependencies {
 
     // Jetbrains annotations for better static analysis. Only need to be present at compile time, they are stripped and so are not present at runtime.
     compileOnly 'org.jetbrains:annotations:26.0.2'
+
+    // GSON - JSON to J.O and vice versa
+    implementation 'com.google.code.gson:gson:2.13.2'
+
 }
 
 application {
