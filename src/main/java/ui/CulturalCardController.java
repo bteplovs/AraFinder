@@ -2,23 +2,29 @@ package ui;
 
 import data.CulturalContent;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
-
+import javafx.scene.text.Font;
 import java.awt.*;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.InputMismatchException;
 
 public class CulturalCardController extends ScreenController {
 
     CulturalContent culturalContent;
+    Font ptUIRootFont;
 
-    @FXML GridPane culturalContentPane;
-    @FXML Label textWall;
-    @FXML ImageView imageView;
+    @FXML private GridPane culturalContentPane;
+    @FXML private Label textWall;
+    @FXML private ImageView imageView;
+    @FXML private Button editButton;
+    @FXML private Button moreInfoButton;
 
 
     public CulturalCardController() {
@@ -46,17 +52,27 @@ public class CulturalCardController extends ScreenController {
         );
         Image image = new Image(culturalContent.getImage());
         imageView.setImage(image);
+        try {
+            InputStream fontStream = getClass().getResourceAsStream("/fonts/pt-root-ui.light.ttf");
+            this.ptUIRootFont = Font.loadFont(fontStream, 14);
+        } catch ( InputMismatchException e ) {
+            e.printStackTrace();
+        }
+        textWall.setFont(ptUIRootFont);
+        editButton.setFont(ptUIRootFont);
+        moreInfoButton.setFont(ptUIRootFont);
+
     }
 
     @FXML
     void onMouseHovered() {
         culturalContentPane.setStyle( "-fx-border-color: black; " +
-                        "-fx-background-color: #F0F0F0;" +
                         "-fx-border-width: 1; " +
                         "-fx-border-style: solid; " +
                         "-fx-border-radius: 5; " +
                         "-fx-border-insets: 8;" +
-                        "-fx-background-radius: 10");
+                        "-fx-background-radius: 10;" +
+                        "-fx-effect: dropshadow(three-pass-box, rgba(17,245,59,0.1), 20, 0, 0, 5)");
     }
 
     @FXML

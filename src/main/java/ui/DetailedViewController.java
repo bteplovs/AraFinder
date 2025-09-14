@@ -10,16 +10,19 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.InputMismatchException;
 import java.util.List;
 
 import java.awt.Desktop;
@@ -33,6 +36,7 @@ public class DetailedViewController extends ScreenController {
     WalkingRoute route;
     URL url;
     CulturalContent culturalContent;
+    Font ptUIRootFont;
 
     @FXML private Label nameLabel;
     @FXML private Label descriptionLabel;
@@ -91,6 +95,18 @@ public class DetailedViewController extends ScreenController {
                 "-fx-border-insets: 5;" +
                 "-fx-background-color: #d7d9d8;" +
                 "-fx-background-radius: 10;");
+        try {
+            InputStream fontStream = getClass().getResourceAsStream("/fonts/pt-root-ui.light.ttf");
+            this.ptUIRootFont = Font.loadFont(fontStream, 14);
+        } catch ( InputMismatchException e ) {
+            e.printStackTrace();
+        }
+        descriptionLabel.setFont(ptUIRootFont);
+        difficultyLabel.setFont(ptUIRootFont);
+        completionTime.setFont(ptUIRootFont);
+        addCulturalContButton.setFont(ptUIRootFont);
+        docPageButton.setFont(ptUIRootFont);
+
     }
 
     void setLabels() {

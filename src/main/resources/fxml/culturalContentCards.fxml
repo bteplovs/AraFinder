@@ -11,11 +11,11 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<GridPane fx:id="culturalContentPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onMouseEntered="#onMouseHovered" onMouseExited="#onMouseLeft" prefHeight="200.0" prefWidth="465.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.CulturalCardController">
+<GridPane fx:id="culturalContentPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onMouseEntered="#onMouseHovered" onMouseExited="#onMouseLeft" prefHeight="200.0" prefWidth="450.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.CulturalCardController">
   <columnConstraints>
     <ColumnConstraints hgrow="SOMETIMES" maxWidth="236.00003662109376" minWidth="10.0" percentWidth="20.0" prefWidth="141.19998779296876" />
-    <ColumnConstraints hgrow="SOMETIMES" maxWidth="344.8000122070313" minWidth="10.0" percentWidth="65.0" prefWidth="344.8000122070313" />
-      <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="15.0" prefWidth="100.0" />
+    <ColumnConstraints hgrow="SOMETIMES" maxWidth="344.8000122070313" minWidth="10.0" percentWidth="80.0" prefWidth="344.8000122070313" />
+      <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="0.0" prefWidth="100.0" />
   </columnConstraints>
   <rowConstraints>
     <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
@@ -31,7 +31,7 @@
       </ImageView>
       <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1">
          <children>
-            <Label fx:id="headerLabel" alignment="CENTER" contentDisplay="CENTER" prefHeight="38.0" prefWidth="306.0" text="Tuhinga" textAlignment="CENTER" wrapText="true">
+            <Label fx:id="headerLabel" alignment="CENTER" contentDisplay="CENTER" prefHeight="38.0" prefWidth="397.0" text="Tuhinga" textAlignment="CENTER" wrapText="true">
                <VBox.margin>
                   <Insets top="5.0" />
                </VBox.margin>
@@ -39,21 +39,24 @@
                   <Font name="System Bold" size="26.0" />
                </font>
             </Label>
-            <Label fx:id="textWall" alignment="CENTER" prefHeight="132.0" prefWidth="314.0" text="Cultural Content" textAlignment="CENTER" wrapText="true">
+            <Label fx:id="textWall" alignment="CENTER" prefHeight="132.0" prefWidth="396.0" text="Cultural Content" textAlignment="CENTER" wrapText="true">
                <VBox.margin>
                   <Insets left="5.0" top="10.0" />
                </VBox.margin>
+               <font>
+                  <Font name="SansSerif Regular" size="12.0" />
+               </font>
             </Label>
          </children>
       </VBox>
-      <Button fx:id="editButton" mnemonicParsing="false" prefHeight="30.0" prefWidth="64.0" text="Edit" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.valignment="TOP">
+      <Button fx:id="editButton" mnemonicParsing="false" prefHeight="30.0" prefWidth="80.0" text="Edit" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
          <GridPane.margin>
-            <Insets top="5.0" />
+            <Insets />
          </GridPane.margin>
       </Button>
-      <Button mnemonicParsing="false" onAction="#onInfoButtonClicked" prefHeight="30.0" prefWidth="64.0" text="More Info" wrapText="true" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.valignment="TOP">
+      <Button fx:id="moreInfoButton" mnemonicParsing="false" onAction="#onInfoButtonClicked" prefHeight="30.0" prefWidth="80.0" text="More Info" wrapText="true" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
          <GridPane.margin>
-            <Insets top="40.0" />
+            <Insets top="80.0" />
          </GridPane.margin>
          <font>
             <Font size="11.0" />
