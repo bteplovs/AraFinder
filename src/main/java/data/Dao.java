@@ -43,13 +43,11 @@ public interface Dao {
         return getWalkingRoutes(filterParameters);
     }
     /**
-     * @param point is an abstract MapPoint which can be a Campsite, Hut or WalkingRoute object
      * @return A list of cultural content for the provided point, or null if no content exists.
      */
     List<CulturalContent> getCulturalContent(MapPoint point);
 
     /**
-     * @param route is an abstract MapRoute object
      * @return A list cultural content for the provided route, or null if no content exists.
      */
     List<CulturalContent> getCulturalContent(MapRoute route);
