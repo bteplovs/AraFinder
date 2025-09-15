@@ -60,7 +60,10 @@ public class WeatherService {
         }
 
         return response.list.stream()
+                .filter( data -> data.main != null && data.wind != null && data.clouds != null && data.weather != null && !data.weather.isEmpty())
                 .map(data -> {
+
+
                     WeatherDTO.Weather weatherData = data.weather.get(0);
                     double rainAmount = (data.rain != null) ? data.rain.threeHour : 0.0;
                     double snowAmount = (data.snow != null) ? data.snow.threeHour : 0.0;
