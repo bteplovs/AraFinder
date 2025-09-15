@@ -19,7 +19,6 @@ public class Hut extends MapPoint {
     }
 
 
-
     public String getRegion() {
         return region;
     }

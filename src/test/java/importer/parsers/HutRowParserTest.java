@@ -1,4 +1,109 @@
 package importer.parsers;
 
-public class HutRowParserTest {
+import data.Hut;
+import importer.RowParseException;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.Row;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.when;
+
+@DisplayName("Tests for hut row parser")
+@ExtendWith(MockitoExtension.class)
+class HutRowParserTest {
+
+    @Mock
+    private Row mockRow;
+    @Mock
+    private Cell mockCell;
+
+    private HutRowParser parser;
+    private Map<String, Integer> headerMap;
+
+    @BeforeEach
+    void setUp() {
+
+        parser = new HutRowParser();
+
+        headerMap = new HashMap<>();
+        headerMap.put("name", 0);
+        headerMap.put("place", 1);
+        headerMap.put("region", 2);
+        headerMap.put("bookable", 3);
+        headerMap.put("facilities", 4);
+        headerMap.put("lat", 5);
+        headerMap.put("long", 6);
+    }
+
+    // Helper for simulateing a cell in mock row
+    private void mockCellWithValue(int index, Object value) {
+        when(mockRow.getCell(index)).thenReturn(mockCell);
+
+        if (value instanceof String) {
+            when(mockCell.getStringCellValue()).thenReturn((String) value);
+            when(mockCell.getCellType()).thenReturn(CellType.STRING);
+        } else if (value instanceof Double) {
+            when(mockCell.getNumericCellValue()).thenReturn((Double) value);
+            when(mockCell.getCellType()).thenReturn(CellType.NUMERIC);
+        }
+    }
+
+    @Nested
+    class validationTests {
+
+        @Test
+        void parseWithAllFieldsValidReturnsPopulatedHut() throws RowParseException {
+            mockCellWithValue(0, "Pioneer Hut");
+            mockCellWithValue(1, "Fox Glacier");
+            mockCellWithValue(2, "West Coast");
+            mockCellWithValue(3, "Yes");
+            mockCellWithValue(4, "Bunks, Toilets - non-flush");
+            mockCellWithValue(5, -43.5);
+            mockCellWithValue(6, 170.2);
+
+            Hut result = parser.parse(mockRow, headerMap);
+
+            assertNotNull(result);
+            assertEquals("Pioneer Hut", result.getName());
+            assertEquals("Fox Glacier", result.getPlace());
+            assertEquals("West Coast", result.getRegion());
+            assertTrue(result.isBookable());
+            assertEquals(2, result.getFacilities().size());
+            assertTrue(result.getFacilities().contains("Bunks"));
+            assertEquals(-43.5, result.getLocation().getLatitude());
+            assertEquals(170.2, result.getLocation().getLongitude());
+        }
+    }
+
+    @Test
+    void parseWithSomeEmptyFieldsReturnsDefaults() throws RowParseException {
+        mockCellWithValue(0, "Pioneer Hut");
+        mockCellWithValue(2, "West Coast");
+        mockCellWithValue(3, "Yes");
+        mockCellWithValue(5, -43.5);
+        mockCellWithValue(6, 170.2);
+
+        Hut result = parser.parse(mockRow, headerMap);
+
+        assertNotNull(result);
+        assertEquals("Pioneer Hut", result.getName());
+        assertEquals("West Coast", result.getRegion());
+        assertNull(result.getPlace());
+        assertFalse(result.isBookable());
+        assertTrue(result.getFacilities().isEmpty());
+    }
 }
