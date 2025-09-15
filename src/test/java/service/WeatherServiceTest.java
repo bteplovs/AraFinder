@@ -113,12 +113,7 @@ public class WeatherServiceTest {
 
     @Test
     void whenListIsNullReturnsEmptyList() throws Exception {
-        String json = """
-                { "cod": "200", "list": null }
-                """;
 
-        WeatherDTO mockDto = gson.fromJson(json, WeatherDTO.class);
-        when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockDto);
         List<WeatherForecast> forecasts = weatherService.getFiveDayThreeHourForecast(null);
         assertThat(forecasts).isEmpty();
     }
@@ -126,14 +121,21 @@ public class WeatherServiceTest {
     @Test
     void skipMainObjectMissingEntries() throws Exception {
         String json = """
-            {
-                "cod": "200",
-                "list": [
-                    { "dt": 1757721600, "main": null, "weather": [{"description":"a"}] },
-                    { "dt": 1757808000, "main": { "temp": 10.0 }, "weather": [{"description":"b"}] }
-                ]
-            }
-            """;
+        {
+            "cod": "200",
+            "list": [
+                { "dt": 1757721600, "main": null, "weather": [{"description":"a"}] },
+                {
+                    "dt": 1757808000,
+                    "main": { "temp": 10.0, "feels_like": 9.5, "temp_min": 9.0, "temp_max": 11.0, "pressure": 1012, "humidity": 70 },
+                    "weather": [{"description":"b", "icon":"01d"}],
+                    "wind": { "speed": 1.0, "deg": 90 },
+                    "clouds": { "all": 20 },
+                    "pop": 0.1
+                }
+            ]
+        }
+        """;
         WeatherDTO mockDto = gson.fromJson(json, WeatherDTO.class);
         when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockDto);
         List<WeatherForecast> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
