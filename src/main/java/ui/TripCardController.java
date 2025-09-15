@@ -2,6 +2,7 @@ package ui;
 
 import data.Trip;
 import javafx.fxml.FXML;
+import javafx.scene.Cursor;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -21,8 +22,6 @@ public class TripCardController extends ScreenController {
 
     private Trip trip;
 
-    private boolean isTripCompleted = false;
-
     @FXML private GridPane tripCardGrid;
     @FXML private Label tripNameLabel;
     @FXML private Label dataPointLabel;
@@ -30,9 +29,6 @@ public class TripCardController extends ScreenController {
     @FXML private Label tripDurationLabel;
     @FXML private Label tripStatusLabel;
     @FXML private ImageView dataPointImage;
-
-    //Buttons
-    @FXML private Button editTripButton;
 
     // Injected vbox from parent scene
     private VBox parentContainer;
@@ -58,48 +54,79 @@ public class TripCardController extends ScreenController {
 
     @FXML
     private void handleOnMouseEnteredCard() {
-        if (!isTripCompleted) {
-            tripCardGrid.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 20, 0, 0, 5);");
-        }
+            tripCardGrid.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.25), 10, 0, 0, 5);");
     }
 
     @FXML
     private void handleOnMouseExitedCard() {
-        if (!isTripCompleted) {
             tripCardGrid.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);");
-        }
     }
 
     @FXML
     private void handleLocationClicked() {
-        // getNavigationManager().setScreen(new TripPlannerController(trip));
-        System.out.println("Clicked on location");
+        // TODO: integrate this with detailed view controllers
+        // getNavigationManager().setScreen(new DetailedViewController(trip.getDestination()));
+        System.out.println("Navigating to details of Map point");
     }
 
     @FXML
     private void handleLocationEntered() {
         dataPointLabel.setStyle("-fx-text-fill: blue; -fx-underline: true;");
+        dataPointLabel.setCursor(Cursor.HAND);
     }
 
     @FXML
     private void handleLocationExited() {
         dataPointLabel.setStyle("-fx-text-fill: black; -fx-underline: false;");
+        dataPointLabel.setCursor(Cursor.DEFAULT);
     }
 
+    @FXML
+    private void handleExportPDF() {
+        // TODO: write the method for writing to PDF's
+        System.out.println("Trip: " + trip.getTripName() + " exported to PDF");
+    }
 
+    /**
+     * Support function parses the start/end dates by separating the year-month-day
+     *
+     * @param date A LocalDate date
+     * @return An array of strings holding [year, month, day]
+     */
     public String[] parseDate(LocalDate date) {
         return date.toString().split("-");
     }
 
+    /**
+     * Formats the start/end date
+     *
+     * @param startDate The trips start date
+     * @param endDate The trips end date
+     * @return The start/end dates as a string of the trip in the format "day/month - day/month"
+     */
     public String formatDate(String[] startDate, String[] endDate) {
         return startDate[2] + "/" + startDate[1] + "  -  " + endDate[2] + "/" + endDate[1];
     }
 
+    /**
+     * Formats the trips length in days label
+     *
+     * @param startDate The trips start date
+     * @param endDate The trips end date
+     * @return The length of the trip in days
+     */
     public String formatDuration(LocalDate startDate, LocalDate endDate) {
         String daysBetween = Long.toString(ChronoUnit.DAYS.between(startDate, endDate));
         return daysBetween + " days";
     }
 
+    /**
+     * Formats the trips status label
+     *
+     * @param startDate The trips start date
+     * @param endDate The trips end date
+     * @return The status of their trip (past, in progress, or upcoming)
+     */
     public String formatStatus(LocalDate startDate, LocalDate endDate) {
         LocalDate today = LocalDate.now();
         if (today.isBefore(startDate)) {
@@ -111,6 +138,16 @@ public class TripCardController extends ScreenController {
         }
     }
 
+    /**
+     * Sets the labels and image of each card, passes the
+     * trip whose attributes will be set in the respective
+     * labels as well as the cards parent container and root
+     * element, this supports deletion of cards.
+     *
+     * @param trip The trip whose attributes are set to labels
+     * @param parentContainer The parent container of the cards from TripsController
+     * @param rootCard The root element of the Card
+     */
     public void setCard(Trip trip, VBox parentContainer, VBox rootCard) {
         this.trip = trip;
         this.parentContainer = parentContainer;
@@ -124,7 +161,7 @@ public class TripCardController extends ScreenController {
         tripDurationLabel.setText(formatDuration(trip.getStartDate(), trip.getEndDate()));
         tripStatusLabel.setText(formatStatus(trip.getStartDate(), trip.getEndDate()));
 
-        // If URL exists set, else set it to araFinder logo as default
+        // If URL exists set, else set it to AraFinder logo as default
         if (trip.getDestination() != null && trip.getDestination().getThumbnail() != null) {
             URL thumbnailUrl = trip.getDestination().getThumbnail();
             Image image = new Image(thumbnailUrl.toExternalForm(), true);

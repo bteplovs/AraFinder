@@ -1,6 +1,6 @@
 package ui;
 
-import data.Trip;
+import data.*;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -36,10 +36,12 @@ public class TripsController extends ScreenController {
         );
         filterTripsChoiceBox.getSelectionModel().selectFirst();
 
+        // Listener for searching
         filterTripsTextField.textProperty().addListener((observable, oldValue, newValue) -> {
             applySearchAndFilter();
         });
 
+        // Listener for sorting
         filterTripsChoiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             applySearchAndFilter();
         });
@@ -48,6 +50,11 @@ public class TripsController extends ScreenController {
 
     }
 
+    /**
+     * Loads trip cards into myTripsCardContainer scroll pane
+     *
+     * @param trips A list of trip objects
+     */
     public void loadTripCards(List<Trip> trips) {
         myTripsCardContainer.getChildren().clear();
 
@@ -68,6 +75,11 @@ public class TripsController extends ScreenController {
         }
     }
 
+    /**
+     * Applies the search and sorting filters on the list of list cards.
+     * A filtered list is constructed using the textField, if no search
+     * is made allTrips == filteredTrips. User can then apply sorting
+     */
     private void applySearchAndFilter() {
         String searchText = filterTripsTextField.getText().toLowerCase().trim();
         String selectedFilter = filterTripsChoiceBox.getValue();

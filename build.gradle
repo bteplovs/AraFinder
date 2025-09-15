@@ -56,6 +56,10 @@ dependencies {
 
     // Jetbrains annotations for better static analysis. Only need to be present at compile time, they are stripped and so are not present at runtime.
     compileOnly 'org.jetbrains:annotations:26.0.2'
+
+    // For saving objects to PDF
+    // https://mvnrepository.com/artifact/org.apache.pdfbox/pdfbox
+    implementation("org.apache.pdfbox:pdfbox:2.0.24")
 }
 
 application {
