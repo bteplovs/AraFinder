@@ -9,10 +9,7 @@ import org.apache.logging.log4j.Logger;
 import service.JsonArrayConverter;
 
 import java.time.LocalDate;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 
 /**
@@ -25,15 +22,6 @@ public class DatabaseDao implements Dao {
 
     public DatabaseDao(DatabaseManager database) {
         this.database = database;
-
-
-        try {
-            //create table is empty
-            database.runSqlFromFile("initialise_database.sql");
-
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-        }
     }
 
 
@@ -57,7 +45,7 @@ public class DatabaseDao implements Dao {
         StringBuilder sqlBuilder = new StringBuilder();
         Map<String, Object> parameters = new HashMap<>();
 
-        sqlBuilder.append("SELECT * FROM campsites c WHERE 1=1 ");
+        sqlBuilder.append("SELECT * FROM campsites c WHERE TRUE");
 
         // Only add conditions if the corresponding filter values are non-null and not empty
         if (isNotEmpty(filterParameters.getTextQuery())) {
@@ -82,7 +70,8 @@ public class DatabaseDao implements Dao {
 
     @Override
     public void saveCampsites(List<Campsite> campsites) {
-        String sql = """
+        // language=SQLite
+        String sql = """ 
                     INSERT OR REPLACE INTO campsites (
                         camp_id, name, description, latitude, longitude, webpage, thumbnail,
                         place, region, bookable, facilities, category, activities, accessible_vehicles
@@ -120,6 +109,7 @@ public class DatabaseDao implements Dao {
 
     @Override
     public void deleteCampsites(List<Campsite> campsites) {
+        // language=SQLite
         String sql = "DELETE FROM campsites WHERE id = :id";
 
         List<Map<String, Object>> batchParameters = campsites.stream()

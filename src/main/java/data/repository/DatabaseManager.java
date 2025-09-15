@@ -16,8 +16,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.sql.DriverManager;
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -39,9 +37,10 @@ public class DatabaseManager {
 
         logger.debug("Database url: {}", url);
 
-        if (!checkDatabaseExists(url)) {
-            logger.info("Creating new database");
-            createDatabaseFile(url);
+        try {
+            runSqlFromFile("initialise_database.sql");
+        } catch (IOException e) {
+            logger.error(e);
         }
     }
 
@@ -61,34 +60,6 @@ public class DatabaseManager {
 
         File jarDir = new File(path);
         return "jdbc:sqlite:" + jarDir.getParentFile() + "/database.db";
-    }
-
-    /**
-     * checks if the database exists
-     *
-     * @param url the url of the database.
-     */
-    private static boolean checkDatabaseExists(String url) {
-        File database = new File(url.substring(13));
-        return database.exists();
-    }
-
-
-    /**
-     * Creates database file
-     *
-     * @param url where the file will be created.
-     */
-    private static void createDatabaseFile(String url) {
-        try (java.sql.Connection conn = DriverManager.getConnection(url)) {
-            if (conn != null) {
-                java.sql.DatabaseMetaData meta = conn.getMetaData();
-                logger.info("A new database has been created. The driver name is {}", meta.getDriverName());
-            }
-        } catch (SQLException e) {
-            logger.error("Error creating new database file url:{}", url);
-            logger.error(e);
-        }
     }
 
 

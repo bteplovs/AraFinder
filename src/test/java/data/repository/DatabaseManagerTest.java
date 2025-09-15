@@ -257,6 +257,7 @@ public class DatabaseManagerTest {
             when(mockSql2o.beginTransaction()).thenReturn(conn);
             when(conn.createQuery(anyString())).thenReturn(query);
 
+            // language=SQLite
             String sql = "INSERT INTO test (name) VALUES (:name)";
 
             List<Map<String, Object>> batchedParams = List.of(Map.of("name", "Alice"), Map.of("name", "Brian"));
