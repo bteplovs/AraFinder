@@ -5,6 +5,7 @@ import com.google.gson.Gson;
 import data.Point;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -80,20 +81,20 @@ public class WeatherServiceTest {
     @DisplayName("Converts wind speed from m/s to km/h and maps POP to percent")
     void convertsWindSpeedAndPop() throws Exception {
         String json = """
-        {
-            "cod": "200",
-            "list": [
-            {
-            "dt": 1757721600, "dt_txt": "2025-09-13 12:00:00",
-            "main": { "temp": 10.0, "feels_like": 9.5, "temp_min": 9.0, "temp_max": 11.0, "pressure": 1012, "humidity": 70 },
-            "weather": [{ "description": "breeze", "icon": "02d" }],
-            "clouds": { "all": 20 },
-            "wind": { "speed": 2.0, "deg": 90, "gust": 3.0 },
-            "visibility": 10000, "pop": 0.75, "rain": null, "snow": null
-            }
-        ]
-        }
-        """;
+                {
+                    "cod": "200",
+                    "list": [
+                    {
+                    "dt": 1757721600, "dt_txt": "2025-09-13 12:00:00",
+                    "main": { "temp": 10.0, "feels_like": 9.5, "temp_min": 9.0, "temp_max": 11.0, "pressure": 1012, "humidity": 70 },
+                    "weather": [{ "description": "breeze", "icon": "02d" }],
+                    "clouds": { "all": 20 },
+                    "wind": { "speed": 2.0, "deg": 90, "gust": 3.0 },
+                    "visibility": 10000, "pop": 0.75, "rain": null, "snow": null
+                    }
+                ]
+                }
+                """;
         WeatherDTO mockWeatherDTO = gson.fromJson(json, WeatherDTO.class);
         when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockWeatherDTO);
 
@@ -107,5 +108,37 @@ public class WeatherServiceTest {
         assertThat(firstDay.getPrecipitationChance()).isEqualTo(75.0);
         assertThat(firstDay.getCondition()).isEqualTo("breeze");
 
+    }
+
+
+    @Test
+    void whenListIsNullReturnsEmptyList() throws Exception {
+        String json = """
+                { "cod": "200", "list": null }
+                """;
+
+        WeatherDTO mockDto = gson.fromJson(json, WeatherDTO.class);
+        when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockDto);
+        List<WeatherForecast> forecasts = weatherService.getFiveDayThreeHourForecast(null);
+        assertThat(forecasts).isEmpty();
+    }
+
+    @Test
+    void skipMainObjectMissingEntries() throws Exception {
+        String json = """
+            {
+                "cod": "200",
+                "list": [
+                    { "dt": 1757721600, "main": null, "weather": [{"description":"a"}] },
+                    { "dt": 1757808000, "main": { "temp": 10.0 }, "weather": [{"description":"b"}] }
+                ]
+            }
+            """;
+        WeatherDTO mockDto = gson.fromJson(json, WeatherDTO.class);
+        when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockDto);
+        List<WeatherForecast> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
+
+        assertThat(forecasts).hasSize(1);
+        assertThat(forecasts.get(0).getCondition()).isEqualTo("b");
     }
 }
