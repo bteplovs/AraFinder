@@ -192,16 +192,12 @@ public class TripPlannerController extends ScreenController {
             editedTrip.setNotes(description);
             editedTrip.setGear(gearList);
         } else {
-            // TODO: once the DAO method is ready just pass the parameters to method and return a trip...
-            Trip trip = new Trip(
-                    tripName,
-                    startDate,
-                    endDate,
-                    description,
-                    gearList,
-                    0.0F,
-                    0.0F,
-                    selectedMapRoute);
+            Trip trip = getDao().saveNewTrip(tripName,
+                                            startDate,
+                                                endDate,
+                                        selectedMapRoute);
+            trip.setNotes(description);
+            trip.setGear(gearList);
             getDao().saveTrip(trip);
         }
 
