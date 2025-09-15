@@ -3,7 +3,7 @@ package service;
 import java.util.EnumSet;
 import java.util.Locale;
 
-import data.WalkingRoute.Difficulty;
+import data.Difficulty;
 
 
 /**
@@ -42,7 +42,7 @@ public class DifficultyNormaliser {
     public static EnumSet<Difficulty> normalise(String raw) {
 
         if (raw == null || raw.isBlank()) {
-            return EnumSet.of(Difficulty.UNKNOWN);
+            return EnumSet.noneOf(Difficulty.class);
         }
 
         String s = raw.trim();
@@ -56,22 +56,13 @@ public class DifficultyNormaliser {
             if (split.isEmpty()) continue;
 
             switch (split) {
-                case "easy", "easiest":
-                    normalised.add(Difficulty.EASY);
-                    break;
-                case "intermediate":
-                    normalised.add(Difficulty.INTERMEDIATE);
-                    break;
-                case "advanced":
-                    normalised.add(Difficulty.ADVANCED);
-                    break;
-               case "expert":
-                   normalised.add(Difficulty.EXPERT);
-                   break;
-               default:
-                   // ignores the unknown tokens
+                case "easiest" -> normalised.add(Difficulty.EASIEST);
+                case "easy" -> normalised.add(Difficulty.EASY);
+                case "intermediate" -> normalised.add(Difficulty.INTERMEDIATE);
+                case "advanced" -> normalised.add(Difficulty.ADVANCED);
+                case "expert" -> normalised.add(Difficulty.EXPERT);
             }
         }
-        return normalised.isEmpty() ? EnumSet.of(Difficulty.UNKNOWN) : normalised;
+        return normalised.isEmpty() ? EnumSet.noneOf(Difficulty.class) : normalised;
     }
 }
