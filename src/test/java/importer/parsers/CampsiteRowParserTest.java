@@ -97,7 +97,7 @@ public class CampsiteRowParserTest {
         assertTrue(result.getActivities().contains("Fishing"));
         assertTrue(result.getAccessibleVehicles().contains("4WD"));
         assertTrue(result.getAccessibleVehicles().contains("Vehicle"));
-        assertTrue(result.getThumbnail().toString().equals("http://example.com/thumb.jpg"));
+        assertEquals("http://example.com/thumb.jpg", result.getThumbnail().toString());
         assertEquals("http://example.com/site.html", result.getWebpage());
         assertEquals(168.1, result.getLocation().getLatitude(), 0.1);
         assertEquals(-45.2, result.getLocation().getLongitude(), 0.1);
