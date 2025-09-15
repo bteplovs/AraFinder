@@ -14,7 +14,7 @@ public class ForecastAnalyser {
     /**
      * Processes a list of three hour intervals and summarises into key features
      *
-     * @param forecasts The list of three hour intervals of {@link WeatherForecast} objects to be summised
+     * @param forecasts The list of three hour intervals of {@link WeatherForecast} objects to be summarised
      * @return a list of {@link DailyWeatherSummary} objects, sorted by date.
      */
 
