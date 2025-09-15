@@ -1,26 +1,25 @@
 package data;
 
 import filter.FilterParameters;
-import org.apache.commons.lang3.NotImplementedException;
+import org.jetbrains.annotations.Nullable;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
  * A simple Dao implementation that just keeps everything in memory in lists and maps. Is not very efficient,
  * so do not use with large sets of data.
- * <br>
- * <br>
- * <h2>IMPORTANT NOTE:</h2>
- * <b>Does not currently follow the contract of {@link Dao} due to lack of implementations
- * for some classes, notably the save methods do not respect overwriting if the id is the same due a lack of such an
- * id (except for walking routes). This should be fixed and this note removed once those classes are implemented.
- * Also does not have any filtering implemented due to a lack of implementation of that.</b>
  * @see Dao
  */
 public final class SimpleDao implements Dao {
@@ -48,21 +47,55 @@ public final class SimpleDao implements Dao {
     public List<Hut> getHuts(FilterParameters filterParameters) {
         if (filterParameters == null)
             return Collections.unmodifiableList(huts);
-        throw new NotImplementedException();
+
+        Stream<Hut> stream = huts.stream();
+
+        stream = subset(stream, filterParameters.getFacilitiesAnyOf(), Hut::getFacilities);
+        stream = anyOf(stream, filterParameters.getRegionsAnyOf(), Hut::getRegion);
+        stream = contains(stream, filterParameters.getTextQuery(), Hut::getName);
+
+        return stream.toList();
     }
 
     @Override
     public List<Campsite> getCampsites(FilterParameters filterParameters) {
         if (filterParameters == null)
             return Collections.unmodifiableList(campsites);
-        throw new NotImplementedException();
+
+        Stream<Campsite> stream = campsites.stream();
+
+        stream = subset(stream, filterParameters.getFacilitiesAnyOf(), Campsite::getFacilities);
+        stream = subset(stream, filterParameters.getActivitiesAnyOf(), Campsite::getActivities);
+        stream = anyOf(stream, filterParameters.getRegionsAnyOf(), Campsite::getRegion);
+        stream = contains(stream, filterParameters.getTextQuery(), Campsite::getName);
+
+        return stream.toList();
     }
 
     @Override
     public List<WalkingRoute> getWalkingRoutes(FilterParameters filterParameters) {
         if (filterParameters == null)
             return Collections.unmodifiableList(walkingRoutes);
-        throw new NotImplementedException();
+
+        Stream<WalkingRoute> stream = walkingRoutes.stream();
+
+        if (filterParameters.getDifficultiesAnyOf() != null && !filterParameters.getDifficultiesAnyOf().isEmpty()) {
+            Set<Difficulty> difficulties = filterParameters.getDifficultiesAnyOf().stream()
+                    .map(s -> s.toUpperCase(Locale.ROOT))
+                    .map(Difficulty::valueOf)
+                    .collect(Collectors.toCollection(() -> EnumSet.noneOf(Difficulty.class)));
+            stream = stream.filter(t -> difficulties.contains(t.getDifficulty()));
+        }
+
+        if (filterParameters.getMinDistance() != null) {
+            stream = stream.filter(wr -> wr.getLength() >= filterParameters.getMinDistance());
+        }
+
+        if (filterParameters.getMaxDistance() != null) {
+            stream = stream.filter(wr -> wr.getLength() <= filterParameters.getMaxDistance());
+        }
+
+        return stream.toList();
     }
 
     @Override
@@ -97,13 +130,13 @@ public final class SimpleDao implements Dao {
 
     @Override
     public void saveHuts(List<Hut> newHuts) {
-        this.huts.removeIf(ht1 -> newHuts.stream().anyMatch(ht2 -> ht2.equals(ht1)));
+        this.huts.removeIf(ht1 -> newHuts.stream().anyMatch(ht2 -> ht2.getObjectId() == ht1.getObjectId()));
         this.huts.addAll(newHuts);
     }
 
     @Override
     public void saveCampsites(List<Campsite> newCampsites) {
-        this.campsites.removeIf(cm1 -> newCampsites.stream().anyMatch(cm2 -> cm2.equals(cm1)));
+        this.campsites.removeIf(cm1 -> newCampsites.stream().anyMatch(cm2 -> cm2.getObjectId() == cm1.getObjectId()));
         this.campsites.addAll(newCampsites);
     }
 
@@ -180,5 +213,52 @@ public final class SimpleDao implements Dao {
     @Override
     public void deleteTrip(Trip trip) {
         trips.remove(trip);
+    }
+
+    /**
+     * Filters a stream by if values contained by its objects contain all of a set of values.
+     * @param <T> The type held by the stream
+     * @param <V> The type of the object being compared
+     * @param stream The stream to be filtered
+     * @param allOf The collection that has the values that must be held by T
+     * @param valueExtractor A function to extract the collection of values from the objects contained in the stream
+     * @return A (possibly filtered) stream, may be the same as the stream passed in to {@code stream}
+     */
+    private static <T, V> Stream<T> subset(Stream<T> stream, @Nullable Collection<V> allOf, Function<T, Collection<V>> valueExtractor) {
+        if (allOf != null && !allOf.isEmpty()) {
+            stream = stream.filter(t -> valueExtractor.apply(t).containsAll(allOf));
+        }
+        return stream;
+    }
+
+    /**
+     * Filters a stream by if values contained by its objects match any of a collection of values.
+     * @param <T> The type held by the stream
+     * @param <V> The type of the object being compared
+     * @param stream The stream to be filtered
+     * @param anyOf The collection that has all values to try match against
+     * @param valueExtractor A function to extract the value from the objects contained in the stream
+     * @return A (possibly filtered) stream, may be the same as the stream passed in to {@code stream}
+     */
+    private static <T, V> Stream<T> anyOf(Stream<T> stream, @Nullable Collection<V> anyOf, Function<T, V> valueExtractor) {
+        if (anyOf != null && !anyOf.isEmpty()) {
+            stream = stream.filter(t -> anyOf.stream().anyMatch(valueExtractor.apply(t)::equals));
+        }
+        return stream;
+    }
+
+    /**
+     * Filter a stream by if a particular string held by its objects contains a substring
+     * @param <T> The type held by the stream
+     * @param stream The stream to filter
+     * @param toMatch The string to check
+     * @param valueExtractor A function to extract the string from the objects contained in the stream
+     * @return A (possibly filtered) stream, may be the same as the stream passed in to {@code stream}
+     */
+    private static <T> Stream<T> contains(Stream<T> stream, @Nullable String toMatch, Function<T, String> valueExtractor) {
+        if (toMatch != null && !toMatch.isEmpty()) {
+            stream = stream.filter(t -> valueExtractor.apply(t).contains(toMatch));
+        }
+        return stream;
     }
 }
