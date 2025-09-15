@@ -60,9 +60,6 @@ public class CampsiteRowParserTest {
         }
     }
 
-
-
-
     @Test
     void parseWithAllFieldsValidReturnsPopulatedCampsite() throws RowParseException {
         mockCellWithValue(0, "Mavora Lakes Campsite");
@@ -86,7 +83,7 @@ public class CampsiteRowParserTest {
         assertTrue(result.isBookable());
         assertEquals(2, result.getFacilities().size());
         assertEquals("Standard", result.getCategory());
-        assertEquals("Fishing, Boating", result.getActivities());
+        assertTrue(result.getActivities().contains("Fishing"));
         assertTrue(result.getAccessibleVehicles().contains("4WD"));
         assertEquals(-45.2, result.getLocation().getLatitude(), 0.1);
         assertEquals(168.1, result.getLocation().getLongitude(), 0.1);

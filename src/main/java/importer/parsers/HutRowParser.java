@@ -5,16 +5,11 @@ import data.Point;
 import importer.ParserUtils;
 import importer.RowParseException;
 import importer.RowParser;
-import importer.ParserUtils.*;
-import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
-
 import java.net.URL;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
+
 
 
 
@@ -41,7 +36,6 @@ public class HutRowParser implements RowParser<Hut> {
         String facilitiesStr = ParserUtils.getStringValue(row, headerMap, HEADER_FACILITIES);
         String urlWebsite = ParserUtils.getStringValue(row, headerMap, HEADER_URL_WEBSITE);
         URL thumbnail = ParserUtils.getURLValue(row, headerMap, HEADER_URL_THUMBNAIL);
-        String url = ParserUtils.getStringValue(row, headerMap, HEADER_URL_THUMBNAIL);
         Double lat = ParserUtils.getNumericValue(row, headerMap, HEADER_LAT);
         Double lon = ParserUtils.getNumericValue(row, headerMap, HEADER_LONG);
 
