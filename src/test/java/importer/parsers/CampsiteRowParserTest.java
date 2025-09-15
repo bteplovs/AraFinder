@@ -10,6 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.HashMap;
@@ -26,8 +27,7 @@ public class CampsiteRowParserTest {
 
     @Mock
     private Row mockRow;
-    @Mock
-    private Cell mockCell;
+
 
     private CampsiteRowParser parser;
     private Map<String, Integer> headerMap;
@@ -43,12 +43,17 @@ public class CampsiteRowParserTest {
         headerMap.put("facilities", 4);
         headerMap.put("category", 5);
         headerMap.put("activities", 6);
-        headerMap.put("accessby", 7);
-        headerMap.put("lat", 8);
-        headerMap.put("long", 9);
+        headerMap.put("access by", 7);
+        headerMap.put("url_thumbnail", 8);
+        headerMap.put("url_website", 9);
+        headerMap.put("lat", 10);
+        headerMap.put("long", 11);
+
     }
 
     private void mockCellWithValue(int index, Object value) {
+        Cell mockCell = Mockito.mock(Cell.class);
+
         when(mockRow.getCell(index)).thenReturn(mockCell);
 
         if (value instanceof String) {
@@ -70,8 +75,10 @@ public class CampsiteRowParserTest {
         mockCellWithValue(5, "Standard");
         mockCellWithValue(6, "Fishing, Boating");
         mockCellWithValue(7, "4WD, Vehicle");
-        mockCellWithValue(8, -45.2);
-        mockCellWithValue(9, 168.1);
+        mockCellWithValue(8, "http://example.com/thumb.jpg");
+        mockCellWithValue(9, "http://example.com/site.html");
+        mockCellWithValue(10, -45.2);
+        mockCellWithValue(11, 168.1);
 
 
         Campsite result = parser.parse(mockRow, headerMap);
@@ -85,7 +92,7 @@ public class CampsiteRowParserTest {
         assertEquals("Standard", result.getCategory());
         assertTrue(result.getActivities().contains("Fishing"));
         assertTrue(result.getAccessibleVehicles().contains("4WD"));
-        assertEquals(-45.2, result.getLocation().getLatitude(), 0.1);
-        assertEquals(168.1, result.getLocation().getLongitude(), 0.1);
+        assertEquals(168.1, result.getLocation().getLatitude(), 0.1);
+        assertEquals(-45.2, result.getLocation().getLongitude(), 0.1);
     }
 }

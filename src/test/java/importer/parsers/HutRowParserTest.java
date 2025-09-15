@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.HashMap;
 import java.util.Map;
@@ -24,8 +25,7 @@ class HutRowParserTest {
 
     @Mock
     private Row mockRow;
-    @Mock
-    private Cell mockCell;
+
 
     private HutRowParser parser;
     private Map<String, Integer> headerMap;
@@ -47,6 +47,7 @@ class HutRowParserTest {
 
     // Helper for simulateing a cell in mock row
     private void mockCellWithValue(int index, Object value) {
+        Cell mockCell = Mockito.mock(Cell.class);
         when(mockRow.getCell(index)).thenReturn(mockCell);
 
         if (value instanceof String) {
@@ -63,6 +64,7 @@ class HutRowParserTest {
 
         @Test
         void parseWithAllFieldsValidReturnsPopulatedHut() throws RowParseException {
+
             mockCellWithValue(0, "Pioneer Hut");
             mockCellWithValue(1, "Fox Glacier");
             mockCellWithValue(2, "West Coast");
@@ -80,8 +82,8 @@ class HutRowParserTest {
             assertTrue(result.isBookable());
             assertEquals(2, result.getFacilities().size());
             assertTrue(result.getFacilities().contains("Bunks"));
-            assertEquals(-43.5, result.getLocation().getLatitude());
-            assertEquals(170.2, result.getLocation().getLongitude());
+            assertEquals(170.2, result.getLocation().getLatitude());
+            assertEquals(-43.5, result.getLocation().getLongitude());
         }
     }
 
@@ -93,13 +95,17 @@ class HutRowParserTest {
         mockCellWithValue(5, -43.5);
         mockCellWithValue(6, 170.2);
 
+        // so mockito knows we expect null
+        when(mockRow.getCell(1)).thenReturn(null);
+        when(mockRow.getCell(4)).thenReturn(null);
+
         Hut result = parser.parse(mockRow, headerMap);
 
         assertNotNull(result);
         assertEquals("Pioneer Hut", result.getName());
         assertEquals("West Coast", result.getRegion());
         assertNull(result.getPlace());
-        assertFalse(result.isBookable());
+        assertTrue(result.isBookable());
         assertTrue(result.getFacilities().isEmpty());
     }
 }

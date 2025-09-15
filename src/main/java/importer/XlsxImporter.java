@@ -14,8 +14,6 @@ import java.util.List;
 import java.util.Map;
 
 
-
-
 /**
  * XLSX importer that can import a list of any type of object
  * Uses the {@link RowParser} to handle converting a row to an object
@@ -58,7 +56,7 @@ public class XlsxImporter<T> {
             }
 
             /* -- Loop through data rows, skipping header -- */
-            for (int i = 1; i < sheet.getLastRowNum(); i++) {
+            for (int i = 1; i <= sheet.getLastRowNum(); i++) {
                 Row currentRow = sheet.getRow(i);
                 if (currentRow == null) {
                     continue;
