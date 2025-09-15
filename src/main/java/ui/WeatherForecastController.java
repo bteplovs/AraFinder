@@ -190,8 +190,8 @@ public class WeatherForecastController extends ScreenController {
     private Image loadIcon(String iconId) {
         String dayId = toDayIcon(iconId);
         if (dayId == null || dayId.isBlank()) return null;
-        String url = "https://openweathermap.org/img/wn/" + dayId + "@4x.png";
-        return new Image(url, true);
+        String path = "/assets/weather/" + dayId + "@2x.png";
+        return new Image(path, true);
     }
 
     private String toDayIcon(String id) {
