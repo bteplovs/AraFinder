@@ -1,5 +1,6 @@
 package data;
 
+import data.repository.CampsiteResultSetHandler;
 import data.repository.DatabaseManager;
 import filter.FilterParameters;
 import filter.FilterParametersBuilder;
@@ -9,7 +10,6 @@ import org.apache.logging.log4j.Logger;
 import org.sql2o.Connection;
 import org.sql2o.Query;
 import service.JsonArrayConverter;
-
 
 import java.net.URL;
 import java.time.LocalDate;
@@ -63,17 +63,16 @@ public class DatabaseDao implements Dao {
                 saveCampsites(campsites);
             }
 
+            List<Campsite> campsites1 = getCampsites(new FilterParametersBuilder()
+                    .textQuery("1")
+                    .facilitiesAnyOf("water", "toilets")
+                    .regionsAnyOf("Canterbury")
+                    .activitiesAnyOf("fishing")
+                    .accessByAnyOf("2WD accessible")
+                    .build());
 
-//            List<Campsite> campsites1 = getCampsites(new FilterParametersBuilder()
-//                    .textQuery("1")
-//                    .facilitiesAnyOf("water", "toilets")
-//                    .regionsAnyOf("Canterbury")
-//                    .activitiesAnyOf("fishing")
-//                    .accessByAnyOf("2WD accessible")
-//                    .build());
-//
-//            logger.info("Campsites: " + campsites1);
-//            logger.info("Campsites size: " + campsites1.size());
+            logger.info("Campsites: " + campsites1);
+            logger.info("Campsites size: " + campsites1.size());
 
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
@@ -98,20 +97,74 @@ public class DatabaseDao implements Dao {
 
     @Override
     public List<Campsite> getCampsites(FilterParameters filterParameters) {
-        throw new NotImplementedException();
+        StringBuilder sqlBuilder = new StringBuilder();
+        sqlBuilder.append("SELECT * FROM campsites c WHERE 1=1 ");
+
+        // Only add conditions if the corresponding filter values are non-null and not empty
+        if (filterParameters.getTextQuery() != null && !filterParameters.getTextQuery().isEmpty()) {
+            sqlBuilder.append(" AND name LIKE :name_like");
+        }
+
+        if (filterParameters.getRegionsAnyOf() != null && !filterParameters.getRegionsAnyOf().isEmpty()) {
+            sqlBuilder.append(" AND region IN (:regions)");
+        }
+
+        if (filterParameters.getFacilitiesAnyOf() != null && !filterParameters.getFacilitiesAnyOf().isEmpty()) {
+            sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.facilities) f WHERE f.value IN (:facilities))");
+        }
+
+        if (filterParameters.getActivitiesAnyOf() != null && !filterParameters.getActivitiesAnyOf().isEmpty()) {
+            sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.activities) a WHERE a.value IN (:activities))");
+        }
+
+        if (filterParameters.getAccessByAnyOf() != null && !filterParameters.getAccessByAnyOf().isEmpty()) {
+            sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.accessible_vehicles) v WHERE v.value IN (:accessibleVehicles))");
+        }
+        String sql = sqlBuilder.toString();
+
+        logger.info("SQL: " + sql);
+
+        List<Campsite> campsites = new ArrayList<>();
+
+        try (Connection conn = database.getSql2o().open()) {
+            Query query = conn.createQuery(sql);
+
+            if (filterParameters.getTextQuery() != null && !filterParameters.getTextQuery().isEmpty()) {
+                query.addParameter("name_like", "%" + filterParameters.getTextQuery() + "%");
+            }
+
+            if (filterParameters.getRegionsAnyOf() != null && !filterParameters.getRegionsAnyOf().isEmpty()) {
+                query.addParameter("regions", filterParameters.getRegionsAnyOf());
+            }
+
+            if (filterParameters.getFacilitiesAnyOf() != null && !filterParameters.getFacilitiesAnyOf().isEmpty()) {
+                query.addParameter("facilities", filterParameters.getFacilitiesAnyOf());
+            }
+
+            if (filterParameters.getActivitiesAnyOf() != null && !filterParameters.getActivitiesAnyOf().isEmpty()) {
+                query.addParameter("activities", filterParameters.getActivitiesAnyOf());
+            }
+
+            if (filterParameters.getAccessByAnyOf() != null && !filterParameters.getAccessByAnyOf().isEmpty()) {
+                query.addParameter("accessibleVehicles", filterParameters.getAccessByAnyOf());
+            }
+            campsites = query.executeAndFetch(new CampsiteResultSetHandler());
+        }
+
+        return campsites;
     }
 
     @Override
     public void saveCampsites(List<Campsite> campsites) {
         String sql = """
-                INSERT INTO campsites (
-                    camp_id, name, description, latitude, longitude, webpage, thumbnail,
-                    place, region, bookable, facilities, category, activities, accessible_vehicles
-                ) VALUES (
-                    :objectId, :name, :description, :latitude, :longitude, :webpage, :thumbnail,
-                    :place, :region, :bookable, :facilities, :category, :activities, :accessibleVehicles
-                )
-            """;
+                    INSERT INTO campsites (
+                        camp_id, name, description, latitude, longitude, webpage, thumbnail,
+                        place, region, bookable, facilities, category, activities, accessible_vehicles
+                    ) VALUES (
+                        :objectId, :name, :description, :latitude, :longitude, :webpage, :thumbnail,
+                        :place, :region, :bookable, :facilities, :category, :activities, :accessibleVehicles
+                    )
+                """;
         JsonArrayConverter converter = new JsonArrayConverter();
 
 
@@ -133,7 +186,7 @@ public class DatabaseDao implements Dao {
                         .addParameter("facilities", converter.toDatabaseParam(campsite.getFacilities()))
                         .addParameter("category", campsite.getCategory())
                         .addParameter("activities", converter.toDatabaseParam(campsite.getActivities()))
-                        .addParameter("accessibleVehicles",  converter.toDatabaseParam(campsite.getAccessibleVehicles()))
+                        .addParameter("accessibleVehicles", converter.toDatabaseParam(campsite.getAccessibleVehicles()))
                         .addToBatch(); // Add this set of parameters to the batch
             }
 
@@ -144,7 +197,19 @@ public class DatabaseDao implements Dao {
 
     @Override
     public void deleteCampsites(List<Campsite> campsites) {
-        throw new NotImplementedException();
+        String sql = "DELETE FROM campsites WHERE id = :id";
+
+        try (Connection conn = database.getSql2o().beginTransaction()) {
+            Query query = conn.createQuery(sql);
+
+            for (Campsite campsite : campsites) {
+                query.addParameter("camp_id", campsite.getObjectId())
+                        .addToBatch();
+            }
+
+            query.executeBatch();  // Executes all batched insert
+            conn.commit();
+        }
     }
 
     @Override
