@@ -44,7 +44,7 @@ class XlsxImporterTest {
             workbook.write(outputStream);
             return new ByteArrayInputStream(outputStream.toByteArray());
         } catch (Exception e) {
-            fail("Failed to create workbok stream for testing");
+            fail("Failed to create workbook stream for testing");
             return null;
         }
     }
@@ -67,7 +67,7 @@ class XlsxImporterTest {
 
             assertTrue(result.isEmpty());
         } catch (Exception e) {
-            fail("Failed to create workbok stream for testing");
+            fail("Failed to create workbook stream for testing");
         }
     }
 }

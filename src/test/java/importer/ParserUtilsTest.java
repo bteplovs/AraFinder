@@ -58,7 +58,7 @@ public class ParserUtilsTest {
             headerMap.put("name", 0);
             headerMap.put("isCool", 1);
             headerMap.put("height", 2);
-            headerMap.put("weight", 3);
+            headerMap.put("url", 3);
         }
 
         private void mockCellWithValue(int index, String value) {
@@ -79,5 +79,48 @@ public class ParserUtilsTest {
             mockCellWithValue(1, "Yes");
             assertTrue(ParserUtils.getBooleanValue(mockRow, headerMap, "isCool"));
         }
+
+        @Test
+        void getBooleanValueReturnsFalse() {
+            assertFalse(ParserUtils.getBooleanValue(mockRow, headerMap, "isCool"));
+        }
+
+        @Test
+        void getBooleanValueReturnsTrueForLowerCase() {
+            mockCellWithValue(1, "yes");
+            assertTrue(ParserUtils.getBooleanValue(mockRow, headerMap, "isCool"));
+        }
+
+        @Test
+        void getStringValueReturnsValue() {
+            mockCellWithValue(0, "Cool");
+            assertEquals("Cool", ParserUtils.getStringValue(mockRow, headerMap, "name"));
+        }
+
+        @Test
+        void getNumericValueReturnsValue() {
+            mockCellWithValue(2, 100 );
+            assertEquals(100, ParserUtils.getNumericValue(mockRow, headerMap, "height"));
+        }
+
+        @Test
+        void getStringValueReturnsNull() {
+            when(mockCell.getStringCellValue()).thenReturn(null);
+            mockCellWithValue(0, null);
+            assertNull(ParserUtils.getStringValue(mockRow, headerMap, "name"));
+        }
+
+        @Test
+        void getStringValueConvertsNumericIfDesired() {
+            mockCellWithValue(2, 100.00);
+            assertEquals("100", ParserUtils.getStringValue(mockRow, headerMap, "height"));
+        }
+
+        @Test
+        void getNumericValueReturnsNull() {
+            assertNull(ParserUtils.getNumericValue(mockRow, headerMap, "height"));
+        }
+
+
     }
 }
