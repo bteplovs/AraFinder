@@ -1,4 +1,4 @@
-package weather;
+package service;
 
 public class TestUtils {
 
