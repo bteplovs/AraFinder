@@ -4,6 +4,7 @@ package ui;
 import data.*;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -19,6 +20,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.InputMismatchException;
 import java.util.List;
@@ -41,6 +43,7 @@ public class DetailedViewController extends ScreenController {
     @FXML private Label completionTime;
     @FXML private Button addCulturalContButton;
     @FXML private Button docPageButton;
+    @FXML private Button refreshButton;
     @FXML private VBox culturalContentContainer;
     @FXML private VBox actionsContainer;
 
@@ -55,20 +58,9 @@ public class DetailedViewController extends ScreenController {
         setStylings();
         alterButtons();
 
-        List<CulturalContent> culturalContents = new ArrayList<CulturalContent>();
         String culturalURL = "https://www.newzealand.com/nz/maori-culture/";
-        for (int i = 0; i < 10; i++) {
-            CulturalContent culturalContent = new CulturalContent(
-                    i, "/assets/icon.png/", "This is prestigious piece of cultural heritage", culturalURL, route
-            );
-            culturalContents.add(culturalContent);
-        }
 
-        for (CulturalContent culturalContent : culturalContents) {
-            getDao().saveCulturalContent(route, culturalContent);
-        }
-
-        AddCulturalContentCards(culturalContents);
+        AddCulturalContentCards();
     }
 
     void setStylings() {
@@ -90,6 +82,7 @@ public class DetailedViewController extends ScreenController {
         completionTime.setFont(ptUIRootFont);
         addCulturalContButton.setFont(ptUIRootFont);
         docPageButton.setFont(ptUIRootFont);
+        refreshButton.setFont(ptUIRootFont);
 
     }
 
@@ -102,8 +95,19 @@ public class DetailedViewController extends ScreenController {
         completionTime.setText("Completion Time: " + route.getCompletionTime().toHours() + "hrs");
     }
 
+
+    Boolean validateURL(String url) {
+        try {
+            URI uri = new URI(url);
+            URL contenturl = uri.toURL();
+            return true;
+        } catch (java.net.MalformedURLException | java.net.URISyntaxException | java.lang.IllegalArgumentException e) {
+            return false;
+        }
+    }
+
     void alterButtons() {
-        if (route.getWebpage() != null) {
+        if (route.getWebpage() != null && validateURL(route.getWebpage())) {
             docPageButton.setVisible(true);
             docPageButton.setDisable(false);
         } else {
@@ -112,21 +116,30 @@ public class DetailedViewController extends ScreenController {
         }
     }
 
-    void AddCulturalContentCards(List<CulturalContent> culturalContents) {
+    void AddCulturalContentCards() {
         culturalContentContainer.getChildren().clear();
-
-        for (CulturalContent culturalContent : culturalContents) {
-            try {
-                FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/culturalContentCards.fxml"));
-                GridPane culturalCard = (GridPane) fxmlLoader.load();
-                CulturalCardController controller = fxmlLoader.getController();
-                controller.setCulturalContent(culturalContent);
-                controller.setSceneDetails();
-                culturalContentContainer.getChildren().add(culturalCard);
-            } catch (IOException e) {
-                e.printStackTrace();
+        List<CulturalContent> culturalContents = getDao().getCulturalContent(route);
+        if (culturalContents != null) {
+            for (CulturalContent culturalContent : culturalContents) {
+                try {
+                    FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/culturalContentCards.fxml"));
+                    GridPane culturalCard = (GridPane) fxmlLoader.load();
+                    CulturalCardController controller = fxmlLoader.getController();
+                    controller.setCulturalContent(culturalContent);
+                    controller.setSceneDetails();
+                    culturalContentContainer.getChildren().add(culturalCard);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
             }
+        } else {
+            Label noContentLabel = new Label("No cultural content found");
+            noContentLabel.setAlignment(Pos.CENTER);
+            noContentLabel.setFont(ptUIRootFont);
+            noContentLabel.setPrefSize(300, 40);
+            culturalContentContainer.getChildren().add(noContentLabel);
         }
+
     }
 
     void setupAddCulturalContentScene(AddCulturalContentController controller) throws IOException {
@@ -155,9 +168,16 @@ public class DetailedViewController extends ScreenController {
 
     @FXML
     void handleAddCulturalContent() throws IOException {
-        AddCulturalContentController controller = new AddCulturalContentController(route);
+        AddCulturalContentController controller = new AddCulturalContentController(route, getDao());
         setupAddCulturalContentScene(controller);
     }
+
+    @FXML
+    void handleRefreshCulturalContent() throws IOException {
+       AddCulturalContentCards();
+    }
+
+
 
 
     @Override

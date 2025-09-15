@@ -9,6 +9,9 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.text.Font;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import java.awt.*;
 import java.io.IOException;
 import java.io.InputStream;
@@ -18,13 +21,14 @@ import java.util.InputMismatchException;
 
 public class CulturalCardController extends ScreenController {
 
+    private static final Logger logger = LogManager.getLogger(CulturalCardController.class);
+
     CulturalContent culturalContent;
     Font ptUIRootFont;
 
     @FXML private GridPane culturalContentPane;
     @FXML private Label textWall;
     @FXML private ImageView imageView;
-    @FXML private Button editButton;
     @FXML private Button moreInfoButton;
 
 
@@ -61,7 +65,6 @@ public class CulturalCardController extends ScreenController {
             e.printStackTrace();
         }
         textWall.setFont(ptUIRootFont);
-        editButton.setFont(ptUIRootFont);
         moreInfoButton.setFont(ptUIRootFont);
 
     }

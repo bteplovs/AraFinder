@@ -1,27 +1,36 @@
 package ui;
 
 import data.CulturalContent;
+import data.Dao;
 import data.WalkingRoute;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.File;
-import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 
 public class AddCulturalContentController extends ScreenController{
+
+    private static final Logger logger = LogManager.getLogger(AddCulturalContentController.class);
 
     @FXML TextField urlTextField;
     @FXML TextArea infoTextBox;
     @FXML Label errorLabel;
 
     WalkingRoute route;
+    Dao dao;
 
-    public AddCulturalContentController(WalkingRoute route) {
+    public AddCulturalContentController(WalkingRoute route, Dao dao) {
+        this.dao = dao;
         this.route = route;
     }
 
@@ -31,10 +40,6 @@ public class AddCulturalContentController extends ScreenController{
         errorLabel.setVisible(false);
     }
 
-    @Override
-    public String getFxmlFile() {
-        return "/fxml/addCulturalContent.fxml";
-    }
 
     @FXML
     void handleAddImage() {
@@ -58,13 +63,14 @@ public class AddCulturalContentController extends ScreenController{
         }
     }
 
-    CulturalContent createCulturalContent(String textInfo, String url, String img) {
+    void createCulturalContent(String textInfo, String url, String img, Stage stage) {
         CulturalContent culturalContent = new CulturalContent(1, img, textInfo, url, this.route);
-        return culturalContent;
+        dao.saveCulturalContent(route, culturalContent);
+        stage.close();
     }
 
     @FXML
-    void handleAddCulturalContent() {
+    void handleAddCulturalContent(ActionEvent event) {
         if (infoTextBox.getText().isBlank()) {
             errorLabel.setVisible(true);
             errorLabel.setText("ERROR! Text Information is empty!");
@@ -74,13 +80,19 @@ public class AddCulturalContentController extends ScreenController{
         } else {
             if (validateURL(urlTextField.getText())) {
                 errorLabel.setVisible(false);
-                createCulturalContent(infoTextBox.getText(), urlTextField.getText(), "/assets/Icon.png");
+                Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+                createCulturalContent(infoTextBox.getText(), urlTextField.getText(), "/assets/Icon.png", stage);
             } else {
                 errorLabel.setVisible(true);
                 errorLabel.setText("ERROR! Invalid URL");
             }
         }
 
+    }
+
+    @Override
+    public String getFxmlFile() {
+        return "/fxml/addCulturalContent.fxml";
     }
 
     @Override
