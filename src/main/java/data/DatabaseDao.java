@@ -65,12 +65,12 @@ public class DatabaseDao implements Dao {
     }
 
     @Override
-    public CulturalContent getCulturalContent(MapPoint point) {
+    public List<CulturalContent> getCulturalContent(MapPoint point) {
         throw new NotImplementedException();
     }
 
     @Override
-    public CulturalContent getCulturalContent(MapRoute route) {
+    public List<CulturalContent> getCulturalContent(MapRoute route) {
         throw new NotImplementedException();
     }
 
