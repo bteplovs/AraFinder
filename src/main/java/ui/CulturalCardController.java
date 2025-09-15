@@ -2,6 +2,7 @@ package ui;
 
 import data.CulturalContent;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
@@ -32,6 +33,7 @@ public class CulturalCardController extends ScreenController {
 
     @FXML
     void initialize() {
+        culturalContentPane.setAlignment(Pos.CENTER);
     }
 
     @FXML
