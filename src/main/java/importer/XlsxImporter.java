@@ -1,7 +1,7 @@
 package importer;
 
 import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.Logger;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -26,9 +26,7 @@ import java.util.Map;
  */
 public class XlsxImporter<T> {
 
-    //private static final Logger logger = LogManager.getLogger(XlsxImporter.class);
-
-
+    private static final Logger logger = LogManager.getLogger(XlsxImporter.class);
     private final RowParser<T> rowParser;
 
     /**
@@ -44,7 +42,7 @@ public class XlsxImporter<T> {
      * @param inputStream the stream of the .xlsx file
      * @return a list of populated objects of type T
      */
-    public List<T> importFromStream(InputStream inputStream) throws IOException {
+    public List<T> importFromStream(InputStream inputStream) {
         List<T> result = new ArrayList<>();
         try (Workbook workbook = new XSSFWorkbook(inputStream)) {
             Sheet sheet = workbook.getSheetAt(0);
@@ -53,7 +51,7 @@ public class XlsxImporter<T> {
             /* -- Read Header row to create column map -- */
             Row headerRow = sheet.getRow(0);
             if (headerRow == null) {
-                // logger
+                logger.warn("No header row or file is empty");
                 return result;
             }
 
@@ -75,12 +73,12 @@ public class XlsxImporter<T> {
                     if (entity != null) {
                         result.add(entity);
                     }
-                } catch (Exception e) {
-                    // log
+                } catch (RowParseException e) {
+                    logger.warn("Skipping invalid row #{}: {}", i + 1, e.getMessage());
                 }
             }
         } catch (Exception e) {
-            // log
+            logger.error("Failed to parse XLSX file", e.getMessage(), e);
         }
         return result;
     }
