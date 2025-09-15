@@ -30,6 +30,8 @@ public class PopOverBuilder implements Builder<PopOver> {
     private double arrowSize = 0; // hidden by default
     private double width = 100; // default width 100
     private double height = -1; // We want it to grow by default
+    private double arrowIndent = 0; // We want it to grow by default
+    private boolean isDetachable = false; // We want it to grow by default
 
 
     /**
@@ -122,6 +124,29 @@ public class PopOverBuilder implements Builder<PopOver> {
      */
     public PopOverBuilder withArrowSize(double arrowSize) {
         this.arrowSize = arrowSize;
+        return this;
+    }
+
+
+    /**
+     * Sets the arrow indent of the PopOver
+     *
+     * @param arrowIndent the arrow indent size in pixels;
+     * @return this builder instance for method chaining
+     */
+    public PopOverBuilder withArrowIndent(double arrowIndent) {
+        this.arrowIndent = arrowIndent;
+        return this;
+    }
+
+    /**
+     * Sets if the PopOver is detachable
+     *
+     * @param detachable boolean
+     * @return this builder instance for method chaining
+     */
+    public PopOverBuilder withDetachable(boolean detachable) {
+        this.isDetachable = detachable;
         return this;
     }
 
@@ -220,6 +245,8 @@ public class PopOverBuilder implements Builder<PopOver> {
         PopOver popOver = new PopOver();
 
         popOver.setArrowLocation(arrowLocation);
+        popOver.setArrowIndent(arrowIndent);
+        popOver.setDetachable(isDetachable);
         popOver.setArrowSize(arrowSize);
 
         VBox popOverContentVBox = new VBox();
