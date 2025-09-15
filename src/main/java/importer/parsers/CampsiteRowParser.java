@@ -1,7 +1,6 @@
 package importer.parsers;
 
 import data.Campsite;
-import data.Hut;
 import data.Point;
 import importer.ParserUtils;
 import importer.RowParseException;

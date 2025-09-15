@@ -10,17 +10,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
 import java.util.HashMap;
 import java.util.Map;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
+
 
 @DisplayName("Tests for hut row parser")
 @ExtendWith(MockitoExtension.class)
@@ -63,7 +59,7 @@ class HutRowParserTest {
     }
 
     @Nested
-    class validationTests {
+    class rowValidationTests {
 
         @Test
         void parseWithAllFieldsValidReturnsPopulatedHut() throws RowParseException {
