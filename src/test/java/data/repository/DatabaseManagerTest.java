@@ -4,10 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
-import org.mockito.Spy;
+import org.mockito.*;
 import org.sql2o.Connection;
 import org.sql2o.Query;
 import org.sql2o.Sql2o;
@@ -76,11 +73,46 @@ public class DatabaseManagerTest {
                 List<String> names = conn.createQuery("SELECT name FROM test WHERE id = 1").executeAndFetch(String.class);
 
                 assertEquals("Alice", names.getFirst());
-                assertNotEquals(0, names.size(), "Should only be one row");
+                assertEquals(1, names.size(), "Should only be one row");
             } catch (Sql2oException e) {
                 System.out.println(e.getMessage());
                 fail();
             }
+        }
+
+        @Test
+        public void testRunBatchedSql() throws Sql2oException {
+
+            databaseManager.runSql("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)");
+
+            List<Map<String, Object>> batchedParams = List.of(Map.of("name", "Alice"), Map.of("name", "Bob"), Map.of("name", "Brian"));
+            databaseManager.runBatchedSql("INSERT INTO test (name) VALUES (:name)", batchedParams);
+
+            try (Connection conn = databaseManager.getSql2o().open()) {
+                List<String> names = conn.createQuery("SELECT name FROM test").executeAndFetch(String.class);
+
+                assertEquals("Alice", names.get(0));
+                assertEquals("Bob", names.get(1));
+                assertEquals("Brian", names.get(2));
+                assertEquals(3, names.size(), "Should only be one row");
+            } catch (Sql2oException e) {
+                System.out.println(e.getMessage());
+                fail();
+            }
+        }
+
+        @Test
+        public void testQuerySqlSql() throws Sql2oException {
+
+            databaseManager.runSql("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)");
+            databaseManager.runSql("INSERT INTO test (name) VALUES ('Alice')");
+            databaseManager.runSql("INSERT INTO test (name) VALUES ('Bob')");
+            databaseManager.runSql("INSERT INTO test (name) VALUES ('Brian')");
+
+            List<String> names = databaseManager.querySql("SELECT name FROM test WHERE id = (:id)", Map.of("id", 1), rs -> rs.getString("name"));
+
+            assertEquals("Alice", names.getFirst());
+
         }
 
 
@@ -97,6 +129,25 @@ public class DatabaseManagerTest {
                 System.out.println(e.getMessage());
                 fail();
             }
+        }
+
+        @Test
+        void testIsTableEmptyWhenIs() throws Sql2oException {
+            databaseManager.runSql("CREATE TABLE empty_table (id INTEGER PRIMARY KEY, name TEXT)");
+
+            boolean isTableEmpty = databaseManager.isTableEmpty("empty_table");
+
+            assertTrue(isTableEmpty);
+        }
+
+        @Test
+        void testIsTableEmptyWhenIsNot() throws Sql2oException {
+            databaseManager.runSql("CREATE TABLE empty_table (id INTEGER PRIMARY KEY, name TEXT)");
+            databaseManager.runSql("INSERT INTO empty_table (name) VALUES ('Alice')");
+
+            boolean isTableEmpty = databaseManager.isTableEmpty("empty_table");
+
+            assertFalse(isTableEmpty);
         }
 
 
@@ -196,6 +247,37 @@ public class DatabaseManagerTest {
             verify(query1).executeUpdate();
             verify(conn).createQuery("INSERT INTO test (name) VALUES ('Alice')");
             verify(query2).executeUpdate();
+        }
+
+        @Test
+        void testRunBatchedSql() throws Sql2oException {
+            Connection conn = mock(Connection.class);
+            Query query = mock(Query.class);
+
+            when(mockSql2o.beginTransaction()).thenReturn(conn);
+            when(conn.createQuery(anyString())).thenReturn(query);
+
+            String sql = "INSERT INTO test (name) VALUES (:name)";
+
+            List<Map<String, Object>> batchedParams = List.of(Map.of("name", "Alice"), Map.of("name", "Brian"));
+
+            databaseManager.runBatchedSql(sql, batchedParams);
+
+            InOrder inOrder = inOrder(query);
+
+            // For first batch
+            inOrder.verify(query).addParameter("name", batchedParams.get(0).get("name"));
+            inOrder.verify(query).addToBatch();
+
+            // For second batch
+            inOrder.verify(query).addParameter("name", batchedParams.get(1).get("name") );
+            inOrder.verify(query).addToBatch();
+
+            inOrder.verify(query).executeBatch();
+
+            verify(conn).commit();
+
+
         }
     }
 }

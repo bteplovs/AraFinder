@@ -199,10 +199,16 @@ public class DatabaseDao implements Dao {
         throw new NotImplementedException();
     }
 
+    /**
+     * Util methods to check if a collection is null or empty
+     */
     private boolean isNotEmpty(Collection<?> collection) {
         return collection != null && !collection.isEmpty();
     }
 
+    /**
+     * Util methods to check if a string is null or empty
+     */
     private boolean isNotEmpty(String s) {
         return s != null && !s.isEmpty();
     }

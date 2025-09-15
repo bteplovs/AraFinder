@@ -227,8 +227,14 @@ public class DatabaseManager {
         }
     }
 
-    //TODo: javadoc +tests
-    public boolean isEmpty(String tableName) throws SQLException {
+    /**
+     * Checks if a given table in the database is empty (i.e., has zero rows).
+     *
+     * @param tableName the name of the table to check
+     * @return {@code true} if the table is empty, {@code false} otherwise
+     * @throws Sql2oException if a database access error occurs
+     */
+    public boolean isTableEmpty(String tableName) throws Sql2oException {
         String sql = "SELECT COUNT(*) FROM " + tableName;
         try (Connection conn = getSql2o().open()) {
             Integer count = conn.createQuery(sql).executeScalar(Integer.class);

@@ -23,7 +23,9 @@ public class JsonArrayConverterTest {
 
     @Test
     public void testJsonToList() {
-        String json = "[\"value1\",\"value2\",\"value3\"]";
+        String json = """
+                ["value1","value2","value3"]
+                """;
 
         Set<String> set = assertDoesNotThrow(() -> jsonArrayParser.toSet(json));
 
@@ -38,7 +40,7 @@ public class JsonArrayConverterTest {
 
         Set<String> stringSet = Set.of("value1", "value2","value3");
 
-        String json = (String) assertDoesNotThrow(() -> jsonArrayParser.toJsonString(stringSet));
+        String json = assertDoesNotThrow(() -> jsonArrayParser.toJsonString(stringSet));
 
         // Parse back into a Set to ignore ordering
         Set<String> result = new Gson().fromJson(json, new TypeToken<Set<String>>(){}.getType());
