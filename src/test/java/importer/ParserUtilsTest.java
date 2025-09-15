@@ -17,10 +17,10 @@ public class ParserUtilsTest {
     @Test
     @DisplayName("CSC Parser should handle standard input")
     void parseCsvToSet() {
-        String csv = "Cool, nice, wow, bosh, hypen-hypen";
+        String csv = "Cool, nice, wow, bosh, hyphen-hyphen";
         Set<String> result = ParserUtils.parseCsvToSet(csv);
-        assertEquals(result.size(), 5);
-        assertTrue(result.containsAll(Set.of("nice", "hyphen-hyphen")));
+        assertEquals(5, result.size());
+        assertTrue(result.containsAll(Set.of("nice", "hyphen-hyphen", "Cool", "wow", "bosh")));
     }
 
     @ParameterizedTest
