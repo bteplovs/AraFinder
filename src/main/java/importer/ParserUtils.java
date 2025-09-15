@@ -52,7 +52,7 @@ public final class ParserUtils {
 
     public static Double getNumericValue(Row row, Map<String, Integer> headerMap, String headerName) {
         Cell cell = getCell(row, headerMap, headerName);
-        if (cell == null || cell.getCellType() != CellType.NUMERIC) {
+        if (cell == null || cell.getCellType()  != CellType.NUMERIC) {
             return null;
         }
         return cell.getNumericCellValue();
