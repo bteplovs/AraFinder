@@ -6,15 +6,10 @@ import net.sf.jsqlparser.statement.Statement;
 import net.sf.jsqlparser.statement.Statements;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.sql2o.*;
+import org.sql2o.Connection;
+import org.sql2o.Sql2o;
 import org.sql2o.Sql2oException;
-import org.sql2o.converters.Convert;
-import org.sql2o.quirks.NoQuirks;
-import org.sqlite.SQLiteConfig;
-import service.JsonArrayConverter;
-import org.sqlite.SQLiteDataSource;
 
-import javax.sql.DataSource;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -24,7 +19,6 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 public class DatabaseManager {
 
@@ -39,12 +33,7 @@ public class DatabaseManager {
 
     public DatabaseManager(String url) {
 
-        SQLiteDataSource dataSource = new SQLiteDataSource();
-        dataSource.setUrl(url);
-
-        this.sql2o = new Sql2o(dataSource, new NoQuirks() {{
-            converters.put(Set.class, new JsonArrayConverter());
-        }});
+        this.sql2o = new Sql2o(url,null,null);
 
         logger.debug("Database url: {}", url);
 
@@ -107,11 +96,11 @@ public class DatabaseManager {
      * <h1>WARNING:</h1>
      * This method executes SQL directly. You should not use format strings or string concatenation
      * to generate the SQL string, as this can lead to SQL injection. For queries with dynamic values, use the safe
-     *  * parameterized version: {@link #runSql(String, Map)}
+     * * parameterized version: {@link #runSql(String, Map)}
      *
      * @param sql the SQL statement to be executed
      * @throws IllegalArgumentException if the SQL string is null, empty.
-     * @throws Sql2oException             if a database access error occurs or the SQL statement is invalid
+     * @throws Sql2oException           if a database access error occurs or the SQL statement is invalid
      */
     public void runSql(String sql) throws Sql2oException, IllegalArgumentException {
         if (sql == null || sql.trim().isEmpty()) {
@@ -132,12 +121,12 @@ public class DatabaseManager {
      * binding to prevent SQL injection attacks. The SQL string should contain named placeholders
      * (e.g., {@code :param}) for each parameter.</p>
      *
-     * @param sql  the SQL statement to be executed, with named placeholders
+     * @param sql        the SQL statement to be executed, with named placeholders
      * @param parameters map of parameter names to values
      * @throws IllegalArgumentException if the SQL string is null or empty
-     * @throws Sql2oException if a database access error occurs or the SQL statement is invalid
+     * @throws Sql2oException           if a database access error occurs or the SQL statement is invalid
      */
-    public void runSql(String sql, Map<String, Object> parameters) throws Sql2oException ,IllegalArgumentException {
+    public void runSql(String sql, Map<String, Object> parameters) throws Sql2oException, IllegalArgumentException {
         if (sql == null || sql.trim().isEmpty()) {
             throw new IllegalArgumentException("SQL statement must not be null or empty");
         }
@@ -153,13 +142,12 @@ public class DatabaseManager {
     }
 
 
-
     /**
      * Executes sql statements from file.<br>
      * Statements are executed in order as a single transaction.
      *
      * @param filename the SQL file name (relative to {@code /resources/sql/})
-     * @throws IOException  if there is an error reading the SQL file
+     * @throws IOException    if there is an error reading the SQL file
      * @throws Sql2oException if there is an error executing the SQL statements or managing the transaction
      */
     public void runSqlFromFile(String filename) throws IOException, Sql2oException {
@@ -183,7 +171,7 @@ public class DatabaseManager {
                 conn.commit();
             }
 
-        } catch (Sql2oException |JSQLParserException e) {
+        } catch (Sql2oException | JSQLParserException e) {
             throw new Sql2oException(e);
         }
     }
