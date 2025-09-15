@@ -160,9 +160,10 @@ public class TripCardController extends ScreenController {
         tripDateLabel.setText(formatDate(listStartDate, listEndDate));
         tripDurationLabel.setText(formatDuration(trip.getStartDate(), trip.getEndDate()));
         tripStatusLabel.setText(formatStatus(trip.getStartDate(), trip.getEndDate()));
+        dataPointLabel.setText(trip.getDestination().getName());
 
         // If URL exists set, else set it to AraFinder logo as default
-        if (trip.getDestination() != null && trip.getDestination().getThumbnail() != null) {
+        if (trip.getDestination().getThumbnail() != null) {
             URL thumbnailUrl = trip.getDestination().getThumbnail();
             Image image = new Image(thumbnailUrl.toExternalForm(), true);
             dataPointImage.setImage(image);
@@ -170,7 +171,6 @@ public class TripCardController extends ScreenController {
             Image defaultImage = new Image(getClass().getResource("/assets/Icon.png").toExternalForm());
             dataPointImage.setImage(defaultImage);
         }
-        dataPointLabel.setText(trip.getDestination().getName());
     }
 
     @Override

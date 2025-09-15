@@ -23,15 +23,23 @@ public class TripsController extends ScreenController {
     @FXML private TextField filterTripsTextField;
     @FXML private ChoiceBox<String> filterTripsChoiceBox;
 
+    // Constants
+    private final String NONE = "None";
+    private final String NAME_AZ = "Name (A-Z)";
+    private final String NAME_ZA = "Name (Z-A)";
+    private final String DATE_NEWEST = "Date (Newest First)";
+    private final String DATE_OLDEST = "Date (Oldest First)";
+
+
     @FXML
     public void initialize() {
         filterTripsChoiceBox.setItems(
                 FXCollections.observableList(List.of(
-                        "None",
-                        "Name (A-Z)",
-                        "Name (Z-A)",
-                        "Date (Newest First)",
-                        "Date (Oldest First)"
+                        NONE,
+                        NAME_AZ,
+                        NAME_ZA,
+                        DATE_NEWEST,
+                        DATE_OLDEST
                 ))
         );
         filterTripsChoiceBox.getSelectionModel().selectFirst();
@@ -70,7 +78,7 @@ public class TripsController extends ScreenController {
 
                 myTripsCardContainer.getChildren().add(card);
             } catch (IOException e) {
-                e.printStackTrace();
+                logger.error(e);
             }
         }
     }
@@ -91,10 +99,10 @@ public class TripsController extends ScreenController {
                 .collect(Collectors.toList());
 
         switch (selectedFilter) {
-            case "Name (A-Z)" -> filteredTrips.sort(Comparator.comparing(Trip::getTripName, String.CASE_INSENSITIVE_ORDER));
-            case "Name (Z-A)" -> filteredTrips.sort(Comparator.comparing(Trip::getTripName, String.CASE_INSENSITIVE_ORDER).reversed());
-            case "Date (Newest First)" -> filteredTrips.sort(Comparator.comparing(Trip::getStartDate).reversed());
-            case "Date (Oldest First)" -> filteredTrips.sort(Comparator.comparing(Trip::getStartDate));
+            case NAME_AZ -> filteredTrips.sort(Comparator.comparing(Trip::getTripName, String.CASE_INSENSITIVE_ORDER));
+            case NAME_ZA -> filteredTrips.sort(Comparator.comparing(Trip::getTripName, String.CASE_INSENSITIVE_ORDER).reversed());
+            case DATE_NEWEST -> filteredTrips.sort(Comparator.comparing(Trip::getStartDate).reversed());
+            case DATE_OLDEST -> filteredTrips.sort(Comparator.comparing(Trip::getStartDate));
         }
         loadTripCards(filteredTrips);
     }
