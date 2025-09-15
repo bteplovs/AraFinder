@@ -1,5 +1,6 @@
 package filter;
 
+import data.Difficulty;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -13,7 +14,7 @@ public class FilterParameters {
     private final Double minDistance;
     private final Double maxDistance;
     private final Set<String> regionsAnyOf;
-    private final Set<String> difficultiesAnyOf;
+    private final Set<Difficulty> difficultiesAnyOf;
     private final Set<String> facilitiesAnyOf;
     private final Set<String> activitiesAnyOf;
     private final Set<String> accessByAnyOf;
@@ -23,7 +24,7 @@ public class FilterParameters {
             Double minDistance,
             Double maxDistance,
             Set<String> regionsAnyOf,
-            Set<String> difficultiesAnyOf,
+            Set<Difficulty> difficultiesAnyOf,
             Set<String> facilitiesAnyOf,
             Set<String> activitiesAnyOf,
             Set<String> accessByAnyOf
@@ -42,7 +43,7 @@ public class FilterParameters {
     public Double getMinDistance() { return minDistance; }
     public Double getMaxDistance() { return maxDistance; }
     public Set<String> getRegionsAnyOf() { return regionsAnyOf; }
-    public Set<String> getDifficultiesAnyOf() { return difficultiesAnyOf; }
+    public Set<Difficulty> getDifficultiesAnyOf() { return difficultiesAnyOf; }
     public Set<String> getFacilitiesAnyOf() { return facilitiesAnyOf; }
     public Set<String> getActivitiesAnyOf() { return activitiesAnyOf; }
     public Set<String> getAccessByAnyOf() { return accessByAnyOf; }
