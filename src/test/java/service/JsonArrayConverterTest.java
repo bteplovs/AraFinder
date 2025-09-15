@@ -35,6 +35,19 @@ public class JsonArrayConverterTest {
         assertTrue(set.contains("value3"));
     }
 
+
+    @Test
+    public void testEmptyJsonToList() {
+        String json = """
+                []
+                """;
+
+        Set<String> set = assertDoesNotThrow(() -> jsonArrayParser.toSet(json));
+
+        assertEquals(0, set.size());
+    }
+
+
     @Test
     public void testListToJson() {
 
@@ -45,6 +58,15 @@ public class JsonArrayConverterTest {
         // Parse back into a Set to ignore ordering
         Set<String> result = new Gson().fromJson(json, new TypeToken<Set<String>>(){}.getType());
 
+        assertEquals(stringSet, result);
+    }
+
+
+    @Test
+    public void testEmptySetToJson() {
+        Set<String> stringSet = Set.of();
+        String json = assertDoesNotThrow(() -> jsonArrayParser.toJsonString(stringSet));
+        Set<String> result = new Gson().fromJson(json, new TypeToken<Set<String>>(){}.getType());
         assertEquals(stringSet, result);
     }
 }
