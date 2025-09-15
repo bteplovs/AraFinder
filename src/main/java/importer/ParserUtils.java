@@ -8,6 +8,7 @@ import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
 
+import java.net.URI;
 import java.net.URL;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -104,7 +105,7 @@ public final class ParserUtils {
             return null;
         }
         try {
-            return new URL(urlString);
+            return URI.create(urlString).toURL();
         } catch (Exception e) {
             logger.warn("Skipping invalid URL in row {}: {}", row.getRowNum() + 1, urlString, e);
             return null;
