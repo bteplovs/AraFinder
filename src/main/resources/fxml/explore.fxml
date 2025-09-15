@@ -21,12 +21,12 @@
          <content>
              <HBox maxWidth="1.7976931348623157E308" prefHeight="20.0" spacing="5.0">
                <children>
-                  <Button fx:id="distanceFilterButton" minWidth="130.0" mnemonicParsing="false" prefHeight="20.0" text="Distance: 0–15+ km" />
-                  <Button fx:id="difficultyFilterButton" minWidth="110.0" mnemonicParsing="false" text="Difficulty: Any" />
-                  <Button fx:id="regionFilterButton" layoutX="145.0" layoutY="10.0" minWidth="110.0" mnemonicParsing="false" text="Region: Any" />
-                  <Button fx:id="facilitiesFilterButton" layoutX="260.0" layoutY="10.0" minWidth="110.0" mnemonicParsing="false" text="Facilities: Any" />
-                  <Button fx:id="accessFilterButton" layoutX="375.0" layoutY="10.0" minWidth="110.0" mnemonicParsing="false" text="Access: Any" />
-                  <Button fx:id="activitiesFilterButton" layoutX="490.0" layoutY="10.0" minWidth="110.0" mnemonicParsing="false" text="Access: Any" />
+                  <Button fx:id="distanceFilterButton" minWidth="130.0" mnemonicParsing="false" prefHeight="20.0" text="Distance: 0–20+ km" />
+                  <Button fx:id="difficultyFilterButton" minWidth="110.0" mnemonicParsing="false" text="Difficulty: All" />
+                  <Button fx:id="regionFilterButton" layoutX="145.0" layoutY="10.0" minWidth="110.0" mnemonicParsing="false" text="Region: All" />
+                  <Button fx:id="facilitiesFilterButton" layoutX="260.0" layoutY="10.0" minWidth="110.0" mnemonicParsing="false" text="Facilities: All" />
+                  <Button fx:id="accessFilterButton" layoutX="375.0" layoutY="10.0" minWidth="110.0" mnemonicParsing="false" text="Access: All" />
+                  <Button fx:id="activitiesFilterButton" layoutX="490.0" layoutY="10.0" minWidth="110.0" mnemonicParsing="false" text="Access: All" />
                </children>
             </HBox>
          </content>
