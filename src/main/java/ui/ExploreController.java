@@ -1,21 +1,22 @@
 package ui;
 
+import data.Difficulty;
+import filter.FilterParameters;
+import filter.FilterParametersBuilder;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
-import javafx.collections.ListChangeListener;
-import javafx.collections.ObservableList;
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.geometry.Bounds;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.control.cell.CheckBoxListCell;
 import javafx.scene.layout.VBox;
-import javafx.util.Duration;
 import javafx.util.StringConverter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.controlsfx.control.CheckComboBox;
 import org.controlsfx.control.CheckListView;
 import org.controlsfx.control.PopOver;
 import org.controlsfx.control.RangeSlider;
@@ -28,28 +29,28 @@ public class ExploreController extends ScreenController {
 
     private static final Logger logger = LogManager.getLogger(ExploreController.class);
 
-    @FXML
-    private ChoiceBox<String> sortByChoiceBox;
+    private final FilterParametersBuilder filterParametersBuilder = new FilterParametersBuilder();
+    private final List<Difficulty> difficulties = List.of(Difficulty.values());
+    private final List<String> facilities = List.of("fire-pit", "toilet", "shower");
+    private final List<String> regions = List.of("west coast", "canterbury");
+    private final List<String> accessByValues = List.of("Campervan", "Car", "Caravan");
+    private final List<String> activities = List.of("Fishing", "Swimming");
 
-    // Filters FXML
+
     @FXML
     private TextField textFilterTextField;
-
-    @FXML
-    private Button difficultyFilterButton;
-
-    @FXML
-    private CheckComboBox<String> regionsFilterCheckComboBox;
-
-    @FXML
-    private CheckComboBox<String> facilitiesFilterCheckComboBox;
-
-    @FXML
-    private CheckComboBox<String> accessFilterCheckComboBox;
-
     @FXML
     private Button distanceFilterButton;
-
+    @FXML
+    private Button difficultyFilterButton;
+    @FXML
+    private Button regionFilterButton;
+    @FXML
+    private Button facilitiesFilterButton;
+    @FXML
+    private Button accessFilterButton;
+    @FXML
+    private Button activitiesFilterButton;
 
     private static final int MAX_DISTANCE_RANGE = 20;
 
@@ -59,78 +60,178 @@ public class ExploreController extends ScreenController {
 
     @FXML
     private void initialize() {
-        sortByChoiceBox.setItems(
-                FXCollections.observableList(List.of("Length (Low to High)", "Length (High to Low)", "Name (A-Z)", "Name (Z-A)"))
-        );
-        sortByChoiceBox.getSelectionModel().selectFirst();
-
-        initializeRangeSliderButton();
-        initializeTextFilter();
-        initializeDifficultyFilter();
-        initializeRegionsFilter();
-        initializeFacilitiesFilter();
-        initializeAccessFilter();
+        initialiseDistanceRangeFilter();
+        initialiseDifficultyFilter();
+        initialiseRegionFilter();
+        initialiseFacilitiesFilter();
+        initialiseAccessFilter();
+        initialiseActivitiesFilter();
     }
 
 
-    /**
-     * Initializes the text filter text box.
-     */
-    private void initializeTextFilter() {
-        // Todo: Add Change listener (should have debounce or apply button)
+    private void updateData() {
+
+        FilterParameters fp = filterParametersBuilder.build();
+
+
     }
 
+    public void initialiseActivitiesFilter() {
+        CheckListView<String> popoverContentCheckListView = new CheckListView<>(FXCollections.observableList(activities));
+        popoverContentCheckListView.getCheckModel().checkAll();
 
-    /**
-     * Initializes the regions filter combo box with predefined difficulty levels.
-     */
-    private void initializeRegionsFilter() {
-        // Todo: Add values and Change listener (should have debounce or apply button)
-        regionsFilterCheckComboBox.setTitle("Regions: Any");
+        PopOver popOver = PopOverBuilder.create()
+                .withTitle("Access Filter")
+                .withWidth(175)
+                .withHeight(200)
+                .withContent(popoverContentCheckListView)
+                .withActionButton("Apply", event -> {
+                    filterParametersBuilder.facilitiesAnyOf(popoverContentCheckListView.getCheckModel().getCheckedItems());
+                    logger.info(popoverContentCheckListView.getCheckModel().getCheckedItems());
+                    activitiesFilterButton.setText(formatCheckListButtonText("Access", activities, popoverContentCheckListView.getCheckModel().getCheckedItems()));
+                    updateData();
+                })
+                .build();
+
+
+        activitiesFilterButton.onActionProperty().set(event -> {
+            Platform.runLater(
+                    () -> {
+                        // Put it 5px below the bottom of the button
+                        Bounds bounds = activitiesFilterButton.localToScreen(activitiesFilterButton.getBoundsInLocal());
+                        popOver.show(activitiesFilterButton, bounds.getMinX(), bounds.getMaxY() + 5);
+                    }
+            );
+        });
     }
 
+    public void initialiseAccessFilter() {
+        CheckListView<String> popoverContentCheckListView = new CheckListView<>(FXCollections.observableList(accessByValues));
+        popoverContentCheckListView.getCheckModel().checkAll();
 
-    /**
-     * Initializes the facilities filter combo box with predefined difficulty levels.
-     */
-    private void initializeFacilitiesFilter() {
-        // Todo: Add values and  Change listener (should have debounce or apply button)
-        facilitiesFilterCheckComboBox.setTitle("Facilities: Any");
+        PopOver popOver = PopOverBuilder.create()
+                .withTitle("Access Filter")
+                .withWidth(175)
+                .withHeight(200)
+                .withContent(popoverContentCheckListView)
+                .withActionButton("Apply", event -> {
+                    filterParametersBuilder.facilitiesAnyOf(popoverContentCheckListView.getCheckModel().getCheckedItems());
+                    logger.info(popoverContentCheckListView.getCheckModel().getCheckedItems());
+                    accessFilterButton.setText(formatCheckListButtonText("Access", accessByValues, popoverContentCheckListView.getCheckModel().getCheckedItems()));
+                    updateData();
+                })
+                .build();
+
+
+        accessFilterButton.onActionProperty().set(event -> {
+            Platform.runLater(
+                    () -> {
+                        // Put it 5px below the bottom of the button
+                        Bounds bounds = accessFilterButton.localToScreen(accessFilterButton.getBoundsInLocal());
+                        popOver.show(accessFilterButton, bounds.getMinX(), bounds.getMaxY() + 5);
+                    }
+            );
+        });
     }
 
-    /**
-     * Initializes the access filter combo box with predefined difficulty levels.
-     */
-    private void initializeAccessFilter() {
-        // Todo: Add values and Change listener (should have debounce or apply button)
-        accessFilterCheckComboBox.setTitle("Access: Any");
+    public void initialiseFacilitiesFilter() {
+        CheckListView<String> popoverContentCheckListView = new CheckListView<>(FXCollections.observableList(facilities));
+        popoverContentCheckListView.getCheckModel().checkAll();
+
+        PopOver popOver = PopOverBuilder.create()
+                .withTitle("Facilities Filter")
+                .withWidth(175)
+                .withHeight(200)
+                .withContent(popoverContentCheckListView)
+                .withActionButton("Apply", event -> {
+                    filterParametersBuilder.facilitiesAnyOf(popoverContentCheckListView.getCheckModel().getCheckedItems());
+                    logger.info(popoverContentCheckListView.getCheckModel().getCheckedItems());
+                    facilitiesFilterButton.setText(formatCheckListButtonText("Facilities", facilities, popoverContentCheckListView.getCheckModel().getCheckedItems()));
+                    updateData();
+                })
+                .build();
+
+
+        facilitiesFilterButton.onActionProperty().set(event -> {
+            Platform.runLater(
+                    () -> {
+                        // Put it 5px below the bottom of the button
+                        Bounds bounds = facilitiesFilterButton.localToScreen(facilitiesFilterButton.getBoundsInLocal());
+                        popOver.show(facilitiesFilterButton, bounds.getMinX(), bounds.getMaxY() + 5);
+                    }
+            );
+        });
     }
 
+    public void initialiseRegionFilter() {
+        CheckListView<String> popoverContentCheckListView = new CheckListView<>(FXCollections.observableList(regions));
+        popoverContentCheckListView.getCheckModel().checkAll();
+
+        PopOver popOver = PopOverBuilder.create()
+                .withTitle("Difficulty Filter")
+                .withWidth(175)
+                .withHeight(200)
+                .withContent(popoverContentCheckListView)
+                .withActionButton("Apply", event -> {
+                    filterParametersBuilder.regionsAnyOf(popoverContentCheckListView.getCheckModel().getCheckedItems());
+                    logger.info(popoverContentCheckListView.getCheckModel().getCheckedItems());
+                    regionFilterButton.setText(formatCheckListButtonText("Region", regions, popoverContentCheckListView.getCheckModel().getCheckedItems()));
+                    updateData();
+                })
+                .build();
+
+
+        regionFilterButton.onActionProperty().set(event -> {
+            Platform.runLater(
+                    () -> {
+                        // Put it 5px below the bottom of the button
+                        Bounds bounds = regionFilterButton.localToScreen(regionFilterButton.getBoundsInLocal());
+                        popOver.show(regionFilterButton, bounds.getMinX(), bounds.getMaxY() + 5);
+                    }
+            );
+        });
+
+    }
 
     /**
      * Initializes the difficulty filter combo box with predefined difficulty levels.
      */
-    private void initializeDifficultyFilter() {
+    private void initialiseDifficultyFilter() {
 
-        // Todo: use enum
-        CheckListView<String> popoverContentCheckListView = new CheckListView<>(FXCollections.observableArrayList("Easiest", "Easy", "Medium", "Hard"));
+        CheckListView<Difficulty> popoverContentCheckListView = new CheckListView<>(FXCollections.observableArrayList(difficulties));
         popoverContentCheckListView.getCheckModel().checkAll();
-        popoverContentCheckListView.getCheckModel().getCheckedItems().addListener((ListChangeListener<String>) c -> {
-            difficultyFilterButton.setText(formatDifficultyCheckComboBoxText(popoverContentCheckListView.getCheckModel().getCheckedItems()));
+
+        popoverContentCheckListView.setCellFactory(lv -> new CheckBoxListCell<>(popoverContentCheckListView::getItemBooleanProperty) {
+            @Override
+            public void updateItem(Difficulty item, boolean empty) {
+                super.updateItem(item, empty);
+                if (item != null && !empty) {
+                    setText(item.displayName());
+                }
+            }
         });
+        popoverContentCheckListView.setFixedCellSize(24); // 24px is a good default row height
+        popoverContentCheckListView.prefHeightProperty().bind(
+                Bindings.size(popoverContentCheckListView.getItems())
+                        .multiply(popoverContentCheckListView.getFixedCellSize())
+                        .add(2) // small padding so borders don't clip
+        );
 
         PopOver popOver = PopOverBuilder.create()
-                .withTitle("Distance Filter")
-                .withWidth(150)
-                .withHeight(200)
+                .withTitle("Difficulty Filter")
+                .withWidth(175)
                 .withContent(popoverContentCheckListView)
                 .withActionButton("Apply", event -> {
-                    logger.info("Applying filter");
+                    filterParametersBuilder.difficultiesAnyOf(popoverContentCheckListView.getCheckModel().getCheckedItems());
+                    logger.info(popoverContentCheckListView.getCheckModel().getCheckedItems());
+                    difficultyFilterButton.setText(formatCheckListButtonText(
+                            "Difficulty",
+                            difficulties.stream().map(Difficulty::displayName).toList(),
+                            popoverContentCheckListView.getCheckModel().getCheckedItems().stream().map(Difficulty::displayName).toList()
+                    ));
+                    updateData();
                 })
                 .build();
-
-        popOver.setArrowIndent(0);
-        popOver.setDetachable(false);
 
         difficultyFilterButton.onActionProperty().set(event -> {
             Platform.runLater(
@@ -141,28 +242,43 @@ public class ExploreController extends ScreenController {
                     }
             );
         });
-
-
     }
 
 
     /**
      * Initializes the distance filter button and its associated popup.
      */
-    private void initializeRangeSliderButton() {
-        VBox popOverContentVBox = getRangeSliderPopOverContentVBox();
+    private void initialiseDistanceRangeFilter() {
+        VBox popOverContentVBox = new VBox();
+
+        Label distanceRangeLabel = new Label();
+        distanceRangeLabel.setText(formatDistanceLabelText(0, MAX_DISTANCE_RANGE));
+        RangeSlider distanceRangeSlider = getDistanceRangeSlider(distanceRangeLabel);
+
+        popOverContentVBox.setSpacing(10);
+        popOverContentVBox.getChildren().addAll(distanceRangeLabel, distanceRangeSlider);
 
         PopOver popOver = PopOverBuilder.create()
                 .withTitle("Distance Filter")
                 .withWidth(300)
                 .withContent(popOverContentVBox)
                 .withActionButton("Apply", event -> {
-                    logger.info("Applying filter");
+                    int minDistance = (int) distanceRangeSlider.getLowValue();
+                    int maxDistance = (int) distanceRangeSlider.getHighValue();
+                    filterParametersBuilder.minDistance((double) minDistance);
+
+                    if (maxDistance == MAX_DISTANCE_RANGE) {
+                        filterParametersBuilder.maxDistance(null);
+                    } else {
+                        filterParametersBuilder.maxDistance(distanceRangeSlider.getHighValue());
+                    }
+
+                    distanceFilterButton.setText(formatDistanceButtonText(minDistance, maxDistance));
+                    logger.info("Min distance: " + minDistance + " Max distance: " + maxDistance);
+                    updateData();
                 })
                 .build();
 
-        popOver.setArrowIndent(0);
-        popOver.setDetachable(false);
 
         distanceFilterButton.setText(formatDistanceButtonText(0, MAX_DISTANCE_RANGE));
         distanceFilterButton.onActionProperty().set(event -> {
@@ -181,10 +297,7 @@ public class ExploreController extends ScreenController {
      *
      * @return a VBox containing the configured distance filter controls
      */
-    private @NotNull VBox getRangeSliderPopOverContentVBox() {
-        Label distanceRangeLabel = new Label();
-        distanceRangeLabel.setText(formatDistanceLabelText(0, MAX_DISTANCE_RANGE));
-
+    private @NotNull RangeSlider getDistanceRangeSlider(Label distanceRangeLabel) {
         RangeSlider distanceRangeSlider = new RangeSlider();
         distanceRangeSlider.setShowTickLabels(true);
         distanceRangeSlider.setShowTickMarks(true);
@@ -207,12 +320,9 @@ public class ExploreController extends ScreenController {
             int minDistance = (int) distanceRangeSlider.getLowValue();
             int maxDistance = (int) distanceRangeSlider.getHighValue();
 
-
             String labelText = formatDistanceLabelText(minDistance, maxDistance);
-            String buttonText = formatDistanceButtonText(minDistance, maxDistance);
 
             distanceRangeLabel.setText(labelText);
-            distanceFilterButton.setText(buttonText);
         };
 
         distanceRangeSlider.lowValueProperty().addListener(distanceRangeChangeListener);
@@ -231,12 +341,7 @@ public class ExploreController extends ScreenController {
             }
         });
 
-        // popup content Vbox
-        VBox popOverContentVBox = new VBox();
-        popOverContentVBox.setSpacing(10);
-        popOverContentVBox.getChildren().addAll(distanceRangeLabel, distanceRangeSlider);
-
-        return popOverContentVBox;
+        return distanceRangeSlider;
     }
 
     /**
@@ -280,15 +385,15 @@ public class ExploreController extends ScreenController {
      * @return formatted string describing the selection (e.g., "Difficulty: All",
      * "Difficulty: Easy", "Difficulty: Easy, Medium")
      */
-    private String formatDifficultyCheckComboBoxText(ObservableList<String> selected) {
+    private String formatCheckListButtonText(String title, List<String> all, List<String> selected) {
         if (selected.isEmpty()) {
-            return "Difficulty: None";
-        } else if (selected.size() == 3) {
-            return "Difficulty: All";
+            return String.format("%s: None", title);
+        } else if (selected.size() == all.size()) {
+            return String.format("%s: All", title);
         } else if (selected.size() == 1) {
-            return "Difficulty: " + selected.getFirst();
+            return String.format("%s: %s", title, selected.getFirst());
         } else {
-            return "Difficulty: " + String.join(", ", selected);
+            return String.format("%s: %s", title, String.join(", ", selected));
         }
     }
 
