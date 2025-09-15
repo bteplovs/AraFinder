@@ -17,7 +17,6 @@ public class FilterParameters {
     private final Set<String> facilitiesAnyOf;
     private final Set<String> activitiesAnyOf;
     private final Set<String> accessByAnyOf;
-    private final Set<String> landscapesAnyOf;
 
     FilterParameters(
             String textQuery,
@@ -27,8 +26,7 @@ public class FilterParameters {
             Set<String> difficultiesAnyOf,
             Set<String> facilitiesAnyOf,
             Set<String> activitiesAnyOf,
-            Set<String> accessByAnyOf,
-            Set <String> landscapesAnyOf
+            Set<String> accessByAnyOf
     ) {
         this.textQuery = textQuery;
         this.minDistance = minDistance;
@@ -38,7 +36,6 @@ public class FilterParameters {
         this.facilitiesAnyOf = facilitiesAnyOf;
         this.activitiesAnyOf = activitiesAnyOf;
         this.accessByAnyOf = accessByAnyOf;
-        this.landscapesAnyOf = landscapesAnyOf;
     }
 
     public String getTextQuery() { return textQuery; }
@@ -49,7 +46,6 @@ public class FilterParameters {
     public Set<String> getFacilitiesAnyOf() { return facilitiesAnyOf; }
     public Set<String> getActivitiesAnyOf() { return activitiesAnyOf; }
     public Set<String> getAccessByAnyOf() { return accessByAnyOf; }
-    public Set<String> getLandscapesAnyOf() { return landscapesAnyOf; }
 
     /**
      * @param string String to be determined if is null/blank or not
