@@ -40,7 +40,6 @@ public class CampsiteRowParser implements RowParser<Campsite> {
         String accessByStr = ParserUtils.getStringValue(row, headerMap, HEADER_ACCESS_BY);
         String urlWebsite = ParserUtils.getStringValue(row, headerMap, HEADER_URL_WEBSITE);
         URL thumbnail = ParserUtils.getURLValue(row, headerMap, HEADER_URL_THUMBNAIL);
-        String url = ParserUtils.getStringValue(row, headerMap, HEADER_URL_THUMBNAIL);
         Double lat = ParserUtils.getNumericValue(row, headerMap, HEADER_LAT);
         Double lon = ParserUtils.getNumericValue(row, headerMap, HEADER_LONG);
 
