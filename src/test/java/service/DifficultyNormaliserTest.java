@@ -1,4 +1,4 @@
-package data.transformer;
+package service;
 
 import data.Difficulty;
 import org.junit.jupiter.api.DisplayName;
