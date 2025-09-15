@@ -80,4 +80,11 @@ class SimpleDaoTest {
         List<CulturalContent> culturalList2 = simpleDao.getCulturalContent(route2);
         assertNotEquals(culturalList1, culturalList2);
     }
+
+    @Test
+    void noCulturalContentSaved() {
+        SimpleDao simpleDao = new SimpleDao();
+        List<CulturalContent> culturalList1 = simpleDao.getAllCulturalContent();
+        assertTrue(culturalList1.isEmpty());
+    }
 }

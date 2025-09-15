@@ -3,7 +3,6 @@ package data;
 import filter.FilterParameters;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -44,17 +43,19 @@ public interface Dao {
         return getWalkingRoutes(filterParameters);
     }
     /**
-     * @return The cultural content for the provided point, or null if no content exists.
+     * @param point is an abstract MapPoint which can be a Campsite, Hut or WalkingRoute object
+     * @return A list of cultural content for the provided point, or null if no content exists.
      */
     List<CulturalContent> getCulturalContent(MapPoint point);
 
     /**
-     * @return The cultural content for the provided route, or null if no content exists.
+     * @param route is an abstract MapRoute object
+     * @return A list cultural content for the provided route, or null if no content exists.
      */
     List<CulturalContent> getCulturalContent(MapRoute route);
 
     /**
-     * @return All current cultural content. There is no guarantee that this list is mutable, so copy it if you wish to mutate it.
+     * @return A list of all current cultural content. There is no guarantee that this list is mutable, so copy it if you wish to mutate it.
      */
     List<CulturalContent> getAllCulturalContent();
 

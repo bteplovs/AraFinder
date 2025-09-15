@@ -80,14 +80,13 @@ public final class SimpleDao implements Dao {
 
     @Override
     public List<CulturalContent> getAllCulturalContent() {
-        List<ArrayList<CulturalContent>> culturalArrays =  Stream.concat(Stream.concat(
-                    hutContent.values().stream(),
-                    campsiteContent.values().stream()
-                ), walkingRouteContent.values().stream()
+        // Using Stream.concat to concatenate various streams before converting to list of cultural Contents, Used Claude AI to help in debugging.
+        List<CulturalContent> culturalContents =  Stream.concat(Stream.concat(
+                    hutContent.values().stream().flatMap(Collection::stream),
+                    campsiteContent.values().stream().flatMap(Collection::stream)
+                ), walkingRouteContent.values().stream().flatMap(Collection::stream)
         ).toList();
-        List<CulturalContent> culturalContents = culturalArrays.stream()
-                .flatMap(Collection::stream)
-                .collect(Collectors.toList());
+
         return culturalContents;
     }
 
@@ -129,27 +128,13 @@ public final class SimpleDao implements Dao {
 
     @Override
     public void saveCulturalContent(MapPoint point, CulturalContent culturalContent) {
-        if (point instanceof Hut hut)
-            if (hutContent.containsKey(hut)) {
-                ArrayList<CulturalContent> newCulturalContent = hutContent.get(hut);
-                newCulturalContent.add(culturalContent);
-                hutContent.put(hut, newCulturalContent);
-            } else {
-                ArrayList<CulturalContent> newCulturalContent = new ArrayList<>();
-                newCulturalContent.add(culturalContent);
-                hutContent.put(hut, newCulturalContent);
-            }
+        if (point instanceof Hut hut) {
+            hutContent.computeIfAbsent(hut, h -> new ArrayList<>()).add(culturalContent);
+
+        }
         else if (point instanceof Campsite campsite)
             // campsiteContent.put(campsite, culturalContent);
-            if (campsiteContent.containsKey(campsite)) {
-                ArrayList<CulturalContent> newCulturalContent = campsiteContent.get(campsite);
-                newCulturalContent.add(culturalContent);
-                campsiteContent.put(campsite, newCulturalContent);
-            } else {
-                ArrayList<CulturalContent> newCulturalContent = new ArrayList<>();
-                newCulturalContent.add(culturalContent);
-                campsiteContent.put(campsite, newCulturalContent);
-            }
+            campsiteContent.computeIfAbsent(campsite, h -> new ArrayList<>()).add(culturalContent);
         else {
                 throw new IllegalStateException("Unknown subclass of MapPoint: " + point.getClass());
             }
@@ -158,15 +143,7 @@ public final class SimpleDao implements Dao {
     @Override
     public void saveCulturalContent(MapRoute route, CulturalContent culturalContent) {
         if (route instanceof WalkingRoute walkingRoute)
-            if (walkingRouteContent.containsKey(walkingRoute)) {
-                ArrayList<CulturalContent> newCulturalContent = walkingRouteContent.get(walkingRoute);
-                newCulturalContent.add(culturalContent);
-                walkingRouteContent.put(walkingRoute,  newCulturalContent);
-            } else {
-                ArrayList<CulturalContent> newCulturalContent = new ArrayList<>();
-                newCulturalContent.add(culturalContent);
-                walkingRouteContent.put((WalkingRoute) route, newCulturalContent);
-            }
+            walkingRouteContent.computeIfAbsent(walkingRoute, h -> new ArrayList<>()).add(culturalContent);
         else {
             throw new IllegalStateException("Unknown subclass of MapRoute: " + route.getClass());
         }
