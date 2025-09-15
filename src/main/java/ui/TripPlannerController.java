@@ -116,9 +116,6 @@ public class TripPlannerController extends ScreenController {
                         .multiply(gearListView.getFixedCellSize())
                         .add(2) // For borders
         );
-
-        //TODO: dyanamic resizing based on the amount of text in the text area!?
-
     }
 
     private void disableButtonIfNoSelection(Button button, ListView<?> listView) {
@@ -171,8 +168,6 @@ public class TripPlannerController extends ScreenController {
         return gearState;
     }
 
-    //TODO: Add trip itself to constructor!
-
     @FXML
     private void handleButtonSave() {
         if (!isFormValid()) { return; }
@@ -183,8 +178,6 @@ public class TripPlannerController extends ScreenController {
         String description = notesTextArea.getText();
         HashMap<String, Boolean> gearList = createGearMap(gearListView);
 
-
-
         if (editMode) {
             editedTrip.setTripName(tripName);
             editedTrip.setStartDate(startDate);
@@ -192,16 +185,12 @@ public class TripPlannerController extends ScreenController {
             editedTrip.setNotes(description);
             editedTrip.setGear(gearList);
         } else {
-            // TODO: once the DAO method is ready just pass the parameters to method and return a trip...
-            Trip trip = new Trip(
-                    tripName,
+            Trip trip = getDao().saveNewTrip(tripName,
                     startDate,
                     endDate,
-                    description,
-                    gearList,
-                    0.0F,
-                    0.0F,
                     selectedMapRoute);
+            trip.setNotes(description);
+            trip.setGear(gearList);
             getDao().saveTrip(trip);
         }
 
@@ -248,6 +237,7 @@ public class TripPlannerController extends ScreenController {
             textField.clear();
         }
     }
+
 
     private void clearFields() {
         tripNameTxtField.clear();
