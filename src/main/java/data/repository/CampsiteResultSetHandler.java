@@ -3,7 +3,6 @@ package data.repository;
 import data.Campsite;
 import data.Point;
 import org.sql2o.ResultSetHandler;
-import org.sql2o.converters.ConverterException;
 import service.JsonArrayConverter;
 
 import java.net.MalformedURLException;

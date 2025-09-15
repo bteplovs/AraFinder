@@ -1,9 +1,13 @@
 package service;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
 
 import java.lang.reflect.Type;
+import java.util.HashSet;
 import java.util.Set;
 
 
@@ -15,15 +19,16 @@ public class JsonArrayConverter {
     /**
      * Converts a JSON array string into a set of strings.
      *
-     * @param o the JSON array string to convert
+     * @param jsonArrayString the JSON array string to convert
      * @return a set of strings parsed from the JSON array
      */
-    public Set<String> toSet(Object o) {
-        Gson gson = new Gson();
+    public Set<String> toSet(String jsonArrayString) {
+        JsonArray jsonArray = JsonParser.parseString(jsonArrayString).getAsJsonArray();
 
-        Type setType = new TypeToken<Set<String>>(){}.getType();
+        Set<String> set = new HashSet<>();
+        jsonArray.forEach(jsonElement -> {set.add(jsonElement.getAsString());});
 
-        return gson.fromJson((String) o, setType);
+        return set;
     }
 
 
@@ -33,9 +38,10 @@ public class JsonArrayConverter {
      * @param strings the list of strings to convert
      * @return a JSON string representing the list as a JSON array
      */
-    public Object toJsonString(Set<String> strings) {
-        Gson gson = new Gson();
+    public String  toJsonString(Set<String> strings) {
+        JsonArray jsonArray = new JsonArray();
+        strings.forEach(jsonArray::add);
+        return jsonArray.toString();
 
-        return gson.toJson(strings);
     }
 }
