@@ -2,6 +2,8 @@ package importer;
 
 
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
@@ -18,6 +20,8 @@ import java.util.stream.Collectors;
  * Where all the helper methods for the XLSX importer feature will sit
  */
 public final class ParserUtils {
+
+    private static final Logger logger = LogManager.getLogger(ParserUtils.class);
 
     private ParserUtils() {}
 
@@ -68,7 +72,7 @@ public final class ParserUtils {
         try {
             return new URL(urlString);
         } catch (Exception e) {
-            System.err.println("Could not parse URL: " + urlString);
+            logger.warn("Skipping invalid URL in row {}: {}", row.getRowNum() + 1, urlString, e);
             return null;
         }
     }
