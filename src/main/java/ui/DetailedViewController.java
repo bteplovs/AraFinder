@@ -2,25 +2,24 @@ package ui;
 
 
 import data.*;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
+import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.InputMismatchException;
 import java.util.List;
@@ -34,7 +33,6 @@ public class DetailedViewController extends ScreenController {
 
 
     WalkingRoute route;
-    URL url;
     CulturalContent culturalContent;
     Font ptUIRootFont;
 
@@ -48,20 +46,8 @@ public class DetailedViewController extends ScreenController {
     @FXML private VBox actionsContainer;
 
 
-    public DetailedViewController() {
-        String webpage = "https://www.doc.govt.nz/parks-and-recreation/places-to-go/central-north-island/places/tongariro-national-park/things-to-do/tracks/round-the-mountain-track/";
-        try {
-            URI uri = new URI("https://unsplash.com/photos/brown-dirt-road-between-green-grass-and-trees-during-daytime-H8vhhepiiaU");
-            url = uri.toURL();
-            Duration duration = Duration.ofHours(5);
-            this.route =  new WalkingRoute(1, "Great Walk 101", "Great Walk FR Guys",
-                    new Point(1.0, 1.0), webpage, url, "route", 20,
-                    Difficulty.EASY, duration);
-        } catch (URISyntaxException | MalformedURLException | RuntimeException e) {
-            e.printStackTrace();
-        }
-
-
+    public DetailedViewController(WalkingRoute route) {
+        this.route = route;
     }
 
     @FXML
@@ -70,7 +56,6 @@ public class DetailedViewController extends ScreenController {
         setStylings();
         alterButtons();
 
-        // ObservableList<CulturalContent> culturalContents = FXCollections.observableArrayList();
         List<CulturalContent> culturalContents = new ArrayList<CulturalContent>();
         String culturalURL = "https://www.newzealand.com/nz/maori-culture/";
         for (int i = 0; i < 10; i++) {
@@ -145,6 +130,17 @@ public class DetailedViewController extends ScreenController {
         }
     }
 
+    void setupAddCulturalContentScene(AddCulturalContentController controller) throws IOException {
+        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/addCulturalContent.fxml"));
+        fxmlLoader.setController(controller);
+        Parent root = fxmlLoader.load();
+        Scene scene = new Scene(root);
+        Stage stage = new Stage();
+        stage.setTitle("Add Cultural Content");
+        stage.setScene(scene);
+        stage.show();
+    }
+
     @FXML
     void goDocPage() {
         try {
@@ -157,6 +153,13 @@ public class DetailedViewController extends ScreenController {
             e.printStackTrace();
         }
     }
+
+    @FXML
+    void handleAddCulturalContent() throws IOException {
+        AddCulturalContentController controller = new AddCulturalContentController(route);
+        setupAddCulturalContentScene(controller);
+    }
+
 
     @Override
     public String getFxmlFile() {

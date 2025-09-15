@@ -8,4 +8,5 @@ public enum Screen {
     DETAILED,
     MAP,
     CULTURAL_CARD,
+    ADD_CULTURAL_CONTENT,
 }

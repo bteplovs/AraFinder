@@ -1,5 +1,8 @@
 package ui;
 
+import data.Difficulty;
+import data.Point;
+import data.WalkingRoute;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -8,6 +11,12 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.shape.Line;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.time.Duration;
 
 public class WelcomeController extends ScreenController {
 
@@ -55,9 +64,22 @@ public class WelcomeController extends ScreenController {
 
     @FXML
     private void onContinueButtonClicked() {
-        getNavigationManager().setScreen(new DetailedViewController());
+        WalkingRoute wr = null;
+        URL url = null;
+        String webpage = "https://www.doc.govt.nz/parks-and-recreation/places-to-go/central-north-island/places/tongariro-national-park/things-to-do/tracks/round-the-mountain-track/";
+        try {
+            URI uri = new URI("https://unsplash.com/photos/brown-dirt-road-between-green-grass-and-trees-during-daytime-H8vhhepiiaU");
+            url = uri.toURL();
+            Duration duration = Duration.ofHours(5);
+            wr =  new WalkingRoute(1, "Great Walk 101", "Great Walk FR Guys",
+                    new Point(1.0, 1.0), webpage, url, "route", 20,
+                    Difficulty.EASY, duration);
+        } catch (URISyntaxException | MalformedURLException | RuntimeException e) {
+            e.printStackTrace();
+        }
+        getNavigationManager().setScreen(new DetailedViewController(wr));
         //getNavigationManager().setScreen(new ExploreController());
-        //getNavigationManager().setSideNavIsVisible(true);
+        getNavigationManager().setSideNavIsVisible(true);
     }
 
     @Override
