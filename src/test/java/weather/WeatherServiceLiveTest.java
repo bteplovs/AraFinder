@@ -53,7 +53,7 @@ class WeatherServiceLiveTest {
 
 
         System.out.printf("Successfully fetched %d forecast intervals.%n", forecasts.size());
-        forecasts.forEach(f -> System.out.printf("%s %s  %.1f°C  %s%n",
-                f.getDate(), f.getIcon(), f.getTemp(), f.getCondition()));
+        forecasts.forEach(f -> System.out.printf("%s %s  low %.1f°C, high %.1f°C %s%n",
+                f.getDate(), f.getIcon(), f.getTempMin(), f.getTempMax(), f.getCondition()));
     }
 }
