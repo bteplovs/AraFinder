@@ -3,19 +3,20 @@ package ui;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.geometry.Bounds;
-import javafx.scene.control.Button;
-import javafx.scene.control.ChoiceBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.controlsfx.control.CheckComboBox;
+import org.controlsfx.control.CheckListView;
 import org.controlsfx.control.PopOver;
 import org.controlsfx.control.RangeSlider;
 import org.jetbrains.annotations.NotNull;
@@ -35,7 +36,7 @@ public class ExploreController extends ScreenController {
     private TextField textFilterTextField;
 
     @FXML
-    private CheckComboBox<String> difficultyFilterCheckComboBox;
+    private Button difficultyFilterButton;
 
     @FXML
     private CheckComboBox<String> regionsFilterCheckComboBox;
@@ -110,17 +111,38 @@ public class ExploreController extends ScreenController {
      * Initializes the difficulty filter combo box with predefined difficulty levels.
      */
     private void initializeDifficultyFilter() {
-        difficultyFilterCheckComboBox.getItems().addAll(List.of("Easy", "Medium", "Hard"));
-        difficultyFilterCheckComboBox.getCheckModel().checkAll();
 
-        difficultyFilterCheckComboBox.setTitle(formatDifficultyCheckComboBoxText(difficultyFilterCheckComboBox.getCheckModel().getCheckedItems()));
+        // Todo: use enum
+        CheckListView<String> popoverContentCheckListView = new CheckListView<>(FXCollections.observableArrayList("Easiest", "Easy", "Medium", "Hard"));
+        popoverContentCheckListView.getCheckModel().checkAll();
+        popoverContentCheckListView.getCheckModel().getCheckedItems().addListener((ListChangeListener<String>) c -> {
+            difficultyFilterButton.setText(formatDifficultyCheckComboBoxText(popoverContentCheckListView.getCheckModel().getCheckedItems()));
+        });
 
-        // Todo: Change listener should have debounce (or apply button)
-        difficultyFilterCheckComboBox.getCheckModel().getCheckedItems().addListener(
-                (javafx.collections.ListChangeListener<String>) change -> {
-                    difficultyFilterCheckComboBox.setTitle(formatDifficultyCheckComboBoxText(difficultyFilterCheckComboBox.getCheckModel().getCheckedItems()));
-                }
-        );
+        PopOver popOver = PopOverBuilder.create()
+                .withTitle("Distance Filter")
+                .withWidth(150)
+                .withHeight(200)
+                .withContent(popoverContentCheckListView)
+                .withActionButton("Apply", event -> {
+                    logger.info("Applying filter");
+                })
+                .build();
+
+        popOver.setArrowIndent(0);
+        popOver.setDetachable(false);
+
+        difficultyFilterButton.onActionProperty().set(event -> {
+            Platform.runLater(
+                    () -> {
+                        // Put it 5px below the bottom of the button
+                        Bounds bounds = difficultyFilterButton.localToScreen(difficultyFilterButton.getBoundsInLocal());
+                        popOver.show(difficultyFilterButton, bounds.getMinX(), bounds.getMaxY() + 5);
+                    }
+            );
+        });
+
+
     }
 
 
@@ -128,7 +150,7 @@ public class ExploreController extends ScreenController {
      * Initializes the distance filter button and its associated popup.
      */
     private void initializeRangeSliderButton() {
-        VBox popOverContentVBox = getPopOverContentVBox();
+        VBox popOverContentVBox = getRangeSliderPopOverContentVBox();
 
         PopOver popOver = PopOverBuilder.create()
                 .withTitle("Distance Filter")
@@ -141,8 +163,6 @@ public class ExploreController extends ScreenController {
 
         popOver.setArrowIndent(0);
         popOver.setDetachable(false);
-        popOver.setFadeInDuration(Duration.seconds(0.3));
-        popOver.setFadeInDuration(Duration.seconds(0.3));
 
         distanceFilterButton.setText(formatDistanceButtonText(0, MAX_DISTANCE_RANGE));
         distanceFilterButton.onActionProperty().set(event -> {
@@ -161,7 +181,7 @@ public class ExploreController extends ScreenController {
      *
      * @return a VBox containing the configured distance filter controls
      */
-    private @NotNull VBox getPopOverContentVBox() {
+    private @NotNull VBox getRangeSliderPopOverContentVBox() {
         Label distanceRangeLabel = new Label();
         distanceRangeLabel.setText(formatDistanceLabelText(0, MAX_DISTANCE_RANGE));
 

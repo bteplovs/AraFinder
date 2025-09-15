@@ -1,18 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ChoiceBox?>
-<?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.TableColumn?>
-<?import javafx.scene.control.TableView?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Pane?>
-<?import javafx.scene.layout.VBox?>
-<?import org.controlsfx.control.CheckComboBox?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.controlsfx.control.*?>
 
-<VBox minHeight="400.0" minWidth="400.0" spacing="10.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.ExploreController">
+<VBox minHeight="400.0" minWidth="400.0" spacing="10.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.ExploreController">
    <children>
       <HBox maxWidth="1.7976931348623157E308" prefHeight="20.0">
          <children>
@@ -27,7 +20,7 @@
              <HBox maxWidth="1.7976931348623157E308" prefHeight="20.0" spacing="5.0">
                <children>
                   <Button fx:id="distanceFilterButton" minWidth="130.0" mnemonicParsing="false" prefHeight="20.0" text="Distance: 0–15+ km" />
-                   <CheckComboBox fx:id="difficultyFilterCheckComboBox" minWidth="110.0" />
+                  <Button fx:id="difficultyFilterButton"  minWidth="110.0" mnemonicParsing="false" text="Difficulty: Any" />
                   <CheckComboBox fx:id="regionsFilterCheckComboBox" minWidth="110.0" />
                   <CheckComboBox fx:id="facilitiesFilterCheckComboBox" minWidth="110.0" />
                   <CheckComboBox fx:id="accessFilterCheckComboBox" minWidth="100.0" />
