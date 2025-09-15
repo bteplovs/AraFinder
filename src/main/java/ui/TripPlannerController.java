@@ -83,14 +83,11 @@ public class TripPlannerController extends ScreenController {
         if (editMode) {
 
             SaveTripButton.setDisable(false);
-
             resetFormButton.disableProperty().bind(formChanged.not());
-
             tripNameTxtField.textProperty().addListener((obs, oldVal, newVal) -> formChanged.set(true));
             startDatePicker.valueProperty().addListener((obs, oldVal, newVal) -> formChanged.set(true));
             endDatePicker.valueProperty().addListener((obs, oldVal, newVal) -> formChanged.set(true));
             notesTextArea.textProperty().addListener((obs, oldVal, newVal) -> formChanged.set(true));
-
             resetFormButton.setOnAction(e -> {
                 loadTripIntoForm(editedTrip);
                 formChanged.set(false);
@@ -132,17 +129,17 @@ public class TripPlannerController extends ScreenController {
      * Disables an FXML button passed to it given an element is selected in a listview
      *
      * @param button An FXML button
-     * @param listView
+     * @param checkListView An FXML checkListView
      */
-    private void disableButtonIfNoSelection(Button button, ListView<?> listView) {
-        button.disableProperty().bind(listView.getSelectionModel().selectedItemProperty().isNull());
+    private void disableButtonIfNoSelection(Button button, CheckListView<?> checkListView) {
+        button.disableProperty().bind(checkListView.getSelectionModel().selectedItemProperty().isNull());
     }
 
     /**
      * Activates button if text is present in the textField passed into the function
      *
      * @param button An FXML button
-     * @param textField An FXML textfield holding a gear item
+     * @param textField An FXML textField holding a gear item
      */
     private void activateButtonIfText(TextField textField, Button button) {
         textField.textProperty().addListener((obs, oldText, newText) ->
@@ -161,7 +158,7 @@ public class TripPlannerController extends ScreenController {
     /**
      * Validates the name of a trip, ensuring a name exists
      *
-     * @param textField A FXML textfield with the trip name
+     * @param textField A FXML textField with the trip name
      * @return Boolean, true if name is valid, false otherwise
      */
     private boolean validName(TextField textField) {
@@ -203,7 +200,7 @@ public class TripPlannerController extends ScreenController {
      * support function creates a hashmap where each entry corresponds with a row in a listview
      *
      * @param gearList CheckListView with checkbox bool and string item
-     * @return
+     * @return Hashmap<String, Boolean> of gear and its state (checked/unchecked)
      */
     private HashMap<String, Boolean> createGearMap(CheckListView<String> gearList) {
         HashMap<String, Boolean> gearState = new HashMap<>();
@@ -270,14 +267,14 @@ public class TripPlannerController extends ScreenController {
     }
 
     /**
-     * Handles the deletion of items from a listview
+     * Handles the deletion of items from a checkListView
      *
-     * @param listView
+     * @param checkListView The FXML element holding the gear and status
      */
-    private void handleRemoveItem(ListView<String> listView) {
-        String selected = listView.getSelectionModel().getSelectedItem();
+    private void handleRemoveItem(CheckListView<String> checkListView) {
+        String selected = checkListView.getSelectionModel().getSelectedItem();
         if (selected != null) {
-            listView.getItems().remove(selected);
+            checkListView.getItems().remove(selected);
         }
     }
 
