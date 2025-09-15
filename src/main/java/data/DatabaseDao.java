@@ -3,7 +3,6 @@ package data;
 import data.repository.CampsiteResultSetHandler;
 import data.repository.DatabaseManager;
 import filter.FilterParameters;
-import filter.FilterParametersBuilder;
 import org.apache.commons.lang3.NotImplementedException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -11,11 +10,11 @@ import org.sql2o.Connection;
 import org.sql2o.Query;
 import service.JsonArrayConverter;
 
-import java.net.URL;
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 
 
 /**
@@ -58,66 +57,38 @@ public class DatabaseDao implements Dao {
     @Override
     public List<Campsite> getCampsites(FilterParameters filterParameters) {
         StringBuilder sqlBuilder = new StringBuilder();
+        Map<String, Object> parameters = new HashMap<>();
+
         sqlBuilder.append("SELECT * FROM campsites c WHERE 1=1 ");
 
         // Only add conditions if the corresponding filter values are non-null and not empty
-        if (filterParameters.getTextQuery() != null && !filterParameters.getTextQuery().isEmpty()) {
+        if (isNotEmpty(filterParameters.getTextQuery())) {
             sqlBuilder.append(" AND name LIKE :name_like");
+            parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
         }
 
-        if (filterParameters.getRegionsAnyOf() != null && !filterParameters.getRegionsAnyOf().isEmpty()) {
+        if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
             sqlBuilder.append(" AND region IN (:regions)");
+            parameters.put("regions", filterParameters.getRegionsAnyOf());
         }
 
-        if (filterParameters.getFacilitiesAnyOf() != null && !filterParameters.getFacilitiesAnyOf().isEmpty()) {
-            sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.facilities) f WHERE f.value IN (:facilities))");
-        }
-
-        if (filterParameters.getActivitiesAnyOf() != null && !filterParameters.getActivitiesAnyOf().isEmpty()) {
+        if (isNotEmpty(filterParameters.getActivitiesAnyOf())) {
             sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.activities) a WHERE a.value IN (:activities))");
+            parameters.put("activities", filterParameters.getActivitiesAnyOf());
         }
 
-        if (filterParameters.getAccessByAnyOf() != null && !filterParameters.getAccessByAnyOf().isEmpty()) {
+        if (isNotEmpty(filterParameters.getAccessByAnyOf())) {
             sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.accessible_vehicles) v WHERE v.value IN (:accessibleVehicles))");
-        }
-        String sql = sqlBuilder.toString();
-
-        logger.info("SQL: " + sql);
-
-        List<Campsite> campsites = new ArrayList<>();
-
-        try (Connection conn = database.getSql2o().open()) {
-            Query query = conn.createQuery(sql);
-
-            if (filterParameters.getTextQuery() != null && !filterParameters.getTextQuery().isEmpty()) {
-                query.addParameter("name_like", "%" + filterParameters.getTextQuery() + "%");
-            }
-
-            if (filterParameters.getRegionsAnyOf() != null && !filterParameters.getRegionsAnyOf().isEmpty()) {
-                query.addParameter("regions", filterParameters.getRegionsAnyOf());
-            }
-
-            if (filterParameters.getFacilitiesAnyOf() != null && !filterParameters.getFacilitiesAnyOf().isEmpty()) {
-                query.addParameter("facilities", filterParameters.getFacilitiesAnyOf());
-            }
-
-            if (filterParameters.getActivitiesAnyOf() != null && !filterParameters.getActivitiesAnyOf().isEmpty()) {
-                query.addParameter("activities", filterParameters.getActivitiesAnyOf());
-            }
-
-            if (filterParameters.getAccessByAnyOf() != null && !filterParameters.getAccessByAnyOf().isEmpty()) {
-                query.addParameter("accessibleVehicles", filterParameters.getAccessByAnyOf());
-            }
-            campsites = query.executeAndFetch(new CampsiteResultSetHandler());
+            parameters.put("accessibleVehicles", filterParameters.getAccessByAnyOf());
         }
 
-        return campsites;
+        return  database.querySql(sqlBuilder.toString(), parameters, new CampsiteResultSetHandler());
     }
 
     @Override
     public void saveCampsites(List<Campsite> campsites) {
         String sql = """
-                    INSERT INTO campsites (
+                    INSERT OR REPLACE INTO campsites (
                         camp_id, name, description, latitude, longitude, webpage, thumbnail,
                         place, region, bookable, facilities, category, activities, accessible_vehicles
                     ) VALUES (
@@ -240,5 +211,13 @@ public class DatabaseDao implements Dao {
     @Override
     public void deleteTrip(Trip trip) {
         throw new NotImplementedException();
+    }
+
+    private boolean isNotEmpty(Collection<?> collection) {
+        return collection != null && !collection.isEmpty();
+    }
+
+    private boolean isNotEmpty(String s) {
+        return s != null && !s.isEmpty();
     }
 }

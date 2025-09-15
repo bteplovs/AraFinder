@@ -7,6 +7,7 @@ import net.sf.jsqlparser.statement.Statements;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.sql2o.Connection;
+import org.sql2o.ResultSetHandler;
 import org.sql2o.Sql2o;
 import org.sql2o.Sql2oException;
 
@@ -17,6 +18,7 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -33,7 +35,7 @@ public class DatabaseManager {
 
     public DatabaseManager(String url) {
 
-        this.sql2o = new Sql2o(url,null,null);
+        this.sql2o = new Sql2o(url, null, null);
 
         logger.debug("Database url: {}", url);
 
@@ -138,6 +140,24 @@ public class DatabaseManager {
         } catch (Sql2oException e) {
             logger.error("Error executing parameterized SQL: {} with params: {}", sql, parameters, e);
             throw e;
+        }
+    }
+
+    /**
+     * Executes a SQL query and maps the result set to a list of objects using the provided {@link ResultSetHandler}.
+     *
+     * @param <T>              The type of objects being inserted.
+     * @param sql              the SQL statement to be executed, with named placeholders
+     * @param parameters       map of parameter names to values (note parameters should exist in sql statement
+     * @param resultSetHandler A {@link ResultSetHandler<T>} for mapping result set to object -
+     * @return A {@link List}  of mapped objects of type {@code T}, or an empty list if the query returns no results.
+     * @throws Sql2oException if a database access error occurs or the SQL statement is invalid
+     */
+    public <T> List<T> querySql(String sql, Map<String, Object> parameters, ResultSetHandler<T> resultSetHandler) throws Sql2oException {
+        try (Connection conn = getSql2o().open()) {
+            var query = conn.createQuery(sql);
+            parameters.forEach(query::addParameter);
+            return query.executeAndFetch(resultSetHandler);
         }
     }
 
