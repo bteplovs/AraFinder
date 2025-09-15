@@ -183,10 +183,10 @@ public class DatabaseDao implements Dao {
                         .addParameter("place", campsite.getPlace())
                         .addParameter("region", campsite.getRegion())
                         .addParameter("bookable", campsite.isBookable())
-                        .addParameter("facilities", converter.toDatabaseParam(campsite.getFacilities()))
+                        .addParameter("facilities", converter.toJsonString(campsite.getFacilities()))
                         .addParameter("category", campsite.getCategory())
-                        .addParameter("activities", converter.toDatabaseParam(campsite.getActivities()))
-                        .addParameter("accessibleVehicles", converter.toDatabaseParam(campsite.getAccessibleVehicles()))
+                        .addParameter("activities", converter.toJsonString(campsite.getActivities()))
+                        .addParameter("accessibleVehicles", converter.toJsonString(campsite.getAccessibleVehicles()))
                         .addToBatch(); // Add this set of parameters to the batch
             }
 

@@ -9,9 +9,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Set;
 
 public class JsonArrayConverterTest {
@@ -28,7 +25,7 @@ public class JsonArrayConverterTest {
     public void testJsonToList() {
         String json = "[\"value1\",\"value2\",\"value3\"]";
 
-        Set<String> set = assertDoesNotThrow(() -> jsonArrayParser.convert(json));
+        Set<String> set = assertDoesNotThrow(() -> jsonArrayParser.toSet(json));
 
         assertEquals(3, set.size());
         assertTrue(set.contains("value1"));
@@ -41,7 +38,7 @@ public class JsonArrayConverterTest {
 
         Set<String> stringSet = Set.of("value1", "value2","value3");
 
-        String json = (String) assertDoesNotThrow(() -> jsonArrayParser.toDatabaseParam(stringSet));
+        String json = (String) assertDoesNotThrow(() -> jsonArrayParser.toJsonString(stringSet));
 
         // Parse back into a Set to ignore ordering
         Set<String> result = new Gson().fromJson(json, new TypeToken<Set<String>>(){}.getType());

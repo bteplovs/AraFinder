@@ -30,12 +30,12 @@ public class CampsiteResultSetHandler implements ResultSetHandler<Campsite> {
                     rs.getString("place"),
                     rs.getString("region"),
                     rs.getBoolean("bookable"),
-                    converter.convert(rs.getString("facilities")),
+                    converter.toSet(rs.getString("facilities")),
                     rs.getString("category"),
-                    converter.convert(rs.getString("activities")),
-                    converter.convert(rs.getString("accessible_vehicles"))
+                    converter.toSet(rs.getString("activities")),
+                    converter.toSet(rs.getString("accessible_vehicles"))
             );
-        } catch (MalformedURLException | ConverterException e) {
+        } catch (MalformedURLException e) {
             throw new SQLException("Invalid thumbnail URL", e);
         }
     }
