@@ -57,7 +57,6 @@ public class XlsxImporter<T> {
 
             Map<String, Integer> headerMap = new HashMap<>();
             for (Cell cell : headerRow) {
-                /* -- Store header name and col. index -- */
                 headerMap.put(cell.getStringCellValue().toLowerCase(), cell.getColumnIndex());
             }
 
