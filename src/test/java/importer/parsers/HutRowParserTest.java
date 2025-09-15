@@ -82,6 +82,7 @@ class HutRowParserTest {
             assertTrue(result.isBookable());
             assertEquals(2, result.getFacilities().size());
             assertTrue(result.getFacilities().contains("Bunks"));
+            assertTrue(result.getFacilities().contains("Toilets - non-flush"));
             assertEquals(170.2, result.getLocation().getLatitude());
             assertEquals(-43.5, result.getLocation().getLongitude());
         }

@@ -19,6 +19,8 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
+import importer.ParserUtils;
+
 
 
 @DisplayName("Tests for CampsiteRowParser")
@@ -89,9 +91,14 @@ public class CampsiteRowParserTest {
         assertEquals("Southland", result.getRegion());
         assertTrue(result.isBookable());
         assertEquals(2, result.getFacilities().size());
+        assertTrue(result.getFacilities().contains("Toilets - non-flush"));
+        assertTrue(result.getFacilities().contains("Water from stream"));
         assertEquals("Standard", result.getCategory());
         assertTrue(result.getActivities().contains("Fishing"));
         assertTrue(result.getAccessibleVehicles().contains("4WD"));
+        assertTrue(result.getAccessibleVehicles().contains("Vehicle"));
+        assertTrue(result.getThumbnail().toString().equals("http://example.com/thumb.jpg"));
+        assertEquals("http://example.com/site.html", result.getWebpage());
         assertEquals(168.1, result.getLocation().getLatitude(), 0.1);
         assertEquals(-45.2, result.getLocation().getLongitude(), 0.1);
     }
