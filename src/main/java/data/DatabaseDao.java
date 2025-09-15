@@ -6,8 +6,6 @@ import filter.FilterParameters;
 import org.apache.commons.lang3.NotImplementedException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.sql2o.Connection;
-import org.sql2o.Query;
 import service.JsonArrayConverter;
 
 import java.time.LocalDate;
@@ -66,23 +64,20 @@ public class DatabaseDao implements Dao {
             sqlBuilder.append(" AND name LIKE :name_like");
             parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
         }
-
         if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
             sqlBuilder.append(" AND region IN (:regions)");
             parameters.put("regions", filterParameters.getRegionsAnyOf());
         }
-
         if (isNotEmpty(filterParameters.getActivitiesAnyOf())) {
             sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.activities) a WHERE a.value IN (:activities))");
             parameters.put("activities", filterParameters.getActivitiesAnyOf());
         }
-
         if (isNotEmpty(filterParameters.getAccessByAnyOf())) {
             sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.accessible_vehicles) v WHERE v.value IN (:accessibleVehicles))");
             parameters.put("accessibleVehicles", filterParameters.getAccessByAnyOf());
         }
 
-        return  database.querySql(sqlBuilder.toString(), parameters, new CampsiteResultSetHandler());
+        return database.querySql(sqlBuilder.toString(), parameters, new CampsiteResultSetHandler());
     }
 
     @Override
@@ -99,48 +94,39 @@ public class DatabaseDao implements Dao {
         JsonArrayConverter converter = new JsonArrayConverter();
 
 
-        try (Connection con = database.getSql2o().beginTransaction()) {
-            Query query = con.createQuery(sql);
+        List<Map<String, Object>> batchParameters = campsites.stream()
+                .map(campsite -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("objectId", campsite.getObjectId());
+                    map.put("name", campsite.getName());
+                    map.put("description", campsite.getDescription());
+                    map.put("latitude", campsite.getLocation().getLatitude());
+                    map.put("longitude", campsite.getLocation().getLongitude());
+                    map.put("webpage", campsite.getWebpage());
+                    map.put("thumbnail", campsite.getThumbnail().toString());
+                    map.put("place", campsite.getPlace());
+                    map.put("region", campsite.getRegion());
+                    map.put("bookable", campsite.isBookable());
+                    map.put("facilities", converter.toJsonString(campsite.getFacilities()));
+                    map.put("category", campsite.getCategory());
+                    map.put("activities", converter.toJsonString(campsite.getActivities()));
+                    map.put("accessibleVehicles", converter.toJsonString(campsite.getAccessibleVehicles()));
+                    return map;
+                })
+                .toList();
 
-            for (Campsite campsite : campsites) {
-                query
-                        .addParameter("objectId", campsite.getObjectId())
-                        .addParameter("name", campsite.getName())
-                        .addParameter("description", campsite.getDescription())
-                        .addParameter("latitude", campsite.getLocation().getLatitude())
-                        .addParameter("longitude", campsite.getLocation().getLongitude())
-                        .addParameter("webpage", campsite.getWebpage())
-                        .addParameter("thumbnail", campsite.getThumbnail().toString())
-                        .addParameter("place", campsite.getPlace())
-                        .addParameter("region", campsite.getRegion())
-                        .addParameter("bookable", campsite.isBookable())
-                        .addParameter("facilities", converter.toJsonString(campsite.getFacilities()))
-                        .addParameter("category", campsite.getCategory())
-                        .addParameter("activities", converter.toJsonString(campsite.getActivities()))
-                        .addParameter("accessibleVehicles", converter.toJsonString(campsite.getAccessibleVehicles()))
-                        .addToBatch(); // Add this set of parameters to the batch
-            }
-
-            query.executeBatch();  // Executes all batched inserts
-            con.commit();          // Commit the transaction
-        }
+        database.runBatchedSql(sql, batchParameters);
     }
 
     @Override
     public void deleteCampsites(List<Campsite> campsites) {
         String sql = "DELETE FROM campsites WHERE id = :id";
 
-        try (Connection conn = database.getSql2o().beginTransaction()) {
-            Query query = conn.createQuery(sql);
+        List<Map<String, Object>> batchParameters = campsites.stream()
+                .map(campsite -> Map.<String, Object>of("camp_id", campsite.getObjectId()))
+                .toList();
 
-            for (Campsite campsite : campsites) {
-                query.addParameter("camp_id", campsite.getObjectId())
-                        .addToBatch();
-            }
-
-            query.executeBatch();  // Executes all batched insert
-            conn.commit();
-        }
+        database.runBatchedSql(sql, batchParameters);
     }
 
     @Override

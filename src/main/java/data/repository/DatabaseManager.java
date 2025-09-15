@@ -98,7 +98,7 @@ public class DatabaseManager {
      * <h1>WARNING:</h1>
      * This method executes SQL directly. You should not use format strings or string concatenation
      * to generate the SQL string, as this can lead to SQL injection. For queries with dynamic values, use the safe
-     * * parameterized version: {@link #runSql(String, Map)}
+     * parameterized version: {@link #runSql(String, Map)}
      *
      * @param sql the SQL statement to be executed
      * @throws IllegalArgumentException if the SQL string is null, empty.
@@ -144,16 +144,47 @@ public class DatabaseManager {
     }
 
     /**
+     * Executes a SQL statement in batch mode using Sql2o.
+     * Each entry in the batchParameters list represents one set of named parameters to be bound to the SQL statement.
+     *
+     * @param sql             the SQL statement to execute, with named parameters (e.g., ":paramName")
+     * @param batchParameters a list of maps, each map containing parameter names and their corresponding values for one batch execution
+     * @throws Sql2oException           if a database access error occurs or the SQL statement is invalid
+     * @throws IllegalArgumentException if the SQL statement is null or empty
+     */
+    public void runBatchedSql(String sql, List<Map<String, Object>> batchParameters) throws Sql2oException, IllegalArgumentException {
+        if (sql == null || sql.trim().isEmpty()) {
+            throw new IllegalArgumentException("SQL statement must not be null or empty");
+        }
+        try (Connection conn = getSql2o().beginTransaction()) {
+            var query = conn.createQuery(sql);
+
+            for (Map<String, Object> parameters : batchParameters) {
+                parameters.forEach(query::addParameter);
+                query.addToBatch();
+            }
+
+            query.executeBatch();
+            conn.commit();
+        }
+    }
+
+    /**
      * Executes a SQL query and maps the result set to a list of objects using the provided {@link ResultSetHandler}.
      *
-     * @param <T>              The type of objects being inserted.
-     * @param sql              the SQL statement to be executed, with named placeholders
-     * @param parameters       map of parameter names to values (note parameters should exist in sql statement
-     * @param resultSetHandler A {@link ResultSetHandler<T>} for mapping result set to object -
+     * @param <T>              The type of objects being created.
+     * @param sql              the SQL statement to be executed, with named parameters (e.g., ":paramName")
+     * @param parameters       map of parameter names to values (note parameters should exist in sql statement)
+     * @param resultSetHandler A {@link ResultSetHandler<T>} for mapping result set to object.
      * @return A {@link List}  of mapped objects of type {@code T}, or an empty list if the query returns no results.
-     * @throws Sql2oException if a database access error occurs or the SQL statement is invalid
+     * @throws Sql2oException           if a database access error occurs or the SQL statement is invalid
+     * @throws IllegalArgumentException if the SQL string is null or empty
      */
-    public <T> List<T> querySql(String sql, Map<String, Object> parameters, ResultSetHandler<T> resultSetHandler) throws Sql2oException {
+    public <T> List<T> querySql(String sql, Map<String, Object> parameters, ResultSetHandler<T> resultSetHandler) throws Sql2oException, IllegalArgumentException {
+        if (sql == null || sql.trim().isEmpty()) {
+            throw new IllegalArgumentException("SQL statement must not be null or empty");
+        }
+
         try (Connection conn = getSql2o().open()) {
             var query = conn.createQuery(sql);
             parameters.forEach(query::addParameter);
