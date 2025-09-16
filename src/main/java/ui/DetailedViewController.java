@@ -93,7 +93,7 @@ public class DetailedViewController extends ScreenController {
             InputStream fontStream = getClass().getResourceAsStream("/fonts/pt-root-ui.light.ttf");
             this.ptUIRootFont = Font.loadFont(fontStream, 14);
         } catch ( InputMismatchException e ) {
-            e.printStackTrace();
+            logger.warn("Failed to load pt font stream", e);
         }
         descriptionLabel.setFont(ptUIRootFont);
         difficultyLabel.setFont(ptUIRootFont);
