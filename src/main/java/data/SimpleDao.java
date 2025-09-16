@@ -10,11 +10,11 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * A simple Dao implementation that just keeps everything in memory in lists and maps. Is not very efficient,
- * so do not use with large sets of data.
+ * A simple Dao implementation that just keeps everything in memory in lists and maps.
+ * Useful for testing and as a just-in-case backup.
  * @see Dao
  */
-public final class SimpleDao implements Dao {
+public class SimpleDao implements Dao {
     private final List<Hut> huts;
     private final List<Campsite> campsites;
     private final List<WalkingRoute> walkingRoutes;
