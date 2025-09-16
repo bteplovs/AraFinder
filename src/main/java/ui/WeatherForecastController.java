@@ -4,27 +4,24 @@ import service.WeatherService;
 import weather.DailyWeatherSummary;
 import weather.ForecastAnalyser;
 import weather.OpenWeatherMapClient;
+import weather.WeatherUtils;
+import weather.WeatherUtils.*;
 import data.Point;
-
 
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-
 import java.text.DecimalFormat;
-import java.time.DayOfWeek;
-import java.time.LocalDate;
-import java.time.format.TextStyle;
 import java.util.List;
-import java.util.Locale;
+
+import static weather.WeatherUtils.*;
 
 
 public class WeatherForecastController extends ScreenController {
@@ -181,55 +178,6 @@ public class WeatherForecastController extends ScreenController {
                 }
             }
         });
-    }
-
-    /**
-     * format the day name
-     * @param date
-     * @return string of the day
-     */
-    private String formatDayName(LocalDate date) {
-        if (date.isEqual(LocalDate.now())) {
-            return "Today";
-        }
-        DayOfWeek dayOfWeek = date.getDayOfWeek();
-        return dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH);
-    }
-
-    /**
-     * calculates wind direction based on degree
-     * @param degrees
-     * @return Compass directions
-     */
-    private String formatWindDir(int degrees) {
-        String[] directions = {"N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"};
-        int index = (int) Math.round(((double) degrees % 360) / 22.5);
-        return directions[index % 16];
-    }
-
-    /**
-     * Loads icon images and stores them in dedicated folder
-     * @param iconId
-     * @return Image object
-     */
-    private Image loadIcon(String iconId) {
-        String dayId = toDayIcon(iconId);
-        if (dayId == null || dayId.isBlank()) return null;
-        String path = "/assets/weather/" + dayId + "@2x.png";
-        return new Image(path, true);
-    }
-
-    /**
-     * Converts any Icon to the day version
-     * @param id
-     * @return String id of the picture
-     */
-    private String toDayIcon(String id) {
-        if (id == null || id.length() < 3) return id;
-        // icon codes are like "01d" / "01n"
-        char last = id.charAt(id.length() - 1);
-        if (last == 'n') return id.substring(0, id.length() - 1) + 'd';
-        return id;
     }
 
 
