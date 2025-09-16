@@ -7,5 +7,7 @@ public enum Screen {
     TRIP,
     DETAILED,
     MAP,
-    WEATHER,
+    CULTURAL_CARD,
+    ADD_CULTURAL_CONTENT,
+    WEATHER
 }

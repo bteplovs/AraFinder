@@ -1,5 +1,8 @@
 package ui;
 
+import data.Difficulty;
+import data.Point;
+import data.WalkingRoute;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -8,6 +11,12 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.shape.Line;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.time.Duration;
 
 public class WelcomeController extends ScreenController {
 
@@ -57,7 +66,9 @@ public class WelcomeController extends ScreenController {
 
     @FXML
     private void onContinueButtonClicked() {
-        getNavigationManager().setScreen(new ExploreController());
+
+        //getNavigationManager().setScreen(new DetailedViewController());
+        //getNavigationManager().setScreen(new ExploreController());
         getNavigationManager().setSideNavIsVisible(true);
     }
 
