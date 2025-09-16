@@ -34,7 +34,7 @@ public class TripPlannerController extends ScreenController {
     @FXML private DatePicker endDatePicker;
     @FXML private TextArea notesTextArea;
     @FXML private CheckListView<String> gearListView;
-    @FXML private Button SaveTripButton;
+    @FXML private Button saveTripButton;
     @FXML private Button addGearButton;
     @FXML private Button removeGearButton;
     @FXML private Button resetFormButton;
@@ -58,11 +58,11 @@ public class TripPlannerController extends ScreenController {
         if (editMode) {
             loadTripIntoForm(editedTrip);
         } else {
-            pointNameLabel.setText(selectedMapRoute.getName());
+            // pointNameLabel.setText(selectedMapRoute.getName());
         }
 
         addGearButton.setDisable(true);
-        SaveTripButton.setDisable(true);
+        saveTripButton.setDisable(true);
 
         validName(tripNameTxtField);
         validDates(startDatePicker, endDatePicker);
@@ -82,7 +82,7 @@ public class TripPlannerController extends ScreenController {
 
         if (editMode) {
 
-            SaveTripButton.setDisable(false);
+            saveTripButton.setDisable(false);
             resetFormButton.disableProperty().bind(formChanged.not());
             tripNameTxtField.textProperty().addListener((obs, oldVal, newVal) -> formChanged.set(true));
             startDatePicker.valueProperty().addListener((obs, oldVal, newVal) -> formChanged.set(true));
@@ -110,19 +110,14 @@ public class TripPlannerController extends ScreenController {
      * @param trip A pre-existing trip
      */
     private void loadTripIntoForm(Trip trip) {
-        pointNameLabel.setText(trip.getDestination().getName());
+        // pointNameLabel.setText(trip.getDestination().getName());
         tripNameTxtField.setText(trip.getTripName());
         startDatePicker.setValue(trip.getStartDate());
         endDatePicker.setValue(trip.getEndDate());
         notesTextArea.setText(trip.getNotes());
 
-        Map<String, Boolean> gearState = trip.getGear();
-        gearListView.setItems(FXCollections.observableArrayList(gearState.keySet()));
-        gearState.forEach((item, checked) -> {
-            if (checked) {
-                gearListView.getCheckModel().check(item);
-            }
-        });
+        HashMap<String, Boolean> gear = trip.getGear();
+        fillGearTable(gearListView, gear);
     }
 
     /**
@@ -152,7 +147,7 @@ public class TripPlannerController extends ScreenController {
      * depending on the validity of the current form
      */
     private void updateSaveButtonState() {
-        SaveTripButton.setDisable(!isFormValid());
+        saveTripButton.setDisable(!isFormValid());
     }
 
     /**
@@ -173,7 +168,7 @@ public class TripPlannerController extends ScreenController {
 
     /**
      * Validates the dates chosen by the user, ensuring they are not inconsistent
-     * e.g start end is not after end date and vice versa
+     * e.g. start end is not after end date and vice versa
      *
      * @param startDatePicker FXML element with start date
      * @param endDatePicker FXML element with end date
@@ -272,23 +267,43 @@ public class TripPlannerController extends ScreenController {
      * @param checkListView The FXML element holding the gear and status
      */
     private void handleRemoveItem(CheckListView<String> checkListView) {
+        HashMap<String, Boolean> gearStateBeforeDelete = createGearMap(checkListView);
+
         String selected = checkListView.getSelectionModel().getSelectedItem();
         if (selected != null) {
             checkListView.getItems().remove(selected);
+            gearStateBeforeDelete.remove(selected);
         }
+
+        fillGearTable(checkListView, gearStateBeforeDelete);
+    }
+
+    /**
+     * Support method to Fill gear checkListView using a hashmap of a gear list
+     *
+     * @param checkListView An FXML checkListView holding the status, string of each gear item
+     * @param gearList A HashMap<String, Boolean> where each entry is a gear item with its status in the gear list
+     */
+    private void fillGearTable(CheckListView<String> checkListView, HashMap<String, Boolean> gearList) {
+        gearListView.setItems(FXCollections.observableArrayList(gearList.keySet()));
+        gearList.forEach((item, checked) -> {
+            if (checked) {
+                gearListView.getCheckModel().check(item);
+            }
+        });
     }
 
     /**
      * Handles the addition of new items a listview
      *
      * @param textField The user inputted name of the item as a string
-     * @param listView The checkBoxListView
+     * @param checkListView The checkBoxListView
      */
-    private void handleAddItem(TextField textField, ListView<String> listView) {
+    private void handleAddItem(TextField textField, CheckListView<String> checkListView) {
         String text = textField.getText().trim();
         text = text.substring(0, 1).toUpperCase() + text.substring(1);
         if (!text.isEmpty()) {
-            listView.getItems().add(text);
+            checkListView.getItems().add(text);
             textField.clear();
         }
     }
@@ -307,7 +322,7 @@ public class TripPlannerController extends ScreenController {
         gearListView.getItems().clear();
 
         notesTextArea.clear();
-        SaveTripButton.setDisable(true);
+        saveTripButton.setDisable(true);
         addGearButton.setDisable(true);
     }
 

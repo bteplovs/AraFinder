@@ -138,7 +138,7 @@
                     </VBox.margin>
                 </Button>
             <Button fx:id="resetFormButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="25.0" text="Reset" />
-                <Button fx:id="SaveTripButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleButtonSave" prefHeight="25.0" text="Save">
+                <Button fx:id="saveTripButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleButtonSave" prefHeight="25.0" text="Save">
                     <VBox.margin>
                         <Insets />
                     </VBox.margin>
