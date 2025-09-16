@@ -206,7 +206,7 @@ public class WeatherForecastController extends ScreenController {
     /* Screen Controller Overrides */
     @Override
     public String getFxmlFile() {
-        return "/fxml/WeatherForecast.fxml";
+        return "/fxml/weatherForecast.fxml";
     }
 
     @Override
