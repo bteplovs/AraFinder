@@ -92,8 +92,8 @@ public class CulturalCardController extends ScreenController {
     }
 
     @FXML
-    void onInfoButtonClicked() {
-        try {
+    void onInfoButtonClicked() throws IOException {
+        /* try {
             URI website = new URI(culturalContent.getUrl());
             if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
                 Desktop desktop = Desktop.getDesktop();
@@ -101,6 +101,27 @@ public class CulturalCardController extends ScreenController {
             }
         } catch (URISyntaxException | IOException e) {
             e.printStackTrace();
+        } */
+        String os = System.getProperty("os.name").toLowerCase();
+        if (os.contains("win")) {
+            Runtime rt = Runtime.getRuntime();
+            rt.exec("rundll32 url.dll,FileProtocolHandler " + culturalContent.getUrl());
+
+        } else if (os.contains("mac")) {
+            Runtime rt = Runtime.getRuntime();
+            rt.exec("open " + culturalContent.getUrl());
+        } else if (os.contains("nux") || os.contains("lin")) {
+            Runtime rt = Runtime.getRuntime();
+            String[] browsers = { "google-chrome", "firefox", "mozilla", "epiphany", "konqueror",
+                    "netscape", "opera", "links", "lynx" };
+            StringBuffer cmd = new StringBuffer();
+            for (int i = 0; i < browsers.length; i++)
+                if(i == 0)
+                    cmd.append(String.format(    "%s \"%s\"", browsers[i], culturalContent.getUrl()));
+                else
+                    cmd.append(String.format(" || %s \"%s\"", browsers[i], culturalContent.getUrl()));
+            // If the first didn't work, try the next browser and so on
+            rt.exec(new String[] { "sh", "-c", cmd.toString() });
         }
     }
 

@@ -154,7 +154,8 @@ public class DetailedViewController extends ScreenController {
     }
 
     @FXML
-    void goDocPage() {
+    void goDocPage() throws IOException {
+        /* https://stackoverflow.com/questions/5226212/how-to-open-url-in-default-webbrowser-using-java
         try {
             URI website = new URI(route.getWebpage());
             if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
@@ -163,7 +164,29 @@ public class DetailedViewController extends ScreenController {
             }
         } catch (URISyntaxException | IOException e) {
             e.printStackTrace();
+        } */
+        String os = System.getProperty("os.name").toLowerCase();
+        if (os.contains("win")) {
+            Runtime rt = Runtime.getRuntime();
+            rt.exec("rundll32 url.dll,FileProtocolHandler " + route.getWebpage());
+
+        } else if (os.contains("mac")) {
+            Runtime rt = Runtime.getRuntime();
+            rt.exec("open " + route.getWebpage());
+        } else if (os.contains("nux") || os.contains("lin")) {
+            Runtime rt = Runtime.getRuntime();
+            String[] browsers = { "google-chrome", "firefox", "mozilla", "epiphany", "konqueror",
+                    "netscape", "opera", "links", "lynx" };
+            StringBuffer cmd = new StringBuffer();
+            for (int i = 0; i < browsers.length; i++)
+                if(i == 0)
+                    cmd.append(String.format(    "%s \"%s\"", browsers[i], route.getWebpage()));
+                else
+                    cmd.append(String.format(" || %s \"%s\"", browsers[i], route.getWebpage()));
+            // If the first didn't work, try the next browser and so on
+            rt.exec(new String[] { "sh", "-c", cmd.toString() });
         }
+
     }
 
     @FXML
