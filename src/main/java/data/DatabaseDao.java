@@ -196,7 +196,7 @@ public class DatabaseDao implements Dao {
                     gear_list = :gearList,
                     notes = :notes,
                     start_date = :startDate,
-                    end_date = :endDate,
+                    end_date = :endDate
                WHERE trip_id = :tripId 
                """;
 
@@ -214,7 +214,31 @@ public class DatabaseDao implements Dao {
 
     @Override
     public Trip saveNewTrip(String tripName, LocalDate startDate, LocalDate endDate, MapPoint destination) {
-        throw new NotImplementedException();
+        int routeId = destination.getObjectId();
+
+        String sql = """
+                INSERT INTO trips (trip_name, start_date, end_date, route)
+                VALUES (:tripName, :startDate, :endDate, :routeId)
+                """;
+
+        Map<String, Object> tripParameters = new HashMap<>();
+        tripParameters.put("tripName", tripName);
+        tripParameters.put("startDate", startDate);
+        tripParameters.put("endDate", endDate);
+        tripParameters.put("routeId", routeId);
+
+
+        int newTripId = database.insertAndGetId(sql, tripParameters);
+
+        return new Trip(
+                newTripId,
+                tripName,
+                startDate,
+                endDate,
+                "", // default empty notes
+                new HashMap<>(), // default empty gear list
+                destination
+        );
     }
 
     /**
