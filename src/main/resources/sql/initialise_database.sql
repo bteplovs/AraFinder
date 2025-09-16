@@ -63,7 +63,11 @@ CREATE TABLE IF NOT EXISTS routes (
     longitude REAL NOT NULL,
     latitude REAL NOT NULL,
     difficulty VARCHAR(64) NOT NULL,
-    completion_time VARCHAR(64),
+    completionTime VARCHAR(64),
+    minTime INTEGER,
+    maxTime INTEGER,
+    length REAL,
+    routeType VARCHAR(32),
     url VARCHAR(255) UNIQUE,
     thumbnail VARCHAR(225),
     UNIQUE (longitude, latitude)
