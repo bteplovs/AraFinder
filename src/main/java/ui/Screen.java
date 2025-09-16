@@ -6,6 +6,5 @@ public enum Screen {
     TRIPS,
     TRIP,
     DETAILED,
-    MAP,
-    TRIP_CARD
+    MAP
 }

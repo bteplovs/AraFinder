@@ -1,5 +1,6 @@
 package ui;
 
+import data.Dao;
 import data.Trip;
 import javafx.fxml.FXML;
 import javafx.scene.Cursor;
@@ -16,11 +17,14 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
-public class TripCardController extends ScreenController {
+public class TripCardController {
 
     private static final Logger logger = LogManager.getLogger(TripCardController.class);
 
     private Trip trip;
+
+    private Dao dao;
+    private NavigationManager navigationManager;
 
     @FXML private GridPane tripCardGrid;
     @FXML private Label tripNameLabel;
@@ -30,13 +34,15 @@ public class TripCardController extends ScreenController {
     @FXML private Label tripStatusLabel;
     @FXML private ImageView dataPointImage;
 
-    // Injected vbox from parent scene
     private VBox parentContainer;
     private VBox rootCard;
 
+    public void setDao(Dao dao) { this.dao = dao; }
+    public void setNavigationManager(NavigationManager navigationManager) { this.navigationManager = navigationManager;}
+
     @FXML
     private void handleEditTrip() {
-        getNavigationManager().setScreen(new TripPlannerController(trip));
+        navigationManager.setScreen(new TripPlannerController(trip));
     }
 
     @FXML
@@ -47,7 +53,7 @@ public class TripCardController extends ScreenController {
         alert.setContentText("Are you sure you want to delete this trip? This action cannot be undone.");
         Optional<ButtonType> result = alert.showAndWait();
         if (result.get() == ButtonType.OK) {
-            getDao().deleteTrip(trip);
+            dao.deleteTrip(trip);
             parentContainer.getChildren().remove(rootCard);
         }
     }
@@ -171,20 +177,5 @@ public class TripCardController extends ScreenController {
             Image defaultImage = new Image(getClass().getResource("/assets/Icon.png").toExternalForm());
             dataPointImage.setImage(defaultImage);
         }
-    }
-
-    @Override
-    public String getFxmlFile() {
-        return "/fxml/tripCard.fxml";
-    }
-
-    @Override
-    public String getTitle() {
-        return "Trip card";
-    }
-
-    @Override
-    public Screen getScreenId() {
-        return Screen.TRIP_CARD;
     }
 }
