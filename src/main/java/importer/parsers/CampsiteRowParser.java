@@ -61,7 +61,7 @@ public class CampsiteRowParser implements RowParser<Campsite> {
         Set<String> accessBy = ParserUtils.parseCsvToSet(accessByStr);
         Set<String> activities = ParserUtils.parseCsvToSet(activitiesStr);
 
-        return new Campsite(0, name, "", location, urlWebsite, thumbnail, place, region, bookable, facilities, category, activities, accessBy);
+        return new Campsite(0, name, "", location, urlWebsite, thumbnail, region,place, bookable, facilities, category, activities, accessBy);
 
     }
 }
