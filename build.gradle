@@ -1,0 +1,130 @@
+plugins {
+    id 'application'
+    id 'java'
+    id "org.openjfx.javafxplugin" version "0.0.13"
+    id 'jacoco'
+}
+
+archivesBaseName = 'arafinder-project-name'
+group = ''
+version = '1.0-SNAPSHOT'
+mainClassName = 'App'
+
+def javaVersion = '21'
+def javafxVersion = '21.0.2'
+
+sourceCompatibility = javaVersion
+targetCompatibility = javaVersion
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // JavaFX modules
+    implementation "org.openjfx:javafx-controls:${javafxVersion}"
+    implementation "org.openjfx:javafx-fxml:${javafxVersion}"
+    implementation "org.openjfx:javafx-swing:${javafxVersion}"
+    implementation "org.openjfx:javafx-web:${javafxVersion}"
+
+    // JUnit 5
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.2'
+
+    // Mockito
+    testImplementation 'org.mockito:mockito-core:5.5.0'
+
+    // TestFX for JavaFX UI testing
+    testImplementation 'org.testfx:testfx-core:4.0.16-alpha'
+    testImplementation 'org.testfx:testfx-junit5:4.0.16-alpha'
+
+    // For csv reading
+    implementation 'com.opencsv:opencsv:5.8'
+
+    // For converting coordinates
+    implementation 'org.locationtech.proj4j:proj4j:1.1.5'
+
+    // For Logging - from lab4
+    // https://mvnrepository.com/artifact/org.apache.logging.log4j/log4j-api
+    implementation 'org.apache.logging.log4j:log4j-api:2.17.2'
+
+    // https://mvnrepository.com/artifact/org.apache.logging.log4j/log4j-core
+    implementation 'org.apache.logging.log4j:log4j-core:2.17.2'
+
+    // Database - jdbc
+    implementation 'org.xerial:sqlite-jdbc:3.50.3.0'
+
+    // https://mvnrepository.com/artifact/com.github.jsqlparser/jsqlparser
+    implementation 'com.github.jsqlparser:jsqlparser:4.6'
+
+    // https://mvnrepository.com/artifact/org.controlsfx/controlsfx
+    implementation 'org.controlsfx:controlsfx:11.2.1'
+
+    // Jetbrains annotations for better static analysis. Only need to be present at compile time, they are stripped and so are not present at runtime.
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+
+    // gson for json handling
+    implementation 'com.google.code.gson:gson:2.13.1'
+
+    // For saving objects to PDF
+    // https://mvnrepository.com/artifact/org.apache.pdfbox/pdfbox
+    implementation("org.apache.pdfbox:pdfbox:2.0.24")
+}
+
+application {
+    // Main entry point of your JavaFX application
+    mainClass = mainClassName
+}
+
+javafx {
+    version = javafxVersion
+    modules = ['javafx.controls', 'javafx.fxml', 'javafx.swing', 'javafx.web']
+}
+
+test {
+    useJUnitPlatform()
+
+    testLogging {
+        events "passed", "skipped", "failed", "standardOut", "standardError"
+    }
+
+    // Generate coverage report after tests run
+    finalizedBy jacocoTestReport
+}
+
+run {
+    // Add the internal JavaFX API to the module path
+    jvmArgs = ['--module-path', classpath.asPath, '--add-exports', 'javafx.web/com.sun.javafx.webkit=ALL-UNNAMED']
+}
+
+
+jar {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes 'Main-Class': mainClassName
+    }
+    from {
+        // bundle runtime dependencies into the fat jar
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+}
+
+// Jacoco configuration
+jacoco {
+    toolVersion = '0.8.9'
+}
+
+
+jacocoTestReport {
+    executionData fileTree(project.rootDir) {
+        include '**/*.exec'
+    }
+    reports {
+        html.destination file("${buildDir}/reports/tests/coverage/")
+    }
+}
+
+tasks.named('jacocoTestReport') {
+    dependsOn(tasks.named('startScripts'))
+}
+
