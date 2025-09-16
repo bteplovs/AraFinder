@@ -23,15 +23,15 @@
       <RowConstraints maxHeight="210.00000610351563" minHeight="10.0" prefHeight="210.00000610351563" vgrow="SOMETIMES" />
   </rowConstraints>
    <children>
-      <Label prefHeight="32.0" prefWidth="234.0" text="Add Cultural Content" GridPane.columnIndex="1" GridPane.halignment="LEFT">
+      <Label prefHeight="32.0" prefWidth="438.0" text="Add Kaupapa Maori - Indigenous Content" GridPane.columnIndex="1" GridPane.halignment="LEFT">
          <GridPane.margin>
-            <Insets left="20.0" />
+            <Insets />
          </GridPane.margin>
          <font>
             <Font name="System Bold" size="22.0" />
          </font>
       </Label>
-      <Label prefHeight="18.0" prefWidth="126.0" text="Add Information" textAlignment="RIGHT" GridPane.halignment="LEFT" GridPane.rowIndex="1" GridPane.valignment="TOP">
+      <Label prefHeight="30.0" prefWidth="126.0" text="Add Information " wrapText="true" GridPane.halignment="LEFT" GridPane.rowIndex="1" GridPane.valignment="TOP">
          <GridPane.margin>
             <Insets left="5.0" top="10.0" />
          </GridPane.margin>
@@ -66,7 +66,7 @@
          </font>
       </Label>
       <Button mnemonicParsing="false" onAction="#handleAddImage" prefHeight="38.0" prefWidth="147.0" text=" Add Image (PNG JPG)" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-      <Button mnemonicParsing="false" onAction="#handleAddCulturalContent" prefHeight="28.0" prefWidth="105.0" text="Add Content" GridPane.rowIndex="4" GridPane.valignment="BOTTOM">
+      <Button mnemonicParsing="false" onAction="#handleAddCulturalContent" prefHeight="35.0" prefWidth="126.0" text="Add Kaupapa Maori" wrapText="true" GridPane.rowIndex="4" GridPane.valignment="BOTTOM">
          <GridPane.margin>
             <Insets bottom="5.0" left="5.0" />
          </GridPane.margin>
@@ -78,6 +78,11 @@
          <font>
             <Font name="System Bold" size="19.0" />
          </font>
+      </Label>
+      <Label text="(200 Word limit!)" GridPane.rowIndex="1">
+         <GridPane.margin>
+            <Insets bottom="70.0" left="5.0" />
+         </GridPane.margin>
       </Label>
    </children>
 </GridPane>

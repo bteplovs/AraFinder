@@ -82,15 +82,15 @@
                   <Font name="System Bold" size="15.0" />
                </font>
             </Label>
-            <Button fx:id="addCulturalContButton" mnemonicParsing="false" onAction="#handleAddCulturalContent" prefHeight="46.0" prefWidth="142.0" text="Add Cultural Content" wrapText="true" VBox.vgrow="ALWAYS">
+            <Button fx:id="addCulturalContButton" mnemonicParsing="false" onAction="#handleAddCulturalContent" prefHeight="46.0" prefWidth="160.0" text="Add Kaupapa Maori (Indigenous Content)" wrapText="true" VBox.vgrow="ALWAYS">
                <VBox.margin>
                   <Insets left="10.0" right="10.0" top="10.0" />
                </VBox.margin>
                <font>
-                  <Font size="11.0" />
+                  <Font size="10.0" />
                </font>
             </Button>
-            <Button fx:id="refreshButton" mnemonicParsing="false" onAction="#handleRefreshCulturalContent" prefHeight="46.0" prefWidth="145.0" text="Refresh Cultural Content" wrapText="true">
+            <Button fx:id="createNewTripButton" mnemonicParsing="false" onAction="#handleCreateNewTrip" prefHeight="46.0" prefWidth="160.0" text="Create New Trip" wrapText="true">
                <VBox.margin>
                   <Insets left="10.0" top="10.0" />
                </VBox.margin>
@@ -98,7 +98,7 @@
                   <Font size="11.0" />
                </font>
             </Button>
-            <Button fx:id="docPageButton" mnemonicParsing="false" onAction="#goDocPage" prefHeight="46.0" prefWidth="145.0" text="Go to DOC Page" wrapText="true" VBox.vgrow="ALWAYS">
+            <Button fx:id="docPageButton" mnemonicParsing="false" onAction="#goDocPage" prefHeight="46.0" prefWidth="160.0" text="Go to DOC Page" wrapText="true" VBox.vgrow="ALWAYS">
                <VBox.margin>
                   <Insets left="10.0" right="10.0" top="10.0" />
                </VBox.margin>

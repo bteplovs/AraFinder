@@ -12,14 +12,11 @@ import javafx.scene.text.Font;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.awt.*;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.InputMismatchException;
 
-public class CulturalCardController extends ScreenController {
+public class CulturalCardController {
 
     private static final Logger logger = LogManager.getLogger(CulturalCardController.class);
 
@@ -45,6 +42,9 @@ public class CulturalCardController extends ScreenController {
         this.culturalContent = culturalContent;
     }
 
+    /**
+     * Sets the visual details of the cultural Content Card including border and background.
+     */
     @FXML
     void setSceneDetails() {
         textWall.setText(culturalContent.getInfo());
@@ -69,6 +69,9 @@ public class CulturalCardController extends ScreenController {
 
     }
 
+    /**
+     * When mouse hovers over a specific content card, change it's border colour, background color and set a shadow effect
+     */
     @FXML
     void onMouseHovered() {
         culturalContentPane.setStyle( "-fx-border-color: black; " +
@@ -80,6 +83,9 @@ public class CulturalCardController extends ScreenController {
                         "-fx-effect: dropshadow(three-pass-box, rgba(17,245,59,0.1), 20, 0, 0, 5)");
     }
 
+    /**
+     * When the mouse has left the cultural content card, set it back to its original style and color
+     */
     @FXML
     void onMouseLeft() {
         culturalContentPane.setStyle("-fx-border-color:#808080; " +
@@ -91,22 +97,18 @@ public class CulturalCardController extends ScreenController {
                 "-fx-background-radius: 5");
     }
 
+    /**
+     * Handles the event that the info button is clicked. Gets the operating system (windows, linux, mac) and based
+     * on this, opens the URL that is stored for the specific cultural content.
+     *
+     * @throws IOException
+     */
     @FXML
     void onInfoButtonClicked() throws IOException {
-        /* try {
-            URI website = new URI(culturalContent.getUrl());
-            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
-                Desktop desktop = Desktop.getDesktop();
-                desktop.browse(website);
-            }
-        } catch (URISyntaxException | IOException e) {
-            e.printStackTrace();
-        } */
         String os = System.getProperty("os.name").toLowerCase();
         if (os.contains("win")) {
             Runtime rt = Runtime.getRuntime();
             rt.exec("rundll32 url.dll,FileProtocolHandler " + culturalContent.getUrl());
-
         } else if (os.contains("mac")) {
             Runtime rt = Runtime.getRuntime();
             rt.exec("open " + culturalContent.getUrl());
@@ -123,20 +125,5 @@ public class CulturalCardController extends ScreenController {
             // If the first didn't work, try the next browser and so on
             rt.exec(new String[] { "sh", "-c", cmd.toString() });
         }
-    }
-
-    @Override
-    public String getFxmlFile() {
-        return "/fxml/culturalContentCards.fxml";
-    }
-
-    @Override
-    public String getTitle() {
-        return "Cultural Content";
-    }
-
-    @Override
-    public Screen getScreenId() {
-        return Screen.CULTURAL_CARD;
     }
 }
