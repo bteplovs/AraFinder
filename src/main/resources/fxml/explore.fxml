@@ -26,23 +26,19 @@
                   <Button fx:id="regionFilterButton" layoutX="145.0" layoutY="10.0" minWidth="110.0" mnemonicParsing="false" text="Region: All" />
                   <Button fx:id="facilitiesFilterButton" layoutX="260.0" layoutY="10.0" minWidth="110.0" mnemonicParsing="false" text="Facilities: All" />
                   <Button fx:id="accessFilterButton" layoutX="375.0" layoutY="10.0" minWidth="110.0" mnemonicParsing="false" text="Access: All" />
-                  <Button fx:id="activitiesFilterButton" layoutX="490.0" layoutY="10.0" minWidth="110.0" mnemonicParsing="false" text="Access: All" />
+                  <Button fx:id="activitiesFilterButton" layoutX="490.0" layoutY="10.0" minWidth="110.0" mnemonicParsing="false" text="Activity: All" />
                </children>
             </HBox>
          </content>
       </ScrollPane>
       <VBox VBox.vgrow="ALWAYS">
-         <TableView prefHeight="200.0" prefWidth="200.0" VBox.vgrow="SOMETIMES">
+         <TableView fx:id="dataTableView" VBox.vgrow="SOMETIMES">
            <columns>
-             <TableColumn minWidth="200.0" prefWidth="-1.0" text="Name" />
-             <TableColumn minWidth="100.0" prefWidth="-1.0" text="Region" />
-               <TableColumn minWidth="100.0" prefWidth="-1.0" text="Difficulty" />
-               <TableColumn minWidth="100.0" prefWidth="-1.0" text="Distance" />
-               <TableColumn minWidth="100.0" prefWidth="-1.0" text="Time" />
-               <TableColumn maxWidth="50.0" minWidth="50.0" prefWidth="50.0" resizable="false" text="Action" />
+               <TableColumn fx:id="nameColumn" text="Name" />
+               <TableColumn fx:id="regionColumn" text="Region" />
            </columns>
             <columnResizePolicy>
-               <TableView fx:constant="UNCONSTRAINED_RESIZE_POLICY" />
+               <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
             </columnResizePolicy>
          </TableView>
 

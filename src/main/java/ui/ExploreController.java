@@ -4,18 +4,15 @@ import data.Campsite;
 import data.Difficulty;
 import filter.FilterParameters;
 import filter.FilterParametersBuilder;
-import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
-import javafx.animation.Timeline;
 import javafx.application.Platform;
-import javafx.beans.binding.Bindings;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.geometry.Bounds;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
@@ -39,7 +36,7 @@ public class ExploreController extends ScreenController {
     private final List<String> facilities = List.of("fire-pit", "toilet", "shower");
     private final List<String> regions = List.of("west coast", "canterbury");
     private final List<String> accessByValues = List.of("Campervan", "Car", "Caravan");
-    private final List<String> activities = List.of("Fishing", "Swimming");
+    private final List<String> activities = List.of("hiking", "fishing", "swimming");
 
 
     @FXML
@@ -57,21 +54,40 @@ public class ExploreController extends ScreenController {
     @FXML
     private Button activitiesFilterButton;
 
+    @FXML
+    private TableView<Campsite> dataTableView;
+    @FXML
+    private TableColumn<Campsite, String> nameColumn;
+
+    @FXML
+    private TableColumn<Campsite, String> regionColumn;
+
     private static final int MAX_DISTANCE_RANGE = 20;
 
     public ExploreController() {
+
     }
+
+
 
 
 
     private void updateData() {
         FilterParameters fp = filterParametersBuilder.build();
 
-        // Todo logic here for making rows.
+        List<Campsite> campsites = getDao().getCampsites(fp);
+
+        logger.info("campsites size: " + campsites.size());
+
+        ObservableList<Campsite> observableCampsites = FXCollections.observableArrayList(campsites);
+        dataTableView.setItems(observableCampsites);
     }
 
     @FXML
     private void initialize() {
+        nameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
+        regionColumn.setCellValueFactory(new PropertyValueFactory<>("region"));
+
         initialiseTextFilter();
         initialiseDistanceRangeFilter();
         initialiseCheckListFilter(
