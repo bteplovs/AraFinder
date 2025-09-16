@@ -1,12 +1,10 @@
 package weather;
 
-import javafx.application.Platform;
-import org.junit.jupiter.api.BeforeAll;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import java.time.LocalDate;
-import java.util.concurrent.CountDownLatch;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static weather.WeatherUtils.formatDayName;
 import static weather.WeatherUtils.toDayIcon;
