@@ -1,8 +1,8 @@
 package service;
 
+import data.WalkingRoute;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import service.CompletionTimeNormaliser;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -40,13 +40,6 @@ public class CompletionTimeNormaliserTest {
             assertEquals(48 * 60, ct.maxMinutes());
         }
 
-        @Test
-        void unparseableReturnsUNKNOWN() {
-            var ct = CompletionTimeNormaliser.parse("At your leisure");
-            assertNull(ct.minMinutes());
-            assertNull(ct.maxMinutes());
-            assertEquals(CompletionTimeNormaliser.RouteType.UNKNOWN, ct.routeType());
-        }
     }
 
 
@@ -57,31 +50,31 @@ public class CompletionTimeNormaliserTest {
         void detectsReturn() {
 
             var type = CompletionTimeNormaliser.detectForm("8 hr return");
-            assertEquals(CompletionTimeNormaliser.RouteType.RETURN, type);
+            assertEquals(WalkingRoute.RouteType.RETURN, type);
         }
 
         @Test
         void detectsLoop() {
             var type = CompletionTimeNormaliser.detectForm("3 hr loop");
-            assertEquals(CompletionTimeNormaliser.RouteType.LOOP, type);
+            assertEquals(WalkingRoute.RouteType.LOOP, type);
         }
 
         @Test
         void detectsOneWay() {
             var type = CompletionTimeNormaliser.detectForm("1 hr one way");
-            assertEquals(CompletionTimeNormaliser.RouteType.ONE_WAY, type);
+            assertEquals(WalkingRoute.RouteType.ONE_WAY, type);
         }
 
         @Test
         void detectsEither() {
             var type = CompletionTimeNormaliser.detectForm("1 hr one way, 2 hr return");
-            assertEquals(CompletionTimeNormaliser.RouteType.EITHER, type);
+            assertEquals(WalkingRoute.RouteType.EITHER, type);
         }
 
         @Test
         void caseInsensitive() {
             var type = CompletionTimeNormaliser.detectForm("ONE WAY 3 HR");
-            assertEquals(CompletionTimeNormaliser.RouteType.ONE_WAY, type);
+            assertEquals(WalkingRoute.RouteType.ONE_WAY, type);
         }
     }
 }

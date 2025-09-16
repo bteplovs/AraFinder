@@ -1,5 +1,7 @@
 package service;
 
+
+import data.WalkingRoute.RouteType;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -39,10 +41,7 @@ import java.util.regex.Pattern;
 
 public final class CompletionTimeNormaliser {
 
-    /* --  Route types present in dataset -- */
-    public enum RouteType {
-        ONE_WAY, RETURN, LOOP, EITHER, UNKNOWN
-    }
+
 
     /**
      * Normalised completion time:
