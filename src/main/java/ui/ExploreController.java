@@ -5,6 +5,7 @@ import filter.FilterParameters;
 import filter.FilterParametersBuilder;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -71,7 +72,6 @@ public class ExploreController extends ScreenController {
             @Override
             public void setData(Dao dao, FilterParameters filterParameters) {
                 List<Campsite> freshData = dao.getCampsites(filterParameters);
-                logger.info("fresh data size: " + freshData.size());
                 items.setAll(freshData);
             }
 
@@ -153,22 +153,14 @@ public class ExploreController extends ScreenController {
 
     }
 
-    @FXML
-    public ChoiceBox<View> viewChoiceBox;
-    @FXML
-    private TextField textFilterTextField;
-    @FXML
-    private Button distanceFilterButton;
-    @FXML
-    private Button difficultyFilterButton;
-    @FXML
-    private Button regionFilterButton;
-    @FXML
-    private Button facilitiesFilterButton;
-    @FXML
-    private Button accessFilterButton;
-    @FXML
-    private Button activitiesFilterButton;
+    @FXML private ChoiceBox<View> viewChoiceBox;
+    @FXML private TextField textFilterTextField;
+    @FXML private Button distanceFilterButton;
+    @FXML private Button difficultyFilterButton;
+    @FXML private Button regionFilterButton;
+    @FXML private Button facilitiesFilterButton;
+    @FXML private Button accessFilterButton;
+    @FXML private Button activitiesFilterButton;
 
     private Map<String, Button> filterMap = new HashMap<>();
 
