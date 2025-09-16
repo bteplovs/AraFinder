@@ -140,7 +140,7 @@ public class DatabaseDao implements Dao {
 
         // language=SQLite
         String sql = """ 
-                    INSERT OR REPLACE INTO walking_routes (
+                    INSERT INTO walking_routes (
                         route_id, name, description, latitude,longitude, route, webpage, thumbnail,
                         region,difficulty, minTime, maxTime, length, routeType
                     ) VALUES (

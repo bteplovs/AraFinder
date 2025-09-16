@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS huts (
 
 CREATE TABLE IF NOT EXISTS walking_routes (
     route_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name VARCHAR(64) NOT NULL UNIQUE,
+    name VARCHAR(64) NOT NULL,
     description TEXT,
     longitude REAL NOT NULL,
     latitude REAL NOT NULL,
@@ -71,6 +71,7 @@ CREATE TABLE IF NOT EXISTS walking_routes (
     routeType VARCHAR(32),
     webpage VARCHAR(255) UNIQUE,
     thumbnail VARCHAR(225),
-    UNIQUE (longitude, latitude)
+    -- NOTE: names are unique within a region, Lat long are not unique as multiple walks can start from same point.
+    UNIQUE (name, region)
 );
 
