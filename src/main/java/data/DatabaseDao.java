@@ -2,11 +2,13 @@ package data;
 
 import data.repository.CampsiteResultSetHandler;
 import data.repository.DatabaseManager;
+import data.repository.TripResultSetHandler;
 import filter.FilterParameters;
 import org.apache.commons.lang3.NotImplementedException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import service.JsonArrayConverter;
+import service.JsonObjectConverter;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -169,14 +171,45 @@ public class DatabaseDao implements Dao {
         throw new NotImplementedException();
     }
 
+    /**
+     * Get all Trips
+     * @return a complete list of  all trips from the db. joins with routes table to fully construct the destination object for each trip
+     */
     @Override
     public List<Trip> getTrips() {
-        throw new NotImplementedException();
+        String sql = """
+                SELECT t.*, r.*, t.name AS trip_name, r.name AS route_name
+                FROM trips t
+                JOIN routes r ON t.route_id = r.route_id
+                """;
+
+        Map<String, Object> parameters = new HashMap<>();
+
+        return database.querySql(sql, parameters, new TripResultSetHandler());
     }
 
     @Override
     public void saveTrip(Trip trip) {
-        throw new NotImplementedException();
+        String sql = """
+                UPDATE trips SET
+                    trip_name = :tripName,
+                    gear_list = :gearList,
+                    notes = :notes,
+                    start_date = :startDate,
+                    end_date = :endDate,
+               WHERE trip_id = :tripId 
+               """;
+
+        JsonObjectConverter converter = new JsonObjectConverter();
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("tripId", trip.getId());
+        parameters.put("tripName", trip.getTripName());
+        parameters.put("gearList", converter.toJsonString(trip.getGear()));
+        parameters.put("notes", trip.getNotes());
+        parameters.put("startDate", trip.getStartDate().toString());
+        parameters.put("endDate", trip.getEndDate().toString());
+
+        database.runSql(sql, parameters);
     }
 
     @Override
@@ -184,9 +217,15 @@ public class DatabaseDao implements Dao {
         throw new NotImplementedException();
     }
 
+    /**
+     * Deletes a trip
+     * @param trip The trip to delete.
+     */
     @Override
     public void deleteTrip(Trip trip) {
-        throw new NotImplementedException();
+        String sql = "DELETE FROM trips WHERE trip_id = :trip_id";
+        Map<String, Object> parameters = Map.of("trip_id", trip.getId());
+        database.runSql(sql, parameters);
     }
 
     /**
