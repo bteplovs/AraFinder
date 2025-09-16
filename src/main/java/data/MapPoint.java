@@ -10,14 +10,16 @@ public abstract class MapPoint {
     private final Point location;
     private final String webpage;
     private final URL thumbnail;
+    private final String region;
 
-    protected MapPoint(int objectId, String name, String description, Point location, String webpage, URL thumbnail) {
+    protected MapPoint(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String region) {
         this.objectId = objectId;
         this.name = name;
         this.description = description;
         this.location = location;
         this.webpage = webpage;
         this.thumbnail = thumbnail;
+        this.region = region;
     }
 
     public int getObjectId() {
@@ -43,6 +45,8 @@ public abstract class MapPoint {
     public URL getThumbnail() {
         return thumbnail;
     }
+
+    public String getRegion() {return region;}
 
     public abstract String getMapIcon();
 }

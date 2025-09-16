@@ -126,7 +126,37 @@ public class DatabaseDao implements Dao {
 
     @Override
     public void saveWalkingRoutes(List<WalkingRoute> walkingRoutes) {
-        throw new NotImplementedException();
+
+        // language=SQLite
+        String sql = """ 
+                    INSERT OR REPLACE INTO walking_routes (
+                        route_id, name, description, route, webpage, thumbnail,
+                        region,difficulty, minTime, maxTime, length, routeType
+                    ) VALUES (
+                        :objectId, :name, :description, :route, :webpage, :thumbnail,
+                        :region, :difficulty, :minTime, :maxTime, :length, :routeType
+                    )
+                """;
+        List<Map<String, Object>> batchParameters = walkingRoutes.stream()
+                .map(campsite -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("objectId", campsite.getObjectId());
+                    map.put("name", campsite.getName());
+                    map.put("description", campsite.getDescription());
+                    map.put("route", campsite.getRoute());
+                    map.put("webpage", campsite.getWebpage());
+                    map.put("thumbnail", campsite.getThumbnail().toString());
+                    map.put("region", campsite.getRegion());
+                    map.put("difficulty", campsite.getDifficulty().toString());
+                    map.put("minTime", campsite.getMinTime());
+                    map.put("maxTime", campsite.getMaxTime());
+                    map.put("length", campsite.getLength());
+                    map.put("routeType", campsite.getRouteType());
+                    return map;
+                })
+                .toList();
+
+        database.runBatchedSql(sql, batchParameters);
     }
 
     @Override

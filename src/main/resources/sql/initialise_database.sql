@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS trips (
     end_date DATE NOT NULL,
     route INTEGER,
     is_completed INTEGER CHECK (is_completed in (0,1)),
-    FOREIGN KEY (route) REFERENCES routes(route_id)
+    FOREIGN KEY (route) REFERENCES walking_routes(route_id)
 );
 
 CREATE TABLE IF NOT EXISTS cultural_content (
@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS cultural_content (
     route INTEGER,
     FOREIGN KEY (campsite) REFERENCES campsites(camp_id),
     FOREIGN KEY (hut) REFERENCES huts(hut_id),
-    FOREIGN KEY (route) REFERENCES routes(route_id)
+    FOREIGN KEY (route) REFERENCES walking_routes(route_id)
 );
 
 CREATE TABLE IF NOT EXISTS campsites (
@@ -29,8 +29,8 @@ CREATE TABLE IF NOT EXISTS campsites (
     description TEXT,
     longitude REAL NOT NULL,
     latitude REAL NOT NULL,
-    place VARCHAR(128),
     region VARCHAR(128) NOT NULL,
+    place VARCHAR(128),
     bookable INTEGER CHECK (bookable in (0,1)),
     facilities VARCHAR(255) NOT NULL,
     category VARCHAR(16),
@@ -47,29 +47,27 @@ CREATE TABLE IF NOT EXISTS huts (
     description TEXT,
     longitude REAL NOT NULL,
     latitude REAL NOT NULL,
-    place VARCHAR(128),
     region VARCHAR(128) NOT NULL,
+    place VARCHAR(128),
     bookable INTEGER CHECK (bookable in (0,1)),
     facilities VARCHAR(255),
-    url VARCHAR(255) UNIQUE,
+    webpage VARCHAR(255) UNIQUE,
     thumbnail VARCHAR(225),
     UNIQUE (longitude, latitude)
 );
 
-CREATE TABLE IF NOT EXISTS routes (
+CREATE TABLE IF NOT EXISTS walking_routes (
     route_id INTEGER PRIMARY KEY AUTOINCREMENT,
     name VARCHAR(64) NOT NULL UNIQUE,
     description TEXT,
-    longitude REAL NOT NULL,
-    latitude REAL NOT NULL,
+    route TEXT,
     difficulty VARCHAR(64) NOT NULL,
-    completionTime VARCHAR(64),
+    region VARCHAR(128) NOT NULL,
     minTime INTEGER,
     maxTime INTEGER,
-    length REAL,
+    length INTEGER,
     routeType VARCHAR(32),
-    url VARCHAR(255) UNIQUE,
-    thumbnail VARCHAR(225),
-    UNIQUE (longitude, latitude)
+    webpage VARCHAR(255) UNIQUE,
+    thumbnail VARCHAR(225)
 );
 
