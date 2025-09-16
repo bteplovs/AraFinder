@@ -69,7 +69,11 @@
                   <Insets left="5.0" right="5.0" />
                </VBox.margin>
             </ScrollPane>
-            <VBox prefHeight="200.0" prefWidth="500.0" VBox.vgrow="ALWAYS" />
+            <VBox fx:id="weatherContainer" prefHeight="200.0" prefWidth="500.0" VBox.vgrow="ALWAYS">
+               <VBox.margin>
+                  <Insets top="10.0" left="10.0" right="10.0" />
+               </VBox.margin>
+            </VBox>
          </children>
       </VBox>
       <VBox fx:id="actionsContainer" prefHeight="425.0" prefWidth="0.0" GridPane.columnIndex="1">

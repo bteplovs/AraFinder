@@ -22,8 +22,6 @@ public class SideNavController {
     @FXML
     private Button mapNavButton;
 
-    @FXML Button weatherNavButton;
-
     public SideNavController(NavigationManager navigationManager) {
         this.navigationManager = navigationManager;
     }
@@ -47,10 +45,6 @@ public class SideNavController {
             hideSelectedNavButton();
         });
 
-        weatherNavButton.setOnAction((event) -> {
-            navigationManager.setScreen(new WeatherForecastController());
-            hideSelectedNavButton();
-        });
     }
 
     private void hideSelectedNavButton() {

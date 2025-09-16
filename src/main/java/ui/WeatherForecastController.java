@@ -1,11 +1,12 @@
 package ui;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import service.WeatherService;
 import weather.DailyWeatherSummary;
 import weather.ForecastAnalyser;
 import weather.OpenWeatherMapClient;
 import data.Point;
-
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -19,19 +20,19 @@ import javafx.scene.layout.VBox;
 import java.text.DecimalFormat;
 import java.util.List;
 
+
 import static weather.WeatherUtils.*;
 
 
 public class WeatherForecastController extends ScreenController {
 
+    private static final Logger logger = LogManager.getLogger(WeatherForecastController.class);
 
     @FXML
-    private ListView<DailyWeatherSummary> daysList;
+    private ListView<DailyWeatherSummary> daysListView;
 
     private final WeatherService service = new WeatherService(new OpenWeatherMapClient());
     private final ForecastAnalyser forecastAnalyser = new ForecastAnalyser();
-    // hard coded to here for now
-    private Point currentPoint = new Point(172.6363, -43.5321);
 
     private static final DecimalFormat dp = new DecimalFormat("0.0");
     private static String oneDp(double v) { return dp.format(v); }
@@ -39,48 +40,46 @@ public class WeatherForecastController extends ScreenController {
     @FXML
     private void initialize() {
         setUpListCellFactory();
-        fetchWeatherData();
     }
 
     /**
-     * fetches the weather Data
+     * Fetches the weather Data
      */
-    private void fetchWeatherData() {
-        daysList.setDisable(true);
-        daysList.getItems().clear(); //clear old data
+    public void loadWeatherData(Point point) {
+        daysListView.setDisable(true);
+        daysListView.getItems().clear();
+        daysListView.setPlaceholder(new Label("Weather data loading... "));
 
         Task<List<DailyWeatherSummary>> fetchTask = new Task<>() {
+
             @Override
             protected List<DailyWeatherSummary> call() throws Exception {
-
-                var threeHourIntervals = service.getFiveDayThreeHourForecast(currentPoint);
+                var threeHourIntervals = service.getFiveDayThreeHourForecast(point);
                 return forecastAnalyser.summaryDaily(threeHourIntervals);
             }
         };
 
-        fetchTask.setOnSucceeded(event -> {
-            List<DailyWeatherSummary> forecasts = fetchTask.getValue();
-            daysList.getItems().setAll(forecasts);
-            daysList.getSelectionModel().selectFirst();
-            daysList.setDisable(false);
+        fetchTask.setOnSucceeded(e -> {
+            List<DailyWeatherSummary> dailyWeatherSummaryList = fetchTask.getValue();
+            daysListView.getItems().setAll(dailyWeatherSummaryList);
+            daysListView.getSelectionModel().selectFirst();
+            daysListView.setDisable(false);
         });
 
-        // if task fails
-        fetchTask.setOnFailed(event -> {
-            Throwable throwable = fetchTask.getException();
-            System.out.println("Weather fetch failed");
-            throwable.printStackTrace();
-            daysList.setDisable(false);
+        fetchTask.setOnFailed(e -> {
+            logger.warn("Weather data loading failed for point " + point);
+            daysListView.setDisable(false);
         });
 
         new Thread(fetchTask).start();
+
     }
 
     /**
-     * intializes the javafx nodes and sets their stylings
+     * Sets up the javafx nodes and sets their styling
      */
     private void setUpListCellFactory() {
-        daysList.setCellFactory(listView -> new ListCell<DailyWeatherSummary>() {
+        daysListView.setCellFactory(listView -> new ListCell<DailyWeatherSummary>() {
 
             // standard view
             private final HBox collapsedPane = new HBox(12);
@@ -104,8 +103,6 @@ public class WeatherForecastController extends ScreenController {
 
             private final BorderPane cellRoot = new BorderPane();
 
-
-            // initialiser block
             {
                 icon.setFitHeight(32);
                 icon.setFitWidth(32);
@@ -140,12 +137,10 @@ public class WeatherForecastController extends ScreenController {
                 cellRoot.setCenter(collapsedPane);
                 setPrefHeight(Region.USE_COMPUTED_SIZE);
 
-                // --- Logic to switch between views ---
-
             }
 
             /**
-             * updates the Icons based on the weather summary
+             * Updates the Icons based on the weather summary
              * @param summary Weather summary
              * @param empty boolean value of if the DailyWeatherSummary is empty or not
              */
@@ -162,9 +157,9 @@ public class WeatherForecastController extends ScreenController {
                     // --- Populate Expanded View Data ---
                     expandedDay.setText(formatDayName(summary.getDate()));
                     expandedIcon.setImage(loadIcon(summary.getDominantIcon()));
-                    expandedTemp.setText(oneDp(summary.getMaxTemp()) + "°");  // TODO: change maybe?
+                    expandedTemp.setText(oneDp(summary.getMaxTemp()) + "°");  // TODO: change maybe to average?
                     expandedCondition.setText(summary.getDominantCondition());
-                    //String compassDir = formatWindDir(summary.get());
+                    //String compassDir = formatWindDir(summary.get());       //TODO: figure out best way to determine wind dir for a day
                     expandedWind.setText(oneDp(summary.getAverageWindSpeed()) + " km/h ");
                     expandedRain.setText(oneDp(summary.getTotalRain()) + "mm");
                     expandedMinMax.setText(oneDp(summary.getMinTemp()) + "° / " + oneDp(summary.getMaxTemp()) + "°");

@@ -5,6 +5,7 @@ import data.*;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -32,6 +33,7 @@ public class DetailedViewController extends ScreenController {
     CulturalContent culturalContent;
     Font ptUIRootFont;
 
+    @FXML private VBox weatherContainer;
     @FXML private Label nameLabel;
     @FXML private Label descriptionLabel;
     @FXML private Label difficultyLabel;
@@ -53,6 +55,27 @@ public class DetailedViewController extends ScreenController {
         setStylings();
         alterButtons();
         AddCulturalContentCards();
+        loadWeatherForecast();
+    }
+
+    private void loadWeatherForecast() {
+        Point startPoint = route.getLocation();
+
+        if (startPoint == null) {
+            logger.warn("startPoint is null, can't load weather");
+            return;
+        }
+
+        try {
+            FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/weatherForecast.fxml"));
+            Node weatherNode = fxmlLoader.load();
+            WeatherForecastController controller = fxmlLoader.getController();
+
+            weatherContainer.getChildren().add(weatherNode);
+            controller.loadWeatherData(startPoint);
+        } catch (IOException e) {
+            logger.warn("Failed to load weatherForecast fxml file", e);
+        }
     }
 
     /**
