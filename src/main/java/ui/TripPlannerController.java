@@ -84,6 +84,9 @@ public class TripPlannerController extends ScreenController {
             startDatePicker.valueProperty().addListener((obs, oldVal, newVal) -> formChanged.set(true));
             endDatePicker.valueProperty().addListener((obs, oldVal, newVal) -> formChanged.set(true));
             notesTextArea.textProperty().addListener((obs, oldVal, newVal) -> formChanged.set(true));
+
+            // TODO: add listener to gearlist so if changes are made the reset button will activate
+
             resetFormButton.setOnAction(e -> {
                 loadTripIntoForm(editedTrip);
                 formChanged.set(false);
@@ -281,10 +284,10 @@ public class TripPlannerController extends ScreenController {
      * @param gearList A HashMap<String, Boolean> where each entry is a gear item with its status in the gear list
      */
     private void fillGearTable(CheckListView<String> checkListView, HashMap<String, Boolean> gearList) {
-        gearListView.setItems(FXCollections.observableArrayList(gearList.keySet()));
+        checkListView.setItems(FXCollections.observableArrayList(gearList.keySet()));
         gearList.forEach((item, checked) -> {
             if (checked) {
-                gearListView.getCheckModel().check(item);
+                checkListView.getCheckModel().check(item);
             }
         });
     }
