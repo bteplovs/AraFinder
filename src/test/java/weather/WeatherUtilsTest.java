@@ -13,12 +13,7 @@ import static weather.WeatherUtils.toDayIcon;
 
 public class WeatherUtilsTest {
 
-    @BeforeAll
-    static void initJavaFX() throws InterruptedException {
-        final CountDownLatch latch = new CountDownLatch(1);
-        Platform.startup(latch::countDown);
-        latch.await();
-    }
+
 
     @Test
     void formatDayNameReturnsToday() {
@@ -42,11 +37,12 @@ public class WeatherUtilsTest {
             "'' , ''"     // Blank input
     })
     void toDayIconConvertsCorrectly(String input, String expected) {
+
         assertThat(toDayIcon(input)).isEqualTo(expected);
     }
     @Test
     void loadIconInvalidReturnsNull() {
         assertThat(toDayIcon(null)).isEqualTo(null);
-        assertThat(toDayIcon("")).isEqualTo(null);
+        assertThat(toDayIcon("")).isEqualTo("");
     }
 }
