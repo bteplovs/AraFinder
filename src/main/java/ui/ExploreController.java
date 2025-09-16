@@ -197,7 +197,22 @@ public class ExploreController extends ScreenController {
         tableContainerVbox.getChildren().clear();
         tableContainerVbox.getChildren().add(dataTableView);
 
+        updateFilters();
         updateData();
+    }
+
+    private void updateFilters() {
+        for (Button button : filterMap.values()) {
+            button.setDisable(true);
+            button.setVisible(false);
+            button.setManaged(false);
+        }
+        for (String key : selectedView.visibleFilters()) {
+            Button button = filterMap.get(key);
+            button.setDisable(false);
+            button.setVisible(true);
+            button.setManaged(true);
+        }
     }
 
     @FXML
