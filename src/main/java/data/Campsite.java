@@ -48,7 +48,7 @@ public class Campsite extends MapPoint {
         return activities;
     }
 
-    public Set<String > getAccessibleVehicles() {
+    public Set<String> getAccessibleVehicles() {
         return accessibleVehicles;
     }
 
