@@ -27,7 +27,7 @@ public class WeatherDTO {
         public Wind wind;
         public Rain rain;
         public Snow snow;
-        public Sys sys;
+        public Sys sys;         //TODO: implement sys (sunset and rise data)
 
     }
 
@@ -45,7 +45,6 @@ public class WeatherDTO {
     }
     public static class Weather {
         public int id;
-        public String main;
         public String description;
         public String icon;
     }
@@ -57,7 +56,7 @@ public class WeatherDTO {
     public static class Wind {
         public double speed;
         public int deg;
-        public double gust;
+        public double gust;     //TODO: implement gusting data
     }
 
     public static class Rain {
@@ -71,6 +70,6 @@ public class WeatherDTO {
     }
 
     public static class Sys {
-        public String pod; // part of day
+        public String pod;      //TODO: implement part of day
     }
 }
