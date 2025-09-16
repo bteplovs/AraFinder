@@ -89,7 +89,7 @@ public class DetailedViewController extends ScreenController {
         String formattedDifficulty = Character.toTitleCase(route.getDifficulty().toString().charAt(0))
                 + route.getDifficulty().toString().substring(1).toLowerCase();
         difficultyLabel.setText("Difficulty: " + formattedDifficulty);
-        completionTime.setText("Completion Time: " + route.getCompletionTime().toHours() + "hrs");
+        completionTime.setText("Completion Time: " + route.getCompletionTime() + "hrs");
     }
 
     /**
@@ -217,7 +217,7 @@ public class DetailedViewController extends ScreenController {
 
     @FXML
     void handleCreateNewTrip() throws IOException {
-        getNavigationManager().setScreen(new TripPlannerController());
+        getNavigationManager().setScreen(new TripPlannerController(this.route));
     }
 
 

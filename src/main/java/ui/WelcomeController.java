@@ -70,10 +70,10 @@ public class WelcomeController extends ScreenController {
         try {
             URI uri = new URI("https://unsplash.com/photos/brown-dirt-road-between-green-grass-and-trees-during-daytime-H8vhhepiiaU");
             url = uri.toURL();
-            Duration duration = Duration.ofHours(5);
+            int duration = 5;
             wr =  new WalkingRoute(1, "Great Walk 101", "Great Walk FR Guys",
-                    new Point(1.0, 1.0), webpage, url, "route", 20,
-                    Difficulty.EASY, duration);
+                    new Point(1.0, 1.0), webpage, null, "route", 20,
+                    Difficulty.EASY, duration, 3, 6, WalkingRoute.RouteType.ONE_WAY);
         } catch (URISyntaxException | MalformedURLException | RuntimeException e) {
             e.printStackTrace();
         }
