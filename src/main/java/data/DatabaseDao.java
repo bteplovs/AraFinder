@@ -3,9 +3,12 @@ package data;
 import data.repository.CampsiteResultSetHandler;
 import data.repository.DatabaseManager;
 import filter.FilterParameters;
+import importer.XlsxImporter;
+import importer.parsers.WalkingRouteRowParser;
 import org.apache.commons.lang3.NotImplementedException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.sql2o.Sql2oException;
 import service.JsonArrayConverter;
 
 import java.time.LocalDate;
@@ -22,6 +25,14 @@ public class DatabaseDao implements Dao {
 
     public DatabaseDao(DatabaseManager database) {
         this.database = database;
+
+        if (database.isTableEmpty("walking_routes")){
+            XlsxImporter<WalkingRoute> xlsxImporter = new XlsxImporter<>(new WalkingRouteRowParser());
+            List<WalkingRoute> walkingRoutes =  xlsxImporter.importFromStream(getClass().getResourceAsStream("/data/walking_routes.xlsx"));
+
+            logger.info("Loaded {} routes",walkingRoutes.size());
+            saveWalkingRoutes(walkingRoutes);
+        }
     }
 
 
@@ -130,10 +141,10 @@ public class DatabaseDao implements Dao {
         // language=SQLite
         String sql = """ 
                     INSERT OR REPLACE INTO walking_routes (
-                        route_id, name, description, route, webpage, thumbnail,
+                        route_id, name, description, latitude,longitude, route, webpage, thumbnail,
                         region,difficulty, minTime, maxTime, length, routeType
                     ) VALUES (
-                        :objectId, :name, :description, :route, :webpage, :thumbnail,
+                        :objectId, :name, :description, :latitude, :longitude, :route, :webpage, :thumbnail,
                         :region, :difficulty, :minTime, :maxTime, :length, :routeType
                     )
                 """;
@@ -143,6 +154,8 @@ public class DatabaseDao implements Dao {
                     map.put("objectId", campsite.getObjectId());
                     map.put("name", campsite.getName());
                     map.put("description", campsite.getDescription());
+                    map.put("latitude", campsite.getLocation().getLatitude());
+                    map.put("longitude", campsite.getLocation().getLongitude());
                     map.put("route", campsite.getRoute());
                     map.put("webpage", campsite.getWebpage());
                     map.put("thumbnail", campsite.getThumbnail().toString());

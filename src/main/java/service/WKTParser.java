@@ -264,6 +264,7 @@ public class WKTParser {
      * @return single {@link Point}
      */
     private Point parseFirstCoordinateFromListList() {
+        skipWhitespace();
         if (consumeIf("EMPTY")) return null;
         throwIfNot('(');
         skipWhitespace();

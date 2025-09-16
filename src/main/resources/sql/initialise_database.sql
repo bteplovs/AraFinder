@@ -60,6 +60,8 @@ CREATE TABLE IF NOT EXISTS walking_routes (
     route_id INTEGER PRIMARY KEY AUTOINCREMENT,
     name VARCHAR(64) NOT NULL UNIQUE,
     description TEXT,
+    longitude REAL NOT NULL,
+    latitude REAL NOT NULL,
     route TEXT,
     difficulty VARCHAR(64) NOT NULL,
     region VARCHAR(128) NOT NULL,
@@ -68,6 +70,7 @@ CREATE TABLE IF NOT EXISTS walking_routes (
     length INTEGER,
     routeType VARCHAR(32),
     webpage VARCHAR(255) UNIQUE,
-    thumbnail VARCHAR(225)
+    thumbnail VARCHAR(225),
+    UNIQUE (longitude, latitude)
 );
 
