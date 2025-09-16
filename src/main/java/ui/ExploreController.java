@@ -1,7 +1,6 @@
 package ui;
 
-import data.Campsite;
-import data.Difficulty;
+import data.*;
 import filter.FilterParameters;
 import filter.FilterParametersBuilder;
 import javafx.animation.PauseTransition;
@@ -13,6 +12,7 @@ import javafx.fxml.FXML;
 import javafx.geometry.Bounds;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
@@ -24,7 +24,10 @@ import org.controlsfx.control.RangeSlider;
 import org.jetbrains.annotations.NotNull;
 import ui.utils.PopOverBuilder;
 
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 public class ExploreController extends ScreenController {
@@ -39,6 +42,119 @@ public class ExploreController extends ScreenController {
     private final List<String> activities = List.of("hiking", "fishing", "swimming");
 
 
+    private View selectedView = View.CAMPSITE;
+
+
+    public enum View {
+        CAMPSITE {
+
+            ObservableList<Campsite> items = FXCollections.observableArrayList();;
+            private final TableView<Campsite> table = new TableView<>(items);
+
+            {
+                TableColumn<Campsite, String> nameCol = new TableColumn<>("Name");
+                nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
+
+                TableColumn<Campsite, String> regionCol = new TableColumn<>("Region");
+                regionCol.setCellValueFactory(new PropertyValueFactory<>("region"));
+
+                table.getColumns().addAll(nameCol, regionCol);
+                table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+                VBox.setVgrow(table, Priority.ALWAYS);
+            }
+
+            @Override
+            public TableView<Campsite> getTable() {
+                return table;
+            }
+
+            @Override
+            public void setData(Dao dao, FilterParameters filterParameters) {
+                List<Campsite> freshData = dao.getCampsites(filterParameters);
+                logger.info("fresh data size: " + freshData.size());
+                items.setAll(freshData);
+            }
+
+
+            @Override
+            public List<String> visibleFilters() {
+                return List.of("region", "facilities", "access", "activities");
+            }
+        },
+
+        HUT {
+
+            ObservableList<Hut> items = FXCollections.observableArrayList();;
+            private final TableView<Hut> table = new TableView<>(items);
+
+            {
+                TableColumn<Hut, String> nameCol = new TableColumn<>("Name");
+                nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
+
+                table.getColumns().addAll(nameCol);
+                table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+                VBox.setVgrow(table, Priority.ALWAYS);
+            }
+
+            @Override
+            public TableView<Hut> getTable() {
+                return table;
+            }
+
+            @Override
+            public void setData(Dao dao, FilterParameters filterParameters) {
+                List<Hut> freshData = dao.getHuts(filterParameters);
+                items.setAll(freshData);
+            }
+
+            @Override
+            public List<String> visibleFilters() {
+                return List.of("region", "facilities", "access");
+            }
+        },
+        TRACK {
+
+            ObservableList<Hut> items = FXCollections.observableArrayList();;
+            private final TableView<Hut> table = new TableView<>(items);
+
+            {
+                TableColumn<Hut, String> nameCol = new TableColumn<>("Name");
+                nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
+
+                table.getColumns().addAll(nameCol);
+                table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+                VBox.setVgrow(table, Priority.ALWAYS);
+            }
+
+            @Override
+            public TableView<Hut> getTable() {
+                return table;
+            }
+
+            @Override
+            public void setData(Dao dao, FilterParameters filterParameters) {
+                List<Hut> freshData = dao.getHuts(filterParameters);
+                items.setAll(freshData);
+            }
+
+            @Override
+            public List<String> visibleFilters() {
+                return List.of("distance", "region", "difficulty");
+            }
+
+        };
+
+
+        public abstract TableView<?> getTable();
+
+        public abstract void setData(Dao dao, FilterParameters filterParameters);
+
+        public abstract List<String> visibleFilters();
+
+    }
+
+    @FXML
+    public ChoiceBox<View> viewChoiceBox;
     @FXML
     private TextField textFilterTextField;
     @FXML
@@ -54,13 +170,12 @@ public class ExploreController extends ScreenController {
     @FXML
     private Button activitiesFilterButton;
 
-    @FXML
-    private TableView<Campsite> dataTableView;
-    @FXML
-    private TableColumn<Campsite, String> nameColumn;
+    private Map<String, Button> filterMap = new HashMap<>();
 
     @FXML
-    private TableColumn<Campsite, String> regionColumn;
+    private VBox tableContainerVbox;
+
+    private TableView<?> dataTableView;
 
     private static final int MAX_DISTANCE_RANGE = 20;
 
@@ -69,24 +184,44 @@ public class ExploreController extends ScreenController {
     }
 
 
-
-
-
     private void updateData() {
         FilterParameters fp = filterParametersBuilder.build();
+        selectedView.setData(getDao(), fp);
+    }
 
-        List<Campsite> campsites = getDao().getCampsites(fp);
 
-        logger.info("campsites size: " + campsites.size());
+    private void setTable(View view) {
 
-        ObservableList<Campsite> observableCampsites = FXCollections.observableArrayList(campsites);
-        dataTableView.setItems(observableCampsites);
+        dataTableView = view.getTable();
+
+        tableContainerVbox.getChildren().clear();
+        tableContainerVbox.getChildren().add(dataTableView);
+
+        updateData();
     }
 
     @FXML
     private void initialize() {
-        nameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
-        regionColumn.setCellValueFactory(new PropertyValueFactory<>("region"));
+
+
+        filterMap.put("distance", distanceFilterButton);
+        filterMap.put("difficulty", difficultyFilterButton);
+        filterMap.put("region", regionFilterButton);
+        filterMap.put("facilities", facilitiesFilterButton);
+        filterMap.put("access", accessFilterButton);
+        filterMap.put("activities", activitiesFilterButton);
+
+
+        setTable(selectedView);
+
+        viewChoiceBox.setItems(FXCollections.observableArrayList(View.values()));
+        viewChoiceBox.getSelectionModel().selectFirst();
+        viewChoiceBox.valueProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null) {
+                selectedView = newValue;
+                setTable(newValue);
+            }
+        });
 
         initialiseTextFilter();
         initialiseDistanceRangeFilter();
@@ -137,13 +272,13 @@ public class ExploreController extends ScreenController {
     }
 
     /**
-     *  Reusable method to initialise the filter dropdowns
+     * Reusable method to initialise the filter dropdowns
      *
      * @param filterButton the button the Popup will come from
-     * @param title the title of the button and Popup
-     * @param items list of all selectable items
-     * @param onApply {@link Consumer} for when Apply button is clicked
-     * @param <T> the type of items in the checklist
+     * @param title        the title of the button and Popup
+     * @param items        list of all selectable items
+     * @param onApply      {@link Consumer} for when Apply button is clicked
+     * @param <T>          the type of items in the checklist
      */
     private <T> void initialiseCheckListFilter(
             Button filterButton,
@@ -162,7 +297,7 @@ public class ExploreController extends ScreenController {
                 .withContent(checkListView)
                 .withActionButton("Apply", event -> {
                     List<T> checkedItems = checkListView.getCheckModel().getCheckedItems();
-                        logger.info("{}: {}", title, checkedItems);
+                    logger.info("{}: {}", title, checkedItems);
                     if (checkedItems.equals(items)) {
                         onApply.accept(List.of());
                     } else {
