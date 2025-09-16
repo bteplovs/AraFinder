@@ -11,6 +11,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import ui.utils.TripPDFBuilder;
 
 import java.net.URL;
 import java.time.LocalDate;
@@ -89,8 +90,8 @@ public class TripCardController {
 
     @FXML
     private void handleExportPDF() {
-        // TODO: write the method for writing to PDF's
-        System.out.println("Trip: " + trip.getTripName() + " exported to PDF");
+        TripPDFBuilder builder = new TripPDFBuilder(trip);
+        builder.buildPDF();
     }
 
     /**
