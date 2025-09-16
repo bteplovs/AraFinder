@@ -188,6 +188,11 @@ public class DatabaseDao implements Dao {
         return database.querySql(sql, parameters, new TripResultSetHandler());
     }
 
+    /**
+     * Updates an existing trip in the db - modifying existing trips
+     * @param trip The trip to save. Will override another trip with the same id, if it exists
+     *
+     */
     @Override
     public void saveTrip(Trip trip) {
         String sql = """
@@ -212,6 +217,14 @@ public class DatabaseDao implements Dao {
         database.runSql(sql, parameters);
     }
 
+    /**
+     * Saves a new trip to the trip table
+     * @param tripName the trip name
+     * @param startDate the start data
+     * @param endDate the end data
+     * @param destination the walking route
+     * @return the Trip
+     */
     @Override
     public Trip saveNewTrip(String tripName, LocalDate startDate, LocalDate endDate, MapPoint destination) {
         int routeId = destination.getObjectId();
