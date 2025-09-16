@@ -27,14 +27,6 @@
                               <Insets />
                           </VBox.margin>
                       </Label>
-                      <Label fx:id="pointDescriptionLabel" text="&lt;DESCRIPTION/LOCATION&gt;">
-                          <VBox.margin>
-                              <Insets top="5.0" />
-                          </VBox.margin>
-                          <font>
-                              <Font size="16.0" />
-                          </font>
-                      </Label>
                       <TextField fx:id="tripNameTxtField" maxWidth="1.7976931348623157E308" promptText="Trip name">
                           <VBox.margin>
                               <Insets top="10.0" />
@@ -145,7 +137,8 @@
                         <Insets />
                     </VBox.margin>
                 </Button>
-                <Button fx:id="SaveTripButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleButtonSave" prefHeight="25.0" text="Save">
+            <Button fx:id="resetFormButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="25.0" text="Reset" />
+                <Button fx:id="saveTripButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleButtonSave" prefHeight="25.0" text="Save">
                     <VBox.margin>
                         <Insets />
                     </VBox.margin>
