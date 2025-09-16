@@ -68,6 +68,10 @@ dependencies {
 
     // gson for json handling
     implementation 'com.google.code.gson:gson:2.13.1'
+
+    // For saving objects to PDF
+    // https://mvnrepository.com/artifact/org.apache.pdfbox/pdfbox
+    implementation("org.apache.pdfbox:pdfbox:2.0.24")
 }
 
 application {
