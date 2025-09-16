@@ -1,16 +1,22 @@
 package data;
 
+import data.repository.CampsiteResultSetHandler;
 import data.repository.DatabaseManager;
 import filter.FilterParameters;
 import org.apache.commons.lang3.NotImplementedException;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import service.JsonArrayConverter;
 
 import java.time.LocalDate;
-import java.util.List;
+import java.util.*;
+
 
 /**
  * A data access object implementation for accessing and modifying data stored via a database.
  */
 public class DatabaseDao implements Dao {
+    private static final Logger logger = LogManager.getLogger(DatabaseDao.class);
 
     private final DatabaseManager database;
 
@@ -36,17 +42,81 @@ public class DatabaseDao implements Dao {
 
     @Override
     public List<Campsite> getCampsites(FilterParameters filterParameters) {
-        throw new NotImplementedException();
+        StringBuilder sqlBuilder = new StringBuilder();
+        Map<String, Object> parameters = new HashMap<>();
+
+        sqlBuilder.append("SELECT * FROM campsites c WHERE TRUE");
+
+        // Only add conditions if the corresponding filter values are non-null and not empty
+        if (isNotEmpty(filterParameters.getTextQuery())) {
+            sqlBuilder.append(" AND name LIKE :name_like");
+            parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
+        }
+        if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
+            sqlBuilder.append(" AND region IN (:regions)");
+            parameters.put("regions", filterParameters.getRegionsAnyOf());
+        }
+        if (isNotEmpty(filterParameters.getActivitiesAnyOf())) {
+            sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.activities) a WHERE a.value IN (:activities))");
+            parameters.put("activities", filterParameters.getActivitiesAnyOf());
+        }
+        if (isNotEmpty(filterParameters.getAccessByAnyOf())) {
+            sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.accessible_vehicles) v WHERE v.value IN (:accessibleVehicles))");
+            parameters.put("accessibleVehicles", filterParameters.getAccessByAnyOf());
+        }
+
+        return database.querySql(sqlBuilder.toString(), parameters, new CampsiteResultSetHandler());
     }
 
     @Override
     public void saveCampsites(List<Campsite> campsites) {
-        throw new NotImplementedException();
+        // language=SQLite
+        String sql = """ 
+                    INSERT OR REPLACE INTO campsites (
+                        camp_id, name, description, latitude, longitude, webpage, thumbnail,
+                        place, region, bookable, facilities, category, activities, accessible_vehicles
+                    ) VALUES (
+                        :objectId, :name, :description, :latitude, :longitude, :webpage, :thumbnail,
+                        :place, :region, :bookable, :facilities, :category, :activities, :accessibleVehicles
+                    )
+                """;
+        JsonArrayConverter converter = new JsonArrayConverter();
+
+
+        List<Map<String, Object>> batchParameters = campsites.stream()
+                .map(campsite -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("objectId", campsite.getObjectId());
+                    map.put("name", campsite.getName());
+                    map.put("description", campsite.getDescription());
+                    map.put("latitude", campsite.getLocation().getLatitude());
+                    map.put("longitude", campsite.getLocation().getLongitude());
+                    map.put("webpage", campsite.getWebpage());
+                    map.put("thumbnail", campsite.getThumbnail().toString());
+                    map.put("place", campsite.getPlace());
+                    map.put("region", campsite.getRegion());
+                    map.put("bookable", campsite.isBookable());
+                    map.put("facilities", converter.toJsonString(campsite.getFacilities()));
+                    map.put("category", campsite.getCategory());
+                    map.put("activities", converter.toJsonString(campsite.getActivities()));
+                    map.put("accessibleVehicles", converter.toJsonString(campsite.getAccessibleVehicles()));
+                    return map;
+                })
+                .toList();
+
+        database.runBatchedSql(sql, batchParameters);
     }
 
     @Override
     public void deleteCampsites(List<Campsite> campsites) {
-        throw new NotImplementedException();
+        // language=SQLite
+        String sql = "DELETE FROM campsites WHERE id = :id";
+
+        List<Map<String, Object>> batchParameters = campsites.stream()
+                .map(campsite -> Map.<String, Object>of("camp_id", campsite.getObjectId()))
+                .toList();
+
+        database.runBatchedSql(sql, batchParameters);
     }
 
     @Override
@@ -117,5 +187,19 @@ public class DatabaseDao implements Dao {
     @Override
     public void deleteTrip(Trip trip) {
         throw new NotImplementedException();
+    }
+
+    /**
+     * Util methods to check if a collection is null or empty
+     */
+    private boolean isNotEmpty(Collection<?> collection) {
+        return collection != null && !collection.isEmpty();
+    }
+
+    /**
+     * Util methods to check if a string is null or empty
+     */
+    private boolean isNotEmpty(String s) {
+        return s != null && !s.isEmpty();
     }
 }

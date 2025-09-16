@@ -20,6 +20,7 @@ repositories {
     mavenCentral()
 }
 
+
 dependencies {
     // JavaFX modules
     implementation "org.openjfx:javafx-controls:${javafxVersion}"
@@ -33,6 +34,7 @@ dependencies {
 
     // Mockito
     testImplementation 'org.mockito:mockito-core:5.5.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.5.0'
 
     // TestFX for JavaFX UI testing
     testImplementation 'org.testfx:testfx-core:4.0.16-alpha'
@@ -49,10 +51,13 @@ dependencies {
     implementation 'org.apache.logging.log4j:log4j-api:2.17.2'
 
     // https://mvnrepository.com/artifact/org.apache.logging.log4j/log4j-core
-    implementation 'org.apache.logging.log4j:log4j-core:2.17.2'
+    implementation 'org.apache.logging.log4j:log4j-core:2.21.1'
 
     // Database - jdbc
     implementation 'org.xerial:sqlite-jdbc:3.50.3.0'
+
+    // https://mvnrepository.com/artifact/org.sql2o/sql2o
+    implementation 'org.sql2o:sql2o:1.8.0'
 
     // https://mvnrepository.com/artifact/com.github.jsqlparser/jsqlparser
     implementation 'com.github.jsqlparser:jsqlparser:4.6'
@@ -63,8 +68,17 @@ dependencies {
     // Jetbrains annotations for better static analysis. Only need to be present at compile time, they are stripped and so are not present at runtime.
     compileOnly 'org.jetbrains:annotations:26.0.2'
 
+    // Apache poi for XLSX
+    implementation 'org.apache.poi:poi:5.2.5'
+    implementation 'org.apache.poi:poi-ooxml:5.2.5'
+    implementation 'org.apache.xmlbeans:xmlbeans:5.2.0'
+
     // gson for json handling
     implementation 'com.google.code.gson:gson:2.13.1'
+
+    // For saving objects to PDF
+    // https://mvnrepository.com/artifact/org.apache.pdfbox/pdfbox
+    implementation("org.apache.pdfbox:pdfbox:2.0.24")
 }
 
 application {

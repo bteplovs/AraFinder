@@ -1,4 +1,3 @@
-DROP TABLE IF EXISTS trips;
 CREATE TABLE IF NOT EXISTS trips (
     trip_id INTEGER PRIMARY KEY AUTOINCREMENT,
     trip_name VARCHAR(255) NOT NULL,
@@ -7,11 +6,10 @@ CREATE TABLE IF NOT EXISTS trips (
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
     route INTEGER,
-    is_completed INTEGER CHECK (bookable in (0,1)),
+    is_completed INTEGER CHECK (is_completed in (0,1)),
     FOREIGN KEY (route) REFERENCES routes(route_id)
 );
 
-DROP TABLE IF EXISTS cultural_content;
 CREATE TABLE IF NOT EXISTS cultural_content (
     content_id INTEGER PRIMARY KEY AUTOINCREMENT,
     image VARCHAR(255),
@@ -25,7 +23,6 @@ CREATE TABLE IF NOT EXISTS cultural_content (
     FOREIGN KEY (route) REFERENCES routes(route_id)
 );
 
-DROP TABLE IF EXISTS campsites;
 CREATE TABLE IF NOT EXISTS campsites (
     camp_id INTEGER PRIMARY KEY AUTOINCREMENT,
     name VARCHAR(64) NOT NULL UNIQUE,
@@ -39,11 +36,11 @@ CREATE TABLE IF NOT EXISTS campsites (
     category VARCHAR(16),
     activities VARCHAR(255),
     accessible_vehicles VARCHAR(64),
-    url VARCHAR(255) UNIQUE,
+    webpage VARCHAR(255) UNIQUE,
+    thumbnail VARCHAR(225),
     UNIQUE (longitude, latitude)
 );
 
-DROP TABLE IF EXISTS huts;
 CREATE TABLE IF NOT EXISTS huts (
     hut_id INTEGER PRIMARY KEY AUTOINCREMENT,
     name VARCHAR(64) NOT NULL UNIQUE,
@@ -55,10 +52,10 @@ CREATE TABLE IF NOT EXISTS huts (
     bookable INTEGER CHECK (bookable in (0,1)),
     facilities VARCHAR(255),
     url VARCHAR(255) UNIQUE,
+    thumbnail VARCHAR(225),
     UNIQUE (longitude, latitude)
 );
 
-DROP TABLE IF EXISTS routes;
 CREATE TABLE IF NOT EXISTS routes (
     route_id INTEGER PRIMARY KEY AUTOINCREMENT,
     name VARCHAR(64) NOT NULL UNIQUE,
@@ -66,8 +63,13 @@ CREATE TABLE IF NOT EXISTS routes (
     longitude REAL NOT NULL,
     latitude REAL NOT NULL,
     difficulty VARCHAR(64) NOT NULL,
-    completion_time VARCHAR(64),
+    completionTime VARCHAR(64),
+    minTime INTEGER,
+    maxTime INTEGER,
+    length REAL,
+    routeType VARCHAR(32),
     url VARCHAR(255) UNIQUE,
+    thumbnail VARCHAR(225),
     UNIQUE (longitude, latitude)
 );
 
