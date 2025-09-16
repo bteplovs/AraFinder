@@ -47,6 +47,9 @@ public class WeatherForecastController extends ScreenController {
         fetchWeatherData();
     }
 
+    /**
+     * fetches the weather Data
+     */
     private void fetchWeatherData() {
         daysList.setDisable(true);
         daysList.getItems().clear(); //clear old data
@@ -78,7 +81,9 @@ public class WeatherForecastController extends ScreenController {
         new Thread(fetchTask).start();
     }
 
-
+    /**
+     * intializes the javafx nodes and sets their stylings
+     */
     private void setUpListCellFactory() {
         daysList.setCellFactory(listView -> new ListCell<DailyWeatherSummary>() {
 
@@ -144,6 +149,11 @@ public class WeatherForecastController extends ScreenController {
 
             }
 
+            /**
+             * updates the Icons based on the weather summary
+             * @param summary Weather summary
+             * @param empty boolean value of if the DailyWeatherSummary is empty or not
+             */
             @Override
             protected void updateItem(DailyWeatherSummary summary, boolean empty) {
                 super.updateItem(summary, empty);
@@ -173,6 +183,11 @@ public class WeatherForecastController extends ScreenController {
         });
     }
 
+    /**
+     * format the day name
+     * @param date
+     * @return string of the day
+     */
     private String formatDayName(LocalDate date) {
         if (date.isEqual(LocalDate.now())) {
             return "Today";
@@ -181,12 +196,22 @@ public class WeatherForecastController extends ScreenController {
         return dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH);
     }
 
+    /**
+     * calculates wind direction based on degree
+     * @param degrees
+     * @return Compass directions
+     */
     private String formatWindDir(int degrees) {
         String[] directions = {"N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"};
         int index = (int) Math.round(((double) degrees % 360) / 22.5);
         return directions[index % 16];
     }
 
+    /**
+     * Loads icon images and stores them in dedicated folder
+     * @param iconId
+     * @return Image object
+     */
     private Image loadIcon(String iconId) {
         String dayId = toDayIcon(iconId);
         if (dayId == null || dayId.isBlank()) return null;
@@ -194,6 +219,11 @@ public class WeatherForecastController extends ScreenController {
         return new Image(path, true);
     }
 
+    /**
+     * Converts any Icon to the day version
+     * @param id
+     * @return String id of the picture
+     */
     private String toDayIcon(String id) {
         if (id == null || id.length() < 3) return id;
         // icon codes are like "01d" / "01n"
