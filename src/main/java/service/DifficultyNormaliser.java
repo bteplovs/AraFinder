@@ -2,7 +2,6 @@ package service;
 
 import java.util.EnumSet;
 import java.util.Locale;
-
 import data.Difficulty;
 
 
