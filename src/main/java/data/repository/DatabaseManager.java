@@ -6,10 +6,7 @@ import net.sf.jsqlparser.statement.Statement;
 import net.sf.jsqlparser.statement.Statements;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.sql2o.Connection;
-import org.sql2o.ResultSetHandler;
-import org.sql2o.Sql2o;
-import org.sql2o.Sql2oException;
+import org.sql2o.*;
 
 import java.io.File;
 import java.io.IOException;
@@ -213,4 +210,24 @@ public class DatabaseManager {
         }
     }
 
+
+    /**
+     * Executes an INSERT statement and returns auto-generated pk
+     * @param sql The INSERT SQL statement
+     * @param parameters A map of named parameters to bind to query
+     * @return key generated as an int
+     */
+    public int insertAndGetId(String sql, Map<String, Object> parameters) {
+        try (Connection conn = getSql2o().open()) {
+            Query query = conn.createQuery(sql, true);
+
+            if (parameters != null) {
+                for (Map.Entry<String, Object> entry : parameters.entrySet()) {
+                    query.addParameter(entry.getKey(), entry.getValue());
+                }
+            }
+
+            return (int) query.executeUpdate().getKey();
+        }
+    }
 }
