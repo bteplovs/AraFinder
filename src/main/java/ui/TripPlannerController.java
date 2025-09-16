@@ -6,7 +6,6 @@ import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
-import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import org.apache.logging.log4j.LogManager;
@@ -15,11 +14,8 @@ import org.controlsfx.control.CheckListView;
 
 import java.time.LocalDate;
 import java.util.HashMap;
-import java.util.Map;
 
 public class TripPlannerController extends ScreenController {
-
-    // TODO: ADD MASTER GEAR LIST!
 
     private static final Logger logger = LogManager.getLogger(TripPlannerController.class);
 
@@ -58,7 +54,7 @@ public class TripPlannerController extends ScreenController {
         if (editMode) {
             loadTripIntoForm(editedTrip);
         } else {
-            // pointNameLabel.setText(selectedMapRoute.getName());
+            pointNameLabel.setText(selectedMapRoute.getName());
         }
 
         addGearButton.setDisable(true);
@@ -110,7 +106,7 @@ public class TripPlannerController extends ScreenController {
      * @param trip A pre-existing trip
      */
     private void loadTripIntoForm(Trip trip) {
-        // pointNameLabel.setText(trip.getDestination().getName());
+        pointNameLabel.setText(trip.getDestination().getName());
         tripNameTxtField.setText(trip.getTripName());
         startDatePicker.setValue(trip.getStartDate());
         endDatePicker.setValue(trip.getEndDate());
