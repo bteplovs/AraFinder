@@ -2,7 +2,6 @@ package data;
 
 
 import java.net.URL;
-import java.time.Duration;
 
 public class WalkingRoute extends MapRoute {
 

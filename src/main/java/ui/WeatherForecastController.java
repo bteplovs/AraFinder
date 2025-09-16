@@ -4,8 +4,6 @@ import service.WeatherService;
 import weather.DailyWeatherSummary;
 import weather.ForecastAnalyser;
 import weather.OpenWeatherMapClient;
-import weather.WeatherUtils;
-import weather.WeatherUtils.*;
 import data.Point;
 
 import javafx.concurrent.Task;

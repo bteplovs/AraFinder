@@ -7,7 +7,6 @@ import java.util.Map;
 /**
  * An interface for classes that can parse a spreadsheet row into an object of type T
  * using a map of header names to column indices
- *
  * This interface ensures that every parser has a consistent way to be called
  * @param <T> the type of object - Routes, Huts, Campsites, etc)
  */
