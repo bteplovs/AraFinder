@@ -274,12 +274,18 @@ class WKTParserTest {
             assertEquals(3, point.getLatitude());
         }
 
-
         @Test
         void multiLineStringEmpty() {
+            Point point = WKTParser.getFirstCoordinate("MULTILINESTRING EMPTY");
+            assertNull(point);
+        }
+
+        @Test
+        void multiLineStringLineEmpty() {
             Point point = WKTParser.getFirstCoordinate("MULTILINESTRING (EMPTY)");
             assertNull(point);
         }
+
 
 
         @Test
