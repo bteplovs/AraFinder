@@ -1,8 +1,6 @@
 package data;
 
-
 import java.net.URL;
-import java.time.Duration;
 
 public class WalkingRoute extends MapRoute {
 
@@ -11,16 +9,16 @@ public class WalkingRoute extends MapRoute {
     }
 
     private final Difficulty difficulty;
-    private final int completionTime;
     private final int minTime;
     private final int maxTime;
-    // Change back to protected
-    public WalkingRoute(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String route, int length, Difficulty difficulty, int completionTime, int minTime, int maxTime, RouteType routeType) {
-        super(objectId, name, description, location, webpage, thumbnail, route, length);
+    private final RouteType routeType;
+
+    public WalkingRoute(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String region, String route, int length, Difficulty difficulty, int minTime, int maxTime, RouteType routeType) {
+        super(objectId, name, description, location, webpage, thumbnail, region, route, length);
         this.difficulty = difficulty;
-        this.completionTime = completionTime;
         this.minTime = minTime;
         this.maxTime = maxTime;
+        this.routeType = routeType;
     }
 
 
@@ -28,13 +26,15 @@ public class WalkingRoute extends MapRoute {
         return difficulty;
     }
 
-    public int getCompletionTime() {
-        return completionTime;
-    }
-
     public int getMinTime() { return minTime; }
 
-    public int getMaxTime() { return maxTime; }
+    public int getMaxTime() {
+        return maxTime;
+    }
+
+    public RouteType getRouteType() {
+        return routeType;
+    }
 
     public String getMapIcon() {
         throw new UnsupportedOperationException("Not supported yet.");

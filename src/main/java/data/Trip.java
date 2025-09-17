@@ -2,6 +2,7 @@ package data;
 
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.Map;
 
 public class Trip {
     private int id;
@@ -10,9 +11,9 @@ public class Trip {
     private LocalDate startDate;
     private LocalDate endDate;
     private String notes;
-    private HashMap<String, Boolean> gear;
+    private Map<String, Boolean> gear;
 
-    protected Trip(int id, String tripName, LocalDate startDate, LocalDate endDate, String notes, HashMap<String, Boolean> gear, MapPoint destination) {
+    public Trip(int id, String tripName, LocalDate startDate, LocalDate endDate, String notes, Map<String, Boolean> gear, MapPoint destination) {
         this.id = id;
         this.tripName = tripName;
         this.startDate = startDate;
@@ -27,7 +28,7 @@ public class Trip {
     public LocalDate getStartDate() { return startDate; }
     public LocalDate getEndDate() { return endDate; }
     public String getNotes() { return notes; }
-    public HashMap<String, Boolean> getGear() { return gear;}
+    public Map<String, Boolean> getGear() { return gear;}
     public MapPoint getDestination() { return destination; }
 
     public void setId(int id) { this.id = id; }
@@ -35,7 +36,7 @@ public class Trip {
     public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
     public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
     public void setNotes(String notes) { this.notes = notes; }
-    public void setGear(HashMap<String, Boolean> gear) { this.gear = gear;}
+    public void setGear(Map<String, Boolean> gear) { this.gear = gear;}
 
     @Override
     public String toString() {

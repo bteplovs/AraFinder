@@ -14,6 +14,7 @@ import org.controlsfx.control.CheckListView;
 
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.Map;
 
 public class TripPlannerController extends ScreenController {
 
@@ -115,7 +116,7 @@ public class TripPlannerController extends ScreenController {
         endDatePicker.setValue(trip.getEndDate());
         notesTextArea.setText(trip.getNotes());
 
-        HashMap<String, Boolean> gear = trip.getGear();
+        Map<String, Boolean> gear = trip.getGear();
         fillGearTable(gearListView, gear);
     }
 
@@ -283,7 +284,7 @@ public class TripPlannerController extends ScreenController {
      * @param checkListView An FXML checkListView holding the status, string of each gear item
      * @param gearList A HashMap<String, Boolean> where each entry is a gear item with its status in the gear list
      */
-    private void fillGearTable(CheckListView<String> checkListView, HashMap<String, Boolean> gearList) {
+    private void fillGearTable(CheckListView<String> checkListView, Map<String, Boolean> gearList) {
         checkListView.setItems(FXCollections.observableArrayList(gearList.keySet()));
         gearList.forEach((item, checked) -> {
             if (checked) {
