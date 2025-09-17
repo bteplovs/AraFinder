@@ -174,7 +174,7 @@ public class DatabaseDao implements Dao {
     @Override
     public void deleteCampsites(List<Campsite> campsites) {
         // language=SQLite
-        String sql = "DELETE FROM campsites WHERE id = :id";
+        String sql = "DELETE FROM campsites WHERE camp_id = :camp_id";
 
         List<Map<String, Object>> batchParameters = campsites.stream()
                 .map(campsite -> Map.<String, Object>of("camp_id", campsite.getObjectId()))
