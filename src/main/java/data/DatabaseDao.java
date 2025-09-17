@@ -174,6 +174,7 @@ public class DatabaseDao implements Dao {
 
     @Override
     public List<Trip> getTrips() {
+        // language=SQLite
         String sql = """
                 SELECT t.*, r.*, t.name AS trip_name, r.name AS route_name
                 FROM trips t
@@ -188,6 +189,7 @@ public class DatabaseDao implements Dao {
 
     @Override
     public void saveTrip(Trip trip) {
+        // language=SQLite
         String sql = """
                 UPDATE trips SET
                     trip_name = :tripName,
@@ -214,7 +216,7 @@ public class DatabaseDao implements Dao {
     @Override
     public Trip saveNewTrip(String tripName, LocalDate startDate, LocalDate endDate, MapPoint destination) {
         int routeId = destination.getObjectId();
-
+        // language=SQLite
         String sql = """
                 INSERT INTO trips (trip_name, start_date, end_date, route)
                 VALUES (:tripName, :startDate, :endDate, :routeId)
@@ -243,6 +245,7 @@ public class DatabaseDao implements Dao {
 
     @Override
     public void deleteTrip(Trip trip) {
+        // language=SQLite
         String sql = "DELETE FROM trips WHERE trip_id = :trip_id";
         Map<String, Object> parameters = Map.of("trip_id", trip.getId());
         database.runSql(sql, parameters);
