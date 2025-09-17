@@ -9,9 +9,11 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+import javafx.stage.Window;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import ui.utils.TripPDFBuilder;
+import service.TripPDFBuilder;
 
 import java.net.URL;
 import java.time.LocalDate;
@@ -90,8 +92,10 @@ public class TripCardController {
 
     @FXML
     private void handleExportPDF() {
+        Window window = parentContainer.getScene().getWindow();
+
         TripPDFBuilder builder = new TripPDFBuilder(trip);
-        builder.buildPDF();
+        builder.buildPDF(window);
     }
 
     /**
