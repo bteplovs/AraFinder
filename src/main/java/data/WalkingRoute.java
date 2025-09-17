@@ -1,6 +1,5 @@
 package data;
 
-
 import java.net.URL;
 
 public class WalkingRoute extends MapRoute {
