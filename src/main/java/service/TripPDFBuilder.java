@@ -7,7 +7,6 @@ import javafx.stage.Window;
 import org.openpdf.text.*;
 import org.openpdf.text.pdf.PdfWriter;
 
-import javax.swing.*;
 import java.awt.Desktop;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -37,12 +36,13 @@ public class TripPDFBuilder {
     }
 
     /**
-     * Builds a trip PDF using the attributes of the trip passed in
+     * Takes a user selected output path then builds and saves a pdf from the selected trip
+     * opening the pdf in the users default pdf viewer once successful
      *
+     * @param outputPath User selected output path
      */
-    public void buildPDF(Window window) {
+    public void savePDF(String outputPath) {
 
-        String outputPath = chooseOutputPath(window);;
         if (outputPath == null) {
             return; // user cancelled save
         }
@@ -124,13 +124,12 @@ public class TripPDFBuilder {
                     }
                 }
             }
-
-            document.close();
-            openPDF(outputPath);
-
         } catch (Exception e) {
             logger.error(e);
+        } finally {
+            document.close();
         }
+        openPDF(outputPath);
     }
 
     private void openPDF(String path) {
@@ -142,23 +141,5 @@ public class TripPDFBuilder {
         } catch (IOException e) {
             logger.error(e);
         }
-    }
-
-    private String chooseOutputPath(Window ownerWindow) {
-        FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Save Trip PDF");
-
-        fileChooser.setInitialFileName(trip.getTripName() + ".pdf");
-
-        File file = fileChooser.showSaveDialog(ownerWindow);
-        if (file != null) {
-            String path = file.getAbsolutePath();
-
-            if (!path.toLowerCase().endsWith(".pdf")) {
-                path += ".pdf";
-            }
-            return path;
-        }
-        return null;
     }
 }
