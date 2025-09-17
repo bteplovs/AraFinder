@@ -12,27 +12,25 @@ import java.sql.SQLException;
 
 public class CampsiteResultSetHandler implements ResultSetHandler<Campsite> {
 
-
-
     @Override
-    public Campsite handle(ResultSet rs) throws SQLException {
+    public Campsite handle(ResultSet resultSet) throws SQLException {
 
         try {
             return new Campsite(
-                    rs.getInt("camp_id"),
-                    rs.getString("name"),
-                    rs.getString("description"),
-                    new Point(rs.getDouble("longitude"),
-                            rs.getDouble("latitude")),
-                    rs.getString("webpage"),
-                    rs.getString("thumbnail") != null ? new URL(rs.getString("thumbnail")) : null,
-                    rs.getString("place"),
-                    rs.getString("region"),
-                    rs.getBoolean("bookable"),
-                    JsonConverter.toSet(rs.getString("facilities")),
-                    rs.getString("category"),
-                    JsonConverter.toSet(rs.getString("activities")),
-                    JsonConverter.toSet(rs.getString("accessible_vehicles"))
+                    resultSet.getInt("camp_id"),
+                    resultSet.getString("name"),
+                    resultSet.getString("description"),
+                    new Point(resultSet.getDouble("longitude"),
+                            resultSet.getDouble("latitude")),
+                    resultSet.getString("webpage"),
+                    resultSet.getString("thumbnail") != null ? new URL(resultSet.getString("thumbnail")) : null,
+                    resultSet.getString("region"),
+                    resultSet.getString("place"),
+                    resultSet.getBoolean("bookable"),
+                    JsonConverter.toSet(resultSet.getString("facilities")),
+                    resultSet.getString("category"),
+                    JsonConverter.toSet(resultSet.getString("activities")),
+                    JsonConverter.toSet(resultSet.getString("accessible_vehicles"))
             );
         } catch (MalformedURLException e) {
             throw new SQLException("Invalid thumbnail URL", e);

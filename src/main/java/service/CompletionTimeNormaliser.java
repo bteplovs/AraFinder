@@ -155,7 +155,7 @@ public final class CompletionTimeNormaliser {
 
         // 1) Composite ranges: hr, min range e.g., "1 hr 30 min - 2 hr 15 min"
         Matcher compositeRange = RANGE_COMPOSITE.matcher(string);
-        while (compositeRange.find()) {
+        if (compositeRange.find()) {
             int left = toMinutes(Double.parseDouble(compositeRange.group(1)), Double.parseDouble(compositeRange.group(2)));
             int right = toMinutes(Double.parseDouble(compositeRange.group(3)), Double.parseDouble(compositeRange.group(4)));
             int lo = Math.min(left, right), hi = Math.max(left, right);
@@ -166,7 +166,7 @@ public final class CompletionTimeNormaliser {
 
         // 2) Same-unit ranges: e.g., "15-30 min", "5-7 days"
         Matcher sameRange = RANGE_SAME_UNIT.matcher(string);
-        while (sameRange.find()) {
+        if (sameRange.find()) {
             int left = unitToMinutes(Double.parseDouble(sameRange.group(1)), sameRange.group(3));
             int right = unitToMinutes(Double.parseDouble(sameRange.group(2)), sameRange.group(3));
             int lo = Math.min(left, right), hi = Math.max(left, right);
@@ -179,37 +179,41 @@ public final class CompletionTimeNormaliser {
         if (aMin == Integer.MAX_VALUE && aMax == Integer.MIN_VALUE) {
             // X hr Y min
             Matcher hourMinute = HOURS_MIN.matcher(string);
-            while (hourMinute.find()) {
+            if (hourMinute.find()) {
                 int v = toMinutes(Double.parseDouble(hourMinute.group(1)), Double.parseDouble(hourMinute.group(2)));
                 aMin = Math.min(aMin, v);
                 aMax = Math.max(aMax, v);
+                return new int[]{aMin, aMax};
 
             }
 
             // X hr/s
             Matcher hour = HOURS_ONLY.matcher(string);
-            while (hour.find()) {
+            if (hour.find()) {
                 int v = unitToMinutes(Double.parseDouble(hour.group(1)), "hr");
                 aMin = Math.min(aMin, v);
                 aMax = Math.max(aMax, v);
+                return new int[]{aMin, aMax};
 
             }
 
             // Y min/s
             Matcher minute = MINUTES_ONLY.matcher(string);
-            while (minute.find()) {
+             if (minute.find()) {
                 int v = Integer.parseInt(minute.group(1));
                 aMin = Math.min(aMin, v);
                 aMax = Math.max(aMax, v);
+                 return new int[]{aMin, aMax};
 
             }
 
             // Z day/s
             Matcher day = DAYS_ONLY.matcher(string);
-            while (day.find()) {
+            if (day.find()) {
                 int v = unitToMinutes(Double.parseDouble(day.group(1)), "day");
                 aMin = Math.min(aMin, v);
                 aMax = Math.max(aMax, v);
+                return new int[]{aMin, aMax};
 
             }
         }
