@@ -11,14 +11,12 @@ public class WalkingRoute extends MapRoute {
     }
 
     private final Difficulty difficulty;
-    private final int completionTime;
     private final int minTime;
     private final int maxTime;
 
-    public WalkingRoute(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String route, int length, Difficulty difficulty, int completionTime, int minTime, int maxTime, RouteType routeType) {
+    public WalkingRoute(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String route, int length, Difficulty difficulty, int minTime, int maxTime, RouteType routeType) {
         super(objectId, name, description, location, webpage, thumbnail, route, length);
         this.difficulty = difficulty;
-        this.completionTime = completionTime;
         this.minTime = minTime;
         this.maxTime = maxTime;
     }
@@ -26,10 +24,6 @@ public class WalkingRoute extends MapRoute {
 
     public Difficulty getDifficulty() {
         return difficulty;
-    }
-
-    public int getCompletionTime() {
-        return completionTime;
     }
 
     public int getMinTime() { return minTime; }

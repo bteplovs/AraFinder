@@ -4,9 +4,9 @@ import data.Difficulty;
 import data.WalkingRoute;
 import org.sql2o.ResultSetHandler;
 
-import service.JsonObjectConverter;
 import data.Point;
 import data.Trip;
+import service.JsonConverter;
 
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -14,47 +14,45 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.Map;
 
 
 public class TripResultSetHandler implements ResultSetHandler<Trip> {
 
-    private final JsonObjectConverter jsonObjectConverter = new JsonObjectConverter();
-
     @Override
-    public Trip handle(ResultSet rS) throws SQLException {
+    public Trip handle(ResultSet resultSet) throws SQLException {
         try {
-            Point location = new Point(rS.getDouble("longitude"), rS.getDouble("latitude"));
-            URL thumbnail = rS.getString("thumbnail") != null ? new URL(rS.getString("thumbnail")) : null;
+            Point location = new Point(resultSet.getDouble("longitude"), resultSet.getDouble("latitude"));
+            URL thumbnail = resultSet.getString("thumbnail") != null ? new URL(resultSet.getString("thumbnail")) : null;
 
-            Difficulty difficulty = Difficulty.valueOf(rS.getString("difficulty"));
-            WalkingRoute.RouteType routeType = WalkingRoute.RouteType.valueOf(rS.getString("routeType").toUpperCase());
-            int length = (int) rS.getDouble("length");
-            int completionTime = Integer.parseInt(rS.getString("completionTime"));
+            Difficulty difficulty = Difficulty.valueOf(resultSet.getString("difficulty"));
+            WalkingRoute.RouteType routeType = WalkingRoute.RouteType.valueOf(resultSet.getString("routeType").toUpperCase());
+            int length = (int) resultSet.getInt("length");
+
 
             WalkingRoute destination = new WalkingRoute(
-                    rS.getInt("route_id"),
-                    rS.getString("route_name"),
-                    rS.getString("description"),
+                    resultSet.getInt("route_id"),
+                    resultSet.getString("route_name"),
+                    resultSet.getString("description"),
                     location,
-                    rS.getString("url"),
+                    resultSet.getString("url"),
                     thumbnail,
-                    rS.getString("route"),
+                    resultSet.getString("route"),
                     length,
                     difficulty,
-                    completionTime,
-                    rS.getInt("minTime"),
-                    rS.getInt("maxTime"),
+                    resultSet.getInt("minTime"),
+                    resultSet.getInt("maxTime"),
                     routeType
             );
 
-            HashMap<String, Boolean> gear = jsonObjectConverter.toMap(rS.getString("gear_list"));
+            Map<String, Boolean> gear = JsonConverter.toMap(resultSet.getString("gear_list"));
 
             return new Trip(
-                    rS.getInt("trip_id"),
-                    rS.getString("trip_name"),
-                    LocalDate.parse(rS.getString("start_date")),
-                    LocalDate.parse(rS.getString("end_date")),
-                    rS.getString("notes"),
+                    resultSet.getInt("trip_id"),
+                    resultSet.getString("trip_name"),
+                    LocalDate.parse(resultSet.getString("start_date")),
+                    LocalDate.parse(resultSet.getString("end_date")),
+                    resultSet.getString("notes"),
                     gear,
                     destination
             );

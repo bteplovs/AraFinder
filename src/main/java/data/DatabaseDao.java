@@ -3,12 +3,12 @@ package data;
 import data.repository.CampsiteResultSetHandler;
 import data.repository.DatabaseManager;
 import data.repository.TripResultSetHandler;
+import data.repository.HutResultSetHandler;
 import filter.FilterParameters;
 import org.apache.commons.lang3.NotImplementedException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import service.JsonArrayConverter;
-import service.JsonObjectConverter;
+import service.JsonConverter;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -29,17 +29,71 @@ public class DatabaseDao implements Dao {
 
     @Override
     public List<Hut> getHuts(FilterParameters filterParameters) {
-        throw new NotImplementedException();
+        StringBuilder sqlBuilder = new StringBuilder();
+        Map<String, Object> parameters = new HashMap<>();
+
+        sqlBuilder.append("SELECT * FROM huts h WHERE TRUE");
+
+        // Only add conditions if the corresponding filter values are non-null and not empty
+        if (isNotEmpty(filterParameters.getTextQuery())) {
+            sqlBuilder.append(" AND name LIKE :name_like");
+            parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
+        }
+        if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
+            sqlBuilder.append(" AND region IN (:regions)");
+            parameters.put("regions", filterParameters.getRegionsAnyOf());
+        }
+
+
+        return database.querySql(sqlBuilder.toString(), parameters, new HutResultSetHandler());
     }
 
     @Override
     public void saveHuts(List<Hut> huts) {
-        throw new NotImplementedException();
+        // language=SQLite
+        String sql =  """ 
+                    INSERT OR REPLACE INTO huts (
+                        hut_id, name, description, latitude, longitude, webpage, thumbnail,
+                        place, region, bookable, facilities
+                    ) VALUES (
+                        :objectId, :name, :description, :latitude, :longitude, :webpage, :thumbnail,
+                        :place, :region, :bookable, :facilities
+                    )
+                """;
+
+        List<Map<String, Object>> batchParameters = huts.stream()
+                .map(hut -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("objectId", hut.getObjectId());
+                    map.put("name", hut.getName());
+                    map.put("description", hut.getDescription());
+                    map.put("latitude", hut.getLocation().getLatitude());
+                    map.put("longitude", hut.getLocation().getLongitude());
+                    map.put("webpage", hut.getWebpage());
+                    map.put("thumbnail", hut.getThumbnail().toString());
+                    map.put("place", hut.getPlace());
+                    map.put("region", hut.getRegion());
+                    map.put("bookable",hut.isBookable());
+                    map.put("facilities", JsonConverter.setToJsonString(hut.getFacilities()));
+                    return map;
+                })
+                .toList();
+
+        database.runBatchedSql(sql, batchParameters);
     }
 
     @Override
     public void deleteHuts(List<Hut> huts) {
-        throw new NotImplementedException();
+        // language=SQLite
+        String sql = "DELETE FROM huts WHERE hut_id = :hutId";
+
+        List<Map<String, Object>> batchParameters = huts.stream()
+                .map(hut -> Map.<String, Object>of("camp_id", hut.getObjectId()))
+                .toList();
+
+        database.runBatchedSql(sql, batchParameters);
+
+
     }
 
     @Override
@@ -82,8 +136,6 @@ public class DatabaseDao implements Dao {
                         :place, :region, :bookable, :facilities, :category, :activities, :accessibleVehicles
                     )
                 """;
-        JsonArrayConverter converter = new JsonArrayConverter();
-
 
         List<Map<String, Object>> batchParameters = campsites.stream()
                 .map(campsite -> {
@@ -98,10 +150,10 @@ public class DatabaseDao implements Dao {
                     map.put("place", campsite.getPlace());
                     map.put("region", campsite.getRegion());
                     map.put("bookable", campsite.isBookable());
-                    map.put("facilities", converter.toJsonString(campsite.getFacilities()));
+                    map.put("facilities", JsonConverter.setToJsonString(campsite.getFacilities()));
                     map.put("category", campsite.getCategory());
-                    map.put("activities", converter.toJsonString(campsite.getActivities()));
-                    map.put("accessibleVehicles", converter.toJsonString(campsite.getAccessibleVehicles()));
+                    map.put("activities", JsonConverter.setToJsonString(campsite.getActivities()));
+                    map.put("accessibleVehicles", JsonConverter.setToJsonString(campsite.getAccessibleVehicles()));
                     return map;
                 })
                 .toList();
@@ -171,7 +223,6 @@ public class DatabaseDao implements Dao {
         throw new NotImplementedException();
     }
 
-
     @Override
     public List<Trip> getTrips() {
         // language=SQLite
@@ -200,18 +251,17 @@ public class DatabaseDao implements Dao {
                WHERE trip_id = :tripId 
                """;
 
-        JsonObjectConverter converter = new JsonObjectConverter();
+
         Map<String, Object> parameters = new HashMap<>();
         parameters.put("tripId", trip.getId());
         parameters.put("tripName", trip.getTripName());
-        parameters.put("gearList", converter.toJsonString(trip.getGear()));
+        parameters.put("gearList", JsonConverter.mapToJsonString(trip.getGear()));
         parameters.put("notes", trip.getNotes());
         parameters.put("startDate", trip.getStartDate().toString());
         parameters.put("endDate", trip.getEndDate().toString());
 
         database.runSql(sql, parameters);
     }
-
 
     @Override
     public Trip saveNewTrip(String tripName, LocalDate startDate, LocalDate endDate, MapPoint destination) {
@@ -241,7 +291,6 @@ public class DatabaseDao implements Dao {
                 destination
         );
     }
-
 
     @Override
     public void deleteTrip(Trip trip) {

@@ -1,6 +1,9 @@
 package importer;
 
 import data.Hut;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -106,11 +109,9 @@ class XlsxImporterTest {
     }
 
     @Test
-    void importFromSteamInvalidStreamReturnsEmptyList() throws IOException {
+    void importFromSteamInvalidStreamReturnsEmptyList() {
         InputStream invalidStream = new ByteArrayInputStream("Not a file".getBytes());
-
         List<Hut> result = xlsxImporter.importFromStream(invalidStream);
-
         assertTrue(result.isEmpty());
     }
 
