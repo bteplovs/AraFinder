@@ -211,6 +211,7 @@ public class WKTParser {
         return collected;
     }
 
+
     /**
      * Parses and outputs the result of parsing.
      * This method should only be called once!
@@ -234,6 +235,77 @@ public class WKTParser {
         }
 
         throw new WKTParseException("!!LINESTRING or MULTILINESTRING!!");
+    }
+
+
+    /**
+     * Parses the first point from a Linestring
+     * @return single {@link Point}
+     */
+    private Point parseFirstCoordinateFromList() {
+        skipWhitespace();
+
+        if (consumeIf("EMPTY")) return null;
+        throwIfNot('(');
+        skipWhitespace();
+        if (consumeIf(')')) return null;
+
+        skipWhitespace();
+
+        double l = parseNumber();
+        if (!skipWhitespace())
+            throw new WKTParseException("!!whitespace!!");
+        double r = parseNumber();
+
+        return new Point(l, r);
+    }
+    /**
+     * Parses the first point from a MultiLinestring
+     * @return single {@link Point}
+     */
+    private Point parseFirstCoordinateFromListList() {
+        skipWhitespace();
+        if (consumeIf("EMPTY")) return null;
+        throwIfNot('(');
+        skipWhitespace();
+        if (consumeIf(')')) return null;
+
+        skipWhitespace();
+
+        return parseFirstCoordinateFromList();
+    }
+
+
+    /**
+     * Gets the first coordinate from a WKT LINESTRING or MULTILINESTRING.
+     *
+     * @return The first Point found in the geometry, or null if the geometry is empty
+     * @throws WKTParseException if the WKT string is malformed or not a LINESTRING/MULTILINESTRING
+     */
+    private Point parseFirstCoordinate() {
+        skipWhitespace();
+
+        if (consumeIf("LINESTRING")) {
+            return parseFirstCoordinateFromList();
+        }
+
+        if (consumeIf("MULTILINESTRING")) {
+            return parseFirstCoordinateFromListList();
+        }
+
+        return null;
+    }
+
+    /**
+     * Gets the first coordinate from a WKT LINESTRING or MULTILINESTRING without parsing the entire geometry.
+     * This is more efficient as it stops parsing as soon as the first coordinate is found.
+     * @param wkt The WKT string to parse
+     * @return The first Point found in the geometry, or null if the geometry is empty
+     * @throws WKTParseException if the WKT string is malformed or not a LINESTRING/MULTILINESTRING
+     */
+    public static Point getFirstCoordinate(String wkt) {
+        WKTParser parser = new WKTParser(wkt);
+        return parser.parseFirstCoordinate();
     }
 
     /**

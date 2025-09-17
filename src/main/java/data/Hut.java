@@ -11,7 +11,7 @@ public class Hut extends MapPoint {
     private final Set<String> facilities;
 
     public Hut(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String region, String place, boolean bookable, Set<String> facilities) {
-        super(objectId, name, description, location, webpage, thumbnail);
+        super(objectId, name, description, location, webpage, thumbnail, region);
         this.region = region;
         this.place = place;
         this.bookable = bookable;

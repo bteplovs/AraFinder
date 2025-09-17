@@ -86,7 +86,7 @@ public class TripPDFBuilder {
                 document.add(mapPointDifficulty);
                 document.add(Chunk.NEWLINE);
 
-                Paragraph mapPointCompletionTime = new Paragraph("Completion Time: " + String.valueOf(walkingRoute.getCompletionTime()) + " hours", FONT_BODY);
+                Paragraph mapPointCompletionTime = new Paragraph("Completion Time: " + walkingRoute.getMinTime() + "–" +walkingRoute.getMaxTime() + "min", FONT_BODY);
                 mapPointCompletionTime.setAlignment(ALIGN_LEFT);
                 mapPointCompletionTime.setLeading(LEADING_PARAGRAPH);
                 document.add(mapPointCompletionTime);
