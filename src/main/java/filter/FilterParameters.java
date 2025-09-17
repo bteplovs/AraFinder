@@ -11,8 +11,8 @@ public class FilterParameters {
     private static final Logger logger = LogManager.getLogger(FilterParameters.class);
 
     private final String textQuery;
-    private final Double minDistance;
-    private final Double maxDistance;
+    private final Double minLength;
+    private final Double maxLength;
     private final Set<String> regionsAnyOf;
     private final Set<Difficulty> difficultiesAnyOf;
     private final Set<String> facilitiesAnyOf;
@@ -21,8 +21,8 @@ public class FilterParameters {
 
     FilterParameters(
             String textQuery,
-            Double minDistance,
-            Double maxDistance,
+            Double minLength,
+            Double maxLength,
             Set<String> regionsAnyOf,
             Set<Difficulty> difficultiesAnyOf,
             Set<String> facilitiesAnyOf,
@@ -30,8 +30,8 @@ public class FilterParameters {
             Set<String> accessByAnyOf
     ) {
         this.textQuery = textQuery;
-        this.minDistance = minDistance;
-        this.maxDistance = maxDistance;
+        this.minLength = minLength;
+        this.maxLength = maxLength;
         this.regionsAnyOf = regionsAnyOf;
         this.difficultiesAnyOf = difficultiesAnyOf;
         this.facilitiesAnyOf = facilitiesAnyOf;
@@ -40,8 +40,8 @@ public class FilterParameters {
     }
 
     public String getTextQuery() { return textQuery; }
-    public Double getMinDistance() { return minDistance; }
-    public Double getMaxDistance() { return maxDistance; }
+    public Double getMinLength() { return minLength; }
+    public Double getMaxLength() { return maxLength; }
     public Set<String> getRegionsAnyOf() { return regionsAnyOf; }
     public Set<Difficulty> getDifficultiesAnyOf() { return difficultiesAnyOf; }
     public Set<String> getFacilitiesAnyOf() { return facilitiesAnyOf; }
