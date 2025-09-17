@@ -20,10 +20,9 @@ public class FilterParametersTest {
         Set<String> facilities = new LinkedHashSet<>(List.of("toilet", "water"));
         Set<String> activities = new LinkedHashSet<>(List.of("walking", "tramping"));
         Set<String> accessByAnyOf = new LinkedHashSet<>(List.of("road", "walking"));
-        Set<String> landscapes = new LinkedHashSet<>(List.of("coastal"));
 
         FilterParameters p = new FilterParameters(
-                textQuery, minLength, maxLength, regions, difficulties, facilities, activities, accessByAnyOf, landscapes
+                textQuery, minLength, maxLength, regions, difficulties, facilities, activities, accessByAnyOf
         );
 
         assertEquals(textQuery, p.getTextQuery());
@@ -32,7 +31,6 @@ public class FilterParametersTest {
         assertEquals(List.of("toilet", "water"), new ArrayList<>(p.getFacilitiesAnyOf()));
         assertEquals(List.of("walking", "tramping"), new ArrayList<>(p.getActivitiesAnyOf()));
         assertEquals(List.of("road", "walking"), new ArrayList<>(p.getAccessByAnyOf()));
-        assertEquals(List.of("coastal"), new ArrayList<>(p.getLandscapesAnyOf()));
         assertEquals(3.0, p.getMinLength());
         assertEquals(5.0, p.getMaxLength());
     }
