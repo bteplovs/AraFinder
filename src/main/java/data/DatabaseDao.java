@@ -35,6 +35,11 @@ public class DatabaseDao implements Dao {
             logger.info("Loaded {} routes",walkingRoutes.size());
             saveWalkingRoutes(walkingRoutes);
         }
+
+
+        FilterParameters fp = new FilterParametersBuilder().build();
+
+        deleteWalkingRoutes(getWalkingRoutes(fp));
     }
 
 
@@ -123,7 +128,7 @@ public class DatabaseDao implements Dao {
     @Override
     public void deleteCampsites(List<Campsite> campsites) {
         // language=SQLite
-        String sql = "DELETE FROM campsites WHERE id = :id";
+        String sql = "DELETE FROM campsites WHERE camp_id = :camp_id";
 
         List<Map<String, Object>> batchParameters = campsites.stream()
                 .map(campsite -> Map.<String, Object>of("camp_id", campsite.getObjectId()))
@@ -203,7 +208,14 @@ public class DatabaseDao implements Dao {
 
     @Override
     public void deleteWalkingRoutes(List<WalkingRoute> walkingRoutes) {
-        throw new NotImplementedException();
+        // language=SQLite
+        String sql = "DELETE FROM walking_routes WHERE route_id = :route_id";
+
+        List<Map<String, Object>> batchParameters = walkingRoutes.stream()
+                .map(campsite -> Map.<String, Object>of("route_id", campsite.getObjectId()))
+                .toList();
+
+        database.runBatchedSql(sql, batchParameters);
     }
 
     @Override
