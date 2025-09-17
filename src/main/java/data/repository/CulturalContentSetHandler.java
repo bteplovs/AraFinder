@@ -13,6 +13,7 @@ public class CulturalContentSetHandler implements ResultSetHandler<CulturalConte
 
 
         CulturalContent culturalContent = null;
+        /*
         if (rs.getString("route")  != null) {
             culturalContent = new CulturalContent(
                     rs.getInt("content_id"),
@@ -37,7 +38,7 @@ public class CulturalContentSetHandler implements ResultSetHandler<CulturalConte
                     rs.getString("url"),
                     rs.getInt("hut")
             );
-        }
+        } */
         return culturalContent;
 
     }
