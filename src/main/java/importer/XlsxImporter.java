@@ -74,6 +74,7 @@ public class XlsxImporter<T> {
         } catch (Exception e) {
             logger.warn("Failed to parse XLSX file", e);
         }
+
         return result;
     }
 }
