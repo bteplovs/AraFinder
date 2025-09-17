@@ -52,6 +52,7 @@ public class DatabaseDao implements Dao {
 
     @Override
     public void saveHuts(List<Hut> huts) {
+        // language=SQLite
         String sql =  """ 
                     INSERT OR REPLACE INTO huts (
                         hut_id, name, description, latitude, longitude, webpage, thumbnail,
@@ -86,6 +87,7 @@ public class DatabaseDao implements Dao {
 
     @Override
     public void deleteHuts(List<Hut> huts) {
+        // language=SQLite
         String sql = "DELETE FROM huts WHERE hut_id = :hutId";
 
         List<Map<String, Object>> batchParameters = huts.stream()
