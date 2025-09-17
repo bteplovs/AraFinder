@@ -52,7 +52,7 @@ public final class WeatherUtils {
      * Converts any Icon to the day version
      * @param id The id of the icon
      * @return String id of the icon
-     *
+     *<p>
      * Icon format:
      * 01d / 01n
      * 01 is weather condition, d is daytime - so there are various weather conditions with assoicated icons and a day/night version

@@ -1,7 +1,7 @@
 package data;
 
 public class CulturalContent {
-    private int id;
+    private final int id;
     private String image;
     private String info;
     private String url;
