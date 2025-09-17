@@ -26,11 +26,7 @@ public class DatabaseDao implements Dao {
         this.database = database;
     }
 
-    /**
-     * Gets the huts that relate to the query
-     * @param filterParameters Filter parameters to filter the list of huts by. Pass null for no filtering
-     * @return the huts filtered
-     */
+
     @Override
     public List<Hut> getHuts(FilterParameters filterParameters) {
         StringBuilder sqlBuilder = new StringBuilder();
@@ -53,10 +49,7 @@ public class DatabaseDao implements Dao {
         });
     }
 
-    /**
-     * Saves huts to database
-     * @param huts the huts in dataset
-     */
+
     @Override
     public void saveHuts(List<Hut> huts) {
         String sql =  """ 
@@ -91,10 +84,6 @@ public class DatabaseDao implements Dao {
         database.runBatchedSql(sql, batchParameters);
     }
 
-    /**
-     * Deletes huts from database
-     * @param huts A list of huts to delete.
-     */
     @Override
     public void deleteHuts(List<Hut> huts) {
         String sql = "DELETE FROM huts WHERE hut_id = :hutId";
