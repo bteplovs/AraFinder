@@ -93,7 +93,6 @@ public class DatabaseDao implements Dao {
                     map.put("longitude", campsite.getLocation().getLongitude());
                     map.put("webpage", campsite.getWebpage());
                     map.put("thumbnail", campsite.getThumbnail().toString());
-                    map.put("place", campsite.getPlace());
                     map.put("region", campsite.getRegion());
                     map.put("bookable", campsite.isBookable());
                     map.put("facilities", converter.toJsonString(campsite.getFacilities()));

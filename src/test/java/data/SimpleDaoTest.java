@@ -48,7 +48,7 @@ class SimpleDaoTest {
         MapRoute route = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", 20, Difficulty.EASY, 300, 200, 400, WalkingRoute.RouteType.ONE_WAY);
         MapRoute route2 = new WalkingRoute(2, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", 20, Difficulty.EASY, 300, 200, 400, WalkingRoute.RouteType.ONE_WAY);
         Set<String> facilities = new HashSet<>(Set.of("Toilet", "Fire"));
-        Hut hut = new Hut(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Canterbury", "ChCh", false, facilities);
+        Hut hut = new Hut(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Canterbury", false, facilities);
         simpleDao.saveCulturalContent(hut, cultural3);
         simpleDao.saveCulturalContent(route, cultural1);
         simpleDao.saveCulturalContent(route2, cultural2);
@@ -119,7 +119,7 @@ class SimpleDaoTest {
     private static Campsite testSite(int id, String name) throws MalformedURLException {
         return new Campsite(id, name, name + " is a campsite", new Point(0, 0), "https://example.com",
                 URI.create("https://example.com/" + name.replaceAll("\\s+", "_").toLowerCase(Locale.ROOT) + ".png").toURL(),
-                "that place", name.hashCode() < 0 ? "Nelson" : "Christchurch",
+                name.hashCode() < 0 ? "Nelson" : "Christchurch",
                 name.hashCode() % 2 == 0, Set.of(), "that category",
                 Set.of("swimming (in rocks)"), Set.of("horse", "roller skates"));
     }

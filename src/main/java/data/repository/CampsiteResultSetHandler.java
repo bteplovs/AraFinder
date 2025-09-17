@@ -26,7 +26,6 @@ public class CampsiteResultSetHandler implements ResultSetHandler<Campsite> {
                             rs.getDouble("latitude")),
                     rs.getString("webpage"),
                     rs.getString("thumbnail") != null ? new URL(rs.getString("thumbnail")) : null,
-                    rs.getString("place"),
                     rs.getString("region"),
                     rs.getBoolean("bookable"),
                     converter.toSet(rs.getString("facilities")),
