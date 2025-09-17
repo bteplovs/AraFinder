@@ -29,6 +29,7 @@ public final class SimpleDao implements Dao {
     private final Map<WalkingRoute, ArrayList<CulturalContent>> walkingRouteContent;
     private final List<Trip> trips;
     private int currentMaxTripId = 0;
+    private int currentMaxCulturalId = 0;
 
     /** Make a new empty SimpleDao, with no data */
     public SimpleDao() {
@@ -133,6 +134,22 @@ public final class SimpleDao implements Dao {
                 throw new IllegalStateException("Unknown subclass of MapPoint: " + point.getClass());
             }
     }
+    @Override
+    public CulturalContent saveNewCulturalContent(MapPoint point, String image, String info, String url) {
+        CulturalContent culturalContent = new CulturalContent(currentMaxCulturalId++, image,info, url);
+
+        if (point instanceof Hut hut) {
+            hutContent.computeIfAbsent(hut, h -> new ArrayList<>()).add(culturalContent);
+        }
+        if (point instanceof Campsite campsite) {
+            campsiteContent.computeIfAbsent(campsite, c -> new ArrayList<>()).add(culturalContent);
+        }
+        if (point instanceof WalkingRoute walkingRoute) {
+            walkingRouteContent.computeIfAbsent(walkingRoute, w -> new ArrayList<>()).add(culturalContent);
+        }
+
+        return culturalContent;
+    }
 
 
     @Override
@@ -152,26 +169,26 @@ public final class SimpleDao implements Dao {
 
     @Override
     public void deleteCulturalContent(CulturalContent culturalContent) {
-        if (culturalContent.getPoint() instanceof Hut hut) {
-            List<CulturalContent> hutCulturalContent = hutContent.get(culturalContent.getPoint());
-            if (hutCulturalContent != null) {
-                hutCulturalContent.removeIf(c -> c.getId() == culturalContent.getId());
+        // check huts
+        for (var list : hutContent.values()) {
+            if (list.remove(culturalContent)) {
+                return; // stop once removed
             }
         }
-        else if (culturalContent.getPoint() instanceof Campsite campsite) {
-            List<CulturalContent> campsiteCulturalContent = campsiteContent.get(culturalContent.getPoint());
-            if (campsiteCulturalContent != null) {
-                campsiteCulturalContent.removeIf(c -> c.getId() == culturalContent.getId());
+
+        // check campsites
+        for (var list : campsiteContent.values()) {
+            if (list.remove(culturalContent)) {
+                return;
             }
         }
-        else if (culturalContent.getPoint() instanceof WalkingRoute walkingRoute) {
-            List<CulturalContent> walkingRouteCulturalContent = walkingRouteContent.get(culturalContent.getPoint());
-            if (walkingRouteCulturalContent != null) {
-                walkingRouteCulturalContent.removeIf(c -> c.getId() == culturalContent.getId());
+
+        // check walking routes
+        for (var list : walkingRouteContent.values()) {
+            if (list.remove(culturalContent)) {
+                return;
             }
         }
-        else
-            throw new IllegalStateException("Unknown subclass of MapPoint: " + culturalContent.getClass());
     }
 
     @Override

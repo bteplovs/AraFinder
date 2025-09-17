@@ -6,6 +6,7 @@ import data.repository.DatabaseManager;
 import data.repository.WalkingRouteResultSetHandler;
 import data.repository.HutResultSetHandler;
 import filter.FilterParameters;
+import filter.FilterParametersBuilder;
 import importer.XlsxImporter;
 import importer.parsers.WalkingRouteRowParser;
 import org.apache.commons.lang3.NotImplementedException;
@@ -32,13 +33,27 @@ public class DatabaseDao implements Dao {
     public DatabaseDao(DatabaseManager database) {
         this.database = database;
 
-        if (database.isTableEmpty("walking_routes")){
+        if (database.isTableEmpty("walking_routes")) {
             XlsxImporter<WalkingRoute> xlsxImporter = new XlsxImporter<>(new WalkingRouteRowParser());
-            List<WalkingRoute> walkingRoutes =  xlsxImporter.importFromStream(getClass().getResourceAsStream("/data/walking_routes.xlsx"));
+            List<WalkingRoute> walkingRoutes = xlsxImporter.importFromStream(getClass().getResourceAsStream("/data/walking_routes.xlsx"));
 
-            logger.info("Loaded {} routes",walkingRoutes.size());
+            logger.info("Loaded {} routes", walkingRoutes.size());
             saveWalkingRoutes(walkingRoutes);
         }
+//
+//        FilterParameters filterParameters = new FilterParametersBuilder().build();
+//        WalkingRoute wr = getWalkingRoutes(filterParameters).getFirst();
+//
+//        CulturalContent culturalContent = new CulturalContent(1, "asdf", "asdf", "asdf");
+//        CulturalContent culturalContent2 = new CulturalContent(2, "asdf", "asaadf", "aassdf");
+//        CulturalContent culturalContent3 = new CulturalContent(3, "asdaf", "asdasf", "dasdf");
+//
+//        saveCulturalContent(wr, culturalContent);
+//        saveCulturalContent(wr, culturalContent2);
+//        saveCulturalContent(wr, culturalContent3);
+//
+//
+//        getCulturalContent(wr).stream().map(CulturalContent::getInfo).forEach(logger::info);
     }
 
 
@@ -67,7 +82,7 @@ public class DatabaseDao implements Dao {
     @Override
     public void saveHuts(List<Hut> huts) {
         // language=SQLite
-        String sql =  """ 
+        String sql = """ 
                     INSERT OR REPLACE INTO huts (
                         hut_id, name, description, latitude, longitude, webpage, thumbnail,
                         place, region, bookable, facilities
@@ -90,7 +105,7 @@ public class DatabaseDao implements Dao {
                     map.put("thumbnail", hut.getThumbnail().toString());
                     map.put("place", hut.getPlace());
                     map.put("region", hut.getRegion());
-                    map.put("bookable",hut.isBookable());
+                    map.put("bookable", hut.isBookable());
                     map.put("facilities", converter.toJsonString(hut.getFacilities()));
                     return map;
                 })
@@ -277,21 +292,20 @@ public class DatabaseDao implements Dao {
     public List<CulturalContent> getCulturalContent(MapPoint point) {
         StringBuilder sqlBuilder = new StringBuilder();
         Map<String, Object> parameters = new HashMap<>();
-        sqlBuilder.append("SELECT * FROM cultural_content c WHERE TRUE");
+        sqlBuilder.append("SELECT * FROM cultural_content WHERE TRUE");
 
         if (point instanceof WalkingRoute) {
-            sqlBuilder.append(" AND c.route = :objectId");
+            sqlBuilder.append(" AND walking_route = :objectId");
             parameters.put("objectId", point.getObjectId());
         } else if (point instanceof Campsite) {
-            sqlBuilder.append(" AND c.campsite = :objectId");
+            sqlBuilder.append(" AND campsite = :objectId");
             parameters.put("objectId", point.getObjectId());
         } else if (point instanceof Hut) {
-            sqlBuilder.append(" AND c.hut = :objectId");
+            sqlBuilder.append(" AND hut = :objectId");
             parameters.put("objectId", point.getObjectId());
         }
         return database.querySql(sqlBuilder.toString(), parameters, new CulturalContentSetHandler());
     }
-
 
 
     @Override
@@ -306,29 +320,36 @@ public class DatabaseDao implements Dao {
     public void saveCulturalContent(MapPoint point, CulturalContent culturalContent) {
         // language=SQLite
         String sql = """
-            INSERT OR REPLACE INTO cultural_content (
-                content_id, image, text_info, url, point
-            ) VALUES ( :objectId, :image, :textInfo, :url, :point)                  
-            """;
+                INSERT OR REPLACE INTO cultural_content (
+                    content_id, image, text_info, url, campsite, hut, walking_route
+                ) VALUES ( :objectId, :image, :textInfo, :url, :campsite, :hut, :walking_route)
+                """;
         List<CulturalContent> culturalContents = List.of(culturalContent);
         List<Map<String, Object>> batchParameters = culturalContents.stream()
                 .map(culturalcontent -> {
                     Map<String, Object> map = new HashMap<>();
-                    map.put("objectID", culturalContent.getId());
+                    map.put("objectId", culturalContent.getId());
                     map.put("image", culturalContent.getImage());
                     map.put("textInfo", culturalContent.getInfo());
                     map.put("url", culturalContent.getUrl());
-                    map.put("point", point.getObjectId());
+                    map.put("campsite", point instanceof Campsite ? point.getObjectId() : null);
+                    map.put("hut", point instanceof Hut ? point.getObjectId() : null);
+                    map.put("walking_route", point instanceof WalkingRoute ? point.getObjectId() : null);
                     return map;
                 }).toList();
         database.runBatchedSql(sql, batchParameters);
+    }
+
+    @Override
+    public CulturalContent saveNewCulturalContent(MapPoint point, String image, String info, String url) {
+        throw new UnsupportedOperationException("Not supported yet.");
     }
 
 
     @Override
     public void deleteCulturalContent(CulturalContent culturalContent) {
         // language=SQLite
-        String sql = "DELETE FROM cultural_content WHERE id = :id";
+        String sql = "DELETE FROM cultural_content WHERE content_id = :id";
 
         List<Map<String, Object>> batchParameters = List.of(Map.of("content_id", culturalContent.getId()));
         database.runBatchedSql(sql, batchParameters);

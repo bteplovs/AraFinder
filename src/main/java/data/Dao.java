@@ -1,6 +1,7 @@
 package data;
 
 import filter.FilterParameters;
+import org.apache.commons.lang3.NotImplementedException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -93,6 +94,13 @@ public interface Dao {
      * @param culturalContent The cultural content to save.
      */
     void saveCulturalContent(MapPoint point, CulturalContent culturalContent);
+
+    /**
+    Saves a new piece of cultural content
+    @return a new CulturalContent instance with a guaranteed new unique Id
+     */
+    CulturalContent saveNewCulturalContent(MapPoint point, String image, String info, String url);
+
 
     /**
      * @param huts A list of huts to delete.
