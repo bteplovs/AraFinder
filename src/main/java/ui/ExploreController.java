@@ -5,6 +5,7 @@ import filter.FilterParameters;
 import filter.FilterParametersBuilder;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -37,7 +38,7 @@ public class ExploreController extends ScreenController {
     private final FilterParametersBuilder filterParametersBuilder = new FilterParametersBuilder();
     private final List<Difficulty> difficulties = List.of(Difficulty.values());
     private final List<String> facilities = List.of("fire-pit", "toilet", "shower");
-    private final List<String> regions = List.of("manawatu-whanganui","nelson-tasman", "marlborough", "canterbury", "hawkes-bay", "northland", "otago","west-coast", "taranaki", "east-coast", "bay-of-plenty", "wairarapa","auckland", "southland", "central-north-island","wellington-kapiti","waikato","coromandel","fiordland","chatham-islands"); // TODO: shouldn't be hard coded
+    private final List<String> regions = List.of("manawatu-whanganui", "nelson-tasman", "marlborough", "canterbury", "hawkes-bay", "northland", "otago", "west-coast", "taranaki", "east-coast", "bay-of-plenty", "wairarapa", "auckland", "southland", "central-north-island", "wellington-kapiti", "waikato", "coromandel", "fiordland", "chatham-islands"); // TODO: shouldn't be hard coded
     private final List<String> accessByValues = List.of("Campervan", "Car", "Caravan");
     private final List<String> activities = List.of("hiking", "fishing", "swimming");
 
@@ -144,14 +145,42 @@ public class ExploreController extends ScreenController {
                 TableColumn<WalkingRoute, String> regionCol = new TableColumn<>("Region");
                 regionCol.setCellValueFactory(new PropertyValueFactory<>("region"));
 
+                TableColumn<WalkingRoute, String> difficultyCol = new TableColumn<>("Difficulty");
+                difficultyCol.setCellValueFactory(new PropertyValueFactory<>("difficulty"));
 
-                table.getColumns().addAll(List.of(nameCol, regionCol));
+                TableColumn<WalkingRoute, String> lengthCol = new TableColumn<>("Length");
+                lengthCol.setCellValueFactory(cellData -> {
+                    WalkingRoute route = cellData.getValue();
+                    return new SimpleStringProperty(String.format("%,dm", route.getLength()));
+                });
+
+                TableColumn<WalkingRoute, String> timeCol = new TableColumn<>("Time");
+                timeCol.setCellValueFactory(cellData -> {
+                    WalkingRoute route = cellData.getValue();
+                    int minTime = route.getMinTime(); // or whatever your getter is
+                    int maxTime = route.getMaxTime();
+                    return new SimpleStringProperty(minTime + "-" + maxTime + " mins");
+                });
+
+                table.getColumns().addAll(List.of(nameCol, regionCol, difficultyCol, lengthCol, timeCol));
                 table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
                 VBox.setVgrow(table, Priority.ALWAYS);
             }
 
             @Override
             public TableView<WalkingRoute> getTable() {
+
+                table.setRowFactory(tv -> {
+                    TableRow<WalkingRoute> row = new TableRow<>();
+                    row.setOnMouseClicked(event -> {
+                        if (event.getClickCount() == 2 && !row.isEmpty()) {
+                            WalkingRoute route = row.getItem();
+                            // You still need navigation manager here - see solutions below
+                            navigationManager.setScreen(new MapController());
+                        }
+                    });
+                    return row;
+                });
                 return table;
             }
 
@@ -177,6 +206,12 @@ public class ExploreController extends ScreenController {
             }
 
         };
+
+        NavigationManager navigationManager;
+
+        public void setNavigationManager(NavigationManager navigationManager) {
+            this.navigationManager = navigationManager;
+        }
 
         public abstract TableView<? extends MapPoint> getTable();
 
@@ -311,6 +346,11 @@ public class ExploreController extends ScreenController {
         filterMap.put("facilities", facilitiesFilterButton);
         filterMap.put("access", accessFilterButton);
         filterMap.put("activities", activitiesFilterButton);
+
+        // Give the views a navigation manager to use
+        View.WALKING_ROUTE.setNavigationManager(getNavigationManager());
+        View.HUT.setNavigationManager(getNavigationManager());
+        View.CAMPSITE.setNavigationManager(getNavigationManager());
 
         setTable(selectedView);
         updateFilters();
