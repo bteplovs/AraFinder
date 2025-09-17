@@ -171,10 +171,7 @@ public class DatabaseDao implements Dao {
         throw new NotImplementedException();
     }
 
-    /**
-     * Get all Trips
-     * @return a complete list of  all trips from the db. joins with routes table to fully construct the destination object for each trip
-     */
+
     @Override
     public List<Trip> getTrips() {
         String sql = """
@@ -188,11 +185,7 @@ public class DatabaseDao implements Dao {
         return database.querySql(sql, parameters, new TripResultSetHandler());
     }
 
-    /**
-     * Updates an existing trip in the db - modifying existing trips
-     * @param trip The trip to save. Will override another trip with the same id, if it exists
-     *
-     */
+
     @Override
     public void saveTrip(Trip trip) {
         String sql = """
@@ -217,14 +210,7 @@ public class DatabaseDao implements Dao {
         database.runSql(sql, parameters);
     }
 
-    /**
-     * Saves a new trip to the trip table
-     * @param tripName the trip name
-     * @param startDate the start data
-     * @param endDate the end data
-     * @param destination the walking route
-     * @return the Trip
-     */
+
     @Override
     public Trip saveNewTrip(String tripName, LocalDate startDate, LocalDate endDate, MapPoint destination) {
         int routeId = destination.getObjectId();
@@ -254,10 +240,7 @@ public class DatabaseDao implements Dao {
         );
     }
 
-    /**
-     * Deletes a trip
-     * @param trip The trip to delete.
-     */
+
     @Override
     public void deleteTrip(Trip trip) {
         String sql = "DELETE FROM trips WHERE trip_id = :trip_id";
