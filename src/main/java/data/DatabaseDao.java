@@ -2,10 +2,12 @@ package data;
 
 import data.repository.CampsiteResultSetHandler;
 import data.repository.DatabaseManager;
+import data.repository.HutResultSetHandler;
 import filter.FilterParameters;
 import org.apache.commons.lang3.NotImplementedException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.sql2o.ResultSetHandler;
 import service.JsonArrayConverter;
 
 import java.time.LocalDate;
@@ -27,17 +29,73 @@ public class DatabaseDao implements Dao {
 
     @Override
     public List<Hut> getHuts(FilterParameters filterParameters) {
-        throw new NotImplementedException();
+        StringBuilder sqlBuilder = new StringBuilder();
+        Map<String, Object> parameters = new HashMap<>();
+
+        sqlBuilder.append("SELECT * FROM huts h WHERE TRUE");
+
+        // Only add conditions if the corresponding filter values are non-null and not empty
+        if (isNotEmpty(filterParameters.getTextQuery())) {
+            sqlBuilder.append(" AND name LIKE :name_like");
+            parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
+        }
+        if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
+            sqlBuilder.append(" AND region IN (:regions)");
+            parameters.put("regions", filterParameters.getRegionsAnyOf());
+        }
+
+
+        return database.querySql(sqlBuilder.toString(), parameters, new HutResultSetHandler());
     }
+
 
     @Override
     public void saveHuts(List<Hut> huts) {
-        throw new NotImplementedException();
+        // language=SQLite
+        String sql =  """ 
+                    INSERT OR REPLACE INTO huts (
+                        hut_id, name, description, latitude, longitude, webpage, thumbnail,
+                        place, region, bookable, facilities
+                    ) VALUES (
+                        :objectId, :name, :description, :latitude, :longitude, :webpage, :thumbnail,
+                        :place, :region, :bookable, :facilities
+                    )
+                """;
+        JsonArrayConverter converter = new JsonArrayConverter();
+
+        List<Map<String, Object>> batchParameters = huts.stream()
+                .map(hut -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("objectId", hut.getObjectId());
+                    map.put("name", hut.getName());
+                    map.put("description", hut.getDescription());
+                    map.put("latitude", hut.getLocation().getLatitude());
+                    map.put("longitude", hut.getLocation().getLongitude());
+                    map.put("webpage", hut.getWebpage());
+                    map.put("thumbnail", hut.getThumbnail().toString());
+                    map.put("place", hut.getPlace());
+                    map.put("region", hut.getRegion());
+                    map.put("bookable",hut.isBookable());
+                    map.put("facilities", converter.toJsonString(hut.getFacilities()));
+                    return map;
+                })
+                .toList();
+
+        database.runBatchedSql(sql, batchParameters);
     }
 
     @Override
     public void deleteHuts(List<Hut> huts) {
-        throw new NotImplementedException();
+        // language=SQLite
+        String sql = "DELETE FROM huts WHERE hut_id = :hutId";
+
+        List<Map<String, Object>> batchParameters = huts.stream()
+                .map(hut -> Map.<String, Object>of("camp_id", hut.getObjectId()))
+                .toList();
+
+        database.runBatchedSql(sql, batchParameters);
+
+
     }
 
     @Override
