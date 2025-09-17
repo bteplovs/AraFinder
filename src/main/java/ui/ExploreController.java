@@ -14,6 +14,7 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
 import org.apache.logging.log4j.LogManager;
@@ -83,6 +84,11 @@ public class ExploreController extends ScreenController {
             public String toString() {
                 return "Campsites";
             }
+
+            @Override
+            public int getNumberOfRows() {
+                return items.size();
+            }
         },
 
         HUT {
@@ -119,6 +125,11 @@ public class ExploreController extends ScreenController {
             @Override
             public String toString() {
                 return "Huts";
+            }
+
+            @Override
+            public int getNumberOfRows() {
+                return items.size();
             }
         },
         WALKING_ROUTE {
@@ -159,14 +170,21 @@ public class ExploreController extends ScreenController {
             public String toString() {
                 return "Walks";
             }
+
+            @Override
+            public int getNumberOfRows() {
+                return items.size();
+            }
+
         };
 
-
-        public abstract TableView<?> getTable();
+        public abstract TableView<? extends MapPoint> getTable();
 
         public abstract void setData(Dao dao, FilterParameters filterParameters);
 
         public abstract List<String> visibleFilters();
+
+        public abstract int getNumberOfRows();
 
 
     }
@@ -200,13 +218,16 @@ public class ExploreController extends ScreenController {
     public ExploreController() {
     }
 
+    @FXML
+    private Text rowsLoadedText;
+
 
     private void updateData() {
         FilterParameters fp = filterParametersBuilder.build();
         selectedView.setData(getDao(), fp);
 
+        updateRowsLoadedText();
     }
-
 
     private void setTable(View view) {
         dataTableView = view.getTable();
@@ -230,6 +251,8 @@ public class ExploreController extends ScreenController {
 
     @FXML
     private void initialize() {
+
+
         viewChoiceBox.setItems(FXCollections.observableArrayList(View.values()));
         viewChoiceBox.getSelectionModel().select(selectedView);
         viewChoiceBox.valueProperty().addListener((observable, oldValue, newValue) -> {
@@ -275,6 +298,10 @@ public class ExploreController extends ScreenController {
                 activities,
                 filterParametersBuilder::activitiesAnyOf
         );
+    }
+
+    private void updateRowsLoadedText() {
+        rowsLoadedText.setText(selectedView.getNumberOfRows()+" rows loaded");
     }
 
     private void initialiseTableAndFilters() {
