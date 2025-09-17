@@ -37,7 +37,7 @@ public class ExploreController extends ScreenController {
     private final FilterParametersBuilder filterParametersBuilder = new FilterParametersBuilder();
     private final List<Difficulty> difficulties = List.of(Difficulty.values());
     private final List<String> facilities = List.of("fire-pit", "toilet", "shower");
-    private final List<String> regions = List.of("west coast", "canterbury");
+    private final List<String> regions = List.of("manawatu-whanganui","nelson-tasman", "marlborough", "canterbury", "hawkes-bay", "northland", "otago","west-coast", "taranaki", "east-coast", "bay-of-plenty", "wairarapa","auckland", "southland", "central-north-island","wellington-kapiti","waikato","coromandel","fiordland","chatham-islands"); // TODO: shouldn't be hard coded
     private final List<String> accessByValues = List.of("Campervan", "Car", "Caravan");
     private final List<String> activities = List.of("hiking", "fishing", "swimming");
 
@@ -301,7 +301,7 @@ public class ExploreController extends ScreenController {
     }
 
     private void updateRowsLoadedText() {
-        rowsLoadedText.setText(selectedView.getNumberOfRows()+" rows loaded");
+        rowsLoadedText.setText(selectedView.getNumberOfRows() + " rows loaded");
     }
 
     private void initialiseTableAndFilters() {
@@ -352,8 +352,8 @@ public class ExploreController extends ScreenController {
 
         PopOver popOver = PopOverBuilder.create()
                 .withTitle("Access Filter")
-                .withWidth(175)
-                .withHeight(200)
+                .withWidth(200)
+                .withHeight(300)
                 .withContent(checkListView)
                 .withActionButton("Apply", event -> {
                     List<T> checkedItems = checkListView.getCheckModel().getCheckedItems();
@@ -529,8 +529,10 @@ public class ExploreController extends ScreenController {
             return String.format("%s: All", title);
         } else if (selected.size() == 1) {
             return String.format("%s: %s", title, selected.getFirst());
-        } else {
+        } else if (selected.size() <= 3) {
             return String.format("%s: %s", title, String.join(", ", selected));
+        } else {
+            return String.format("%s: %d+ selected", title, selected.size());
         }
     }
 
