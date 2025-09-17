@@ -4,17 +4,18 @@ import data.repository.CampsiteResultSetHandler;
 import data.repository.DatabaseManager;
 import data.repository.WalkingRouteResultSetHandler;
 import filter.FilterParameters;
-import filter.FilterParametersBuilder;
 import importer.XlsxImporter;
 import importer.parsers.WalkingRouteRowParser;
 import org.apache.commons.lang3.NotImplementedException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.sql2o.Sql2oException;
 import service.JsonArrayConverter;
 
 import java.time.LocalDate;
-import java.util.*;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 
 /**
