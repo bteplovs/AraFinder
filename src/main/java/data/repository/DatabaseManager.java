@@ -196,22 +196,6 @@ public class DatabaseManager {
     }
 
     /**
-     * Checks if a given table in the database is empty (i.e., has zero rows).
-     *
-     * @param tableName the name of the table to check
-     * @return {@code true} if the table is empty, {@code false} otherwise
-     * @throws Sql2oException if a database access error occurs
-     */
-    public boolean isTableEmpty(String tableName) throws Sql2oException {
-        String sql = "SELECT COUNT(*) FROM " + tableName;
-        try (Connection conn = getSql2o().open()) {
-            Integer count = conn.createQuery(sql).executeScalar(Integer.class);
-            return count == 0;
-        }
-    }
-
-
-    /**
      * Executes an INSERT statement and returns auto-generated pk
      * @param sql The INSERT SQL statement
      * @param parameters A map of named parameters to bind to query
@@ -226,8 +210,22 @@ public class DatabaseManager {
                     query.addParameter(entry.getKey(), entry.getValue());
                 }
             }
+            return query.executeUpdate().getKey(Integer.class);
+        }
+    }
 
-            return (int) query.executeUpdate().getKey();
+    /**
+     * Checks if a given table in the database is empty (i.e., has zero rows).
+     *
+     * @param tableName the name of the table to check
+     * @return {@code true} if the table is empty, {@code false} otherwise
+     * @throws Sql2oException if a database access error occurs
+     */
+    public boolean isTableEmpty(String tableName) throws Sql2oException {
+        String sql = "SELECT COUNT(*) FROM " + tableName;
+        try (Connection conn = getSql2o().open()) {
+            Integer count = conn.createQuery(sql).executeScalar(Integer.class);
+            return count == 0;
         }
     }
 }

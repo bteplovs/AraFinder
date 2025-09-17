@@ -18,7 +18,13 @@ class JsonConverterTest {
 
         @Test
         void toSetWithValidJsonArrayReturnsCorrectSet() {
-            String json = "[\"value1\",\"value2\",\"value3\"]";
+            String json = """
+                [
+                    "value1",
+                    "value2",
+                    "value3"
+                ]
+                """;
             Set<String> result = JsonConverter.toSet(json);
 
             assertNotNull(result);
@@ -80,7 +86,13 @@ class JsonConverterTest {
 
         @Test
         void toMapWithValidJsonObjectReturnsCorrectMap() {
-            String json = "{\"lightsOn\":true, \"doorClosed\":false, \"systemReady\":true}";
+            String json = """
+                {
+                    "lightsOn": true,
+                    "doorClosed": false,
+                    "systemReady": true
+                }
+                """;
             Map<String, Boolean> result = JsonConverter.toMap(json);
             assertNotNull(result);
             assertEquals(3, result.size());
@@ -89,7 +101,11 @@ class JsonConverterTest {
         }
 
         @ParameterizedTest(name = "Input: \"{0}\"")
-        @ValueSource(strings = {"", "   ", "{}"})
+        @ValueSource(strings = {
+                "",
+                "   ",
+                "{}"
+        })
         void toMapWithEmptyOrBlankJsonReturnsEmptyMap(String json) {
             Map<String, Boolean> result = JsonConverter.toMap(json);
             assertNotNull(result);
@@ -104,7 +120,11 @@ class JsonConverterTest {
         }
 
         @ParameterizedTest(name = "Input: \"{0}\"")
-        @ValueSource(strings = {"{\"key\":true,", "[\"a\"]", "just text"})
+        @ValueSource(strings = {
+                "{\"key\":true,",
+                "[\"a\"]",
+                "just text"
+        })
         void toMapWithMalformedJsonReturnsEmptyMap(String malformedJson) {
             Map<String, Boolean> result = JsonConverter.toMap(malformedJson);
             assertNotNull(result);
