@@ -284,7 +284,7 @@ public class DatabaseDao implements Dao {
     }
 
     /**
-     * Util methods to check if a string is null or empty
+     * Util methods to check if a Double is null, NaN or Infinite
      */
     private boolean isNotEmpty(Double s) {
         return s != null && !s.isInfinite() && !s.isNaN();

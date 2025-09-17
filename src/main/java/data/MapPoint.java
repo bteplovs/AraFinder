@@ -46,7 +46,9 @@ public abstract class MapPoint {
         return thumbnail;
     }
 
-    public String getRegion() {return region;}
+    public String getRegion() {
+        return region;
+    }
 
     public abstract String getMapIcon();
 }
