@@ -56,7 +56,7 @@ public class SimpleDao implements Dao {
 
         Stream<Campsite> stream = campsites.stream();
 
-        stream = SimpleDao.subset(stream, filterParameters.getFacilitiesAnyOf(), Campsite::getFacilities);
+        stream = subset(stream, filterParameters.getFacilitiesAnyOf(), Campsite::getFacilities);
         stream = subset(stream, filterParameters.getActivitiesAnyOf(), Campsite::getActivities);
         stream = anyOf(stream, filterParameters.getRegionsAnyOf(), Campsite::getRegion);
         stream = contains(stream, filterParameters.getTextQuery(), Campsite::getName);
@@ -70,6 +70,8 @@ public class SimpleDao implements Dao {
             return Collections.unmodifiableList(walkingRoutes);
 
         Stream<WalkingRoute> stream = walkingRoutes.stream();
+
+        stream = contains(stream, filterParameters.getTextQuery(), WalkingRoute::getName);
 
         if (filterParameters.getDifficultiesAnyOf() != null && !filterParameters.getDifficultiesAnyOf().isEmpty()) {
             Set<Difficulty> difficulties = filterParameters.getDifficultiesAnyOf().stream()
@@ -109,13 +111,11 @@ public class SimpleDao implements Dao {
     @Override
     public List<CulturalContent> getAllCulturalContent() {
         // Using Stream.concat to concatenate various streams before converting to list of cultural Contents, Used Claude AI to help in debugging.
-        List<CulturalContent> culturalContents =  Stream.concat(Stream.concat(
+        return Stream.concat(Stream.concat(
                     hutContent.values().stream().flatMap(Collection::stream),
                     campsiteContent.values().stream().flatMap(Collection::stream)
                 ), walkingRouteContent.values().stream().flatMap(Collection::stream)
         ).toList();
-
-        return culturalContents;
     }
 
     @Override
@@ -232,17 +232,16 @@ public class SimpleDao implements Dao {
     }
 
     /**
-     * Filters a stream by if values contained by its objects match any of a collection of values.
+     * Filters a stream by if values contained by its objects match any of a collection of strings, ignoring case.
      * @param <T> The type held by the stream
-     * @param <V> The type of the object being compared
      * @param stream The stream to be filtered
-     * @param anyOf The collection that has all values to try match against
+     * @param anyOf The collection that has all strings to try match against
      * @param valueExtractor A function to extract the value from the objects contained in the stream
      * @return A (possibly filtered) stream, may be the same as the stream passed in to {@code stream}
      */
-    private static <T, V> Stream<T> anyOf(Stream<T> stream, @Nullable Collection<V> anyOf, Function<T, V> valueExtractor) {
+    private static <T> Stream<T> anyOf(Stream<T> stream, @Nullable Collection<String> anyOf, Function<T, String> valueExtractor) {
         if (anyOf != null && !anyOf.isEmpty()) {
-            stream = stream.filter(t -> anyOf.stream().anyMatch(valueExtractor.apply(t)::equals));
+            stream = stream.filter(t -> anyOf.stream().anyMatch(valueExtractor.apply(t)::equalsIgnoreCase));
         }
         return stream;
     }
@@ -257,7 +256,7 @@ public class SimpleDao implements Dao {
      */
     private static <T> Stream<T> contains(Stream<T> stream, @Nullable String toMatch, Function<T, String> valueExtractor) {
         if (toMatch != null && !toMatch.isEmpty()) {
-            stream = stream.filter(t -> valueExtractor.apply(t).contains(toMatch));
+            stream = stream.filter(t -> valueExtractor.apply(t).toLowerCase(Locale.ROOT).contains(toMatch));
         }
         return stream;
     }

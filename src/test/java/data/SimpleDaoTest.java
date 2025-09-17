@@ -1,5 +1,7 @@
 package data;
 
+import filter.FilterParameters;
+import filter.FilterParametersBuilder;
 import org.junit.jupiter.api.Test;
 
 import java.net.MalformedURLException;
@@ -121,13 +123,13 @@ class SimpleDaoTest {
                 URI.create("https://example.com/" + name.replaceAll("\\s+", "_").toLowerCase(Locale.ROOT) + ".png").toURL(),
                 name.hashCode() < 0 ? "Nelson" : "Christchurch",
                 name.hashCode() % 2 == 0, Set.of(), "that category",
-                Set.of("swimming (in rocks)"), Set.of("horse", "roller skates"));
+                Set.of("swimming (in rocks)"), Set.of("roller skates"));
     }
 
     private static Hut testHut(int id, String name) throws MalformedURLException {
         return new Hut(id, name, name + " is a hit hut", new Point(0, 0), "https://example.com/" + name,
                 URI.create("https://example.com/" + name.replaceAll("\\s+", "_").toLowerCase(Locale.ROOT) + ".png").toURL(), id % 2 == 0 ? "Auckland" : "Whakatu",
-                "this place", true, Set.of("toilets", "bunks"));
+                true, Set.of("bunks"));
     }
 
     private static WalkingRoute testWalkingRoute(int id, String name, int length_ish) throws MalformedURLException {
@@ -288,5 +290,121 @@ class SimpleDaoTest {
         simpleDao.deleteWalkingRoutes(walkingRoutes);
         List<WalkingRoute> results = simpleDao.getWalkingRoutes(null);
         assertEquals(0, results.size());
+    }
+
+    @Test // all filter parameters are tested in one method to prevent too many tests that become unreadable due to creation of test data. (yes this is a bit unreadable itself, but its better)
+    void filterCampsites() throws MalformedURLException {
+        Dao simpleDao = makeDao();
+
+        Campsite target = new Campsite(3, "A Unique Name", "Some funny description", new Point(0, 0), "https://example.com/a-unique-page",
+                URI.create("https://example.com/image.png").toURL(), "Top of the South", false, Set.of("toilets", "bbq"), "Standard",
+                Set.of("hiking"), Set.of("horse", "4wd"));
+        Campsite[] sites = {testSite(0, "Rocket Mountain"), testSite(1, "Tahuna Beach"), testSite(2, "Dwarf Beach")};
+
+        simpleDao.saveCampsites(List.of(target));
+        simpleDao.saveCampsites(List.of(sites));
+
+        FilterParameters nameFilter = new FilterParametersBuilder().textQuery("Unique").build();
+        FilterParameters activitiesFilter = new FilterParametersBuilder().activitiesAnyOf("hiking").build();
+        FilterParameters facilitiesFilter = new FilterParametersBuilder().facilitiesAnyOf("bbq").build();
+        FilterParameters regionFilter = new FilterParametersBuilder().regionsAnyOf("top of the south").build();
+        FilterParameters[] success = {nameFilter, activitiesFilter, facilitiesFilter, regionFilter};
+
+        for (FilterParameters filterParameters : success) {
+            List<Campsite> results = simpleDao.getCampsites(filterParameters);
+            assertEquals(List.of(target), results);
+        }
+
+        FilterParameters failNameFilter = new FilterParametersBuilder().textQuery("australia").build();
+        FilterParameters failActivitiesFilter = new FilterParametersBuilder().activitiesAnyOf("death (mild)").build();
+        FilterParameters failFacilitiesFilter = new FilterParametersBuilder().facilitiesAnyOf("shovels").build();
+        FilterParameters failRegionFilter = new FilterParametersBuilder().regionsAnyOf("stewart island").build();
+        FilterParameters[] fail = {failNameFilter, failActivitiesFilter, failFacilitiesFilter, failRegionFilter};
+        for (FilterParameters filterParameters : fail) {
+            List<Campsite> results = simpleDao.getCampsites(filterParameters);
+            assertEquals(List.of(), results);
+        }
+
+        FilterParameters combinedFilters = new FilterParametersBuilder().textQuery("beach").accessByAnyOf("roller skates").build();
+        List<Campsite> results = simpleDao.getCampsites(combinedFilters);
+        assertEquals(2, results.size());
+        assertTrue(results.contains(sites[1]), () -> sites[1].getName() + " not in results list: " + results);
+        assertTrue(results.contains(sites[2]), () -> sites[2].getName() + " not in results list: " + results);
+    }
+
+    @Test // all filter parameters are tested in one method to prevent too many tests that become unreadable due to creation of test data. (yes this is a bit unreadable itself, but its better)
+    void filterHuts() throws MalformedURLException {
+        Dao simpleDao = makeDao();
+
+        Hut target = new Hut(3, "A Unique Name", "Some funny description", new Point(0, 0), "https://example.com/a-unique-page",
+                URI.create("https://example.com/image.png").toURL(), "stoke", false, Set.of("toilets", "bbq"));
+        Hut[] sites = {testHut(0, "Rocket Mountain"), testHut(1, "Tahuna Hill"), testHut(2, "Dwarf Hill")};
+
+        simpleDao.saveHuts(List.of(target));
+        simpleDao.saveHuts(List.of(sites));
+
+        FilterParameters nameFilter = new FilterParametersBuilder().textQuery("Unique").build();
+        FilterParameters facilitiesFilter = new FilterParametersBuilder().facilitiesAnyOf("bbq").build();
+        FilterParameters regionFilter = new FilterParametersBuilder().regionsAnyOf("stoke").build();
+        FilterParameters[] success = {nameFilter, facilitiesFilter, regionFilter};
+
+        for (FilterParameters filterParameters : success) {
+            List<Hut> results = simpleDao.getHuts(filterParameters);
+            assertEquals(List.of(target), results);
+        }
+
+        FilterParameters failNameFilter = new FilterParametersBuilder().textQuery("Australia").build();
+        FilterParameters failFacilitiesFilter = new FilterParametersBuilder().facilitiesAnyOf("digging").build();
+        FilterParameters failRegionFilter = new FilterParametersBuilder().regionsAnyOf("Stewart Island").build();
+        FilterParameters[] fail = {failNameFilter, failFacilitiesFilter, failRegionFilter};
+        for (FilterParameters filterParameters : fail) {
+            List<Hut> results = simpleDao.getHuts(filterParameters);
+            assertEquals(0, results.size());
+        }
+
+        FilterParameters combinedFilters = new FilterParametersBuilder().textQuery("hill").facilitiesAnyOf("bunks").build();
+        List<Hut> results = simpleDao.getHuts(combinedFilters);
+        assertEquals(2, results.size());
+        assertTrue(results.contains(sites[1]), () -> sites[1].getName() + " not in results list: " + results);
+        assertTrue(results.contains(sites[2]), () -> sites[2].getName() + " not in results list: " + results);
+    }
+
+    @Test // all filter parameters are tested in one method to prevent too many tests that become unreadable due to creation of test data. (yes this is a bit unreadable itself, but its better)
+    void filterWalkingRoutes() throws MalformedURLException {
+        Dao simpleDao = makeDao();
+
+        WalkingRoute target = new WalkingRoute(3, "A Unique Name", "Some funny description", new Point(0, 0), "https://example.com/a-unique-page",
+                URI.create("https://example.com/image.png").toURL(), "stoke", 1500, Difficulty.ADVANCED, 35, 20, 60, WalkingRoute.RouteType.RETURN);
+        WalkingRoute[] sites = {testWalkingRoute(0, "Rocket Mountain", 10_300), testWalkingRoute(1, "Tahuna Hill", 3000), testWalkingRoute(2, "Dwarf Hill", 1210)};
+
+        simpleDao.saveWalkingRoutes(List.of(target));
+        simpleDao.saveWalkingRoutes(List.of(sites));
+
+        FilterParameters nameFilter = new FilterParametersBuilder().textQuery("Unique").build();
+        FilterParameters difficulties = new FilterParametersBuilder().difficultiesAnyOf(Difficulty.ADVANCED.displayName()).build();
+        FilterParameters minMaxDistEqFilter = new FilterParametersBuilder().minDistance(1500d).maxDistance(1500d).build();
+        FilterParameters minMaxDistZeroMassiveFilter = new FilterParametersBuilder().maxDistance(0d).maxDistance(10_000_000d).build();
+        FilterParameters[] success = {nameFilter, difficulties, minMaxDistEqFilter, minMaxDistZeroMassiveFilter};
+
+        for (FilterParameters filterParameters : success) {
+            List<WalkingRoute> results = simpleDao.getWalkingRoutes(filterParameters);
+            assertTrue(results.contains(target), () -> target.getName() + " not in results list: " + results);
+        }
+
+        FilterParameters failNameFilter = new FilterParametersBuilder().textQuery("Australia").build();
+        FilterParameters failDifficultyFilter = new FilterParametersBuilder().difficultiesAnyOf(Difficulty.EASY.displayName()).build();
+        FilterParameters failMinJustAbove = new FilterParametersBuilder().minDistance(1501d).build();
+        FilterParameters failMaxJustBelow = new FilterParametersBuilder().maxDistance(1499d).build();
+        FilterParameters failMinWayAbove = new FilterParametersBuilder().minDistance(1_000_000d).build();
+        FilterParameters failMaxZeroBelow = new FilterParametersBuilder().maxDistance(0d).build();
+        FilterParameters[] fail = {failNameFilter, failDifficultyFilter, failMinJustAbove, failMaxJustBelow, failMinWayAbove, failMaxZeroBelow};
+        for (FilterParameters filterParameters : fail) {
+            List<WalkingRoute> results = simpleDao.getWalkingRoutes(filterParameters);
+            assertFalse(results.contains(target), () -> target.getName() + " in results list: " + results);
+        }
+
+        FilterParameters combinedFilters = new FilterParametersBuilder().textQuery("rocket").minDistance(10_000d).build();
+        List<WalkingRoute> results = simpleDao.getWalkingRoutes(combinedFilters);
+        assertTrue(results.contains(sites[0]), () -> sites[0].getName() + " not in results list: " + results);
     }
 }
