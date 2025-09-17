@@ -62,11 +62,12 @@ public final class JsonConverter {
     public static Map<String, Boolean> toMap(String jsonString) {
         if (jsonString == null || jsonString.isBlank()) {
             return Collections.emptyMap();
+        } try {
+            HashMap<String, Boolean> map = gson.fromJson(jsonString, MAP_STRING_TO_BOOLEAN_TYPE);
+            return map != null ? map : Collections.emptyMap();
+        } catch (JsonSyntaxException e) {
+            return Collections.emptyMap();
         }
-
-
-        HashMap<String, Boolean> map = gson.fromJson(jsonString, MAP_STRING_TO_BOOLEAN_TYPE);
-        return map != null ? map : Collections.emptyMap();
     }
 
     /**

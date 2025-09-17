@@ -17,7 +17,7 @@ class JsonConverterTest {
     class SetConversionTests {
 
         @Test
-        void toSet_withValidJsonArray_returnsCorrectSet() {
+        void toSetWithValidJsonArrayReturnsCorrectSet() {
             String json = "[\"value1\",\"value2\",\"value3\"]";
             Set<String> result = JsonConverter.toSet(json);
 
@@ -28,14 +28,14 @@ class JsonConverterTest {
 
         @ParameterizedTest(name = "Input: \"{0}\"")
         @ValueSource(strings = {"", "   ", "[]"})
-        void toSet_withEmptyOrBlankJson_returnsEmptySet(String json) {
+        void toSetWithEmptyOrBlankJsonReturnsEmptySet(String json) {
             Set<String> result = JsonConverter.toSet(json);
             assertNotNull(result);
             assertTrue(result.isEmpty());
         }
 
         @Test
-        void toSet_withNullJson_returnsEmptySet() {
+        void toSetWithNullJsonReturnsEmptySet() {
             Set<String> result = JsonConverter.toSet(null);
             assertNotNull(result);
             assertTrue(result.isEmpty());
@@ -43,14 +43,14 @@ class JsonConverterTest {
 
         @ParameterizedTest(name = "Input: \"{0}\"")
         @ValueSource(strings = {"[\"a\", \"b\"", "{\"key\":\"value\"}", "just text"})
-        void toSet_withMalformedJson_returnsEmptySet(String malformedJson) {
+        void toSetWithMalformedJsonReturnsEmptySet(String malformedJson) {
             Set<String> result = JsonConverter.toSet(malformedJson);
             assertNotNull(result);
             assertTrue(result.isEmpty());
         }
 
         @Test
-        void toJson_withValidSet_returnsCorrectJsonString() {
+        void toJsonWithValidSetReturnsCorrectJsonString() {
             Set<String> stringSet = Set.of("value1", "value2", "value3");
             String json = JsonConverter.setToJsonString(stringSet);
 
@@ -60,7 +60,7 @@ class JsonConverterTest {
         }
 
         @Test
-        void toJson_withSetContainingSpecialChars_returnsCorrectlyEscapedJson() {
+        void toJsonWithSetContainingSpecialCharsReturnsCorrectlyEscapedJson() {
             Set<String> stringSet = Set.of("value with \"quotes\"", "path\\to\\file");
             String json = JsonConverter.setToJsonString(stringSet);
 
@@ -69,7 +69,7 @@ class JsonConverterTest {
         }
 
         @Test
-        void toJson_withNullSet_returnsEmptyJsonArrayString() {
+        void toJsonWithNullSetReturnsEmptyJsonArrayString() {
             String json = JsonConverter.setToJsonString((Set<String>) null);
             assertEquals("[]", json);
         }
@@ -79,7 +79,7 @@ class JsonConverterTest {
     class MapConversionTests {
 
         @Test
-        void toMap_withValidJsonObject_returnsCorrectMap() {
+        void toMapWithValidJsonObjectReturnsCorrectMap() {
             String json = "{\"lightsOn\":true, \"doorClosed\":false, \"systemReady\":true}";
             Map<String, Boolean> result = JsonConverter.toMap(json);
             assertNotNull(result);
@@ -90,14 +90,14 @@ class JsonConverterTest {
 
         @ParameterizedTest(name = "Input: \"{0}\"")
         @ValueSource(strings = {"", "   ", "{}"})
-        void toMap_withEmptyOrBlankJson_returnsEmptyMap(String json) {
+        void toMapWithEmptyOrBlankJsonReturnsEmptyMap(String json) {
             Map<String, Boolean> result = JsonConverter.toMap(json);
             assertNotNull(result);
             assertTrue(result.isEmpty());
         }
 
         @Test
-        void toMap_withNullJson_returnsEmptyMap() {
+        void toMapWithNullJsonReturnsEmptyMap() {
             Map<String, Boolean> result = JsonConverter.toMap(null);
             assertNotNull(result);
             assertTrue(result.isEmpty());
@@ -105,14 +105,14 @@ class JsonConverterTest {
 
         @ParameterizedTest(name = "Input: \"{0}\"")
         @ValueSource(strings = {"{\"key\":true,", "[\"a\"]", "just text"})
-        void toMap_withMalformedJson_returnsEmptyMap(String malformedJson) {
+        void toMapWithMalformedJsonReturnsEmptyMap(String malformedJson) {
             Map<String, Boolean> result = JsonConverter.toMap(malformedJson);
             assertNotNull(result);
             assertTrue(result.isEmpty());
         }
 
         @Test
-        void toJson_withValidMap_returnsCorrectJsonString() {
+        void toJsonWithValidMapReturnsCorrectJsonString() {
             Map<String, Boolean> map = Map.of("lightsOn", true, "doorClosed", false);
             String json = JsonConverter.mapToJsonString(map);
 
@@ -122,7 +122,7 @@ class JsonConverterTest {
         }
 
         @Test
-        void toJson_withNullMap_returnsEmptyJsonObjectString() {
+        void toJsonWithNullMapReturnsEmptyJsonObjectString() {
             String json = JsonConverter.mapToJsonString((Map<String, Boolean>) null);
             assertEquals("{}", json);
         }
