@@ -230,4 +230,97 @@ class WKTParserTest {
             );
         }
     }
+
+    @Nested
+    class FirstCoordinate {
+        @Test
+        void lineStringEmpty() {
+            Point point = WKTParser.getFirstCoordinate("LINESTRING EMPTY");
+            assertNull(point);
+        }
+
+        @Test
+        void lineStringSinglePoint() {
+            Point point = WKTParser.getFirstCoordinate("LINESTRING (1 2)");
+            assertEquals(1, point.longitude());
+            assertEquals(2, point.getLatitude());
+        }
+
+        @Test
+        void lineStringMultiplePoints() {
+            Point point = WKTParser.getFirstCoordinate("LINESTRING (1 2, 3 4, 5 6)");
+            assertEquals(1, point.longitude());
+            assertEquals(2, point.getLatitude());
+        }
+
+        @Test
+        void lineStringNegatives() {
+            Point point = WKTParser.getFirstCoordinate("LINESTRING (-5 3, 31 -120)");
+            assertEquals(-5, point.longitude());
+            assertEquals(3, point.getLatitude());
+        }
+
+        @Test
+        void lineStringFloats() {
+            Point point = WKTParser.getFirstCoordinate("LINESTRING (7.43 2.31, 31.213 120.123)");
+            assertEquals(7.43, point.longitude());
+            assertEquals(2.31, point.getLatitude());
+        }
+
+        @Test
+        void lineStringInconsistentSpacing() {
+            Point point = WKTParser.getFirstCoordinate("LINESTRING    (5\t  3  , 4  \t2) ");
+            assertEquals(5, point.longitude());
+            assertEquals(3, point.getLatitude());
+        }
+
+        @Test
+        void multiLineStringEmpty() {
+            Point point = WKTParser.getFirstCoordinate("MULTILINESTRING EMPTY");
+            assertNull(point);
+        }
+
+        @Test
+        void multiLineStringLineEmpty() {
+            Point point = WKTParser.getFirstCoordinate("MULTILINESTRING (EMPTY)");
+            assertNull(point);
+        }
+
+
+
+        @Test
+        void multiLineStringSinglePoint() {
+            Point point = WKTParser.getFirstCoordinate("MULTILINESTRING ((1 2))");
+            assertEquals(1, point.longitude());
+            assertEquals(2, point.getLatitude());
+        }
+
+        @Test
+        void multiLineStringMultiplePoints() {
+            Point point = WKTParser.getFirstCoordinate("MULTILINESTRING ((1 2, 4 3), (5 6))");
+            assertEquals(1, point.longitude());
+            assertEquals(2, point.getLatitude());
+        }
+
+        @Test
+        void multiLineStringNegatives() {
+            Point point = WKTParser.getFirstCoordinate("MULTILINESTRING ((-11 -2, 4 -3), (5 6))");
+            assertEquals(-11, point.longitude());
+            assertEquals(-2, point.getLatitude());
+        }
+
+        @Test
+        void multiLineStringFloats() {
+            Point point = WKTParser.getFirstCoordinate("MULTILINESTRING ((39.12 4.31, 4.3 92.1), (43.12 0.1))");
+            assertEquals(39.12, point.longitude());
+            assertEquals(4.31, point.getLatitude());
+        }
+
+        @Test
+        void multiLineStringInconsistentSpacing() {
+            Point point = WKTParser.getFirstCoordinate("MULTILINESTRING  ( \t   (5\t  3  , 4  \t2), \n(3 8)) \t ");
+            assertEquals(5, point.longitude());
+            assertEquals(3, point.getLatitude());
+        }
+    }
 }
