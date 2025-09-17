@@ -335,10 +335,10 @@ public class DatabaseDao implements Dao {
         parameters.put("hut", point instanceof Hut ? point.getObjectId() : null);
         parameters.put("walking_route", point instanceof WalkingRoute ? point.getObjectId() : null);
 
-        int newTripId = database.insertAndGetId(sql, parameters);
+        int newCulturalContentId = database.insertAndGetId(sql, parameters);
 
         return new CulturalContent(
-                newTripId,
+                newCulturalContentId,
                 image,
                 info,
                 url
@@ -349,7 +349,7 @@ public class DatabaseDao implements Dao {
     @Override
     public void deleteCulturalContent(CulturalContent culturalContent) {
         // language=SQLite
-        String sql = "DELETE FROM cultural_content WHERE content_id = :id";
+        String sql = "DELETE FROM cultural_content WHERE content_id = :content_id";
 
         List<Map<String, Object>> batchParameters = List.of(Map.of("content_id", culturalContent.getId()));
         database.runBatchedSql(sql, batchParameters);
