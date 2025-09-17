@@ -5,7 +5,6 @@ import filter.FilterParameters;
 import filter.FilterParametersBuilder;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
-import javafx.beans.binding.Bindings;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -26,7 +25,6 @@ import org.jetbrains.annotations.NotNull;
 import ui.utils.PopOverBuilder;
 
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -43,7 +41,7 @@ public class ExploreController extends ScreenController {
     private final List<String> activities = List.of("hiking", "fishing", "swimming");
 
 
-    private View selectedView = View.CAMPSITE;
+    private View selectedView = View.WALKING_ROUTE;
 
 
     public enum View {
@@ -80,6 +78,11 @@ public class ExploreController extends ScreenController {
             public List<String> visibleFilters() {
                 return List.of("region", "facilities", "access", "activities");
             }
+
+            @Override
+            public String toString() {
+                return "Campsites";
+            }
         },
 
         HUT {
@@ -107,33 +110,43 @@ public class ExploreController extends ScreenController {
                 items.setAll(freshData);
             }
 
+
             @Override
             public List<String> visibleFilters() {
                 return List.of("region", "facilities", "access");
             }
-        },
-        TRACK {
 
-            ObservableList<Hut> items = FXCollections.observableArrayList();;
-            private final TableView<Hut> table = new TableView<>(items);
+            @Override
+            public String toString() {
+                return "Huts";
+            }
+        },
+        WALKING_ROUTE {
+
+            ObservableList<WalkingRoute> items = FXCollections.observableArrayList();;
+            private final TableView<WalkingRoute> table = new TableView<>(items);
 
             {
-                TableColumn<Hut, String> nameCol = new TableColumn<>("Name");
+                TableColumn<WalkingRoute, String> nameCol = new TableColumn<>("Name");
                 nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
 
-                table.getColumns().addAll(nameCol);
+                TableColumn<WalkingRoute, String> regionCol = new TableColumn<>("Region");
+                regionCol.setCellValueFactory(new PropertyValueFactory<>("region"));
+
+
+                table.getColumns().addAll(List.of(nameCol, regionCol));
                 table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
                 VBox.setVgrow(table, Priority.ALWAYS);
             }
 
             @Override
-            public TableView<Hut> getTable() {
+            public TableView<WalkingRoute> getTable() {
                 return table;
             }
 
             @Override
             public void setData(Dao dao, FilterParameters filterParameters) {
-                List<Hut> freshData = dao.getHuts(filterParameters);
+                List<WalkingRoute> freshData = dao.getWalkingRoutes(filterParameters);
                 items.setAll(freshData);
             }
 
@@ -142,6 +155,10 @@ public class ExploreController extends ScreenController {
                 return List.of("distance", "region", "difficulty");
             }
 
+            @Override
+            public String toString() {
+                return "Walks";
+            }
         };
 
 
@@ -151,16 +168,25 @@ public class ExploreController extends ScreenController {
 
         public abstract List<String> visibleFilters();
 
+
     }
 
-    @FXML private ChoiceBox<View> viewChoiceBox;
-    @FXML private TextField textFilterTextField;
-    @FXML private Button distanceFilterButton;
-    @FXML private Button difficultyFilterButton;
-    @FXML private Button regionFilterButton;
-    @FXML private Button facilitiesFilterButton;
-    @FXML private Button accessFilterButton;
-    @FXML private Button activitiesFilterButton;
+    @FXML
+    private ChoiceBox<View> viewChoiceBox;
+    @FXML
+    private TextField textFilterTextField;
+    @FXML
+    private Button distanceFilterButton;
+    @FXML
+    private Button difficultyFilterButton;
+    @FXML
+    private Button regionFilterButton;
+    @FXML
+    private Button facilitiesFilterButton;
+    @FXML
+    private Button accessFilterButton;
+    @FXML
+    private Button activitiesFilterButton;
 
     private Map<String, Button> filterMap = new HashMap<>();
 
@@ -172,25 +198,20 @@ public class ExploreController extends ScreenController {
     private static final int MAX_DISTANCE_RANGE = 20;
 
     public ExploreController() {
-
     }
 
 
     private void updateData() {
         FilterParameters fp = filterParametersBuilder.build();
         selectedView.setData(getDao(), fp);
+
     }
 
 
     private void setTable(View view) {
-
         dataTableView = view.getTable();
-
         tableContainerVbox.getChildren().clear();
         tableContainerVbox.getChildren().add(dataTableView);
-
-        updateFilters();
-        updateData();
     }
 
     private void updateFilters() {
@@ -209,26 +230,18 @@ public class ExploreController extends ScreenController {
 
     @FXML
     private void initialize() {
-
-
-        filterMap.put("distance", distanceFilterButton);
-        filterMap.put("difficulty", difficultyFilterButton);
-        filterMap.put("region", regionFilterButton);
-        filterMap.put("facilities", facilitiesFilterButton);
-        filterMap.put("access", accessFilterButton);
-        filterMap.put("activities", activitiesFilterButton);
-
-
-        setTable(selectedView);
-
         viewChoiceBox.setItems(FXCollections.observableArrayList(View.values()));
-        viewChoiceBox.getSelectionModel().selectFirst();
+        viewChoiceBox.getSelectionModel().select(selectedView);
         viewChoiceBox.valueProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue != null) {
                 selectedView = newValue;
                 setTable(newValue);
+                updateFilters();
+                updateData();
             }
         });
+
+        initialiseTableAndFilters();
 
         initialiseTextFilter();
         initialiseDistanceRangeFilter();
@@ -262,6 +275,19 @@ public class ExploreController extends ScreenController {
                 activities,
                 filterParametersBuilder::activitiesAnyOf
         );
+    }
+
+    private void initialiseTableAndFilters() {
+        filterMap.put("distance", distanceFilterButton);
+        filterMap.put("difficulty", difficultyFilterButton);
+        filterMap.put("region", regionFilterButton);
+        filterMap.put("facilities", facilitiesFilterButton);
+        filterMap.put("access", accessFilterButton);
+        filterMap.put("activities", activitiesFilterButton);
+
+        setTable(selectedView);
+        updateFilters();
+        updateData();
     }
 
     private void initialiseTextFilter() {
@@ -309,6 +335,7 @@ public class ExploreController extends ScreenController {
                         onApply.accept(List.of());
                     } else {
                         onApply.accept(checkedItems);
+                        logger.info("{}: {}", title, checkedItems);
                     }
                     filterButton.setText(formatCheckListButtonText(title, items.stream().map(Object::toString).toList(), checkListView.getCheckModel().getCheckedItems().stream().map(Object::toString).toList()));
                     updateData();
@@ -348,12 +375,12 @@ public class ExploreController extends ScreenController {
                 .withActionButton("Apply", event -> {
                     int minDistance = (int) distanceRangeSlider.getLowValue();
                     int maxDistance = (int) distanceRangeSlider.getHighValue();
-                    filterParametersBuilder.minDistance((double) minDistance);
+                    filterParametersBuilder.minDistance((double) minDistance * 1000); //todo this logic should be handled instead in filterParams. should accept km.
 
                     if (maxDistance == MAX_DISTANCE_RANGE) {
                         filterParametersBuilder.maxDistance(null);
                     } else {
-                        filterParametersBuilder.maxDistance(distanceRangeSlider.getHighValue());
+                        filterParametersBuilder.maxDistance(distanceRangeSlider.getHighValue() * 1000);//todo this logic should be handled instead in filterParams. should accept km.
                     }
 
                     distanceFilterButton.setText(formatDistanceButtonText(minDistance, maxDistance));
