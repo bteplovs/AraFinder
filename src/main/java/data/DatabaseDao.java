@@ -33,20 +33,6 @@ public class DatabaseDao implements Dao {
             logger.info("Loaded {} routes",walkingRoutes.size());
             saveWalkingRoutes(walkingRoutes);
         }
-//
-//        FilterParameters filterParameters = new FilterParametersBuilder().build();
-//        WalkingRoute wr = getWalkingRoutes(filterParameters).getFirst();
-//
-//        CulturalContent culturalContent = new CulturalContent(1, "asdf", "asdf", "asdf");
-//        CulturalContent culturalContent2 = new CulturalContent(2, "asdf", "asaadf", "aassdf");
-//        CulturalContent culturalContent3 = new CulturalContent(3, "asdaf", "asdasf", "dasdf");
-//
-//        saveCulturalContent(wr, culturalContent);
-//        saveCulturalContent(wr, culturalContent2);
-//        saveCulturalContent(wr, culturalContent3);
-//
-//
-//        getCulturalContent(wr).stream().map(CulturalContent::getInfo).forEach(logger::info);
     }
 
 
