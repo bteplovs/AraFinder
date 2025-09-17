@@ -5,7 +5,6 @@ import java.util.Set;
 
 public class Campsite extends MapPoint {
 
-    private final String region;
     private final boolean bookable;
     private final Set<String> facilities; 
     private final String category;
@@ -13,17 +12,12 @@ public class Campsite extends MapPoint {
     private final Set<String> accessibleVehicles;
 
     public Campsite(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String region, boolean bookable, Set<String> facilities, String category, Set<String> activities, Set<String> accessibleVehicles) {
-        super(objectId, name, description, location, webpage, thumbnail);
-        this.region = region;
+        super(objectId, name, description, location, webpage, thumbnail, region);
         this.bookable = bookable;
         this.facilities = facilities;
         this.category = category;
         this.activities = activities;
         this.accessibleVehicles = accessibleVehicles;
-    }
-
-    public String getRegion() {
-        return region;
     }
 
     public boolean isBookable() {

@@ -13,8 +13,8 @@ public abstract class MapRoute extends MapPoint {
      */
     private final int length;
 
-    protected MapRoute(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String route, int length) {
-        super(objectId, name, description, location, webpage, thumbnail);
+    protected MapRoute(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String region, String route, int length) {
+        super(objectId, name, description, location, webpage, thumbnail, region);
         this.route = route;
         this.length = length;
     }

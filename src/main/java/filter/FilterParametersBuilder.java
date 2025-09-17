@@ -1,5 +1,6 @@
 package filter;
 
+import data.Difficulty;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -11,7 +12,7 @@ public class FilterParametersBuilder {
 
     private String textQuery;
     private Set<String> regionsAnyOf;
-    private Set<String> difficultiesAnyOf;
+    private Set<Difficulty> difficultiesAnyOf;
     private Set<String> facilitiesAnyOf;
     private Set<String> activitiesAnyOf;
     private Set<String> accessByAnyOf;
@@ -58,13 +59,13 @@ public class FilterParametersBuilder {
     }
 
     public FilterParametersBuilder regionsAnyOf(Collection<String> var) {  this.regionsAnyOf = normaliseSet(var); return this; }
-    public FilterParametersBuilder difficultiesAnyOf(Collection<String> var) { this.difficultiesAnyOf = normaliseSet(var); return this; }
+    public FilterParametersBuilder difficultiesAnyOf(Collection<Difficulty> var) { this.difficultiesAnyOf = new LinkedHashSet<>(var); return this; }
     public FilterParametersBuilder facilitiesAnyOf(Collection<String> var) { this.facilitiesAnyOf = normaliseSet(var); return this; }
     public FilterParametersBuilder activitiesAnyOf(Collection<String> var) { this.activitiesAnyOf = normaliseSet(var); return this; }
     public FilterParametersBuilder accessByAnyOf(Collection<String> var) { this.accessByAnyOf = normaliseSet(var); return this; }
 
     public FilterParametersBuilder regionsAnyOf(String... var) { return regionsAnyOf(var == null ? null : Arrays.asList(var)); }
-    public FilterParametersBuilder difficultiesAnyOf(String... var) { return difficultiesAnyOf(var == null ? null : Arrays.asList(var)); }
+    public FilterParametersBuilder difficultiesAnyOf(Difficulty... var) { return difficultiesAnyOf(var == null ? null : Arrays.asList(var)); }
     public FilterParametersBuilder facilitiesAnyOf(String... var) { return facilitiesAnyOf(var == null ? null : Arrays.asList(var)); }
     public FilterParametersBuilder activitiesAnyOf(String... var) { return activitiesAnyOf(var == null ? null : Arrays.asList(var)); }
     public FilterParametersBuilder accessByAnyOf(String... var) { return accessByAnyOf(var == null ? null : Arrays.asList(var)); }

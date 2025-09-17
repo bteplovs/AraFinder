@@ -24,7 +24,7 @@ class SimpleDaoTest {
         return new SimpleDao();
     }
 
-    private static final MapPoint fakePoint = new MapPoint(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null) {
+    private static final MapPoint fakePoint = new MapPoint(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null,"") {
         @Override
         public String getMapIcon() {
             return "";
@@ -47,8 +47,8 @@ class SimpleDaoTest {
         CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/", fakePoint);
         CulturalContent cultural3 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/", fakePoint);
 
-        MapRoute route = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", 20, Difficulty.EASY, 300, 200, 400, WalkingRoute.RouteType.ONE_WAY);
-        MapRoute route2 = new WalkingRoute(2, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", 20, Difficulty.EASY, 300, 200, 400, WalkingRoute.RouteType.ONE_WAY);
+        MapRoute route = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "",20, Difficulty.EASY, 300, 200,  WalkingRoute.RouteType.ONE_WAY);
+        MapRoute route2 = new WalkingRoute(2, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "",20, Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
         Set<String> facilities = new HashSet<>(Set.of("Toilet", "Fire"));
         Hut hut = new Hut(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Canterbury", false, facilities);
         simpleDao.saveCulturalContent(hut, cultural3);
@@ -65,7 +65,7 @@ class SimpleDaoTest {
     void culturalContentSavedSameRoute() {
         Dao simpleDao = makeDao();
         List<CulturalContent> culturalList = new ArrayList<>();
-        MapRoute route = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", 20, Difficulty.EASY, 300, 200, 400, WalkingRoute.RouteType.ONE_WAY);
+        MapRoute route = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "json goes here", 2000, Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
         CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/", route);
         CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/", route);
         simpleDao.saveCulturalContent(route, cultural1);
@@ -79,8 +79,8 @@ class SimpleDaoTest {
     @Test
     void culturalContentSavedDifferentRoute() {
         Dao simpleDao = makeDao();
-        MapRoute route = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", 20, Difficulty.EASY, 300, 200, 400, WalkingRoute.RouteType.ONE_WAY);
-        MapRoute route2 = new WalkingRoute(2, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", 20, Difficulty.EASY, 300, 200, 400, WalkingRoute.RouteType.ONE_WAY);
+        MapRoute route = new WalkingRoute(1,"fake","testing purposes only",new Point(-50.604167, 165.973),null,null,"Ruapehu","LINESTRING (0 0)",100,Difficulty.EASY,200,400,WalkingRoute.RouteType.ONE_WAY);
+        MapRoute route2 = new WalkingRoute(2, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "LINESTRING (0 0)",200, Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
         CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/", route);
         CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/", route2);
         simpleDao.saveCulturalContent(route, cultural1);
@@ -94,8 +94,8 @@ class SimpleDaoTest {
     void deleteCulturalContent() {
         Dao simpleDao = makeDao();
 
-        MapRoute route1 = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", 20, Difficulty.EASY, 300, 200, 400, WalkingRoute.RouteType.ONE_WAY);
-        MapRoute route2 = new WalkingRoute(2, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", 20, Difficulty.EASY, 300, 200, 400, WalkingRoute.RouteType.ONE_WAY);
+        MapRoute route1 = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "json-here", 300, Difficulty.EASY, 200, 400, WalkingRoute.RouteType.ONE_WAY);
+        MapRoute route2 = new WalkingRoute(2, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "json-here", 300, Difficulty.EASY, 200, 400, WalkingRoute.RouteType.ONE_WAY);
         CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/", route1);
         CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/", route2);
 
@@ -136,8 +136,8 @@ class SimpleDaoTest {
         return new WalkingRoute(id, name, name + " is walkable. Or runnable. Probably",
                 new Point(Math.sqrt(length_ish), length_ish), "https://example.com/" + name,
                 URI.create("https://example.com/" + name.replaceAll("\\s+", "_").toLowerCase(Locale.ROOT) + ".png").toURL(),
-                "json-goes-here", length_ish, Difficulty.values()[(length_ish / 1000) % Difficulty.values().length],
-                length_ish / 100, length_ish / 1000, length_ish / 100, WalkingRoute.RouteType.LOOP);
+                "antarctica", "json-goes-here", length_ish, Difficulty.values()[(length_ish / 1000) % Difficulty.values().length],
+                length_ish / 1000, length_ish / 100, WalkingRoute.RouteType.LOOP);
     }
 
     @Test
@@ -374,14 +374,14 @@ class SimpleDaoTest {
         Dao simpleDao = makeDao();
 
         WalkingRoute target = new WalkingRoute(3, "A Unique Name", "Some funny description", new Point(0, 0), "https://example.com/a-unique-page",
-                URI.create("https://example.com/image.png").toURL(), "stoke", 1500, Difficulty.ADVANCED, 35, 20, 60, WalkingRoute.RouteType.RETURN);
+                URI.create("https://example.com/image.png").toURL(), "stoke", "json would go here", 1500, Difficulty.ADVANCED, 20, 60, WalkingRoute.RouteType.RETURN);
         WalkingRoute[] sites = {testWalkingRoute(0, "Rocket Mountain", 10_300), testWalkingRoute(1, "Tahuna Hill", 3000), testWalkingRoute(2, "Dwarf Hill", 1210)};
 
         simpleDao.saveWalkingRoutes(List.of(target));
         simpleDao.saveWalkingRoutes(List.of(sites));
 
         FilterParameters nameFilter = new FilterParametersBuilder().textQuery("Unique").build();
-        FilterParameters difficulties = new FilterParametersBuilder().difficultiesAnyOf(Difficulty.ADVANCED.displayName()).build();
+        FilterParameters difficulties = new FilterParametersBuilder().difficultiesAnyOf(Difficulty.ADVANCED).build();
         FilterParameters minMaxDistEqFilter = new FilterParametersBuilder().minDistance(1500d).maxDistance(1500d).build();
         FilterParameters minMaxDistZeroMassiveFilter = new FilterParametersBuilder().maxDistance(0d).maxDistance(10_000_000d).build();
         FilterParameters[] success = {nameFilter, difficulties, minMaxDistEqFilter, minMaxDistZeroMassiveFilter};
@@ -392,7 +392,7 @@ class SimpleDaoTest {
         }
 
         FilterParameters failNameFilter = new FilterParametersBuilder().textQuery("Australia").build();
-        FilterParameters failDifficultyFilter = new FilterParametersBuilder().difficultiesAnyOf(Difficulty.EASY.displayName()).build();
+        FilterParameters failDifficultyFilter = new FilterParametersBuilder().difficultiesAnyOf(Difficulty.EASY).build();
         FilterParameters failMinJustAbove = new FilterParametersBuilder().minDistance(1501d).build();
         FilterParameters failMaxJustBelow = new FilterParametersBuilder().maxDistance(1499d).build();
         FilterParameters failMinWayAbove = new FilterParametersBuilder().minDistance(1_000_000d).build();

@@ -74,19 +74,16 @@ public class SimpleDao implements Dao {
         stream = contains(stream, filterParameters.getTextQuery(), WalkingRoute::getName);
 
         if (filterParameters.getDifficultiesAnyOf() != null && !filterParameters.getDifficultiesAnyOf().isEmpty()) {
-            Set<Difficulty> difficulties = filterParameters.getDifficultiesAnyOf().stream()
-                    .map(s -> s.toUpperCase(Locale.ROOT))
-                    .map(Difficulty::valueOf)
-                    .collect(Collectors.toCollection(() -> EnumSet.noneOf(Difficulty.class)));
+            Set<Difficulty> difficulties = filterParameters.getDifficultiesAnyOf();
             stream = stream.filter(t -> difficulties.contains(t.getDifficulty()));
         }
 
-        if (filterParameters.getMinDistance() != null) {
-            stream = stream.filter(wr -> wr.getLength() >= filterParameters.getMinDistance());
+        if (filterParameters.getMinLength() != null) {
+            stream = stream.filter(wr -> wr.getLength() >= filterParameters.getMinLength());
         }
 
-        if (filterParameters.getMaxDistance() != null) {
-            stream = stream.filter(wr -> wr.getLength() <= filterParameters.getMaxDistance());
+        if (filterParameters.getMaxLength() != null) {
+            stream = stream.filter(wr -> wr.getLength() <= filterParameters.getMaxLength());
         }
 
         return stream.toList();
