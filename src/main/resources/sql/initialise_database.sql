@@ -1,14 +1,14 @@
 CREATE TABLE IF NOT EXISTS trips
 (
-    trip_id      INTEGER PRIMARY KEY AUTOINCREMENT,
-    trip_name    VARCHAR(255) NOT NULL,
-    gear_list    TEXT,
-    notes        TEXT,
-    start_date   DATE         NOT NULL,
-    end_date     DATE         NOT NULL,
-    route        INTEGER,
-    is_completed INTEGER CHECK (is_completed in (0, 1)),
-    FOREIGN KEY (route) REFERENCES walking_routes (route_id)
+    trip_id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    trip_name     VARCHAR(255) NOT NULL,
+    gear_list     TEXT,
+    notes         TEXT,
+    start_date    DATE         NOT NULL,
+    end_date      DATE         NOT NULL,
+    walking_route INTEGER,
+    is_completed  INTEGER CHECK (is_completed in (0, 1)),
+    FOREIGN KEY (walking_route) REFERENCES walking_routes (route_id)
 );
 
 CREATE TABLE IF NOT EXISTS cultural_content

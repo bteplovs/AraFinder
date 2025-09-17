@@ -1,22 +1,18 @@
 package data;
 
-import data.repository.CampsiteResultSetHandler;
-import data.repository.CulturalContentSetHandler;
-import data.repository.DatabaseManager;
-import data.repository.WalkingRouteResultSetHandler;
-import data.repository.HutResultSetHandler;
 import data.repository.*;
 import filter.FilterParameters;
-import filter.FilterParametersBuilder;
 import importer.XlsxImporter;
 import importer.parsers.WalkingRouteRowParser;
-import org.apache.commons.lang3.NotImplementedException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import service.JsonConverter;
-import importer.XlsxImporter;
+
 import java.time.LocalDate;
-import java.util.*;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -305,11 +301,6 @@ public class DatabaseDao implements Dao {
     }
 
     @Override
-    public List<CulturalContent> getCulturalContent(MapRoute route) {
-        throw new NotImplementedException();
-    }
-
-    @Override
     public List<CulturalContent> getAllCulturalContent() {
         StringBuilder sqlBuilder = new StringBuilder();
         Map<String, Object> parameters = new HashMap<>();
@@ -343,7 +334,29 @@ public class DatabaseDao implements Dao {
 
     @Override
     public CulturalContent saveNewCulturalContent(MapPoint point, String image, String info, String url) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        // language=SQLite
+        String sql = """
+                     INSERT OR REPLACE INTO cultural_content (
+                                 image, text_info, url, campsite, hut, walking_route
+                                ) VALUES ( :image, :textInfo, :url, :campsite, :hut, :walking_route)
+                     """;
+
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("image", image);
+        parameters.put("textInfo", info);
+        parameters.put("url", url);
+        parameters.put("campsite", point instanceof Campsite ? point.getObjectId() : null);
+        parameters.put("hut", point instanceof Hut ? point.getObjectId() : null);
+        parameters.put("walking_route", point instanceof WalkingRoute ? point.getObjectId() : null);
+
+        int newTripId = database.insertAndGetId(sql, parameters);
+
+        return new CulturalContent(
+                newTripId,
+                image,
+                info,
+                url
+        );
     }
 
 
@@ -361,9 +374,9 @@ public class DatabaseDao implements Dao {
     public List<Trip> getTrips() {
         // language=SQLite
         String sql = """
-                SELECT t.*, r.*, t.name AS trip_name, r.name AS route_name
+                SELECT t.*, r.*, r.name AS route_name
                 FROM trips t
-                JOIN routes r ON t.route_id = r.route_id
+                JOIN walking_routes r ON t.walking_route = r.route_id
                 """;
 
         Map<String, Object> parameters = new HashMap<>();
@@ -402,7 +415,7 @@ public class DatabaseDao implements Dao {
         int routeId = destination.getObjectId();
         // language=SQLite
         String sql = """
-                INSERT INTO trips (trip_name, start_date, end_date, route)
+                INSERT INTO trips (trip_name, start_date, end_date, walking_route)
                 VALUES (:tripName, :startDate, :endDate, :routeId)
                 """;
 
