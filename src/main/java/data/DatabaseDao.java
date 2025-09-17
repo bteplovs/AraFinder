@@ -154,7 +154,7 @@ public class DatabaseDao implements Dao {
             parameters.put("minLength", filterParameters.getMinLength());
         }
         if (isNotEmpty(filterParameters.getMaxLength())) {
-            sqlBuilder.append(" AND length > :maxLength\n");
+            sqlBuilder.append(" AND length < :maxLength\n");
             parameters.put("maxLength", filterParameters.getMaxLength());
         }
         if (isNotEmpty(filterParameters.getDifficultiesAnyOf())) {
