@@ -2,7 +2,9 @@ package data;
 
 import data.repository.CampsiteResultSetHandler;
 import data.repository.DatabaseManager;
+import data.repository.WalkingRouteResultSetHandler;
 import filter.FilterParameters;
+import filter.FilterParametersBuilder;
 import importer.XlsxImporter;
 import importer.parsers.WalkingRouteRowParser;
 import org.apache.commons.lang3.NotImplementedException;
@@ -132,12 +134,39 @@ public class DatabaseDao implements Dao {
 
     @Override
     public List<WalkingRoute> getWalkingRoutes(FilterParameters filterParameters) {
-        throw new NotImplementedException();
+        StringBuilder sqlBuilder = new StringBuilder();
+        Map<String, Object> parameters = new HashMap<>();
+
+        sqlBuilder.append("SELECT * FROM walking_routes c WHERE TRUE");
+
+        // Only add conditions if the corresponding filter values are non-null and not empty
+        if (isNotEmpty(filterParameters.getTextQuery())) {
+            sqlBuilder.append(" AND name LIKE :name_like");
+            parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
+        }
+        if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
+            sqlBuilder.append(" AND region IN (:regions)");
+            parameters.put("regions", filterParameters.getRegionsAnyOf());
+        }
+        if (isNotEmpty(filterParameters.getMinLength())) {
+            sqlBuilder.append(" AND length > :minLength\n");
+            parameters.put("minLength", filterParameters.getMinLength());
+        }
+        if (isNotEmpty(filterParameters.getMaxLength())) {
+            sqlBuilder.append(" AND length > :maxLength\n");
+            parameters.put("maxLength", filterParameters.getMaxLength());
+        }
+        if (isNotEmpty(filterParameters.getDifficultiesAnyOf())) {
+            sqlBuilder.append(" AND difficulty IN (:difficulties)\n");
+            parameters.put("difficulties", filterParameters.getDifficultiesAnyOf());
+        }
+
+        return database.querySql(sqlBuilder.toString(), parameters, new WalkingRouteResultSetHandler());
+
     }
 
     @Override
     public void saveWalkingRoutes(List<WalkingRoute> walkingRoutes) {
-
         // language=SQLite
         String sql = """ 
                     INSERT INTO walking_routes (
@@ -244,5 +273,12 @@ public class DatabaseDao implements Dao {
      */
     private boolean isNotEmpty(String s) {
         return s != null && !s.isEmpty();
+    }
+
+    /**
+     * Util methods to check if a string is null or empty
+     */
+    private boolean isNotEmpty(Double s) {
+        return s != null && !s.isInfinite() && !s.isNaN();
     }
 }
