@@ -20,7 +20,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
-import org.apache.logging.log4j.core.config.Configurator;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -110,19 +109,10 @@ class XlsxImporterTest {
     }
 
     @Test
-    void importFromSteamInvalidStreamReturnsEmptyList() throws IOException {
-
-        Logger xlsxImporterLogger = (Logger) LogManager.getLogger(XlsxImporter.class);
-        Level originalLevel = xlsxImporterLogger.getLevel();
-        Configurator.setLevel(XlsxImporter.class.getName(), Level.OFF);
-
-        try {
-            InputStream invalidStream = new ByteArrayInputStream("Not a file".getBytes());
-            List<Hut> result = xlsxImporter.importFromStream(invalidStream);
-            assertTrue(result.isEmpty());
-        } finally {
-            Configurator.setLevel(XlsxImporter.class.getName(), originalLevel);
-        }
+    void importFromSteamInvalidStreamReturnsEmptyList() {
+        InputStream invalidStream = new ByteArrayInputStream("Not a file".getBytes());
+        List<Hut> result = xlsxImporter.importFromStream(invalidStream);
+        assertTrue(result.isEmpty());
     }
 
     @Test
