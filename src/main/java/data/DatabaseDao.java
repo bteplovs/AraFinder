@@ -1,6 +1,7 @@
 package data;
 
 import data.repository.CampsiteResultSetHandler;
+import data.repository.CulturalContentSetHandler;
 import data.repository.DatabaseManager;
 import filter.FilterParameters;
 import org.apache.commons.lang3.NotImplementedException;
@@ -136,38 +137,65 @@ public class DatabaseDao implements Dao {
 
     @Override
     public List<CulturalContent> getCulturalContent(MapPoint point) {
-        throw new NotImplementedException();
+        StringBuilder sqlBuilder = new StringBuilder();
+        Map<String, Object> parameters = new HashMap<>();
+        sqlBuilder.append("SELECT * FROM cultural_content c WHERE TRUE");
+
+        if (point instanceof WalkingRoute) {
+            sqlBuilder.append(" AND c.route = :objectId");
+            parameters.put("objectId", point.getObjectId());
+        } else if (point instanceof Campsite) {
+            sqlBuilder.append(" AND c.campsite = :objectId");
+            parameters.put("objectId", point.getObjectId());
+        } else if (point instanceof Hut) {
+            sqlBuilder.append(" AND c.hut = :objectId");
+            parameters.put("objectId", point.getObjectId());
+        }
+        return database.querySql(sqlBuilder.toString(), parameters, new CulturalContentSetHandler());
     }
 
-    @Override
-    public List<CulturalContent> getCulturalContent(MapRoute route) {
-        throw new NotImplementedException();
-    }
+
 
     @Override
     public List<CulturalContent> getAllCulturalContent() {
-        throw new NotImplementedException();
+        StringBuilder sqlBuilder = new StringBuilder();
+        Map<String, Object> parameters = new HashMap<>();
+        sqlBuilder.append("SELECT * FROM cultural_content");
+        return database.querySql(sqlBuilder.toString(), parameters, new CulturalContentSetHandler());
     }
 
     @Override
     public void saveCulturalContent(MapPoint point, CulturalContent culturalContent) {
-        throw new NotImplementedException();
+        // language=SQLite
+        String sql = """
+            INSERT OR REPLACE INTO cultural_content (
+                content_id, image, text_info, url, point
+            ) VALUES ( :objectId, :image, :textInfo, :url, :point)                  
+            """;
+        List<CulturalContent> culturalContents = List.of(culturalContent);
+        List<Map<String, Object>> batchParameters = culturalContents.stream()
+                .map(culturalcontent -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("objectID", culturalContent.getId());
+                    map.put("image", culturalContent.getImage());
+                    map.put("textInfo", culturalContent.getInfo());
+                    map.put("url", culturalContent.getUrl());
+                    map.put("point", point.getObjectId());
+                    return map;
+                }).toList();
+        database.runBatchedSql(sql, batchParameters);
     }
 
-    @Override
-    public void saveCulturalContent(MapRoute route, CulturalContent culturalContent) {
-        throw new NotImplementedException();
-    }
 
     @Override
-    public void deleteCulturalContent(MapPoint point) {
-        throw new NotImplementedException();
+    public void deleteCulturalContent(CulturalContent culturalContent) {
+        // language=SQLite
+        String sql = "DELETE FROM cultural_content WHERE id = :id";
+
+        List<Map<String, Object>> batchParameters = List.of(Map.of("content_id", culturalContent.getId()));
+        database.runBatchedSql(sql, batchParameters);
     }
 
-    @Override
-    public void deleteCulturalContent(MapRoute route) {
-        throw new NotImplementedException();
-    }
 
     @Override
     public List<Trip> getTrips() {

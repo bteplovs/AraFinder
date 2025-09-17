@@ -2,6 +2,7 @@ package data.repository;
 
 import data.Campsite;
 import data.Point;
+import data.SimpleDao;
 import org.sql2o.ResultSetHandler;
 import service.JsonArrayConverter;
 

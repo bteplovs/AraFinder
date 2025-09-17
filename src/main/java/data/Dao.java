@@ -47,10 +47,6 @@ public interface Dao {
      */
     List<CulturalContent> getCulturalContent(MapPoint point);
 
-    /**
-     * @return A list cultural content for the provided route, or null if no content exists.
-     */
-    List<CulturalContent> getCulturalContent(MapRoute route);
 
     /**
      * @return A list of all current cultural content. There is no guarantee that this list is mutable, so copy it if you wish to mutate it.
@@ -94,15 +90,9 @@ public interface Dao {
 
     /**
      * @param point The point which this cultural content is for.
-     * @param culturalContent The cultural content to save. Will override any cultural content at this point.
+     * @param culturalContent The cultural content to save.
      */
     void saveCulturalContent(MapPoint point, CulturalContent culturalContent);
-
-    /**
-     * @param route The route which this cultural content is for.
-     * @param culturalContent The cultural content to save. Will override any cultural content at this point.
-     */
-    void saveCulturalContent(MapRoute route, CulturalContent culturalContent);
 
     /**
      * @param huts A list of huts to delete.
@@ -120,14 +110,9 @@ public interface Dao {
     void deleteWalkingRoutes(List<WalkingRoute> walkingRoutes);
 
     /**
-     * @param point The point at which to delete the associated cultural content.
+     * @param culturalContent The Cultural Content which to delete
      */
-    void deleteCulturalContent(MapPoint point);
-
-    /**
-     * @param route The route at which to delete the associated cultural content.
-     */
-    void deleteCulturalContent(MapRoute route);
+    void deleteCulturalContent(CulturalContent culturalContent);
 
     /**
      * @param trip The trip to delete.

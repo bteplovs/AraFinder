@@ -71,12 +71,6 @@ public final class SimpleDao implements Dao {
         throw new IllegalStateException("Unknown subclass of MapPoint: " + point.getClass());
     }
 
-    @Override
-    public List<CulturalContent> getCulturalContent(MapRoute route) {
-        if (route instanceof WalkingRoute walkingRoute)
-            return walkingRouteContent.get(walkingRoute);
-        throw new IllegalStateException("Unknown subclass of MapRoute: " + route.getClass());
-    }
 
     @Override
     public List<CulturalContent> getAllCulturalContent() {
@@ -140,14 +134,6 @@ public final class SimpleDao implements Dao {
             }
     }
 
-    @Override
-    public void saveCulturalContent(MapRoute route, CulturalContent culturalContent) {
-        if (route instanceof WalkingRoute walkingRoute)
-            walkingRouteContent.computeIfAbsent(walkingRoute, h -> new ArrayList<>()).add(culturalContent);
-        else {
-            throw new IllegalStateException("Unknown subclass of MapRoute: " + route.getClass());
-        }
-    }
 
     @Override
     public void deleteHuts(List<Hut> hutsToRemove) {
@@ -165,21 +151,27 @@ public final class SimpleDao implements Dao {
     }
 
     @Override
-    public void deleteCulturalContent(MapPoint point) {
-        if (point instanceof Hut hut)
-            hutContent.remove(hut);
-        else if (point instanceof Campsite campsite)
-            campsiteContent.remove(campsite);
+    public void deleteCulturalContent(CulturalContent culturalContent) {
+        if (culturalContent.getPoint() instanceof Hut hut) {
+            List<CulturalContent> hutCulturalContent = hutContent.get(culturalContent.getPoint());
+            if (hutCulturalContent != null) {
+                hutCulturalContent.removeIf(c -> c.getId() == culturalContent.getId());
+            }
+        }
+        else if (culturalContent.getPoint() instanceof Campsite campsite) {
+            List<CulturalContent> campsiteCulturalContent = campsiteContent.get(culturalContent.getPoint());
+            if (campsiteCulturalContent != null) {
+                campsiteCulturalContent.removeIf(c -> c.getId() == culturalContent.getId());
+            }
+        }
+        else if (culturalContent.getPoint() instanceof WalkingRoute walkingRoute) {
+            List<CulturalContent> walkingRouteCulturalContent = walkingRouteContent.get(culturalContent.getPoint());
+            if (walkingRouteCulturalContent != null) {
+                walkingRouteCulturalContent.removeIf(c -> c.getId() == culturalContent.getId());
+            }
+        }
         else
-            throw new IllegalStateException("Unknown subclass of MapPoint: " + point.getClass());
-    }
-
-    @Override
-    public void deleteCulturalContent(MapRoute route) {
-        if (route instanceof WalkingRoute walkingRoute)
-            walkingRouteContent.remove(walkingRoute);
-        else
-            throw new IllegalStateException("Unknown subclass of MapRoute: " + route.getClass());
+            throw new IllegalStateException("Unknown subclass of MapPoint: " + culturalContent.getClass());
     }
 
     @Override
