@@ -35,11 +35,6 @@ public class DatabaseDao implements Dao {
             logger.info("Loaded {} routes",walkingRoutes.size());
             saveWalkingRoutes(walkingRoutes);
         }
-
-
-        FilterParameters fp = new FilterParametersBuilder().build();
-
-        deleteWalkingRoutes(getWalkingRoutes(fp));
     }
 
 
