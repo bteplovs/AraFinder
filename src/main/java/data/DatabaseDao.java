@@ -45,8 +45,7 @@ public class DatabaseDao implements Dao {
         }
 
 
-        return database.querySql(sqlBuilder.toString(), parameters, new HutResultSetHandler() {
-        });
+        return database.querySql(sqlBuilder.toString(), parameters, new HutResultSetHandler());
     }
 
 
