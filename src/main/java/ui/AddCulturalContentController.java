@@ -1,8 +1,6 @@
 package ui;
 
-import data.CulturalContent;
-import data.Dao;
-import data.WalkingRoute;
+import data.*;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -24,13 +22,13 @@ public class AddCulturalContentController {
     @FXML TextArea infoTextBox;
     @FXML Label errorLabel;
 
-    WalkingRoute route;
+    MapPoint mapPoint;
     Dao dao;
     DetailedViewController detailedViewController;
 
-    public AddCulturalContentController(WalkingRoute route, Dao dao) {
+    public AddCulturalContentController(MapPoint mapPoint, Dao dao) {
         this.dao = dao;
-        this.route = route;
+        this.mapPoint = mapPoint;
     }
 
 
@@ -78,8 +76,13 @@ public class AddCulturalContentController {
      * @param stage is the stage of the window that will be closed.
      */
     void createCulturalContent(String textInfo, String url, String img, Stage stage) {
-        CulturalContent culturalContent = new CulturalContent(1, img, textInfo, url, this.route);
-        dao.saveCulturalContent(route, culturalContent);
+        CulturalContent culturalContent = new CulturalContent(1, img, textInfo, url, this.mapPoint);
+        if (mapPoint instanceof WalkingRoute) {
+            dao.saveCulturalContent((MapRoute) mapPoint, culturalContent);
+        } else {
+            dao.saveCulturalContent(mapPoint, culturalContent);
+        }
+
         detailedViewController.AddCulturalContentCards();
         stage.close();
     }

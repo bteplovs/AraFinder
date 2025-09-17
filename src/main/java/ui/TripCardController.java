@@ -71,8 +71,8 @@ public class TripCardController {
     @FXML
     private void handleLocationClicked() {
         // TODO: integrate this with detailed view controllers
-        // getNavigationManager().setScreen(new DetailedViewController(trip.getDestination()));
-        System.out.println("Navigating to details of Map point");
+        navigationManager.setScreen(new DetailedViewController(trip.getDestination()));
+        // System.out.println("Navigating to details of Map point");
     }
 
     @FXML

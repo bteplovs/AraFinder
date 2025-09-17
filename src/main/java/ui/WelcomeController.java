@@ -1,8 +1,6 @@
 package ui;
 
-import data.Difficulty;
-import data.Point;
-import data.WalkingRoute;
+import data.*;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -17,6 +15,9 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.time.Duration;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class WelcomeController extends ScreenController {
 
@@ -75,9 +76,25 @@ public class WelcomeController extends ScreenController {
                     new Point(1.0, 1.0), webpage, null, "route", 20,
                     Difficulty.EASY, duration, 3, 6, WalkingRoute.RouteType.ONE_WAY);
         } catch (URISyntaxException | MalformedURLException | RuntimeException e) {
-            e.printStackTrace();
-        }
-        getNavigationManager().setScreen(new DetailedViewController(wr));
+            e.printStackTrace();}
+
+        Set<String> facilites = new HashSet<String>();
+        facilites.addAll(List.of("Toilet", "Campfire", "Emergency Service"));
+        Set<String> activties = new HashSet<String>();
+        activties.addAll(List.of("Kayaking", "Boating", "Climbing"));
+        Set<String> accessibleVehicles = new HashSet<String>();
+        accessibleVehicles.addAll(List.of("Car", "Truck", "MotorBike"));
+
+
+
+        Campsite cs = new Campsite(1, "Great Camp", "Great Campsite fr guys", new Point(1.0, 1.0),
+                webpage, url, "Balclutha", "Otago", false, facilites, "Easy", activties,
+                accessibleVehicles);
+
+        Hut h = new Hut(1, "Great Camp", "Great Campsite fr guys", new Point(1.0, 1.0),
+                webpage, url, "Balclutha", "Otago", false, facilites);
+
+        getNavigationManager().setScreen(new DetailedViewController(cs));
         //getNavigationManager().setScreen(new ExploreController());
         getNavigationManager().setSideNavIsVisible(true);
     }
