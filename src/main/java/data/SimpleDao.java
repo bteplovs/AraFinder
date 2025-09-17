@@ -69,6 +69,8 @@ public final class SimpleDao implements Dao {
             return hutContent.get(hut);
         if (point instanceof Campsite campsite)
             return campsiteContent.get(campsite);
+        if (point instanceof WalkingRoute walkingRoute)
+            return walkingRouteContent.get(walkingRoute);
         throw new IllegalStateException("Unknown subclass of MapPoint: " + point.getClass());
     }
 
@@ -125,15 +127,16 @@ public final class SimpleDao implements Dao {
     public void saveCulturalContent(MapPoint point, CulturalContent culturalContent) {
         if (point instanceof Hut hut) {
             hutContent.computeIfAbsent(hut, h -> new ArrayList<>()).add(culturalContent);
-
         }
-        else if (point instanceof Campsite campsite)
-            // campsiteContent.put(campsite, culturalContent);
-            campsiteContent.computeIfAbsent(campsite, h -> new ArrayList<>()).add(culturalContent);
-        else {
-                throw new IllegalStateException("Unknown subclass of MapPoint: " + point.getClass());
-            }
+        if (point instanceof Campsite campsite) {
+            campsiteContent.computeIfAbsent(campsite, c -> new ArrayList<>()).add(culturalContent);
+        }
+        if (point instanceof WalkingRoute walkingRoute) {
+            walkingRouteContent.computeIfAbsent(walkingRoute, w -> new ArrayList<>()).add(culturalContent);
+        }
     }
+
+
     @Override
     public CulturalContent saveNewCulturalContent(MapPoint point, String image, String info, String url) {
         CulturalContent culturalContent = new CulturalContent(currentMaxCulturalId++, image,info, url);
