@@ -1,6 +1,9 @@
 package importer;
 
 import data.Hut;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -17,6 +20,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
+import org.apache.logging.log4j.core.config.Configurator;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -107,11 +111,18 @@ class XlsxImporterTest {
 
     @Test
     void importFromSteamInvalidStreamReturnsEmptyList() throws IOException {
-        InputStream invalidStream = new ByteArrayInputStream("Not a file".getBytes());
 
-        List<Hut> result = xlsxImporter.importFromStream(invalidStream);
+        Logger xlsxImporterLogger = (Logger) LogManager.getLogger(XlsxImporter.class);
+        Level originalLevel = xlsxImporterLogger.getLevel();
+        Configurator.setLevel(XlsxImporter.class.getName(), Level.OFF);
 
-        assertTrue(result.isEmpty());
+        try {
+            InputStream invalidStream = new ByteArrayInputStream("Not a file".getBytes());
+            List<Hut> result = xlsxImporter.importFromStream(invalidStream);
+            assertTrue(result.isEmpty());
+        } finally {
+            Configurator.setLevel(XlsxImporter.class.getName(), originalLevel);
+        }
     }
 
     @Test
