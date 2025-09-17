@@ -15,7 +15,7 @@ public class WalkingRoute extends MapRoute {
     private final int minTime;
     private final int maxTime;
 
-    public WalkingRoute(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String route, int length, Difficulty difficulty, int completionTime, int minTime, int maxTime, RouteType routeType) {
+    protected WalkingRoute(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String route, int length, Difficulty difficulty, int completionTime, int minTime, int maxTime, RouteType routeType) {
         super(objectId, name, description, location, webpage, thumbnail, route, length);
         this.difficulty = difficulty;
         this.completionTime = completionTime;

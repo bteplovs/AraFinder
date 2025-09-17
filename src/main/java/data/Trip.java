@@ -12,7 +12,7 @@ public class Trip {
     private String notes;
     private HashMap<String, Boolean> gear;
 
-    public Trip(int id, String tripName, LocalDate startDate, LocalDate endDate, String notes, HashMap<String, Boolean> gear, MapPoint destination) {
+    protected Trip(int id, String tripName, LocalDate startDate, LocalDate endDate, String notes, HashMap<String, Boolean> gear, MapPoint destination) {
         this.id = id;
         this.tripName = tripName;
         this.startDate = startDate;
