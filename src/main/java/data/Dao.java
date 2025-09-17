@@ -1,7 +1,6 @@
 package data;
 
 import filter.FilterParameters;
-import org.apache.commons.lang3.NotImplementedException;
 
 import java.time.LocalDate;
 import java.util.List;
