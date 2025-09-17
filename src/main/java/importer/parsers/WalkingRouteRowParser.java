@@ -63,7 +63,8 @@ public class WalkingRouteRowParser implements RowParser<WalkingRoute> {
 
         int minMinutes = Objects.requireNonNullElse(completionTime.minMinutes(), 0);
         int maxMinutes = Objects.requireNonNullElse(completionTime.maxMinutes(), 0);
+        WalkingRoute.RouteType routeType = WalkingRoute.RouteType.valueOf(route);
 
-        return new WalkingRoute(id, name, description, location, urlWebsite, thumbnail, region, route, length, difficulty,minMinutes,maxMinutes,completionTime.routeType());
+        return new WalkingRoute(id, name, description, location, urlWebsite, thumbnail, region, route, length, difficulty,minMinutes,maxMinutes,routeType);
     }
 }
