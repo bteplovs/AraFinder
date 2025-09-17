@@ -1,6 +1,5 @@
 package data;
 
-
 import java.net.URL;
 
 public class WalkingRoute extends MapRoute {
@@ -27,9 +26,7 @@ public class WalkingRoute extends MapRoute {
         return difficulty;
     }
 
-    public int getMinTime() {
-        return minTime;
-    }
+    public int getMinTime() { return minTime; }
 
     public int getMaxTime() {
         return maxTime;
