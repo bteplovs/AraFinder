@@ -2,16 +2,18 @@ package data;
 
 import data.repository.*;
 import filter.FilterParameters;
+import importer.XlsxImporter;
 import importer.parsers.WalkingRouteRowParser;
 import org.apache.commons.lang3.NotImplementedException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import service.JsonArrayConverter;
-
 import service.JsonConverter;
-import importer.XlsxImporter;
+
 import java.time.LocalDate;
-import java.util.*;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -305,9 +307,9 @@ public class DatabaseDao implements Dao {
     public List<Trip> getTrips() {
         // language=SQLite
         String sql = """
-                SELECT t.*, r.*, t.name AS trip_name, r.name AS route_name
+                SELECT t.*, r.*, r.name AS route_name
                 FROM trips t
-                JOIN routes r ON t.route_id = r.route_id
+                JOIN walking_routes r ON t.walking_route = r.route_id
                 """;
 
         Map<String, Object> parameters = new HashMap<>();
@@ -346,7 +348,7 @@ public class DatabaseDao implements Dao {
         int routeId = destination.getObjectId();
         // language=SQLite
         String sql = """
-                INSERT INTO trips (trip_name, start_date, end_date, route)
+                INSERT INTO trips (trip_name, start_date, end_date, walking_route)
                 VALUES (:tripName, :startDate, :endDate, :routeId)
                 """;
 
