@@ -5,6 +5,7 @@ import data.repository.CulturalContentSetHandler;
 import data.repository.DatabaseManager;
 import data.repository.WalkingRouteResultSetHandler;
 import data.repository.HutResultSetHandler;
+import data.repository.*;
 import filter.FilterParameters;
 import filter.FilterParametersBuilder;
 import importer.XlsxImporter;
@@ -12,14 +13,10 @@ import importer.parsers.WalkingRouteRowParser;
 import org.apache.commons.lang3.NotImplementedException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.sql2o.ResultSetHandler;
-import service.JsonArrayConverter;
-
+import service.JsonConverter;
+import importer.XlsxImporter;
 import java.time.LocalDate;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 
 /**
@@ -35,9 +32,9 @@ public class DatabaseDao implements Dao {
 
         if (database.isTableEmpty("walking_routes")) {
             XlsxImporter<WalkingRoute> xlsxImporter = new XlsxImporter<>(new WalkingRouteRowParser());
-            List<WalkingRoute> walkingRoutes = xlsxImporter.importFromStream(getClass().getResourceAsStream("/data/walking_routes.xlsx"));
+            List<WalkingRoute> walkingRoutes =  xlsxImporter.importFromStream(getClass().getResourceAsStream("/data/walking_routes.xlsx"));
 
-            logger.info("Loaded {} routes", walkingRoutes.size());
+            logger.info("Loaded {} routes",walkingRoutes.size());
             saveWalkingRoutes(walkingRoutes);
         }
 //
@@ -91,7 +88,7 @@ public class DatabaseDao implements Dao {
                         :place, :region, :bookable, :facilities
                     )
                 """;
-        JsonArrayConverter converter = new JsonArrayConverter();
+
 
         List<Map<String, Object>> batchParameters = huts.stream()
                 .map(hut -> {
@@ -105,8 +102,8 @@ public class DatabaseDao implements Dao {
                     map.put("thumbnail", hut.getThumbnail().toString());
                     map.put("place", hut.getPlace());
                     map.put("region", hut.getRegion());
-                    map.put("bookable", hut.isBookable());
-                    map.put("facilities", converter.toJsonString(hut.getFacilities()));
+                    map.put("bookable",hut.isBookable());
+                    map.put("facilities", JsonConverter.setToJsonString(hut.getFacilities()));
                     return map;
                 })
                 .toList();
@@ -168,7 +165,7 @@ public class DatabaseDao implements Dao {
                         :place, :region, :bookable, :facilities, :category, :activities, :accessibleVehicles
                     )
                 """;
-        JsonArrayConverter converter = new JsonArrayConverter();
+
 
 
         List<Map<String, Object>> batchParameters = campsites.stream()
@@ -184,10 +181,10 @@ public class DatabaseDao implements Dao {
                     map.put("place", campsite.getPlace());
                     map.put("region", campsite.getRegion());
                     map.put("bookable", campsite.isBookable());
-                    map.put("facilities", converter.toJsonString(campsite.getFacilities()));
+                    map.put("facilities", JsonConverter.setToJsonString(campsite.getFacilities()));
                     map.put("category", campsite.getCategory());
-                    map.put("activities", converter.toJsonString(campsite.getActivities()));
-                    map.put("accessibleVehicles", converter.toJsonString(campsite.getAccessibleVehicles()));
+                    map.put("activities", JsonConverter.setToJsonString(campsite.getActivities()));
+                    map.put("accessibleVehicles", JsonConverter.setToJsonString(campsite.getAccessibleVehicles()));
                     return map;
                 })
                 .toList();
@@ -307,6 +304,10 @@ public class DatabaseDao implements Dao {
         return database.querySql(sqlBuilder.toString(), parameters, new CulturalContentSetHandler());
     }
 
+    @Override
+    public List<CulturalContent> getCulturalContent(MapRoute route) {
+        throw new NotImplementedException();
+    }
 
     @Override
     public List<CulturalContent> getAllCulturalContent() {
@@ -358,22 +359,79 @@ public class DatabaseDao implements Dao {
 
     @Override
     public List<Trip> getTrips() {
-        throw new NotImplementedException();
+        // language=SQLite
+        String sql = """
+                SELECT t.*, r.*, t.name AS trip_name, r.name AS route_name
+                FROM trips t
+                JOIN routes r ON t.route_id = r.route_id
+                """;
+
+        Map<String, Object> parameters = new HashMap<>();
+
+        return database.querySql(sql, parameters, new TripResultSetHandler());
     }
+
 
     @Override
     public void saveTrip(Trip trip) {
-        throw new NotImplementedException();
+        // language=SQLite
+        String sql = """
+                UPDATE trips SET
+                    trip_name = :tripName,
+                    gear_list = :gearList,
+                    notes = :notes,
+                    start_date = :startDate,
+                    end_date = :endDate
+               WHERE trip_id = :tripId 
+               """;
+
+
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("tripId", trip.getId());
+        parameters.put("tripName", trip.getTripName());
+        parameters.put("gearList", JsonConverter.mapToJsonString(trip.getGear()));
+        parameters.put("notes", trip.getNotes());
+        parameters.put("startDate", trip.getStartDate().toString());
+        parameters.put("endDate", trip.getEndDate().toString());
+
+        database.runSql(sql, parameters);
     }
 
     @Override
     public Trip saveNewTrip(String tripName, LocalDate startDate, LocalDate endDate, MapPoint destination) {
-        throw new NotImplementedException();
+        int routeId = destination.getObjectId();
+        // language=SQLite
+        String sql = """
+                INSERT INTO trips (trip_name, start_date, end_date, route)
+                VALUES (:tripName, :startDate, :endDate, :routeId)
+                """;
+
+        Map<String, Object> tripParameters = new HashMap<>();
+        tripParameters.put("tripName", tripName);
+        tripParameters.put("startDate", startDate);
+        tripParameters.put("endDate", endDate);
+        tripParameters.put("routeId", routeId);
+
+
+        int newTripId = database.insertAndGetId(sql, tripParameters);
+
+        return new Trip(
+                newTripId,
+                tripName,
+                startDate,
+                endDate,
+                "", // default empty notes
+                new HashMap<>(), // default empty gear list
+                destination
+        );
     }
 
     @Override
     public void deleteTrip(Trip trip) {
-        throw new NotImplementedException();
+        // language=SQLite
+        String sql = "DELETE FROM trips WHERE trip_id = :trip_id";
+        Map<String, Object> parameters = Map.of("trip_id", trip.getId());
+        database.runSql(sql, parameters);
     }
 
     /**
