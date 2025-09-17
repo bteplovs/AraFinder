@@ -15,6 +15,7 @@ import org.controlsfx.control.CheckListView;
 
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.Map;
 
 public class TripPlannerController extends ScreenController {
 
@@ -139,8 +140,8 @@ public class TripPlannerController extends ScreenController {
             return true;
         }
 
-        HashMap<String, Boolean> currentGear = createGearMap(gearListView);
-        HashMap<String, Boolean> originalGear = editedTrip.getGear();
+        Map<String, Boolean> currentGear = createGearMap(gearListView);
+        Map<String, Boolean> originalGear = editedTrip.getGear();
         return !currentGear.equals(originalGear);
     }
 
@@ -156,7 +157,7 @@ public class TripPlannerController extends ScreenController {
         endDatePicker.setValue(trip.getEndDate());
         notesTextArea.setText(trip.getNotes());
 
-        HashMap<String, Boolean> gear = trip.getGear();
+        Map<String, Boolean> gear = trip.getGear();
         fillGearTable(gearListView, gear);
     }
 
@@ -232,13 +233,13 @@ public class TripPlannerController extends ScreenController {
     }
 
     /**
-     * support function creates a hashmap where each entry corresponds with a row in a listview
+     * support function creates a map where each entry corresponds with a row in a listview
      *
      * @param gearList CheckListView with checkbox bool and string item
-     * @return Hashmap<String, Boolean> of gear and its state (checked/unchecked)
+     * @return Map<String, Boolean> of gear and its state (checked/unchecked)
      */
-    private HashMap<String, Boolean> createGearMap(CheckListView<String> gearList) {
-        HashMap<String, Boolean> gearState = new HashMap<>();
+    private Map<String, Boolean> createGearMap(CheckListView<String> gearList) {
+        Map<String, Boolean> gearState = new HashMap<>();
         for (String item : gearList.getItems()) {
             boolean checked = gearList.getCheckModel().isChecked(item);
             gearState.put(item, checked);
@@ -254,7 +255,7 @@ public class TripPlannerController extends ScreenController {
         LocalDate startDate = startDatePicker.getValue();
         LocalDate endDate = endDatePicker.getValue();
         String description = notesTextArea.getText();
-        HashMap<String, Boolean> gearList = createGearMap(gearListView);
+        Map<String, Boolean> gearList = createGearMap(gearListView);
 
         if (editMode) {
             editedTrip.setTripName(tripName);
@@ -308,7 +309,7 @@ public class TripPlannerController extends ScreenController {
      * @param checkListView The FXML element holding the gear and status
      */
     private void handleRemoveItem(CheckListView<String> checkListView) {
-        HashMap<String, Boolean> gearStateBeforeDelete = createGearMap(checkListView);
+        Map<String, Boolean> gearStateBeforeDelete = createGearMap(checkListView);
 
         String selected = checkListView.getSelectionModel().getSelectedItem();
         if (selected != null) {
@@ -320,12 +321,12 @@ public class TripPlannerController extends ScreenController {
     }
 
     /**
-     * Support method to Fill gear checkListView using a hashmap of a gear list
+     * Support method to Fill gear checkListView using a map of a gear list
      *
      * @param checkListView An FXML checkListView holding the status, string of each gear item
-     * @param gearList A HashMap<String, Boolean> where each entry is a gear item with its status in the gear list
+     * @param gearList A Map<String, Boolean> where each entry is a gear item with its status in the gear list
      */
-    private void fillGearTable(CheckListView<String> checkListView, HashMap<String, Boolean> gearList) {
+    private void fillGearTable(CheckListView<String> checkListView, Map<String, Boolean> gearList) {
         checkListView.getItems().setAll(gearList.keySet());
         gearList.forEach((item, checked) -> {
             if (checked) {
