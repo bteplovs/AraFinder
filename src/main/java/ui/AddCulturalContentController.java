@@ -18,13 +18,14 @@ public class AddCulturalContentController {
 
     private static final Logger logger = LogManager.getLogger(AddCulturalContentController.class);
 
+    MapPoint mapPoint;
+    Dao dao;
+    DetailedViewController detailedViewController;
+
     @FXML TextField urlTextField;
     @FXML TextArea infoTextBox;
     @FXML Label errorLabel;
 
-    MapPoint mapPoint;
-    Dao dao;
-    DetailedViewController detailedViewController;
 
     public AddCulturalContentController(MapPoint mapPoint, Dao dao) {
         this.dao = dao;
@@ -76,13 +77,7 @@ public class AddCulturalContentController {
      * @param stage is the stage of the window that will be closed.
      */
     void createCulturalContent(String textInfo, String url, String img, Stage stage) {
-        CulturalContent culturalContent = new CulturalContent(1, img, textInfo, url, this.mapPoint);
-        if (mapPoint instanceof WalkingRoute) {
-            dao.saveCulturalContent((MapRoute) mapPoint, culturalContent);
-        } else {
-            dao.saveCulturalContent(mapPoint, culturalContent);
-        }
-
+        dao.saveNewCulturalContent(this.mapPoint, img, textInfo, url);
         detailedViewController.AddCulturalContentCards();
         stage.close();
     }
@@ -110,7 +105,7 @@ public class AddCulturalContentController {
             if (validateURL(urlTextField.getText())) {
                 errorLabel.setVisible(false);
                 Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                createCulturalContent(infoTextBox.getText(), urlTextField.getText(), "/assets/Icon.png", stage);
+                createCulturalContent(infoTextBox.getText(), urlTextField.getText(),getClass().getResource("/assets/Icon.png").toString(), stage);
             } else {
                 errorLabel.setVisible(true);
                 errorLabel.setText("ERROR! Invalid URL");

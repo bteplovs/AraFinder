@@ -34,19 +34,26 @@ public class DetailedViewController extends ScreenController {
     Font ptUIRootFont;
     ObservableList<Node> children;
 
-    @FXML private Label nameLabel;
-    @FXML private Label descriptionLabel;
-    @FXML private Label difficultyLabel;
-    @FXML private Label completionTimeLabel;
+    // Button Labels
     @FXML private Button addCulturalContButton;
     @FXML private Button docPageButton;
     @FXML private Button createNewTripButton;
+    // Container Labels
     @FXML private VBox culturalContentContainer;
     @FXML private VBox actionsContainer;
     @FXML private VBox labelsVBox;
-    // Campsite & Hut labels
-    @FXML private Label placeLabel;
+    // Name & description Labels
+    @FXML private Label nameLabel;
+    @FXML private Label descriptionLabel;
+    // Route specific Labels
+    @FXML private Label difficultyLabel;
+    @FXML private Label completionTimeLabel;
+    @FXML private Label lengthLabel;
+    @FXML private Label routeLabel;
+    @FXML private Label routeTypeLabel;
     @FXML private Label regionLabel;
+    // Campsite & Hut related labels
+    @FXML private Label placeLabel;
     @FXML private Label bookableLabel;
     @FXML private Label facilitiesLabel;
     @FXML private Label categoryLabel;
@@ -69,18 +76,44 @@ public class DetailedViewController extends ScreenController {
     }
 
     /**
-     * Hides all labels of routes, campsites and huts
+     * Hides all labels of routes, campsites and huts initially
      */
     void hideAllLabels() {
-        difficultyLabel.setVisible(false);
-        completionTimeLabel.setVisible(false);
-        placeLabel.setVisible(false);
-        regionLabel.setVisible(false);
-        bookableLabel.setVisible(false);
-        facilitiesLabel.setVisible(false);
-        categoryLabel.setVisible(false);
-        activitiesLabel.setVisible(false);
-        accessibleVehiclesLabel.setVisible(false);
+        setLabelVisible(false, List.of(difficultyLabel, completionTimeLabel, lengthLabel, routeLabel, routeTypeLabel,
+              placeLabel, regionLabel, bookableLabel, facilitiesLabel, categoryLabel, activitiesLabel, accessibleVehiclesLabel));
+    }
+
+    void setLabelVisible(Boolean visible, List<Label> labels) {
+        for (Label label : labels) {
+            label.setVisible(visible);
+        }
+    }
+
+    /**
+     * load the custom font. Claude used for cleaning up error handling
+     */
+    private void loadCustomFont() {
+        try (InputStream fontStream = getClass().getResourceAsStream("/fonts/pt-root-ui.light.ttf")) {
+            if (fontStream != null) {
+                this.ptUIRootFont = Font.loadFont(fontStream, 14);
+            } else {
+                logger.warn("File for font not found: {}", "/fonts/pt-root-ui.light.ttf");
+                this.ptUIRootFont = Font.getDefault();
+            }
+        } catch (Exception e) {
+            logger.error("Error loading custom font", e);
+            this.ptUIRootFont = Font.getDefault();
+        }
+    }
+
+    /**
+     * Set Component Fonts
+     */
+    void setComponentFonts() {
+        descriptionLabel.setFont(ptUIRootFont);
+        addCulturalContButton.setFont(ptUIRootFont);
+        docPageButton.setFont(ptUIRootFont);
+        createNewTripButton.setFont(ptUIRootFont);
     }
 
     /**
@@ -94,17 +127,23 @@ public class DetailedViewController extends ScreenController {
                 "-fx-border-insets: 5;" +
                 "-fx-background-color: #d7d9d8;" +
                 "-fx-background-radius: 10;");
-        try {
-            InputStream fontStream = getClass().getResourceAsStream("/fonts/pt-root-ui.light.ttf");
-            this.ptUIRootFont = Font.loadFont(fontStream, 14);
-        } catch ( InputMismatchException e ) {
-            e.printStackTrace();
-        }
-        descriptionLabel.setFont(ptUIRootFont);
-        addCulturalContButton.setFont(ptUIRootFont);
-        docPageButton.setFont(ptUIRootFont);
-        createNewTripButton.setFont(ptUIRootFont);
+        loadCustomFont();
+        setComponentFonts();
     }
+
+    void applyLabelFonts(List<Label> labels) {
+        if (ptUIRootFont != null) {
+            for (Label label : labels) {
+                label.setFont(ptUIRootFont);}}}
+
+    void moveLabelBottomToTop(List<Label> labels) {
+        for (Label label : labels) {
+            children.remove(label);
+            children.addFirst(label);
+        }
+    }
+
+
 
     /**
      * Sets the walking route labels
@@ -115,26 +154,26 @@ public class DetailedViewController extends ScreenController {
         String formattedDifficulty = Character.toTitleCase(route.getDifficulty().toString().charAt(0))
                 + route.getDifficulty().toString().substring(1).toLowerCase();
         difficultyLabel.setText("Difficulty: " + formattedDifficulty);
-        completionTimeLabel.setText("Completion Time: " + route.getCompletionTime() + "hrs");
-        difficultyLabel.setFont(ptUIRootFont);
-        completionTimeLabel.setFont(ptUIRootFont);
-        difficultyLabel.setVisible(true);
-        completionTimeLabel.setVisible(true);
-        children.remove(difficultyLabel);
-        children.addFirst(difficultyLabel);
-        children.remove(completionTimeLabel);
-        children.addFirst(completionTimeLabel);
+        completionTimeLabel.setText("Completion Time: " + route.getMinTime() + "-" + route.getMaxTime() + "hrs");
+        lengthLabel.setText("Length: " + route.getLength() + "km");
+        routeLabel.setText("Route: " + route.getRoute());
+        routeTypeLabel.setText("Route Type: " + Character.toTitleCase(route.getRouteType().toString().charAt(0))  +
+                route.getRouteType().toString().replace("_", " ").substring(1).toLowerCase());
+        regionLabel.setText("Region: " + route.getRegion());
+        setLabelVisible(true, List.of(difficultyLabel, completionTimeLabel, lengthLabel, routeLabel, routeTypeLabel,
+                regionLabel));
+        applyLabelFonts(List.of(difficultyLabel, completionTimeLabel, lengthLabel, routeLabel, routeTypeLabel,
+                regionLabel));
+        moveLabelBottomToTop(List.of(routeTypeLabel, routeLabel, lengthLabel, difficultyLabel, completionTimeLabel));
 
     }
 
-
+    /**
+     * Sets Visibility, text, font & placement of campsite related variables
+     *
+     * @param campsite - campsite object
+     */
     void setCampsiteLabels(Campsite campsite) {
-        placeLabel.setVisible(true);
-        regionLabel.setVisible(true);
-        bookableLabel.setVisible(true);
-        facilitiesLabel.setVisible(true);
-        categoryLabel.setVisible(true);
-        activitiesLabel.setVisible(true);
         accessibleVehiclesLabel.setVisible(true);
         placeLabel.setText("Place: " + campsite.getPlace());
         regionLabel.setText("Region: " + campsite.getRegion());
@@ -147,20 +186,21 @@ public class DetailedViewController extends ScreenController {
         categoryLabel.setText("Category: " + campsite.getCategory());
         activitiesLabel.setText("Activities: " + String.join(", ", campsite.getActivities()));
         accessibleVehiclesLabel.setText("Accessible Vehicles: " + String.join(", ", campsite.getAccessibleVehicles()));
-        placeLabel.setFont(ptUIRootFont);
-        regionLabel.setFont(ptUIRootFont);
-        bookableLabel.setFont(ptUIRootFont);
-        facilitiesLabel.setFont(ptUIRootFont);
-        categoryLabel.setFont(ptUIRootFont);
-        activitiesLabel.setFont(ptUIRootFont);
-        accessibleVehiclesLabel.setFont(ptUIRootFont);
-        children.remove(difficultyLabel);
-        children.remove(completionTimeLabel);
-        children.add(difficultyLabel);
-        children.add(completionTimeLabel);
+        setLabelVisible(true, List.of(placeLabel, regionLabel, bookableLabel, facilitiesLabel, categoryLabel, activitiesLabel,
+                accessibleVehiclesLabel));
+        applyLabelFonts(List.of(placeLabel, regionLabel, bookableLabel, facilitiesLabel, categoryLabel, activitiesLabel,
+                accessibleVehiclesLabel));
+        moveLabelBottomToTop(List.of(accessibleVehiclesLabel, activitiesLabel, categoryLabel, facilitiesLabel, bookableLabel,
+                placeLabel, regionLabel));
+
 
     }
 
+    /**
+     * Sets Visibility, text, font & placement of campsite related variables
+     *
+     * @param hut - hut object to be passed through
+     */
     void setHutLabels(Hut hut) {
         placeLabel.setVisible(true);
         placeLabel.setText("Place: " + hut.getPlace());
@@ -174,14 +214,10 @@ public class DetailedViewController extends ScreenController {
         }
         facilitiesLabel.setVisible(true);
         facilitiesLabel.setText("Facilities: " + String.join(", ", hut.getFacilities()));
-        placeLabel.setFont(ptUIRootFont);
-        regionLabel.setFont(ptUIRootFont);
-        bookableLabel.setFont(ptUIRootFont);
-        facilitiesLabel.setFont(ptUIRootFont);
-        children.remove(difficultyLabel);
-        children.remove(completionTimeLabel);
-        children.add(difficultyLabel);
-        children.add(completionTimeLabel);
+        setLabelVisible(true, List.of(placeLabel, regionLabel, bookableLabel, facilitiesLabel));
+        applyLabelFonts(List.of(placeLabel, regionLabel, bookableLabel, facilitiesLabel));
+        moveLabelBottomToTop(List.of(facilitiesLabel, bookableLabel,
+                placeLabel, regionLabel));
     }
 
     /**
@@ -241,12 +277,7 @@ public class DetailedViewController extends ScreenController {
      */
     void AddCulturalContentCards() {
         culturalContentContainer.getChildren().clear();
-        List<CulturalContent> culturalContents;
-        if (mapPoint instanceof WalkingRoute) {
-            culturalContents = getDao().getCulturalContent((MapRoute)this.mapPoint);
-        } else {
-            culturalContents = getDao().getCulturalContent(mapPoint);
-        }
+        List<CulturalContent> culturalContents = getDao().getCulturalContent(this.mapPoint);
 
         if (culturalContents != null) {
             for (CulturalContent culturalContent : culturalContents) {

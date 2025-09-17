@@ -19,34 +19,31 @@
     <RowConstraints minHeight="10.0" percentHeight="100.0" prefHeight="30.0" vgrow="ALWAYS" />
   </rowConstraints>
    <children>
-      <VBox prefHeight="375.0" prefWidth="476.0">
+      <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="375.0" prefWidth="600.0" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS">
          <children>
-            <Label fx:id="nameLabel" prefHeight="47.0" prefWidth="643.0" text="&lt;Name&gt;" VBox.vgrow="ALWAYS">
+            <Label fx:id="nameLabel" maxWidth="1.7976931348623157E308" prefHeight="18.0" prefWidth="630.0" text="&lt;Name&gt;" VBox.vgrow="ALWAYS">
                <font>
-                  <Font name="System Bold" size="32.0" />
+                  <Font name="System Bold" size="26.0" />
                </font>
                <VBox.margin>
-                  <Insets left="10.0" top="7.0" />
+                  <Insets left="5.0" top="7.0" />
                </VBox.margin>
             </Label>
-            <Label fx:id="descriptionLabel" alignment="TOP_LEFT" prefHeight="30.0" prefWidth="625.0" text="&lt;Description&gt;" wrapText="true">
+            <Label fx:id="descriptionLabel" alignment="TOP_LEFT" contentDisplay="TEXT_ONLY" maxHeight="60.0" maxWidth="1.7976931348623157E308" prefHeight="45.0" prefWidth="700.0" text="&lt;Description&gt;" wrapText="true" VBox.vgrow="SOMETIMES">
                <VBox.margin>
-                  <Insets left="10.0" />
+                  <Insets left="5.0" />
                </VBox.margin>
-               <font>
-                  <Font size="16.0" />
-               </font>
             </Label>
             <ScrollPane hbarPolicy="NEVER" maxHeight="100.0" maxWidth="800.0" prefHeight="80.0" prefWidth="630.0" VBox.vgrow="ALWAYS">
                <content>
-                  <VBox fx:id="labelsVBox" prefHeight="50.0" prefWidth="615.0">
+                  <VBox fx:id="labelsVBox" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="50.0" prefWidth="615.0">
                      <children>
-                        <Label fx:id="placeLabel" prefHeight="18.0" prefWidth="678.0" text="Place:">
+                        <Label fx:id="regionLabel" prefHeight="18.0" prefWidth="630.0" text="Region:">
                            <VBox.margin>
                               <Insets />
                            </VBox.margin>
                         </Label>
-                        <Label fx:id="regionLabel" prefHeight="18.0" prefWidth="630.0" text="Region:">
+                        <Label fx:id="placeLabel" prefHeight="18.0" prefWidth="678.0" text="Place:">
                            <VBox.margin>
                               <Insets />
                            </VBox.margin>
@@ -66,6 +63,9 @@
                               <Insets />
                            </VBox.margin>
                         </Label>
+                        <Label fx:id="lengthLabel" prefHeight="18.0" prefWidth="615.0" text="Length:" />
+                        <Label fx:id="routeLabel" prefHeight="18.0" prefWidth="615.0" text="Route:" />
+                        <Label fx:id="routeTypeLabel" prefHeight="18.0" prefWidth="644.0" text="Route Type: " />
                      </children>
                      <padding>
                         <Insets left="5.0" right="5.0" />
@@ -78,7 +78,7 @@
             </ScrollPane>
             <ScrollPane hbarPolicy="ALWAYS" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="60.0" prefWidth="640.0" vbarPolicy="ALWAYS" VBox.vgrow="ALWAYS">
                <content>
-                  <VBox fx:id="culturalContentContainer" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="60.0" prefWidth="640.0">
+                  <VBox fx:id="culturalContentContainer" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="50.0" prefWidth="640.0">
                      <padding>
                         <Insets left="5.0" top="5.0" />
                      </padding></VBox>
