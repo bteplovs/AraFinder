@@ -7,7 +7,7 @@ public class CulturalContent {
     private String url;
     private MapPoint point;
 
-    // convert back to public once done testing
+
     public CulturalContent(int id, String image, String info, String url, MapPoint point) {
         this.id = id;
         this.image = image;
