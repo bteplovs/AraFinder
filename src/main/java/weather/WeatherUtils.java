@@ -52,10 +52,15 @@ public final class WeatherUtils {
      * Converts any Icon to the day version
      * @param id The id of the icon
      * @return String id of the icon
+     *
+     * Icon format:
+     * 01d / 01n
+     * 01 is weather condition, d is daytime - so there are various weather conditions with assoicated icons and a day/night version
+     * We want to always have day version represented
      */
     public static String toDayIcon(String id) {
         if (id == null || id.length() < 3) return id;
-        // icon codes are like "01d" / "01n"
+
         char last = id.charAt(id.length() - 1);
         if (last == 'n') return id.substring(0, id.length() - 1) + 'd';
         return id;
