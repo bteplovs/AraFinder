@@ -24,7 +24,7 @@ import java.util.List;
 import static weather.WeatherUtils.*;
 
 
-public class WeatherForecastController extends ScreenController {
+public class WeatherForecastController {
 
     private static final Logger logger = LogManager.getLogger(WeatherForecastController.class);
 
@@ -171,22 +171,5 @@ public class WeatherForecastController extends ScreenController {
                 }
             }
         });
-    }
-
-
-    /* Screen Controller Overrides */
-    @Override
-    public String getFxmlFile() {
-        return "/fxml/weatherForecast.fxml";
-    }
-
-    @Override
-    public String getTitle() {
-        return "WEATHER";
-    }
-
-    @Override
-    public Screen getScreenId() {
-        return Screen.WEATHER;
     }
 }

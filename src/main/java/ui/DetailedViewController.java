@@ -13,9 +13,11 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.web.WebView;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import weather.WeatherDTO;
 
 import java.io.IOException;
 import java.net.URI;
@@ -30,6 +32,8 @@ public class DetailedViewController extends ScreenController {
 
     MapPoint mapPoint;
     ObservableList<Node> children;
+
+    private WeatherForecastController weatherForecastController;
 
     // action buttons
     @FXML
@@ -71,6 +75,10 @@ public class DetailedViewController extends ScreenController {
     @FXML
     private Label accessibleVehiclesLabel;
 
+    // Weather related
+    @FXML
+    private VBox weatherContainerVBox;
+
 
     public DetailedViewController(MapPoint mapPoint) {
         this.mapPoint = mapPoint;
@@ -83,6 +91,19 @@ public class DetailedViewController extends ScreenController {
         setLabels();
         alterButtons();
         AddCulturalContentCards();
+        integrateWeatherView();
+        weatherForecastController.loadWeatherData(mapPoint.getLocation());
+    }
+
+    private void integrateWeatherView() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/weatherForecast.fxml"));
+            Node weatherView = loader.load();
+            weatherForecastController = loader.getController();
+            weatherContainerVBox.getChildren().add(weatherView);
+        } catch (IOException e) {
+            logger.error("Failed to display weather VBox", e);
+        }
     }
 
     /**

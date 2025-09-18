@@ -14,6 +14,6 @@
         <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
     </padding>
 
-    <ListView fx:id="daysList" VBox.vgrow="ALWAYS"
+    <ListView fx:id="daysListView" VBox.vgrow="ALWAYS"
               style="-fx-background-insets: 0; -fx-background-color: transparent;" />
 </VBox>

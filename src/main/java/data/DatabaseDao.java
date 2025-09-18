@@ -210,7 +210,7 @@ public class DatabaseDao implements Dao {
         }
         if (isNotEmpty(filterParameters.getDifficultiesAnyOf())) {
             sqlBuilder.append(" AND difficulty IN (:difficulties)\n");
-            parameters.put("difficulties", filterParameters.getDifficultiesAnyOf());
+            parameters.put("difficulties", filterParameters.getDifficultiesAnyOf().stream().map(Enum::name).toList());
         }
 
         return database.querySql(sqlBuilder.toString(), parameters, new WalkingRouteResultSetHandler());
@@ -241,11 +241,11 @@ public class DatabaseDao implements Dao {
                     map.put("webpage", campsite.getWebpage());
                     map.put("thumbnail", campsite.getThumbnail().toString());
                     map.put("region", campsite.getRegion());
-                    map.put("difficulty", campsite.getDifficulty().toString());
+                    map.put("difficulty", campsite.getDifficulty().name());
                     map.put("minTime", campsite.getMinTime());
                     map.put("maxTime", campsite.getMaxTime());
                     map.put("length", campsite.getLength());
-                    map.put("routeType", campsite.getRouteType());
+                    map.put("routeType", campsite.getRouteType().name());
                     return map;
                 })
                 .toList();
