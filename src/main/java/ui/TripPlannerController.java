@@ -16,6 +16,7 @@ import org.controlsfx.control.CheckListView;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public class TripPlannerController extends ScreenController {
 
@@ -128,11 +129,10 @@ public class TripPlannerController extends ScreenController {
             return true;
         }
 
-        if (!startDatePicker.getValue().equals(editedTrip.getStartDate())) {
+        if (!Objects.equals(startDatePicker.getValue(), editedTrip.getStartDate())) {
             return true;
         }
-
-        if (!endDatePicker.getValue().equals(editedTrip.getEndDate())) {
+        if (!Objects.equals(endDatePicker.getValue(), editedTrip.getEndDate())) {
             return true;
         }
 
