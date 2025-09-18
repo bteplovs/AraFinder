@@ -39,7 +39,7 @@
                                       <Insets />
                                   </HBox.margin>
                               </Label>
-                              <DatePicker fx:id="startDatePicker" promptText="Start date" HBox.hgrow="NEVER">
+                              <DatePicker fx:id="startDatePicker" editable="false" promptText="Start date" HBox.hgrow="NEVER">
                                   <HBox.margin>
                                       <Insets />
                                   </HBox.margin>
@@ -49,7 +49,7 @@
                                       <Insets />
                                   </HBox.margin>
                               </Label>
-                              <DatePicker fx:id="endDatePicker" promptText="End date" HBox.hgrow="NEVER">
+                              <DatePicker fx:id="endDatePicker" editable="false" promptText="End date" HBox.hgrow="NEVER">
                                   <HBox.margin>
                                       <Insets />
                                   </HBox.margin>
