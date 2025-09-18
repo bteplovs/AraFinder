@@ -99,10 +99,10 @@ public class DatabaseDao implements Dao {
     @Override
     public void deleteHuts(List<Hut> huts) {
         // language=SQLite
-        String sql = "DELETE FROM huts WHERE hut_id = :hutId";
+        String sql = "DELETE FROM huts WHERE hut_id = :hut_id";
 
         List<Map<String, Object>> batchParameters = huts.stream()
-                .map(hut -> Map.<String, Object>of("camp_id", hut.getObjectId()))
+                .map(hut -> Map.<String, Object>of("hut_id", hut.getObjectId()))
                 .toList();
 
         database.runBatchedSql(sql, batchParameters);
@@ -294,10 +294,7 @@ public class DatabaseDao implements Dao {
 
     @Override
     public List<CulturalContent> getAllCulturalContent() {
-        StringBuilder sqlBuilder = new StringBuilder();
-        Map<String, @Nullable Object> parameters = new HashMap<>();
-        sqlBuilder.append("SELECT * FROM cultural_content");
-        return database.querySql(sqlBuilder.toString(), parameters, new CulturalContentSetHandler());
+        return database.querySql("SELECT * FROM cultural_content", new HashMap<>(), new CulturalContentSetHandler());
     }
 
     @Override
@@ -387,7 +384,7 @@ public class DatabaseDao implements Dao {
                     notes = :notes,
                     start_date = :startDate,
                     end_date = :endDate
-               WHERE trip_id = :tripId 
+               WHERE trip_id = :tripId
                """;
 
 
@@ -442,21 +439,21 @@ public class DatabaseDao implements Dao {
     /**
      * Util methods to check if a collection is null or empty
      */
-    private boolean isNotEmpty(Collection<?> collection) {
+    private boolean isNotEmpty(@Nullable Collection<?> collection) {
         return collection != null && !collection.isEmpty();
     }
 
     /**
      * Util methods to check if a string is null or empty
      */
-    private boolean isNotEmpty(String s) {
+    private boolean isNotEmpty(@Nullable String s) {
         return s != null && !s.isEmpty();
     }
 
     /**
      * Util methods to check if a Double is null, NaN or Infinite
      */
-    private boolean isNotEmpty(Double s) {
+    private boolean isNotEmpty(@Nullable Double s) {
         return s != null && !s.isInfinite() && !s.isNaN();
     }
 

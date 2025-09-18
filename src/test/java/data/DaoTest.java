@@ -17,7 +17,24 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-
+/**
+ * <H2>WARNING: Some fields are unique, so when adding tests be careful to make sure you aren't duplicating these</H2>
+ * For reference purposes these are the unique fields at time of writing:
+ * campsites
+ *     id
+ *     name
+ *     webpage
+ *     position
+ * huts
+ *     id
+ *     name
+ *     webpage
+ *     long, lat
+ * walking routes
+ *     id
+ *     webpage
+ *     name, region
+ */
 abstract class DaoTest {
 
     protected abstract Dao getEmptyDao();
@@ -41,12 +58,12 @@ abstract class DaoTest {
     void allCulturalContentReturned() {
         Dao simpleDao = getEmptyDao();
         List<CulturalContent> culturalList = new ArrayList<>();
-        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/");
-        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/");
-        CulturalContent cultural3 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/");
+        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/abc");
+        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/def");
+        CulturalContent cultural3 = new CulturalContent(2, "/assets/icon.png", "Info3", "https://www.newzealand.com/nz/maori-culture/qez");
 
         MapRoute route = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "",20, Difficulty.EASY, 300, 200,  WalkingRoute.RouteType.ONE_WAY);
-        MapRoute route2 = new WalkingRoute(2, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "",20, Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
+        MapRoute route2 = new WalkingRoute(2, "fake 2 electric boogaloo", "testing purposes only", new Point(-52.604167, 166.973), null, null, "Ruapehu", "",20, Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
         Set<String> facilities = new HashSet<>(Set.of("Toilet", "Fire"));
         Hut hut = new Hut(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Canterbury", false, facilities);
         simpleDao.saveCulturalContent(hut, cultural3);
@@ -62,9 +79,9 @@ abstract class DaoTest {
     @Test
     void culturalContentSavedSameRoute() {
         Dao simpleDao = getEmptyDao();
-        List<CulturalContent> culturalList = new ArrayList<CulturalContent>();
-        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/");
-        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/");
+        List<CulturalContent> culturalList = new ArrayList<>();
+        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/abcd");
+        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/xyz");
         MapRoute route = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "", 100,Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
         simpleDao.saveCulturalContent(route, cultural1);
         simpleDao.saveCulturalContent(route, cultural2);
@@ -77,8 +94,8 @@ abstract class DaoTest {
     @Test
     void culturalContentSavedDifferentRoute() {
         Dao simpleDao = getEmptyDao();
-        MapRoute route = new WalkingRoute(1,"fake","testing purposes only",new Point(-50.604167, 165.973),null,null,"Ruapehu","LINESTRING (0 0)",100,Difficulty.EASY,200,400,WalkingRoute.RouteType.ONE_WAY);
-        MapRoute route2 = new WalkingRoute(2, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "LINESTRING (0 0)",200, Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
+        MapRoute route = new WalkingRoute(1,"this ones real! wait no","testing purposes only",new Point(-49.604167, 165.973),null,null,"Ruapehu","LINESTRING (0 0)",100,Difficulty.EASY,200,400,WalkingRoute.RouteType.ONE_WAY);
+        MapRoute route2 = new WalkingRoute(2, "still fake", "still testing", new Point(-50.604167, 135.973), null, null, "Ruapehu", "LINESTRING (0 0)",200, Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
         CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/");
         CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/");
         simpleDao.saveCulturalContent(route, cultural1);
@@ -92,10 +109,10 @@ abstract class DaoTest {
     void deleteCulturalContent() {
         Dao simpleDao = getEmptyDao();
 
-        MapRoute route1 = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "json-here", 300, Difficulty.EASY, 200, 400, WalkingRoute.RouteType.ONE_WAY);
-        MapRoute route2 = new WalkingRoute(2, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "json-here", 300, Difficulty.EASY, 200, 400, WalkingRoute.RouteType.ONE_WAY);
-        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/");
-        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/");
+        MapRoute route1 = new WalkingRoute(1, "this is fake", "testing purposes only", new Point(-36.604167, 65.973), null, null, "Middle of the indian ocean", "json-here", 300, Difficulty.EASY, 200, 400, WalkingRoute.RouteType.ONE_WAY);
+        MapRoute route2 = new WalkingRoute(2, "you guessed it, fake", "still writing my tests", new Point(-20.604167, 163.973), null, null, "Ruapehu", "json-here", 300, Difficulty.EASY, 200, 400, WalkingRoute.RouteType.ONE_WAY);
+        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/look-ma-im-a-url");
+        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/i-was-crazy-once-they-locked-me-in-a-room-a-room-with-seng");
 
         simpleDao.saveCulturalContent(route1, cultural1);
         simpleDao.saveCulturalContent(route2, cultural2);
@@ -116,21 +133,27 @@ abstract class DaoTest {
         assertEquals(0, simpleDao.getWalkingRoutes(null).size());
     }
 
-    private static Campsite testSite(int id, String name) throws MalformedURLException {
-        return new Campsite(id, name, name + " is a campsite", new Point(0, 0), "https://example.com",
+    private static int siteCounter = 0;
+    private static Campsite testSite(String name) throws MalformedURLException {
+        int id = siteCounter++;
+        return new Campsite(id, name, name + " is a campsite", new Point(id % 55, (30 + id) % 60), "https://example.com/" + name,
                 URI.create("https://example.com/" + name.replaceAll("\\s+", "_").toLowerCase(Locale.ROOT) + ".png").toURL(),
                 name.hashCode() < 0 ? "Nelson" : "Christchurch",
                 name.hashCode() % 2 == 0, Set.of(), "that category",
                 Set.of("swimming (in rocks)"), Set.of("roller skates"));
     }
 
-    private static Hut testHut(int id, String name) throws MalformedURLException {
-        return new Hut(id, name, name + " is a hit hut", new Point(0, 0), "https://example.com/" + name,
+    private static int hutCounter = 0;
+    private static Hut testHut(String name) throws MalformedURLException {
+        int id = hutCounter++;
+        return new Hut(id, name, name + " is a hit hut", new Point(id % 50, id % 60), "https://example.com/" + name,
                 URI.create("https://example.com/" + name.replaceAll("\\s+", "_").toLowerCase(Locale.ROOT) + ".png").toURL(), id % 2 == 0 ? "Auckland" : "Whakatu",
                 true, Set.of("bunks"));
     }
 
-    private static WalkingRoute testWalkingRoute(int id, String name, int length_ish) throws MalformedURLException {
+    private static int routeCounter = 0;
+    private static WalkingRoute testWalkingRoute(String name, int length_ish) throws MalformedURLException {
+        int id = routeCounter++;
         return new WalkingRoute(id, name, name + " is walkable. Or runnable. Probably",
                 new Point(Math.sqrt(length_ish), length_ish), "https://example.com/" + name,
                 URI.create("https://example.com/" + name.replaceAll("\\s+", "_").toLowerCase(Locale.ROOT) + ".png").toURL(),
@@ -142,10 +165,10 @@ abstract class DaoTest {
     void savingAndRetrievingCampsites() throws MalformedURLException {
         Dao simpleDao = getEmptyDao();
 
-        Campsite[] expected = {testSite(0, "Rocky Beach"),
-                testSite(1, "Tahuna"),
-                testSite(2, "Mt Cook"),
-                testSite(3, "Ruapehu"),};
+        Campsite[] expected = {testSite("Rocky Beach"),
+                testSite("Tahuna"),
+                testSite("Mt Cook"),
+                testSite("Ruapehu"),};
         simpleDao.saveCampsites(List.of(expected).subList(0, 3));
         simpleDao.saveCampsites(List.of(expected[3]));
 
@@ -159,10 +182,10 @@ abstract class DaoTest {
     void savingAndRetrievingHuts() throws MalformedURLException {
         Dao simpleDao = getEmptyDao();
 
-        Hut[] expected = {testHut(0, "Rocket Mountain"),
-                testHut(1, "Dwarf Beach"),
-                testHut(2, "Smthn Fishy"),
-                testHut(3, "Mt Arthur Hut")};
+        Hut[] expected = {testHut("Rocket Mountain"),
+                testHut("Dwarf Beach"),
+                testHut("Smthn Fishy"),
+                testHut("Mt Arthur Hut")};
         List<Hut> huts = List.of(expected).subList(0, 3);
         simpleDao.saveHuts(huts);
         simpleDao.saveHuts(List.of(expected[3]));
@@ -177,11 +200,11 @@ abstract class DaoTest {
     void savingAndRetrievingWalkingRoutes() throws MalformedURLException {
         Dao simpleDao = getEmptyDao();
 
-        WalkingRoute[] expected = {testWalkingRoute(0, "Fall track", 7500),
-                testWalkingRoute(1, "A nice walk", 13000),
-                testWalkingRoute(2, "Round the sand pit a few times", 1000),
-                testWalkingRoute(3, "Te Araroa", 3_000_000),
-                testWalkingRoute(4, "Puaka James Height Stairs", 4000)};
+        WalkingRoute[] expected = {testWalkingRoute("Fall track", 7500),
+                testWalkingRoute("A nice walk", 13000),
+                testWalkingRoute("Round the sand pit a few times", 1000),
+                testWalkingRoute("Te Araroa", 3_000_000),
+                testWalkingRoute("Puaka James Height Stairs", 4000)};
         List<WalkingRoute> walkingRoutes = List.of(expected).subList(0, 4);
         simpleDao.saveWalkingRoutes(walkingRoutes);
         simpleDao.saveWalkingRoutes(List.of(expected[4]));
@@ -197,14 +220,23 @@ abstract class DaoTest {
     void updatingCampsite() throws MalformedURLException {
         Dao simpleDao = getEmptyDao();
 
-        Campsite[] expected = {testSite(0, "Rocky Beach"),
-        testSite(1, "Tahuna"),
-        testSite(2, "Mt Cook")};
+        int id = siteCounter++;
+        Campsite[] expected = {testSite("Rocky Beach"),
+                new Campsite(id, "Tahuna", "Tahuna" + " is a campsite", new Point(id % 45, (20 + id) % 60), "https://example.com/Tahuna",
+                        URI.create("https://example.com/tahuna.png").toURL(),
+                        "Nelson",
+                        true, Set.of(), "that category",
+                        Set.of("swimming (in rocks)"), Set.of("roller skates")),
+        testSite("Mt Cook")};
 
         List<Campsite> campsites = List.of(expected);
         simpleDao.saveCampsites(campsites);
 
-        Campsite replacement = testSite(1, "Tāhuna");
+        Campsite replacement = new Campsite(id, "Tahuna", "Tahuna" + " is a campsite", new Point(id % 55, (30 + id) % 32), "https://example.com/Tahuna",
+                URI.create("https://example.com/tahuna.png").toURL(),
+                "Nelson",
+                false, Set.of(), "that category",
+                Set.of("swimming (in rocks)"), Set.of("roller skates"));
         expected[1] = replacement;
         simpleDao.saveCampsites(List.of(replacement));
 
@@ -217,12 +249,12 @@ abstract class DaoTest {
     @Test
     void updatingHut() throws MalformedURLException {
         Dao simpleDao = getEmptyDao();
-        Hut[] expected = {testHut(0, "Rocket Mountain"),
-        testHut(1, "Dwarf Beach"),
-        testHut(2, "Smthn Fishy")};
+        Hut[] expected = {testHut("Rocket Mountain"),
+        testHut("Dwarf Beach"),
+        testHut("Smthn Fishy")};
         List<Hut> huts = List.of(expected);
         simpleDao.saveHuts(huts);
-        Hut replacement = testHut(1, "Elf Beach");
+        Hut replacement = testHut("Elf Beach");
         expected[1] = replacement;
         simpleDao.saveHuts(List.of(replacement));
         List<Hut> results = simpleDao.getHuts(null);
@@ -234,14 +266,14 @@ abstract class DaoTest {
     @Test
     void updatingWalkingRoute() throws MalformedURLException {
         Dao simpleDao = getEmptyDao();
-        WalkingRoute[] expected = {testWalkingRoute(0, "Fall track", 7500),
-        testWalkingRoute(1, "A nice walk", 13000),
-        testWalkingRoute(2, "Round the sand pit a few times", 1000)};
+        WalkingRoute[] expected = {testWalkingRoute("Fall track", 7500),
+        testWalkingRoute("A nice walk", 13000),
+        testWalkingRoute("Round the sand pit a few times", 1000)};
 
         List<WalkingRoute> walkingRoutes = List.of(expected);
         simpleDao.saveWalkingRoutes(walkingRoutes);
 
-        WalkingRoute replacement = testWalkingRoute(1, "Actually its a horrible walk", 13000);
+        WalkingRoute replacement = testWalkingRoute("Actually its a horrible walk", 13000);
         expected[1] = replacement;
         simpleDao.saveWalkingRoutes(List.of(replacement));
 
@@ -255,7 +287,7 @@ abstract class DaoTest {
     void deletingCampsites() throws MalformedURLException {
         Dao simpleDao = getEmptyDao();
 
-        List<Campsite> sites = List.of(testSite(0, "Rocky Beach"), testSite(1, "Tahuna"));
+        List<Campsite> sites = List.of(testSite("Rocky Beach"), testSite("Tahuna"));
         simpleDao.saveCampsites(sites);
 
         simpleDao.deleteCampsites(sites);
@@ -267,7 +299,7 @@ abstract class DaoTest {
     void deletingHuts() throws MalformedURLException {
         Dao simpleDao = getEmptyDao();
 
-        Hut[] expected = {testHut(0, "Rocket Mountain"),testHut(1, "Dwarf Beach"),};
+        Hut[] expected = {testHut("Rocket Mountain"),testHut("Dwarf Beach"),};
         List<Hut> huts = List.of(expected);
         simpleDao.saveHuts(huts);
 
@@ -279,8 +311,8 @@ abstract class DaoTest {
     @Test
     void deletingWalkingRoutes() throws MalformedURLException {
         Dao simpleDao = getEmptyDao();
-        WalkingRoute[] expected = {testWalkingRoute(0, "Fall track", 7500),
-        testWalkingRoute(1, "A nice walk", 13000)};
+        WalkingRoute[] expected = {testWalkingRoute("Fall track", 7500),
+        testWalkingRoute("A nice walk", 13000)};
 
         List<WalkingRoute> walkingRoutes = List.of(expected);
         simpleDao.saveWalkingRoutes(walkingRoutes);
@@ -297,7 +329,7 @@ abstract class DaoTest {
         Campsite target = new Campsite(3, "A Unique Name", "Some funny description", new Point(0, 0), "https://example.com/a-unique-page",
                 URI.create("https://example.com/image.png").toURL(), "Top of the South", false, Set.of("toilets", "bbq"), "Standard",
                 Set.of("hiking"), Set.of("horse", "4wd"));
-        Campsite[] sites = {testSite(0, "Rocket Mountain"), testSite(1, "Tahuna Beach"), testSite(2, "Dwarf Beach")};
+        Campsite[] sites = {testSite("Rocket Mountain"), testSite("Tahuna Beach"), testSite("Dwarf Beach")};
 
         simpleDao.saveCampsites(List.of(target));
         simpleDao.saveCampsites(List.of(sites));
@@ -336,7 +368,7 @@ abstract class DaoTest {
 
         Hut target = new Hut(3, "A Unique Name", "Some funny description", new Point(0, 0), "https://example.com/a-unique-page",
                 URI.create("https://example.com/image.png").toURL(), "stoke", false, Set.of("toilets", "bbq"));
-        Hut[] sites = {testHut(0, "Rocket Mountain"), testHut(1, "Tahuna Hill"), testHut(2, "Dwarf Hill")};
+        Hut[] sites = {testHut("Rocket Mountain"), testHut("Tahuna Hill"), testHut("Dwarf Hill")};
 
         simpleDao.saveHuts(List.of(target));
         simpleDao.saveHuts(List.of(sites));
@@ -373,7 +405,7 @@ abstract class DaoTest {
 
         WalkingRoute target = new WalkingRoute(3, "A Unique Name", "Some funny description", new Point(0, 0), "https://example.com/a-unique-page",
                 URI.create("https://example.com/image.png").toURL(), "stoke", "json would go here", 1500, Difficulty.ADVANCED, 20, 60, WalkingRoute.RouteType.RETURN);
-        WalkingRoute[] sites = {testWalkingRoute(0, "Rocket Mountain", 10_300), testWalkingRoute(1, "Tahuna Hill", 3000), testWalkingRoute(2, "Dwarf Hill", 1210)};
+        WalkingRoute[] sites = {testWalkingRoute("Rocket Mountain", 10_300), testWalkingRoute("Tahuna Hill", 3000), testWalkingRoute("Dwarf Hill", 1210)};
 
         simpleDao.saveWalkingRoutes(List.of(target));
         simpleDao.saveWalkingRoutes(List.of(sites));
