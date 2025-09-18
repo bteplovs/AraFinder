@@ -329,7 +329,7 @@ abstract class DaoTest {
             Dao simpleDao = getEmptyDao();
 
         Campsite target = new Campsite(3, "A Unique Name", "Some funny description", new Point(0, 0), "https://example.com/a-unique-page",
-                URI.create("https://example.com/image.png").toURL(), "Top of the South", false, Set.of("toilets", "bbq"), "Standard",
+                URI.create("https://example.com/image.png").toURL(), "top of the south", false, Set.of("toilets", "bbq"), "Standard",
                 Set.of("hiking"), Set.of("horse", "4wd"));
         Campsite[] sites = {testSite("Rocket Mountain"), testSite("Tahuna Beach"), testSite("Dwarf Beach")};
 
