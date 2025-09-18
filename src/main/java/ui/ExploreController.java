@@ -201,6 +201,8 @@ public class ExploreController extends ScreenController {
         TableView<T> table = new TableView<>();
 
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        table.setPlaceholder(new Label("No rows found"));
+
         VBox.setVgrow(table, Priority.ALWAYS);
 
         for (TableColumn<? extends MapPoint, ?> column : selectedView.getCols()) {
