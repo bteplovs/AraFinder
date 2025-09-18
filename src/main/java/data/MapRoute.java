@@ -1,13 +1,14 @@
 package data;
 
 import java.net.URL;
+import java.util.Objects;
 
 public abstract class MapRoute extends MapPoint {
 
     /**
      * A stringified GeoJson holding the line(s) making up this route and with some additional information, ready for passing to a GeoJson renderer.
      */
-    protected final String route;
+    protected transient final String route;
     /**
      * The length of the walking route, in metres.
      */
@@ -31,5 +32,16 @@ public abstract class MapRoute extends MapPoint {
      */
     public int getLength() {
         return length;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof MapRoute mapRoute)) return false;
+        return super.equals(mapRoute) && length == mapRoute.length;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(super.hashCode(), length);
     }
 }

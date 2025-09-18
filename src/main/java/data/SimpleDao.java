@@ -1,6 +1,7 @@
 package data;
 
 import filter.FilterParameters;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.LocalDate;
@@ -13,6 +14,7 @@ import java.util.stream.Stream;
  * Useful for testing and as a just-in-case backup.
  * @see Dao
  */
+@NotNullByDefault
 public class SimpleDao implements Dao {
     private final List<Hut> huts;
     private final List<Campsite> campsites;
@@ -32,7 +34,7 @@ public class SimpleDao implements Dao {
     }
 
     @Override
-    public List<Hut> getHuts(FilterParameters filterParameters) {
+    public List<Hut> getHuts(@Nullable FilterParameters filterParameters) {
         if (filterParameters == null)
             return Collections.unmodifiableList(huts);
 
@@ -46,7 +48,7 @@ public class SimpleDao implements Dao {
     }
 
     @Override
-    public List<Campsite> getCampsites(FilterParameters filterParameters) {
+    public List<Campsite> getCampsites(@Nullable FilterParameters filterParameters) {
         if (filterParameters == null)
             return Collections.unmodifiableList(campsites);
 
@@ -61,7 +63,7 @@ public class SimpleDao implements Dao {
     }
 
     @Override
-    public List<WalkingRoute> getWalkingRoutes(FilterParameters filterParameters) {
+    public List<WalkingRoute> getWalkingRoutes(@Nullable FilterParameters filterParameters) {
         if (filterParameters == null)
             return Collections.unmodifiableList(walkingRoutes);
 

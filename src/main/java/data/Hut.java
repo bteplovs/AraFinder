@@ -1,6 +1,7 @@
 package data;
 
 import java.net.URL;
+import java.util.Objects;
 import java.util.Set;
 
 public class Hut extends MapPoint {
@@ -25,5 +26,28 @@ public class Hut extends MapPoint {
     @Override
     public String getMapIcon() {
         throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    @Override
+    public String toString() {
+        return "Hut{" +
+                "bookable=" + bookable +
+                ", facilities=" + facilities +
+                ", description='" + description + '\'' +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Hut hut)) return false;
+
+        return super.equals(hut) && this.bookable == hut.bookable && Objects.equals(facilities, hut.facilities);
+    }
+
+    @Override
+    public int hashCode() {
+        int result = Boolean.hashCode(bookable);
+        result = 31 * result + Objects.hashCode(facilities);
+        return result;
     }
 }

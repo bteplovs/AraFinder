@@ -1,6 +1,7 @@
 package data;
 
 import java.net.URL;
+import java.util.Objects;
 
 public class WalkingRoute extends MapRoute {
 
@@ -38,5 +39,27 @@ public class WalkingRoute extends MapRoute {
 
     public String getMapIcon() {
         throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    @Override
+    public String toString() {
+        return "WalkingRoute{" +
+                "difficulty=" + difficulty +
+                ", minTime=" + minTime +
+                ", maxTime=" + maxTime +
+                ", routeType=" + routeType +
+                ", description='" + description + '\'' +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof WalkingRoute oRoute)) return false;
+        return super.equals(oRoute) && minTime == oRoute.minTime && maxTime == oRoute.maxTime && difficulty == oRoute.difficulty && routeType == oRoute.routeType;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(super.hashCode(), difficulty, minTime, maxTime, routeType);
     }
 }
