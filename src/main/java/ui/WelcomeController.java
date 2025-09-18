@@ -59,6 +59,11 @@ public class WelcomeController extends ScreenController {
         getNavigationManager().setSideNavIsVisible(true);
     }
 
+    @FXML
+    private void onLicensesClicked() {
+        getNavigationManager().openAnnoyingPopupWindow(new LicensesController());
+    }
+
     @Override
     public String getFxmlFile() {
         return "/fxml/welcome.fxml";
