@@ -24,7 +24,8 @@ entity route {
     longitude
     latitude
     difficulty
-    completion_time
+    minimum_time
+    maximum_time
 }
 
 entity campsite {
