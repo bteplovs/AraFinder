@@ -16,7 +16,6 @@ public class FilterParametersBuilder {
     private Set<String> facilitiesAnyOf;
     private Set<String> activitiesAnyOf;
     private Set<String> accessByAnyOf;
-    private Set<String> landscapesAnyOf;
     private Double minDistance;
     private Double maxDistance;
 
@@ -64,14 +63,12 @@ public class FilterParametersBuilder {
     public FilterParametersBuilder facilitiesAnyOf(Collection<String> var) { this.facilitiesAnyOf = normaliseSet(var); return this; }
     public FilterParametersBuilder activitiesAnyOf(Collection<String> var) { this.activitiesAnyOf = normaliseSet(var); return this; }
     public FilterParametersBuilder accessByAnyOf(Collection<String> var) { this.accessByAnyOf = normaliseSet(var); return this; }
-    public FilterParametersBuilder landscapesAnyOf(Collection<String> var) { this.landscapesAnyOf = normaliseSet(var); return this; }
 
     public FilterParametersBuilder regionsAnyOf(String... var) { return regionsAnyOf(var == null ? null : Arrays.asList(var)); }
     public FilterParametersBuilder difficultiesAnyOf(Difficulty... var) { return difficultiesAnyOf(var == null ? null : Arrays.asList(var)); }
     public FilterParametersBuilder facilitiesAnyOf(String... var) { return facilitiesAnyOf(var == null ? null : Arrays.asList(var)); }
     public FilterParametersBuilder activitiesAnyOf(String... var) { return activitiesAnyOf(var == null ? null : Arrays.asList(var)); }
     public FilterParametersBuilder accessByAnyOf(String... var) { return accessByAnyOf(var == null ? null : Arrays.asList(var)); }
-    public FilterParametersBuilder landscapesAnyOf(String... var) { return landscapesAnyOf(var == null ? null : Arrays.asList(var)); }
 
     public FilterParametersBuilder minDistance(Double var) { this.minDistance = var; return this; }
     public FilterParametersBuilder maxDistance(Double var) { this.maxDistance = var; return this; }
@@ -85,8 +82,7 @@ public class FilterParametersBuilder {
                 difficultiesAnyOf,
                 facilitiesAnyOf,
                 activitiesAnyOf,
-                accessByAnyOf,
-                landscapesAnyOf
+                accessByAnyOf
         );
     }
 }

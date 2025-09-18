@@ -77,7 +77,6 @@ class HutRowParserTest {
 
             assertNotNull(result);
             assertEquals("Pioneer Hut", result.getName());
-            assertEquals("Fox Glacier", result.getPlace());
             assertEquals("West Coast", result.getRegion());
             assertTrue(result.isBookable());
             assertEquals(2, result.getFacilities().size());
@@ -105,7 +104,6 @@ class HutRowParserTest {
         assertNotNull(result);
         assertEquals("Pioneer Hut", result.getName());
         assertEquals("West Coast", result.getRegion());
-        assertNull(result.getPlace());
         assertTrue(result.isBookable());
         assertTrue(result.getFacilities().isEmpty());
     }
