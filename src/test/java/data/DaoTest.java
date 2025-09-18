@@ -61,7 +61,7 @@ abstract class DaoTest {
         List<CulturalContent> culturalList = new ArrayList<>();
         CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/abc");
         CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/def");
-        CulturalContent cultural3 = new CulturalContent(2, "/assets/icon.png", "Info3", "https://www.newzealand.com/nz/maori-culture/qez");
+        CulturalContent cultural3 = new CulturalContent(3, "/assets/icon.png", "Info3", "https://www.newzealand.com/nz/maori-culture/qez");
 
         MapRoute route = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "",20, Difficulty.EASY, 300, 200,  WalkingRoute.RouteType.ONE_WAY);
         MapRoute route2 = new WalkingRoute(2, "fake 2 electric boogaloo", "testing purposes only", new Point(-52.604167, 166.973), null, null, "Ruapehu", "",20, Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
