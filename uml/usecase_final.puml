@@ -10,14 +10,15 @@ rectangle AraFinder {
     together {
         (Create Trip) as UC_4
         (View Trip Details) as UC_5
-        (Edit Trip) as UC_6
-        (Delete Trip) as UC_7
-        (Export Trip as PDF) as UC_8 $hidden
+        (View Trip Weather) as UC_6
+        (Edit Trip) as UC_7
+        (Delete Trip) as UC_8 $hidden
+        (Export Trip as PDF) as UC_9 $hidden
     }
-    (Visualise Map with Filters) as UC_9 $hidden
-    (View Loaded Data) as UC_10
-    (Edit Data) as UC_11
-    (Generate Graphs) as UC_12
+    (Visualise Map with Filters) as UC_10 $hidden
+    (View Loaded Data) as UC_11
+    (Edit Data) as UC_12
+    (Generate Graphs) as UC_13
 }
 
 
@@ -33,10 +34,12 @@ User -- UC_9
 User -- UC_10
 User -- UC_11
 User -- UC_12
+User -- UC_13
 
-UC_6 .> UC_5: <<include>>
 UC_7 .> UC_5: <<include>>
 UC_8 .> UC_5: <<include>>
+UC_9 .> UC_5: <<include>>
+UC_6 .> UC_5: <<extend>>
 
 
 'remove some elements that are not as important and cause clutter'
