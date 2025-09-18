@@ -4,7 +4,6 @@ import data.repository.*;
 import filter.FilterParameters;
 import importer.XlsxImporter;
 import importer.parsers.WalkingRouteRowParser;
-import org.apache.commons.lang3.NotImplementedException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import service.JsonConverter;
@@ -27,7 +26,7 @@ public class DatabaseDao implements Dao {
     public DatabaseDao(DatabaseManager database) {
         this.database = database;
 
-        if (database.isTableEmpty("walking_routes")){
+        if (database.isTableEmpty("walking_routes")) {
             XlsxImporter<WalkingRoute> xlsxImporter = new XlsxImporter<>(new WalkingRouteRowParser());
             List<WalkingRoute> walkingRoutes =  xlsxImporter.importFromStream(getClass().getResourceAsStream("/data/walking_routes.xlsx"));
 
@@ -62,7 +61,7 @@ public class DatabaseDao implements Dao {
     @Override
     public void saveHuts(List<Hut> huts) {
         // language=SQLite
-        String sql =  """ 
+        String sql = """ 
                     INSERT OR REPLACE INTO huts (
                         hut_id, name, description, latitude, longitude, webpage, thumbnail,
                         place, region, bookable, facilities
@@ -270,38 +269,92 @@ public class DatabaseDao implements Dao {
 
     @Override
     public List<CulturalContent> getCulturalContent(MapPoint point) {
-        throw new NotImplementedException();
-    }
+        StringBuilder sqlBuilder = new StringBuilder();
+        Map<String, Object> parameters = new HashMap<>();
+        sqlBuilder.append("SELECT * FROM cultural_content WHERE TRUE");
 
-    @Override
-    public List<CulturalContent> getCulturalContent(MapRoute route) {
-        throw new NotImplementedException();
+        if (point instanceof WalkingRoute) {
+            sqlBuilder.append(" AND walking_route = :objectId");
+            parameters.put("objectId", point.getObjectId());
+        } else if (point instanceof Campsite) {
+            sqlBuilder.append(" AND campsite = :objectId");
+            parameters.put("objectId", point.getObjectId());
+        } else if (point instanceof Hut) {
+            sqlBuilder.append(" AND hut = :objectId");
+            parameters.put("objectId", point.getObjectId());
+        }
+        return database.querySql(sqlBuilder.toString(), parameters, new CulturalContentSetHandler());
     }
 
     @Override
     public List<CulturalContent> getAllCulturalContent() {
-        throw new NotImplementedException();
+        StringBuilder sqlBuilder = new StringBuilder();
+        Map<String, Object> parameters = new HashMap<>();
+        sqlBuilder.append("SELECT * FROM cultural_content");
+        return database.querySql(sqlBuilder.toString(), parameters, new CulturalContentSetHandler());
     }
 
     @Override
     public void saveCulturalContent(MapPoint point, CulturalContent culturalContent) {
-        throw new NotImplementedException();
+        // language=SQLite
+        String sql = """
+                INSERT OR REPLACE INTO cultural_content (
+                    content_id, image, text_info, url, campsite, hut, walking_route
+                ) VALUES ( :objectId, :image, :textInfo, :url, :campsite, :hut, :walking_route)
+                """;
+        List<CulturalContent> culturalContents = List.of(culturalContent);
+        List<Map<String, Object>> batchParameters = culturalContents.stream()
+                .map(culturalcontent -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("objectId", culturalContent.getId());
+                    map.put("image", culturalContent.getImage());
+                    map.put("textInfo", culturalContent.getInfo());
+                    map.put("url", culturalContent.getUrl());
+                    map.put("campsite", point instanceof Campsite ? point.getObjectId() : null);
+                    map.put("hut", point instanceof Hut ? point.getObjectId() : null);
+                    map.put("walking_route", point instanceof WalkingRoute ? point.getObjectId() : null);
+                    return map;
+                }).toList();
+        database.runBatchedSql(sql, batchParameters);
     }
 
     @Override
-    public void saveCulturalContent(MapRoute route, CulturalContent culturalContent) {
-        throw new NotImplementedException();
+    public CulturalContent saveNewCulturalContent(MapPoint point, String image, String info, String url) {
+        // language=SQLite
+        String sql = """
+                     INSERT OR REPLACE INTO cultural_content (
+                                 image, text_info, url, campsite, hut, walking_route
+                                ) VALUES ( :image, :textInfo, :url, :campsite, :hut, :walking_route)
+                     """;
+
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("image", image);
+        parameters.put("textInfo", info);
+        parameters.put("url", url);
+        parameters.put("campsite", point instanceof Campsite ? point.getObjectId() : null);
+        parameters.put("hut", point instanceof Hut ? point.getObjectId() : null);
+        parameters.put("walking_route", point instanceof WalkingRoute ? point.getObjectId() : null);
+
+        int newCulturalContentId = database.insertAndGetId(sql, parameters);
+
+        return new CulturalContent(
+                newCulturalContentId,
+                image,
+                info,
+                url
+        );
     }
 
-    @Override
-    public void deleteCulturalContent(MapPoint point) {
-        throw new NotImplementedException();
-    }
 
     @Override
-    public void deleteCulturalContent(MapRoute route) {
-        throw new NotImplementedException();
+    public void deleteCulturalContent(CulturalContent culturalContent) {
+        // language=SQLite
+        String sql = "DELETE FROM cultural_content WHERE content_id = :content_id";
+
+        List<Map<String, Object>> batchParameters = List.of(Map.of("content_id", culturalContent.getId()));
+        database.runBatchedSql(sql, batchParameters);
     }
+
 
     @Override
     public List<Trip> getTrips() {
