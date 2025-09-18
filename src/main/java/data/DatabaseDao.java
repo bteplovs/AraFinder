@@ -308,7 +308,7 @@ public class DatabaseDao implements Dao {
         List<CulturalContent> culturalContents = List.of(culturalContent);
         List<Map<String, @Nullable Object>> batchParameters = culturalContents.stream()
                 .map(culturalcontent -> {
-                    Map<String, Object> map = new HashMap<>();
+                    Map<String, @Nullable Object> map = new HashMap<>();
                     map.put("objectId", culturalContent.getId());
                     map.put("image", culturalContent.getImage());
                     map.put("textInfo", culturalContent.getInfo());
