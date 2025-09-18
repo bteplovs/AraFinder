@@ -56,6 +56,10 @@ public class DatabaseDao implements Dao {
                 sqlBuilder.append(" AND region IN (:regions)");
                 parameters.put("regions", filterParameters.getRegionsAnyOf());
             }
+            if (isNotEmpty(filterParameters.getFacilitiesAnyOf())) {
+                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(h.facilities) v WHERE v.value IN (:facilities))");
+                parameters.put("facilities", filterParameters.getFacilitiesAnyOf());
+            }
         }
 
         return database.querySql(sqlBuilder.toString(), parameters, new HutResultSetHandler());
