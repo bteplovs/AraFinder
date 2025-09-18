@@ -17,9 +17,7 @@ public class SimpleDao implements Dao {
     private final List<Hut> huts;
     private final List<Campsite> campsites;
     private final List<WalkingRoute> walkingRoutes;
-    private final Map<Hut, ArrayList<CulturalContent>> hutContent;
-    private final Map<Campsite, ArrayList<CulturalContent>> campsiteContent;
-    private final Map<WalkingRoute, ArrayList<CulturalContent>> walkingRouteContent;
+    private final Map<MapPoint, ArrayList<CulturalContent>> culturalContent;
     private final List<Trip> trips;
     private int currentMaxTripId = 0;
     private int currentMaxCulturalId = 0;
@@ -29,9 +27,7 @@ public class SimpleDao implements Dao {
         huts = new ArrayList<>();
         campsites = new ArrayList<>();
         walkingRoutes = new ArrayList<>();
-        hutContent = new HashMap<>();
-        campsiteContent = new HashMap<>();
-        walkingRouteContent = new HashMap<>();
+        culturalContent = new HashMap<>();
         trips = new ArrayList<>();
     }
 
@@ -91,24 +87,14 @@ public class SimpleDao implements Dao {
 
     @Override
     public List<CulturalContent> getCulturalContent(MapPoint point) {
-        if (point instanceof Hut hut)
-            return hutContent.get(hut);
-        if (point instanceof Campsite campsite)
-            return campsiteContent.get(campsite);
-        if (point instanceof WalkingRoute walkingRoute)
-            return walkingRouteContent.get(walkingRoute);
-        throw new IllegalStateException("Unknown subclass of MapPoint: " + point.getClass());
+        return culturalContent.get(point);
     }
 
 
     @Override
     public List<CulturalContent> getAllCulturalContent() {
         // Using Stream.concat to concatenate various streams before converting to list of cultural Contents, Used Claude AI to help in debugging.
-        return Stream.concat(Stream.concat(
-                    hutContent.values().stream().flatMap(Collection::stream),
-                    campsiteContent.values().stream().flatMap(Collection::stream)
-                ), walkingRouteContent.values().stream().flatMap(Collection::stream)
-        ).toList();
+        return culturalContent.values().stream().flatMap(Collection::stream).toList();
     }
 
     @Override
@@ -149,72 +135,38 @@ public class SimpleDao implements Dao {
 
     @Override
     public void saveCulturalContent(MapPoint point, CulturalContent culturalContent) {
-        if (point instanceof Hut hut) {
-            hutContent.computeIfAbsent(hut, h -> new ArrayList<>()).add(culturalContent);
-        }
-        if (point instanceof Campsite campsite) {
-            campsiteContent.computeIfAbsent(campsite, c -> new ArrayList<>()).add(culturalContent);
-        }
-        if (point instanceof WalkingRoute walkingRoute) {
-            walkingRouteContent.computeIfAbsent(walkingRoute, w -> new ArrayList<>()).add(culturalContent);
-        }
+        this.culturalContent.computeIfAbsent(point, p -> new ArrayList<>()).add(culturalContent);
     }
 
 
     @Override
     public CulturalContent saveNewCulturalContent(MapPoint point, String image, String info, String url) {
         CulturalContent culturalContent = new CulturalContent(currentMaxCulturalId++, image,info, url);
-
-        if (point instanceof Hut hut) {
-            hutContent.computeIfAbsent(hut, h -> new ArrayList<>()).add(culturalContent);
-        }
-        if (point instanceof Campsite campsite) {
-            campsiteContent.computeIfAbsent(campsite, c -> new ArrayList<>()).add(culturalContent);
-        }
-        if (point instanceof WalkingRoute walkingRoute) {
-            walkingRouteContent.computeIfAbsent(walkingRoute, w -> new ArrayList<>()).add(culturalContent);
-        }
-
+        saveCulturalContent(point, culturalContent);
         return culturalContent;
     }
 
 
     @Override
     public void deleteHuts(List<Hut> hutsToRemove) {
-        huts.removeIf(ht1 -> hutsToRemove.stream().anyMatch(ht2 -> ht2.equals(ht1)));
+        huts.removeIf(ht1 -> hutsToRemove.stream().anyMatch(ht2 -> ht1.getObjectId() == ht2.getObjectId()));
     }
 
     @Override
     public void deleteCampsites(List<Campsite> campsitesToRemove) {
-        campsites.removeIf(cm1 -> campsitesToRemove.stream().anyMatch(cm2 -> cm2.equals(cm1)));
+        campsites.removeIf(cm1 -> campsitesToRemove.stream().anyMatch(cm2 -> cm1.getObjectId() == cm2.getObjectId()));
     }
 
     @Override
     public void deleteWalkingRoutes(List<WalkingRoute> walkingRoutesToRmove) {
-        walkingRoutes.removeIf(wr1 -> walkingRoutesToRmove.stream().anyMatch(wr2 -> wr2.getObjectId() == wr1.getObjectId()));
+        walkingRoutes.removeIf(wr1 -> walkingRoutesToRmove.stream().anyMatch(wr2 -> wr1.getObjectId() == wr2.getObjectId()));
     }
 
     @Override
     public void deleteCulturalContent(CulturalContent culturalContent) {
-        // check huts
-        for (var list : hutContent.values()) {
-            if (list.remove(culturalContent)) {
-                return; // stop once removed
-            }
-        }
-
-        // check campsites
-        for (var list : campsiteContent.values()) {
-            if (list.remove(culturalContent)) {
+        for (ArrayList<CulturalContent> value : this.culturalContent.values()) {
+            if (value.removeIf(cc -> cc.getId() == culturalContent.getId()))
                 return;
-            }
-        }
-
-        // check walking routes
-        for (var list : walkingRouteContent.values()) {
-            if (list.remove(culturalContent)) {
-                return;
-            }
         }
     }
 
