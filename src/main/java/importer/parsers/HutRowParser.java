@@ -55,7 +55,7 @@ public class HutRowParser implements RowParser<Hut> {
         Point location = new Point(lat, lon);
         Set<String> facilities = ParserUtils.parseCsvToSet(facilitiesStr);
 
-        return new Hut(0, name, "", location, urlWebsite, thumbnail, region, place, bookable, facilities);
+        return new Hut(0, name, "", location, urlWebsite, thumbnail, region, bookable, facilities);
     }
 
 

@@ -24,7 +24,6 @@ public class HutResultSetHandler implements ResultSetHandler<Hut> {
                             rs.getDouble("latitude")),
                     rs.getString("webpage"),
                     rs.getString("thumbnail") != null ? new URL(rs.getString("thumbnail")) : null,
-                    rs.getString("place"),
                     rs.getString("region"),
                     rs.getBoolean("bookable"),
                     JsonConverter.toSet(rs.getString("facilities"))

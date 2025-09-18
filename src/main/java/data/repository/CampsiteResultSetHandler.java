@@ -25,7 +25,6 @@ public class CampsiteResultSetHandler implements ResultSetHandler<Campsite> {
                     resultSet.getString("webpage"),
                     resultSet.getString("thumbnail") != null ? new URL(resultSet.getString("thumbnail")) : null,
                     resultSet.getString("region"),
-                    resultSet.getString("place"),
                     resultSet.getBoolean("bookable"),
                     JsonConverter.toSet(resultSet.getString("facilities")),
                     resultSet.getString("category"),

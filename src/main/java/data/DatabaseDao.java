@@ -82,7 +82,6 @@ public class DatabaseDao implements Dao {
                     map.put("longitude", hut.getLocation().getLongitude());
                     map.put("webpage", hut.getWebpage());
                     map.put("thumbnail", hut.getThumbnail().toString());
-                    map.put("place", hut.getPlace());
                     map.put("region", hut.getRegion());
                     map.put("bookable",hut.isBookable());
                     map.put("facilities", JsonConverter.setToJsonString(hut.getFacilities()));
@@ -160,7 +159,6 @@ public class DatabaseDao implements Dao {
                     map.put("longitude", campsite.getLocation().getLongitude());
                     map.put("webpage", campsite.getWebpage());
                     map.put("thumbnail", campsite.getThumbnail().toString());
-                    map.put("place", campsite.getPlace());
                     map.put("region", campsite.getRegion());
                     map.put("bookable", campsite.isBookable());
                     map.put("facilities", JsonConverter.setToJsonString(campsite.getFacilities()));
