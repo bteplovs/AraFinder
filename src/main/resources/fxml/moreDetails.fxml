@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<GridPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="400.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.DetailedViewController">
+  <columnConstraints>
+    <ColumnConstraints hgrow="ALWAYS" maxWidth="1.7976931348623157E308" percentWidth="80.0" />
+    <ColumnConstraints hgrow="ALWAYS" maxWidth="1.7976931348623157E308" minWidth="40.0" percentWidth="20.0" />
+  </columnConstraints>
+  <rowConstraints>
+    <RowConstraints minHeight="10.0" percentHeight="100.0" prefHeight="30.0" vgrow="ALWAYS" />
+  </rowConstraints>
+   <children>
+      <ScrollPane fitToWidth="true" hbarPolicy="NEVER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" style="-fx-background-color: transparent;" GridPane.hgrow="NEVER" GridPane.vgrow="ALWAYS">
+         <GridPane.margin>
+            <Insets />
+         </GridPane.margin>
+         <content>
+            <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="10.0" style="-fx-border-width: 0 0 0 0;">
+               <children>
+                  <Label fx:id="nameLabel" maxWidth="1.7976931348623157E308" text="&lt;Name&gt;" wrapText="true" VBox.vgrow="ALWAYS">
+                     <font>
+                        <Font name="System Bold" size="26.0" />
+                     </font>
+                     <VBox.margin>
+                        <Insets />
+                     </VBox.margin>
+                  </Label>
+                  <Label fx:id="descriptionLabel" alignment="TOP_LEFT" contentDisplay="TEXT_ONLY" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" text="&lt;Description&gt;" wrapText="true" VBox.vgrow="SOMETIMES">
+                     <VBox.margin>
+                        <Insets />
+                     </VBox.margin>
+                     <font>
+                        <Font size="13.0" />
+                     </font>
+                  </Label>
+                  <VBox fx:id="labelsVBox" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308">
+                     <children>
+                        <Label fx:id="regionLabel" maxWidth="1.7976931348623157E308" text="Region:">
+                           <VBox.margin>
+                              <Insets />
+                           </VBox.margin>
+                        </Label>
+                        <Label fx:id="placeLabel" maxWidth="1.7976931348623157E308" text="Place:">
+                           <VBox.margin>
+                              <Insets />
+                           </VBox.margin>
+                        </Label>
+                        <Label fx:id="bookableLabel" maxWidth="1.7976931348623157E308" text="Bookable:" />
+                        <Label fx:id="facilitiesLabel" maxWidth="1.7976931348623157E308" text="Facilities" wrapText="true" />
+                        <Label fx:id="categoryLabel" maxWidth="1.7976931348623157E308" text="Category: " />
+                        <Label fx:id="activitiesLabel" maxWidth="1.7976931348623157E308" text="Activities:" wrapText="true" />
+                        <Label fx:id="accessibleVehiclesLabel" maxWidth="1.7976931348623157E308" text="Accessible Vehicles:" wrapText="true" />
+                        <Label fx:id="completionTimeLabel" maxWidth="1.7976931348623157E308" text="Completion Time: ">
+                           <VBox.margin>
+                              <Insets />
+                           </VBox.margin>
+                        </Label>
+                        <Label fx:id="difficultyLabel" maxWidth="1.7976931348623157E308" text="Difficulty:">
+                           <VBox.margin>
+                              <Insets />
+                           </VBox.margin>
+                        </Label>
+                        <Label fx:id="lengthLabel" maxWidth="1.7976931348623157E308" text="Length:" />
+                        <Label fx:id="routeLabel" maxWidth="1.7976931348623157E308" text="Route:" />
+                        <Label fx:id="routeTypeLabel" maxWidth="1.7976931348623157E308" text="Route Type: " />
+                     </children>
+                  </VBox>
+                  <Label text="Kaupapa Maori - Bi-cultrual Content" />
+                  <VBox fx:id="culturalContentContainer" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308">
+                     <padding>
+                        <Insets left="5.0" top="5.0" />
+                     </padding>
+                  </VBox>
+                  <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" VBox.vgrow="ALWAYS" />
+               </children>
+               <padding>
+                  <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+               </padding>
+            </VBox>
+         </content>
+      </ScrollPane>
+      <VBox fx:id="actionsContainer" maxHeight="1.7976931348623157E308" maxWidth="200.0" spacing="10.0" GridPane.columnIndex="1">
+         <children>
+            <Label text="Actions">
+               <VBox.margin>
+                  <Insets left="10.0" top="5.0" />
+               </VBox.margin>
+               <font>
+                  <Font name="System Bold" size="15.0" />
+               </font>
+            </Label>
+            <Button fx:id="addCulturalContButton" maxWidth="1.7976931348623157E308" minHeight="25.0" mnemonicParsing="false" onAction="#handleAddCulturalContent" text="Add Kaupapa Maori" textAlignment="CENTER" wrapText="true" VBox.vgrow="ALWAYS">
+            </Button>
+            <Button fx:id="createNewTripButton" maxWidth="1.7976931348623157E308" minHeight="25.0" mnemonicParsing="false" onAction="#handleCreateNewTrip" text="Create New Trip" wrapText="true" VBox.vgrow="ALWAYS">
+            </Button>
+            <Button fx:id="docPageButton" maxWidth="1.7976931348623157E308" minHeight="25.0" mnemonicParsing="false" onAction="#goDocPage" text="Go to DOC Page" wrapText="true" VBox.vgrow="ALWAYS">
+            </Button>
+         </children>
+         <GridPane.margin>
+            <Insets />
+         </GridPane.margin>
+         <padding>
+            <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+         </padding>
+      </VBox>
+   </children>
+</GridPane>

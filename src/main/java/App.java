@@ -1,5 +1,6 @@
 import data.Dao;
 import data.SimpleDao;
+import data.WalkingRoute;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Application;
@@ -12,6 +13,7 @@ import javafx.util.Duration;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import ui.DetailedViewController;
 import ui.NavigationManager;
 import ui.WelcomeController;
 
