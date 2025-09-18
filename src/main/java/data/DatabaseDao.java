@@ -49,7 +49,7 @@ public class DatabaseDao implements Dao {
         if (filterParameters != null) {
             // Only add conditions if the corresponding filter values are non-null and not empty
             if (isNotEmpty(filterParameters.getTextQuery())) {
-                sqlBuilder.append(" AND name LIKE :name_like");
+                sqlBuilder.append(" AND LOWER(name) LIKE :name_like");
                 parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
             }
             if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
@@ -120,7 +120,7 @@ public class DatabaseDao implements Dao {
         if (filterParameters != null) {
             // Only add conditions if the corresponding filter values are non-null and not empty
             if (isNotEmpty(filterParameters.getTextQuery())) {
-                sqlBuilder.append(" AND name LIKE :name_like");
+                sqlBuilder.append(" AND LOWER(name) LIKE :name_like");
                 parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
             }
             if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
@@ -204,7 +204,7 @@ public class DatabaseDao implements Dao {
         if (filterParameters != null) {
             // Only add conditions if the corresponding filter values are non-null and not empty
             if (isNotEmpty(filterParameters.getTextQuery())) {
-                sqlBuilder.append(" AND name LIKE :name_like");
+                sqlBuilder.append(" AND LOWER(name) LIKE :name_like");
                 parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
             }
             if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
