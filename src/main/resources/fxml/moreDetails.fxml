@@ -70,17 +70,13 @@
                      </children>
                   </VBox>
                   <Label text="Kaupapa Maori - Bi-cultrual Content" />
-
-                  <Label text="Weather Forecast" />
-                  <VBox fx:id="weatherContainerVBox" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" />
-
-
                   <VBox fx:id="culturalContentContainer" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308">
                      <padding>
                         <Insets left="5.0" top="5.0" />
                      </padding>
                   </VBox>
-                  <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" VBox.vgrow="ALWAYS" />
+                  <Label text="Weather Forecast" />
+                  <VBox fx:id="weatherContainerVBox" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" VBox.vgrow="ALWAYS" />
                </children>
                <padding>
                   <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
