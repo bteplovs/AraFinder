@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SimpleDaoTest {
 
-    private static Dao makeDao() {
+    private static Dao getEmptyDao() {
         return new SimpleDao();
     }
 
@@ -33,7 +33,7 @@ class SimpleDaoTest {
 
     @Test
     void tripIdsAreUnique() {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
         Trip a = simpleDao.saveNewTrip("A fun trip", LocalDate.of(2005, 10, 4), LocalDate.ofInstant(Instant.now(), ZoneId.systemDefault()), fakePoint);
         Trip b = simpleDao.saveNewTrip("Another fun trip", LocalDate.of(2010, 10, 4), LocalDate.ofInstant(Instant.now(), ZoneId.systemDefault()), fakePoint);
         assertNotEquals(a.getId(), b.getId());
@@ -41,7 +41,7 @@ class SimpleDaoTest {
 
     @Test
     void allCulturalContentReturned() {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
         List<CulturalContent> culturalList = new ArrayList<>();
         CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/", fakePoint);
         CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/", fakePoint);
@@ -63,7 +63,7 @@ class SimpleDaoTest {
 
     @Test
     void culturalContentSavedSameRoute() {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
         List<CulturalContent> culturalList = new ArrayList<>();
         MapRoute route = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "json goes here", 2000, Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
         CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/", route);
@@ -78,7 +78,7 @@ class SimpleDaoTest {
 
     @Test
     void culturalContentSavedDifferentRoute() {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
         MapRoute route = new WalkingRoute(1,"fake","testing purposes only",new Point(-50.604167, 165.973),null,null,"Ruapehu","LINESTRING (0 0)",100,Difficulty.EASY,200,400,WalkingRoute.RouteType.ONE_WAY);
         MapRoute route2 = new WalkingRoute(2, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "LINESTRING (0 0)",200, Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
         CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/", route);
@@ -92,7 +92,7 @@ class SimpleDaoTest {
 
     @Test
     void deleteCulturalContent() {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
 
         MapRoute route1 = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "json-here", 300, Difficulty.EASY, 200, 400, WalkingRoute.RouteType.ONE_WAY);
         MapRoute route2 = new WalkingRoute(2, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "json-here", 300, Difficulty.EASY, 200, 400, WalkingRoute.RouteType.ONE_WAY);
@@ -111,7 +111,7 @@ class SimpleDaoTest {
 
     @Test
     void startsEmpty() {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
         assertEquals(0, simpleDao.getAllCulturalContent().size());
         assertEquals(0, simpleDao.getCampsites(null).size());
         assertEquals(0, simpleDao.getHuts(null).size());
@@ -142,7 +142,7 @@ class SimpleDaoTest {
 
     @Test
     void savingAndRetrievingCampsites() throws MalformedURLException {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
 
         Campsite[] expected = {testSite(0, "Rocky Beach"),
                 testSite(1, "Tahuna"),
@@ -159,7 +159,7 @@ class SimpleDaoTest {
 
     @Test
     void savingAndRetrievingHuts() throws MalformedURLException {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
 
         Hut[] expected = {testHut(0, "Rocket Mountain"),
                 testHut(1, "Dwarf Beach"),
@@ -177,7 +177,7 @@ class SimpleDaoTest {
 
     @Test
     void savingAndRetrievingWalkingRoutes() throws MalformedURLException {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
 
         WalkingRoute[] expected = {testWalkingRoute(0, "Fall track", 7500),
                 testWalkingRoute(1, "A nice walk", 13000),
@@ -197,7 +197,7 @@ class SimpleDaoTest {
 
     @Test
     void updatingCampsite() throws MalformedURLException {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
 
         Campsite[] expected = {testSite(0, "Rocky Beach"),
         testSite(1, "Tahuna"),
@@ -218,7 +218,7 @@ class SimpleDaoTest {
 
     @Test
     void updatingHut() throws MalformedURLException {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
         Hut[] expected = {testHut(0, "Rocket Mountain"),
         testHut(1, "Dwarf Beach"),
         testHut(2, "Smthn Fishy")};
@@ -235,7 +235,7 @@ class SimpleDaoTest {
 
     @Test
     void updatingWalkingRoute() throws MalformedURLException {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
         WalkingRoute[] expected = {testWalkingRoute(0, "Fall track", 7500),
         testWalkingRoute(1, "A nice walk", 13000),
         testWalkingRoute(2, "Round the sand pit a few times", 1000)};
@@ -255,7 +255,7 @@ class SimpleDaoTest {
 
     @Test
     void deletingCampsites() throws MalformedURLException {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
 
         List<Campsite> sites = List.of(testSite(0, "Rocky Beach"), testSite(1, "Tahuna"));
         simpleDao.saveCampsites(sites);
@@ -267,7 +267,7 @@ class SimpleDaoTest {
 
     @Test
     void deletingHuts() throws MalformedURLException {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
 
         Hut[] expected = {testHut(0, "Rocket Mountain"),testHut(1, "Dwarf Beach"),};
         List<Hut> huts = List.of(expected);
@@ -280,7 +280,7 @@ class SimpleDaoTest {
 
     @Test
     void deletingWalkingRoutes() throws MalformedURLException {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
         WalkingRoute[] expected = {testWalkingRoute(0, "Fall track", 7500),
         testWalkingRoute(1, "A nice walk", 13000)};
 
@@ -294,7 +294,7 @@ class SimpleDaoTest {
 
     @Test // all filter parameters are tested in one method to prevent too many tests that become unreadable due to creation of test data. (yes this is a bit unreadable itself, but its better)
     void filterCampsites() throws MalformedURLException {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
 
         Campsite target = new Campsite(3, "A Unique Name", "Some funny description", new Point(0, 0), "https://example.com/a-unique-page",
                 URI.create("https://example.com/image.png").toURL(), "Top of the South", false, Set.of("toilets", "bbq"), "Standard",
@@ -334,7 +334,7 @@ class SimpleDaoTest {
 
     @Test // all filter parameters are tested in one method to prevent too many tests that become unreadable due to creation of test data. (yes this is a bit unreadable itself, but its better)
     void filterHuts() throws MalformedURLException {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
 
         Hut target = new Hut(3, "A Unique Name", "Some funny description", new Point(0, 0), "https://example.com/a-unique-page",
                 URI.create("https://example.com/image.png").toURL(), "stoke", false, Set.of("toilets", "bbq"));
@@ -371,7 +371,7 @@ class SimpleDaoTest {
 
     @Test // all filter parameters are tested in one method to prevent too many tests that become unreadable due to creation of test data. (yes this is a bit unreadable itself, but its better)
     void filterWalkingRoutes() throws MalformedURLException {
-        Dao simpleDao = makeDao();
+        Dao simpleDao = getEmptyDao();
 
         WalkingRoute target = new WalkingRoute(3, "A Unique Name", "Some funny description", new Point(0, 0), "https://example.com/a-unique-page",
                 URI.create("https://example.com/image.png").toURL(), "stoke", "json would go here", 1500, Difficulty.ADVANCED, 20, 60, WalkingRoute.RouteType.RETURN);
