@@ -98,6 +98,8 @@ test {
         events "passed", "skipped", "failed", "standardOut", "standardError"
     }
 
+    jvmArgs "-XX:+EnableDynamicAgentLoading"
+
     // Generate coverage report after tests run
     finalizedBy jacocoTestReport
 }
