@@ -35,6 +35,8 @@ public class ExploreController extends ScreenController {
 
     private static final Logger logger = LogManager.getLogger(ExploreController.class);
 
+    private static final int MAX_DISTANCE_RANGE = 20;
+
     private final FilterParametersBuilder filterParametersBuilder = new FilterParametersBuilder();
     private final List<Difficulty> difficulties = List.of(Difficulty.values());
     private final List<String> facilities = List.of("fire-pit", "toilet", "shower");
@@ -42,9 +44,7 @@ public class ExploreController extends ScreenController {
     private final List<String> accessByValues = List.of("Campervan", "Car", "Caravan");
     private final List<String> activities = List.of("hiking", "fishing", "swimming");
 
-
     private View selectedView = View.WALKING_ROUTE;
-
 
     public enum View {
         CAMPSITE {
@@ -59,13 +59,32 @@ public class ExploreController extends ScreenController {
                 TableColumn<Campsite, String> regionCol = new TableColumn<>("Region");
                 regionCol.setCellValueFactory(new PropertyValueFactory<>("region"));
 
-                table.getColumns().addAll(nameCol, regionCol);
+
+                TableColumn<Campsite, String> facilitiesCol = new TableColumn<>("Facilities");
+                facilitiesCol.setCellValueFactory(new PropertyValueFactory<>("facilities"));
+
+
+                TableColumn<Campsite, String> activitiesCol = new TableColumn<>("Activities");
+                activitiesCol.setCellValueFactory(new PropertyValueFactory<>("activities"));
+
+                table.getColumns().addAll(List.of(nameCol, regionCol, facilitiesCol, activitiesCol));
                 table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
                 VBox.setVgrow(table, Priority.ALWAYS);
             }
 
             @Override
             public TableView<Campsite> getTable() {
+                table.setRowFactory(tv -> {
+                    TableRow<Campsite> row = new TableRow<>();
+                    row.setOnMouseClicked(event -> {
+                        if (event.getClickCount() == 2 && !row.isEmpty()) {
+                            Campsite campsite = row.getItem();
+                            // You still need navigation manager here - see solutions below
+                            navigationManager.setScreen(new MapController());
+                        }
+                    });
+                    return row;
+                });
                 return table;
             }
 
@@ -90,10 +109,7 @@ public class ExploreController extends ScreenController {
             public int getNumberOfRows() {
                 return items.size();
             }
-        },
-
-        HUT {
-
+        }, HUT {
             ObservableList<Hut> items = FXCollections.observableArrayList();;
             private final TableView<Hut> table = new TableView<>(items);
 
@@ -101,13 +117,30 @@ public class ExploreController extends ScreenController {
                 TableColumn<Hut, String> nameCol = new TableColumn<>("Name");
                 nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
 
-                table.getColumns().addAll(nameCol);
+                TableColumn<Hut, String> regionCol = new TableColumn<>("Region");
+                regionCol.setCellValueFactory(new PropertyValueFactory<>("region"));
+
+                TableColumn<Hut, String> facilitiesCol = new TableColumn<>("Facilities");
+                facilitiesCol.setCellValueFactory(new PropertyValueFactory<>("facilities"));
+
+                table.getColumns().addAll(List.of(nameCol,regionCol, facilitiesCol));
                 table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
                 VBox.setVgrow(table, Priority.ALWAYS);
             }
 
             @Override
             public TableView<Hut> getTable() {
+                table.setRowFactory(tv -> {
+                    TableRow<Hut> row = new TableRow<>();
+                    row.setOnMouseClicked(event -> {
+                        if (event.getClickCount() == 2 && !row.isEmpty()) {
+                            Hut hut = row.getItem();
+                            // You still need navigation manager here - see solutions below
+                            navigationManager.setScreen(new MapController());
+                        }
+                    });
+                    return row;
+                });
                 return table;
             }
 
@@ -120,7 +153,7 @@ public class ExploreController extends ScreenController {
 
             @Override
             public List<String> visibleFilters() {
-                return List.of("region", "facilities", "access");
+                return List.of("region", "facilities" );
             }
 
             @Override
@@ -132,8 +165,7 @@ public class ExploreController extends ScreenController {
             public int getNumberOfRows() {
                 return items.size();
             }
-        },
-        WALKING_ROUTE {
+        }, WALKING_ROUTE {
 
             ObservableList<WalkingRoute> items = FXCollections.observableArrayList();;
             private final TableView<WalkingRoute> table = new TableView<>(items);
@@ -169,7 +201,6 @@ public class ExploreController extends ScreenController {
 
             @Override
             public TableView<WalkingRoute> getTable() {
-
                 table.setRowFactory(tv -> {
                     TableRow<WalkingRoute> row = new TableRow<>();
                     row.setOnMouseClicked(event -> {
@@ -241,14 +272,12 @@ public class ExploreController extends ScreenController {
     @FXML
     private Button activitiesFilterButton;
 
-    private Map<String, Button> filterMap = new HashMap<>();
-
     @FXML
     private VBox tableContainerVbox;
-
     private TableView<?> dataTableView;
 
-    private static final int MAX_DISTANCE_RANGE = 20;
+    private Map<String, Button> filterMap = new HashMap<>();
+
 
     public ExploreController() {
     }
@@ -286,8 +315,6 @@ public class ExploreController extends ScreenController {
 
     @FXML
     private void initialize() {
-
-
         viewChoiceBox.setItems(FXCollections.observableArrayList(View.values()));
         viewChoiceBox.getSelectionModel().select(selectedView);
         viewChoiceBox.valueProperty().addListener((observable, oldValue, newValue) -> {
@@ -303,36 +330,11 @@ public class ExploreController extends ScreenController {
 
         initialiseTextFilter();
         initialiseDistanceRangeFilter();
-        initialiseCheckListFilter(
-                difficultyFilterButton,
-                "Difficulty",
-                difficulties,
-                filterParametersBuilder::difficultiesAnyOf
-        );
-        initialiseCheckListFilter(
-                regionFilterButton,
-                "Region",
-                regions,
-                filterParametersBuilder::regionsAnyOf
-        );
-        initialiseCheckListFilter(
-                facilitiesFilterButton,
-                "Facilities",
-                facilities,
-                filterParametersBuilder::facilitiesAnyOf
-        );
-        initialiseCheckListFilter(
-                accessFilterButton,
-                "Access",
-                accessByValues,
-                filterParametersBuilder::accessByAnyOf
-        );
-        initialiseCheckListFilter(
-                activitiesFilterButton,
-                "Activities",
-                activities,
-                filterParametersBuilder::activitiesAnyOf
-        );
+        initialiseCheckListFilter(difficultyFilterButton, "Difficulty", difficulties, filterParametersBuilder::difficultiesAnyOf);
+        initialiseCheckListFilter(regionFilterButton, "Region", regions, filterParametersBuilder::regionsAnyOf);
+        initialiseCheckListFilter(facilitiesFilterButton, "Facilities", facilities, filterParametersBuilder::facilitiesAnyOf);
+        initialiseCheckListFilter(accessFilterButton, "Access", accessByValues, filterParametersBuilder::accessByAnyOf);
+        initialiseCheckListFilter(activitiesFilterButton, "Activities", activities, filterParametersBuilder::activitiesAnyOf);
     }
 
     private void updateRowsLoadedText() {
@@ -357,6 +359,9 @@ public class ExploreController extends ScreenController {
         updateData();
     }
 
+    /**
+     * initialises the text filter box with a debounce
+     */
     private void initialiseTextFilter() {
         // Add debounce
         PauseTransition pause = new PauseTransition(Duration.seconds(0.5));
@@ -380,44 +385,31 @@ public class ExploreController extends ScreenController {
      * @param onApply      {@link Consumer} for when Apply button is clicked
      * @param <T>          the type of items in the checklist
      */
-    private <T> void initialiseCheckListFilter(
-            Button filterButton,
-            String title,
-            List<T> items,
-            Consumer<List<T>> onApply
-    ) {
+    private <T> void initialiseCheckListFilter(Button filterButton, String title, List<T> items, Consumer<List<T>> onApply) {
 
         CheckListView<T> checkListView = new CheckListView<>(FXCollections.observableList(items));
         checkListView.getCheckModel().checkAll();
 
-        PopOver popOver = PopOverBuilder.create()
-                .withTitle("Access Filter")
-                .withWidth(200)
-                .withHeight(300)
-                .withContent(checkListView)
-                .withActionButton("Apply", event -> {
-                    List<T> checkedItems = checkListView.getCheckModel().getCheckedItems();
-                    logger.info("{}: {}", title, checkedItems);
-                    if (checkedItems.equals(items)) {
-                        onApply.accept(List.of());
-                    } else {
-                        onApply.accept(checkedItems);
-                        logger.info("{}: {}", title, checkedItems);
-                    }
-                    filterButton.setText(formatCheckListButtonText(title, items.stream().map(Object::toString).toList(), checkListView.getCheckModel().getCheckedItems().stream().map(Object::toString).toList()));
-                    updateData();
-                })
-                .build();
+        PopOver popOver = PopOverBuilder.create().withTitle("Access Filter").withWidth(200).withHeight(300).withContent(checkListView).withActionButton("Apply", event -> {
+            List<T> checkedItems = checkListView.getCheckModel().getCheckedItems();
+            logger.info("{}: {}", title, checkedItems);
+            if (checkedItems.equals(items)) {
+                onApply.accept(List.of());
+            } else {
+                onApply.accept(checkedItems);
+                logger.info("{}: {}", title, checkedItems);
+            }
+            filterButton.setText(formatCheckListButtonText(title, items.stream().map(Object::toString).toList(), checkListView.getCheckModel().getCheckedItems().stream().map(Object::toString).toList()));
+            updateData();
+        }).build();
 
 
         filterButton.onActionProperty().set(event -> {
-            Platform.runLater(
-                    () -> {
-                        // Put it 5px below the bottom of the button
-                        Bounds bounds = filterButton.localToScreen(filterButton.getBoundsInLocal());
-                        popOver.show(filterButton, bounds.getMinX(), bounds.getMaxY() + 5);
-                    }
-            );
+            Platform.runLater(() -> {
+                // Put it 5px below the bottom of the button
+                Bounds bounds = filterButton.localToScreen(filterButton.getBoundsInLocal());
+                popOver.show(filterButton, bounds.getMinX(), bounds.getMaxY() + 5);
+            });
         });
 
     }
@@ -435,37 +427,30 @@ public class ExploreController extends ScreenController {
         popOverContentVBox.setSpacing(10);
         popOverContentVBox.getChildren().addAll(distanceRangeLabel, distanceRangeSlider);
 
-        PopOver popOver = PopOverBuilder.create()
-                .withTitle("Distance Filter")
-                .withWidth(300)
-                .withContent(popOverContentVBox)
-                .withActionButton("Apply", event -> {
-                    int minDistance = (int) distanceRangeSlider.getLowValue();
-                    int maxDistance = (int) distanceRangeSlider.getHighValue();
-                    filterParametersBuilder.minDistance((double) minDistance * 1000); //todo this logic should be handled instead in filterParams. should accept km.
+        PopOver popOver = PopOverBuilder.create().withTitle("Distance Filter").withWidth(300).withContent(popOverContentVBox).withActionButton("Apply", event -> {
+            int minDistance = (int) distanceRangeSlider.getLowValue();
+            int maxDistance = (int) distanceRangeSlider.getHighValue();
+            filterParametersBuilder.minDistance((double) minDistance * 1000); //todo this logic should be handled instead in filterParams. should accept km.
 
-                    if (maxDistance == MAX_DISTANCE_RANGE) {
-                        filterParametersBuilder.maxDistance(null);
-                    } else {
-                        filterParametersBuilder.maxDistance(distanceRangeSlider.getHighValue() * 1000);//todo this logic should be handled instead in filterParams. should accept km.
-                    }
+            if (maxDistance == MAX_DISTANCE_RANGE) {
+                filterParametersBuilder.maxDistance(null);
+            } else {
+                filterParametersBuilder.maxDistance(distanceRangeSlider.getHighValue() * 1000);//todo this logic should be handled instead in filterParams. should accept km.
+            }
 
-                    distanceFilterButton.setText(formatDistanceButtonText(minDistance, maxDistance));
-                    logger.info("Min distance: " + minDistance + " Max distance: " + maxDistance);
-                    updateData();
-                })
-                .build();
+            distanceFilterButton.setText(formatDistanceButtonText(minDistance, maxDistance));
+            logger.info("Min distance: " + minDistance + " Max distance: " + maxDistance);
+            updateData();
+        }).build();
 
 
         distanceFilterButton.setText(formatDistanceButtonText(0, MAX_DISTANCE_RANGE));
         distanceFilterButton.onActionProperty().set(event -> {
-            Platform.runLater(
-                    () -> {
-                        // Put it 5px below the bottom of the button
-                        Bounds bounds = distanceFilterButton.localToScreen(distanceFilterButton.getBoundsInLocal());
-                        popOver.show(distanceFilterButton, bounds.getMinX(), bounds.getMaxY() + 5);
-                    }
-            );
+            Platform.runLater(() -> {
+                // Put it 5px below the bottom of the button
+                Bounds bounds = distanceFilterButton.localToScreen(distanceFilterButton.getBoundsInLocal());
+                popOver.show(distanceFilterButton, bounds.getMinX(), bounds.getMaxY() + 5);
+            });
         });
     }
 
