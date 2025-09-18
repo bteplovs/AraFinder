@@ -16,6 +16,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
@@ -31,28 +32,44 @@ public class DetailedViewController extends ScreenController {
     ObservableList<Node> children;
 
     // action buttons
-    @FXML private Button docPageButton;
+    @FXML
+    private Button docPageButton;
     // Container Labels
-    @FXML private VBox culturalContentContainer;
-    @FXML private VBox actionsContainer;
-    @FXML private VBox labelsVBox;
+    @FXML
+    private VBox culturalContentContainer;
+    @FXML
+    private VBox actionsContainer;
+    @FXML
+    private VBox labelsVBox;
     // Name & description Labels
-    @FXML private Label nameLabel;
-    @FXML private Label descriptionLabel;
+    @FXML
+    private Label nameLabel;
+    @FXML
+    private Label descriptionLabel;
     // Route specific Labels
-    @FXML private Label difficultyLabel;
-    @FXML private Label completionTimeLabel;
-    @FXML private Label lengthLabel;
-    @FXML private Label routeLabel;
-    @FXML private Label routeTypeLabel;
-    @FXML private Label regionLabel;
+    @FXML
+    private Label difficultyLabel;
+    @FXML
+    private Label completionTimeLabel;
+    @FXML
+    private Label lengthLabel;
+    @FXML
+    private Label routeLabel;
+    @FXML
+    private Label routeTypeLabel;
+    @FXML
+    private Label regionLabel;
     // Campsite & Hut related labels
-    @FXML private Label placeLabel;
-    @FXML private Label bookableLabel;
-    @FXML private Label facilitiesLabel;
-    @FXML private Label categoryLabel;
-    @FXML private Label activitiesLabel;
-    @FXML private Label accessibleVehiclesLabel;
+    @FXML
+    private Label bookableLabel;
+    @FXML
+    private Label facilitiesLabel;
+    @FXML
+    private Label categoryLabel;
+    @FXML
+    private Label activitiesLabel;
+    @FXML
+    private Label accessibleVehiclesLabel;
 
 
     public DetailedViewController(MapPoint mapPoint) {
@@ -72,15 +89,14 @@ public class DetailedViewController extends ScreenController {
      * Hides all labels of routes, campsites and huts initially
      */
     void hideAllLabels() {
-        setLabelVisible(false, List.of(difficultyLabel, completionTimeLabel, lengthLabel, routeLabel, routeTypeLabel,
-              placeLabel, regionLabel, bookableLabel, facilitiesLabel, categoryLabel, activitiesLabel, accessibleVehiclesLabel));
+        setLabelVisible(false, List.of(difficultyLabel, completionTimeLabel, lengthLabel, routeLabel, routeTypeLabel, regionLabel, bookableLabel, facilitiesLabel, categoryLabel, activitiesLabel, accessibleVehiclesLabel));
     }
 
     /**
      * Sets all the labels to either visibile or not visible
      *
      * @param visible - boolean on whether the labels should be visible or not
-     * @param labels - List of labels
+     * @param labels  - List of labels
      */
     void setLabelVisible(Boolean visible, List<Label> labels) {
         for (Label label : labels) {
@@ -91,6 +107,7 @@ public class DetailedViewController extends ScreenController {
 
     /**
      * Move the labels from bottom of the vbox to the top
+     *
      * @param labels - list of labels
      */
     void moveLabelBottomToTop(List<Label> labels) {
@@ -101,24 +118,20 @@ public class DetailedViewController extends ScreenController {
     }
 
 
-
     /**
      * Sets the walking route labels
      *
      * @param route is the WalkingRoute passed in as Map Point
      */
     void setWalkingRouteLabels(WalkingRoute route) {
-        String formattedDifficulty = Character.toTitleCase(route.getDifficulty().toString().charAt(0))
-                + route.getDifficulty().toString().substring(1).toLowerCase();
+        String formattedDifficulty = Character.toTitleCase(route.getDifficulty().toString().charAt(0)) + route.getDifficulty().toString().substring(1).toLowerCase();
         difficultyLabel.setText("Difficulty: " + formattedDifficulty);
         completionTimeLabel.setText("Completion Time: " + route.getMinTime() + "-" + route.getMaxTime() + "hrs");
         lengthLabel.setText("Length: " + route.getLength() + "km");
         routeLabel.setText("Route: " + route.getRoute());
-        routeTypeLabel.setText("Route Type: " + Character.toTitleCase(route.getRouteType().toString().charAt(0))  +
-                route.getRouteType().toString().replace("_", " ").substring(1).toLowerCase());
+        routeTypeLabel.setText("Route Type: " + Character.toTitleCase(route.getRouteType().toString().charAt(0)) + route.getRouteType().toString().replace("_", " ").substring(1).toLowerCase());
         regionLabel.setText("Region: " + route.getRegion());
-        setLabelVisible(true, List.of(difficultyLabel, completionTimeLabel, lengthLabel, routeLabel, routeTypeLabel,
-                regionLabel));
+        setLabelVisible(true, List.of(difficultyLabel, completionTimeLabel, lengthLabel, routeLabel, routeTypeLabel, regionLabel));
         moveLabelBottomToTop(List.of(routeTypeLabel, routeLabel, lengthLabel, difficultyLabel, completionTimeLabel));
 
     }
@@ -130,7 +143,6 @@ public class DetailedViewController extends ScreenController {
      */
     void setCampsiteLabels(Campsite campsite) {
         accessibleVehiclesLabel.setVisible(true);
-        placeLabel.setText("Place: " + campsite.getPlace());
         regionLabel.setText("Region: " + campsite.getRegion());
         if (campsite.isBookable()) {
             bookableLabel.setText("Bookable?: Yes");
@@ -141,12 +153,8 @@ public class DetailedViewController extends ScreenController {
         categoryLabel.setText("Category: " + campsite.getCategory());
         activitiesLabel.setText("Activities: " + String.join(", ", campsite.getActivities()));
         accessibleVehiclesLabel.setText("Accessible Vehicles: " + String.join(", ", campsite.getAccessibleVehicles()));
-        setLabelVisible(true, List.of(placeLabel, regionLabel, bookableLabel, facilitiesLabel, categoryLabel, activitiesLabel,
-                accessibleVehiclesLabel));
-        moveLabelBottomToTop(List.of(accessibleVehiclesLabel, activitiesLabel, categoryLabel, facilitiesLabel, bookableLabel,
-                placeLabel, regionLabel));
-
-
+        setLabelVisible(true, List.of(regionLabel, bookableLabel, facilitiesLabel, categoryLabel, activitiesLabel, accessibleVehiclesLabel));
+        moveLabelBottomToTop(List.of(accessibleVehiclesLabel, activitiesLabel, categoryLabel, facilitiesLabel, bookableLabel, regionLabel));
     }
 
     /**
@@ -155,8 +163,6 @@ public class DetailedViewController extends ScreenController {
      * @param hut - hut object to be passed through
      */
     void setHutLabels(Hut hut) {
-        placeLabel.setVisible(true);
-        placeLabel.setText("Place: " + hut.getPlace());
         regionLabel.setVisible(true);
         regionLabel.setText("Region: " + hut.getRegion());
         bookableLabel.setVisible(true);
@@ -167,9 +173,8 @@ public class DetailedViewController extends ScreenController {
         }
         facilitiesLabel.setVisible(true);
         facilitiesLabel.setText("Facilities: " + String.join(", ", hut.getFacilities()));
-        setLabelVisible(true, List.of(placeLabel, regionLabel, bookableLabel, facilitiesLabel));
-        moveLabelBottomToTop(List.of(facilitiesLabel, bookableLabel,
-                placeLabel, regionLabel));
+        setLabelVisible(true, List.of(regionLabel, bookableLabel, facilitiesLabel));
+        moveLabelBottomToTop(List.of(facilitiesLabel, bookableLabel, regionLabel));
     }
 
     /**
@@ -194,7 +199,6 @@ public class DetailedViewController extends ScreenController {
 
 
     /**
-     *
      * Checks if the url is valid or random strings of characters
      *
      * @param url is an url to website/video
@@ -292,16 +296,13 @@ public class DetailedViewController extends ScreenController {
             rt.exec("open " + mapPoint.getWebpage());
         } else if (os.contains("nux") || os.contains("lin")) {
             Runtime rt = Runtime.getRuntime();
-            String[] browsers = { "google-chrome", "firefox", "mozilla", "epiphany", "konqueror",
-                    "netscape", "opera", "links", "lynx" };
+            String[] browsers = {"google-chrome", "firefox", "mozilla", "epiphany", "konqueror", "netscape", "opera", "links", "lynx"};
             StringBuffer cmd = new StringBuffer();
             for (int i = 0; i < browsers.length; i++)
-                if(i == 0)
-                    cmd.append(String.format(    "%s \"%s\"", browsers[i], mapPoint.getWebpage()));
-                else
-                    cmd.append(String.format(" || %s \"%s\"", browsers[i], mapPoint.getWebpage()));
+                if (i == 0) cmd.append(String.format("%s \"%s\"", browsers[i], mapPoint.getWebpage()));
+                else cmd.append(String.format(" || %s \"%s\"", browsers[i], mapPoint.getWebpage()));
             // If the first didn't work, try the next browser and so on
-            rt.exec(new String[] { "sh", "-c", cmd.toString() });
+            rt.exec(new String[]{"sh", "-c", cmd.toString()});
         } else {
             throw new IllegalStateException("Unknown subclass of MapRoute: " + mapPoint.getClass());
         }
