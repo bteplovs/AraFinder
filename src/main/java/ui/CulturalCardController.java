@@ -22,7 +22,6 @@ public class CulturalCardController {
     @FXML private GridPane culturalContentPane;
     @FXML private Label textWall;
     @FXML private ImageView imageView;
-    @FXML private Button moreInfoButton;
 
 
     public CulturalCardController() {
@@ -57,33 +56,6 @@ public class CulturalCardController {
 
     }
 
-    /**
-     * When mouse hovers over a specific content card, change it's border colour, background color and set a shadow effect
-     */
-    @FXML
-    void onMouseHovered() {
-        culturalContentPane.setStyle( "-fx-border-color: black; " +
-                        "-fx-border-width: 1; " +
-                        "-fx-border-style: solid; " +
-                        "-fx-border-radius: 5; " +
-                        "-fx-border-insets: 8;" +
-                        "-fx-background-radius: 10;" +
-                        "-fx-effect: dropshadow(three-pass-box, rgba(17,245,59,0.1), 20, 0, 0, 5)");
-    }
-
-    /**
-     * When the mouse has left the cultural content card, set it back to its original style and color
-     */
-    @FXML
-    void onMouseLeft() {
-        culturalContentPane.setStyle("-fx-border-color:#808080; " +
-                "-fx-background-color: white;" +
-                "-fx-border-width: 0.5; " +
-                "-fx-border-style: solid; " +
-                "-fx-border-radius: 5; " +
-                "-fx-border-insets: 8;" +
-                "-fx-background-radius: 5");
-    }
 
     /**
      * Handles the event that the info button is clicked. Gets the operating system (windows, linux, mac) and based
