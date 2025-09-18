@@ -159,9 +159,9 @@ public class WeatherForecastController {
                     expandedIcon.setImage(loadIcon(summary.getDominantIcon()));
                     expandedTemp.setText(oneDp(summary.getMaxTemp()) + "°");  // TODO: change maybe to average?
                     expandedCondition.setText(summary.getDominantCondition());
-                    //String compassDir = formatWindDir(summary.get());       //TODO: figure out best way to determine wind dir for a day
-                    expandedWind.setText(oneDp(summary.getAverageWindSpeed()) + " km/h ");
-                    expandedRain.setText(oneDp(summary.getTotalRain()) + "mm");
+                     //TODO: figure out best way to determine wind dir for a day
+                    expandedWind.setText(oneDp(summary.getAverageWindSpeed()) + " km/h " + formatWindDir(summary.getAverageWindDirection()));
+                    expandedRain.setText(oneDp(summary.getTotalRain()) + "mm of rain");
                     expandedMinMax.setText(oneDp(summary.getMinTemp()) + "° / " + oneDp(summary.getMaxTemp()) + "°");
 
                     // --- Set the correct initial view ---

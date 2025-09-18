@@ -15,10 +15,11 @@ public class DailyWeatherSummary {
     private final String dominantCondition;
     private final String dominantIcon;
     private final double averageWindSpeed;
+    private final int averageWindDirection;
 
 
     public DailyWeatherSummary(LocalDate date, double minTemp, double maxTemp, double totalRain, double totalSnow,
-                               double averageHumidity, double averagePressure, String dominantCondition, String dominantIcon, double averageWindSpeed) {
+                               double averageHumidity, double averagePressure, String dominantCondition, String dominantIcon, double averageWindSpeed, int averageWindDirection) {
         this.date = date;
         this.minTemp = minTemp;
         this.maxTemp = maxTemp;
@@ -29,18 +30,20 @@ public class DailyWeatherSummary {
         this.dominantCondition = dominantCondition;
         this.dominantIcon = dominantIcon;
         this.averageWindSpeed = averageWindSpeed;
+        this.averageWindDirection = averageWindDirection;
     }
 
     public LocalDate getDate() { return date; }
     public double getMinTemp() { return minTemp; }
     public double getMaxTemp() { return maxTemp; }
     public double getTotalRain() { return totalRain; }
-    public double getTotalSnow() { return totalSnow; }
+    public double getTotalSnow() { return totalSnow; } //TODO: intended for use in dev 3
     public double getAverageHumidity() { return averageHumidity; }
     public double getAveragePressure() { return averagePressure; }
     public String getDominantCondition() { return dominantCondition; }
     public String getDominantIcon() { return dominantIcon; }
     public double getAverageWindSpeed() { return averageWindSpeed; }
+    public int getAverageWindDirection() { return averageWindDirection; }
 
     @Override
     public String toString() {

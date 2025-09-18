@@ -39,9 +39,11 @@ public class ForecastAnalyser {
                     double avgPressure = (int) dailyIntervals.stream().mapToDouble(WeatherForecast::getPressure).average().orElse(0);
                     double avgWindSpeed = dailyIntervals.stream().mapToDouble(WeatherForecast::getWindSpeed).average().orElse(0);
 
+
                     // Find the primary "condition" for the day - at the moment based off of frequency
                     Map.Entry<String, Long> dominantCondition = findMostFrequent(dailyIntervals, WeatherForecast::getCondition);
                     Map.Entry<String, Long> dominantIcon = findMostFrequent(dailyIntervals, WeatherForecast::getIcon);
+                    Map.Entry<Integer, Long> dominantWindDir = findMostFrequent(dailyIntervals, WeatherForecast::getWindDirection);
                     // Create summary object for a day
                     return new DailyWeatherSummary(
                             date,
@@ -53,7 +55,8 @@ public class ForecastAnalyser {
                             avgPressure,
                             dominantCondition.getKey(),
                             dominantIcon.getKey(),
-                            avgWindSpeed
+                            avgWindSpeed,
+                            dominantWindDir.getKey()
                     );
                 })
                 .collect(Collectors.toList());
