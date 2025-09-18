@@ -49,11 +49,6 @@
                               <Insets />
                            </VBox.margin>
                         </Label>
-                        <Label fx:id="placeLabel" maxWidth="1.7976931348623157E308" text="Place:">
-                           <VBox.margin>
-                              <Insets />
-                           </VBox.margin>
-                        </Label>
                         <Label fx:id="bookableLabel" maxWidth="1.7976931348623157E308" text="Bookable:" />
                         <Label fx:id="facilitiesLabel" maxWidth="1.7976931348623157E308" text="Facilities" wrapText="true" />
                         <Label fx:id="categoryLabel" maxWidth="1.7976931348623157E308" text="Category: " />

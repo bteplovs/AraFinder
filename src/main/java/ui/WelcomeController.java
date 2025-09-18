@@ -65,37 +65,7 @@ public class WelcomeController extends ScreenController {
 
     @FXML
     private void onContinueButtonClicked() {
-        WalkingRoute wr = null;
-        URL url = null;
-        String webpage = "https://www.doc.govt.nz/parks-and-recreation/places-to-go/central-north-island/places/tongariro-national-park/things-to-do/tracks/round-the-mountain-track/";
-        try {
-            URI uri = new URI("https://unsplash.com/photos/brown-dirt-road-between-green-grass-and-trees-during-daytime-H8vhhepiiaU");
-            url = uri.toURL();
-            int duration = 5;
-            wr =  new WalkingRoute(1, "Great Walk 101", "Great Walk FR Guys",
-                    new Point(1.0, 1.0), webpage, null, "Canterbury", "Greenway", 20,
-                    Difficulty.EASY, 2, 3, WalkingRoute.RouteType.LOOP);
-        } catch (URISyntaxException | MalformedURLException | RuntimeException e) {
-            e.printStackTrace();}
-
-        Set<String> facilites = new HashSet<String>();
-        facilites.addAll(List.of("Toilet", "Campfire", "Emergency Service"));
-        Set<String> activties = new HashSet<String>();
-        activties.addAll(List.of("Kayaking", "Boating", "Climbing"));
-        Set<String> accessibleVehicles = new HashSet<String>();
-        accessibleVehicles.addAll(List.of("Car", "Truck", "MotorBike"));
-
-        String description = "Avalanche Peak is the only peak in Arthur's Pass that is marked by a poled route to the summit. The climb is 1,100 m vertical from the village and over just 2.5 km horizontal. On a fine day, you will be rewarded with grand views of the surrounding peaks.";
-
-        Campsite cs = new Campsite(1, "Angelus Hut via Pinchgut Track and Robert Ridge Route", description, new Point(1.0, 1.0),
-                webpage, url, "Balclutha", "Otago", false, facilites, "Easy", activties,
-                accessibleVehicles);
-
-        Hut h = new Hut(1, "Angelus Hut via Pinchgut Track and Robert Ridge Route", description, new Point(1.0, 1.0),
-                webpage, url, "Balclutha", "Otago", false, facilites);
-
-        getNavigationManager().setScreen(new DetailedViewController(h));
-        //getNavigationManager().setScreen(new ExploreController());
+        getNavigationManager().setScreen(new ExploreController());
         getNavigationManager().setSideNavIsVisible(true);
     }
 
