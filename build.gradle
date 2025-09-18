@@ -77,8 +77,8 @@ dependencies {
     implementation 'org.apache.xmlbeans:xmlbeans:5.2.0'
 
     // For saving objects to PDF
-    // https://mvnrepository.com/artifact/org.apache.pdfbox/pdfbox
-    implementation("org.apache.pdfbox:pdfbox:2.0.24")
+    // https://mvnrepository.com/artifact/com.github.librepdf/openpdf
+    implementation("com.github.librepdf:openpdf:3.0.0")
 }
 
 application {

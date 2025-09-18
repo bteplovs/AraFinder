@@ -9,9 +9,14 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+import javafx.stage.Window;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import service.TripPDFBuilder;
 
+import java.io.File;
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -70,9 +75,7 @@ public class TripCardController {
 
     @FXML
     private void handleLocationClicked() {
-        // TODO: integrate this with detailed view controllers
-        // getNavigationManager().setScreen(new DetailedViewController(trip.getDestination()));
-        System.out.println("Navigating to details of Map point");
+        navigationManager.setScreen(new DetailedViewController(trip.getDestination()));
     }
 
     @FXML
@@ -89,8 +92,10 @@ public class TripCardController {
 
     @FXML
     private void handleExportPDF() {
-        // TODO: write the method for writing to PDF's
-        System.out.println("Trip: " + trip.getTripName() + " exported to PDF");
+        Window window = parentContainer.getScene().getWindow();
+        TripPDFBuilder builder = new TripPDFBuilder(trip);
+        String outputPath = chooseOutputPath(window);
+        builder.savePDF(outputPath);
     }
 
     /**
@@ -142,6 +147,31 @@ public class TripCardController {
         } else {
             return "In Progress";
         }
+    }
+
+    /**
+     * Support function which opens a file browser in the parent scene on the users device
+     * and returns the path of the saved trip PDF the user selected
+     *
+     * @param ownerWindow The parent controller of the trip card which the file explorer attaches to
+     * @return A String of the absolute path of the saved pdf on the users device
+     */
+    private String chooseOutputPath(Window ownerWindow) {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Save Trip PDF");
+
+        fileChooser.setInitialFileName(trip.getTripName() + ".pdf");
+
+        File file = fileChooser.showSaveDialog(ownerWindow);
+        if (file != null) {
+            String path = file.getAbsolutePath();
+
+            if (!path.toLowerCase().endsWith(".pdf")) {
+                path += ".pdf";
+            }
+            return path;
+        }
+        return null;
     }
 
     /**

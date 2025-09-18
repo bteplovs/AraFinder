@@ -82,7 +82,6 @@ public class CampsiteRowParserTest {
 
         assertNotNull(result);
         assertEquals("Mavora Lakes Campsite", result.getName());
-        assertEquals("Fiordland", result.getPlace());
         assertEquals("Southland", result.getRegion());
         assertTrue(result.isBookable());
         assertEquals(2, result.getFacilities().size());

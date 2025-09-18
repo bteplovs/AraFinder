@@ -2,6 +2,7 @@ package ui;
 
 
 import data.*;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
@@ -12,15 +13,13 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URI;
 import java.net.URL;
-import java.util.InputMismatchException;
 import java.util.List;
 
 
@@ -29,94 +28,177 @@ public class DetailedViewController extends ScreenController {
     private static final Logger logger = LogManager.getLogger(DetailedViewController.class);
 
 
-    WalkingRoute route;
-    CulturalContent culturalContent;
-    Font ptUIRootFont;
+    MapPoint mapPoint;
+    ObservableList<Node> children;
 
-    @FXML private VBox weatherContainer;
-    @FXML private Label nameLabel;
-    @FXML private Label descriptionLabel;
-    @FXML private Label difficultyLabel;
-    @FXML private Label completionTime;
-    @FXML private Button addCulturalContButton;
-    @FXML private Button docPageButton;
-    @FXML private Button createNewTripButton;
-    @FXML private VBox culturalContentContainer;
-    @FXML private VBox actionsContainer;
+    // action buttons
+    @FXML
+    private Button docPageButton;
+    // Container Labels
+    @FXML
+    private VBox culturalContentContainer;
+    @FXML
+    private VBox actionsContainer;
+    @FXML
+    private VBox labelsVBox;
+    // Name & description Labels
+    @FXML
+    private Label nameLabel;
+    @FXML
+    private Label descriptionLabel;
+    // Route specific Labels
+    @FXML
+    private Label difficultyLabel;
+    @FXML
+    private Label completionTimeLabel;
+    @FXML
+    private Label lengthLabel;
+    @FXML
+    private Label routeLabel;
+    @FXML
+    private Label routeTypeLabel;
+    @FXML
+    private Label regionLabel;
+    // Campsite & Hut related labels
+    @FXML
+    private Label bookableLabel;
+    @FXML
+    private Label facilitiesLabel;
+    @FXML
+    private Label categoryLabel;
+    @FXML
+    private Label activitiesLabel;
+    @FXML
+    private Label accessibleVehiclesLabel;
 
 
-    public DetailedViewController(WalkingRoute route) {
-        this.route = route;
+    public DetailedViewController(MapPoint mapPoint) {
+        this.mapPoint = mapPoint;
     }
 
     @FXML
     public void initialize() {
+        children = labelsVBox.getChildren();
+        hideAllLabels();
         setLabels();
-        setStylings();
         alterButtons();
         AddCulturalContentCards();
-        loadWeatherForecast();
     }
 
-    private void loadWeatherForecast() {
-        Point startPoint = route.getLocation();
+    /**
+     * Hides all labels of routes, campsites and huts initially
+     */
+    void hideAllLabels() {
+        setLabelVisible(false, List.of(difficultyLabel, completionTimeLabel, lengthLabel, routeLabel, routeTypeLabel, regionLabel, bookableLabel, facilitiesLabel, categoryLabel, activitiesLabel, accessibleVehiclesLabel));
+    }
 
-        if (startPoint == null) {
-            logger.warn("startPoint is null, can't load weather");
-            return;
-        }
-
-        try {
-            FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/weatherForecast.fxml"));
-            Node weatherNode = fxmlLoader.load();
-            WeatherForecastController controller = fxmlLoader.getController();
-
-            weatherContainer.getChildren().add(weatherNode);
-            controller.loadWeatherData(startPoint);
-        } catch (IOException e) {
-            logger.warn("Failed to load weatherForecast fxml file", e);
+    /**
+     * Sets all the labels to either visibile or not visible
+     *
+     * @param visible - boolean on whether the labels should be visible or not
+     * @param labels  - List of labels
+     */
+    void setLabelVisible(Boolean visible, List<Label> labels) {
+        for (Label label : labels) {
+            label.setVisible(visible);
+            label.setManaged(visible);
         }
     }
 
     /**
-     * Sets the details of the border and background to certain colors and radius. Sets font of all labels to 'ptRootUIFont'
+     * Move the labels from bottom of the vbox to the top
+     *
+     * @param labels - list of labels
      */
-    void setStylings() {
-        actionsContainer.setStyle("-fx-border-color: black; " +
-                "-fx-border-width: 1; " +
-                "-fx-border-style: solid; " +
-                "-fx-border-radius: 5; " +
-                "-fx-border-insets: 5;" +
-                "-fx-background-color: #d7d9d8;" +
-                "-fx-background-radius: 10;");
-        try {
-            InputStream fontStream = getClass().getResourceAsStream("/fonts/pt-root-ui.light.ttf");
-            this.ptUIRootFont = Font.loadFont(fontStream, 14);
-        } catch ( InputMismatchException e ) {
-            logger.warn("Failed to load pt font stream", e);
+    void moveLabelBottomToTop(List<Label> labels) {
+        for (Label label : labels) {
+            children.remove(label);
+            children.addFirst(label);
         }
-        descriptionLabel.setFont(ptUIRootFont);
-        difficultyLabel.setFont(ptUIRootFont);
-        completionTime.setFont(ptUIRootFont);
-        addCulturalContButton.setFont(ptUIRootFont);
-        docPageButton.setFont(ptUIRootFont);
-        createNewTripButton.setFont(ptUIRootFont);
+    }
+
+
+    /**
+     * Sets the walking route labels
+     *
+     * @param route is the WalkingRoute passed in as Map Point
+     */
+    void setWalkingRouteLabels(WalkingRoute route) {
+        String formattedDifficulty = Character.toTitleCase(route.getDifficulty().toString().charAt(0)) + route.getDifficulty().toString().substring(1).toLowerCase();
+        difficultyLabel.setText("Difficulty: " + formattedDifficulty);
+        completionTimeLabel.setText("Completion Time: " + route.getMinTime() + "-" + route.getMaxTime() + "hrs");
+        lengthLabel.setText("Length: " + route.getLength() + "km");
+        routeLabel.setText("Route: " + route.getRoute());
+        routeTypeLabel.setText("Route Type: " + Character.toTitleCase(route.getRouteType().toString().charAt(0)) + route.getRouteType().toString().replace("_", " ").substring(1).toLowerCase());
+        regionLabel.setText("Region: " + route.getRegion());
+        setLabelVisible(true, List.of(difficultyLabel, completionTimeLabel, lengthLabel, routeLabel, routeTypeLabel, regionLabel));
+        moveLabelBottomToTop(List.of(routeTypeLabel, routeLabel, lengthLabel, difficultyLabel, completionTimeLabel));
+
+    }
+
+    /**
+     * Sets Visibility, text, font & placement of campsite related variables
+     *
+     * @param campsite - campsite object
+     */
+    void setCampsiteLabels(Campsite campsite) {
+        accessibleVehiclesLabel.setVisible(true);
+        regionLabel.setText("Region: " + campsite.getRegion());
+        if (campsite.isBookable()) {
+            bookableLabel.setText("Bookable?: Yes");
+        } else {
+            bookableLabel.setText("Bookable?: No");
+        }
+        facilitiesLabel.setText("Facilities: " + String.join(", ", campsite.getFacilities()));
+        categoryLabel.setText("Category: " + campsite.getCategory());
+        activitiesLabel.setText("Activities: " + String.join(", ", campsite.getActivities()));
+        accessibleVehiclesLabel.setText("Accessible Vehicles: " + String.join(", ", campsite.getAccessibleVehicles()));
+        setLabelVisible(true, List.of(regionLabel, bookableLabel, facilitiesLabel, categoryLabel, activitiesLabel, accessibleVehiclesLabel));
+        moveLabelBottomToTop(List.of(accessibleVehiclesLabel, activitiesLabel, categoryLabel, facilitiesLabel, bookableLabel, regionLabel));
+    }
+
+    /**
+     * Sets Visibility, text, font & placement of campsite related variables
+     *
+     * @param hut - hut object to be passed through
+     */
+    void setHutLabels(Hut hut) {
+        regionLabel.setVisible(true);
+        regionLabel.setText("Region: " + hut.getRegion());
+        bookableLabel.setVisible(true);
+        if (hut.isBookable()) {
+            bookableLabel.setText("Bookable?: Yes");
+        } else {
+            bookableLabel.setText("Bookable?: No");
+        }
+        facilitiesLabel.setVisible(true);
+        facilitiesLabel.setText("Facilities: " + String.join(", ", hut.getFacilities()));
+        setLabelVisible(true, List.of(regionLabel, bookableLabel, facilitiesLabel));
+        moveLabelBottomToTop(List.of(facilitiesLabel, bookableLabel, regionLabel));
     }
 
     /**
      * Set the text of all the labels based on the route passed in the constructor
      */
     void setLabels() {
-        nameLabel.setText(route.getName());
-        descriptionLabel.setText(route.getDescription());
-        String formattedDifficulty = Character.toTitleCase(route.getDifficulty().toString().charAt(0))
-                + route.getDifficulty().toString().substring(1).toLowerCase();
-        difficultyLabel.setText("Difficulty: " + formattedDifficulty);
-        completionTime.setText("Completion Time: " + route.getCompletionTime() + "hrs");
+        nameLabel.setText(mapPoint.getName());
+        descriptionLabel.setText(mapPoint.getDescription());
+
+        if (mapPoint instanceof WalkingRoute) {
+            WalkingRoute route = (WalkingRoute) mapPoint;
+            setWalkingRouteLabels(route);
+        } else if (mapPoint instanceof Campsite) {
+            Campsite campsite = (Campsite) mapPoint;
+            setCampsiteLabels(campsite);
+        } else if (mapPoint instanceof Hut) {
+            Hut hut = (Hut) mapPoint;
+            setHutLabels(hut);
+        }
+
     }
 
+
     /**
-     *
      * Checks if the url is valid or random strings of characters
      *
      * @param url is an url to website/video
@@ -136,7 +218,7 @@ public class DetailedViewController extends ScreenController {
      * if no url is passed in (null value), then disable the go to Doc Page button
      */
     void alterButtons() {
-        if (route.getWebpage() != null && validateURL(route.getWebpage())) {
+        if (mapPoint.getWebpage() != null && validateURL(mapPoint.getWebpage())) {
             docPageButton.setVisible(true);
             docPageButton.setDisable(false);
         } else {
@@ -151,7 +233,8 @@ public class DetailedViewController extends ScreenController {
      */
     void AddCulturalContentCards() {
         culturalContentContainer.getChildren().clear();
-        List<CulturalContent> culturalContents = getDao().getCulturalContent(route);
+        List<CulturalContent> culturalContents = getDao().getCulturalContent(this.mapPoint);
+
         if (culturalContents != null) {
             for (CulturalContent culturalContent : culturalContents) {
                 System.out.println(culturalContent);
@@ -169,7 +252,6 @@ public class DetailedViewController extends ScreenController {
         } else {
             Label noContentLabel = new Label("No cultural content found");
             noContentLabel.setAlignment(Pos.CENTER);
-            noContentLabel.setFont(ptUIRootFont);
             noContentLabel.setPrefSize(300, 40);
             culturalContentContainer.getChildren().add(noContentLabel);
         }
@@ -207,23 +289,22 @@ public class DetailedViewController extends ScreenController {
         String os = System.getProperty("os.name").toLowerCase();
         if (os.contains("win")) {
             Runtime rt = Runtime.getRuntime();
-            rt.exec("rundll32 url.dll,FileProtocolHandler " + route.getWebpage());
+            rt.exec("rundll32 url.dll,FileProtocolHandler " + mapPoint.getWebpage());
 
         } else if (os.contains("mac")) {
             Runtime rt = Runtime.getRuntime();
-            rt.exec("open " + route.getWebpage());
+            rt.exec("open " + mapPoint.getWebpage());
         } else if (os.contains("nux") || os.contains("lin")) {
             Runtime rt = Runtime.getRuntime();
-            String[] browsers = { "google-chrome", "firefox", "mozilla", "epiphany", "konqueror",
-                    "netscape", "opera", "links", "lynx" };
+            String[] browsers = {"google-chrome", "firefox", "mozilla", "epiphany", "konqueror", "netscape", "opera", "links", "lynx"};
             StringBuffer cmd = new StringBuffer();
             for (int i = 0; i < browsers.length; i++)
-                if(i == 0)
-                    cmd.append(String.format(    "%s \"%s\"", browsers[i], route.getWebpage()));
-                else
-                    cmd.append(String.format(" || %s \"%s\"", browsers[i], route.getWebpage()));
+                if (i == 0) cmd.append(String.format("%s \"%s\"", browsers[i], mapPoint.getWebpage()));
+                else cmd.append(String.format(" || %s \"%s\"", browsers[i], mapPoint.getWebpage()));
             // If the first didn't work, try the next browser and so on
-            rt.exec(new String[] { "sh", "-c", cmd.toString() });
+            rt.exec(new String[]{"sh", "-c", cmd.toString()});
+        } else {
+            throw new IllegalStateException("Unknown subclass of MapRoute: " + mapPoint.getClass());
         }
     }
 
@@ -234,13 +315,13 @@ public class DetailedViewController extends ScreenController {
      */
     @FXML
     void handleAddCulturalContent() throws IOException {
-        AddCulturalContentController controller = new AddCulturalContentController(route, getDao());
+        AddCulturalContentController controller = new AddCulturalContentController(mapPoint, getDao());
         setupAddCulturalContentScene(controller);
     }
 
     @FXML
     void handleCreateNewTrip() throws IOException {
-        getNavigationManager().setScreen(new TripPlannerController());
+        getNavigationManager().setScreen(new TripPlannerController(this.mapPoint));
     }
 
 

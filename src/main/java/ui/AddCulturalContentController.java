@@ -1,8 +1,6 @@
 package ui;
 
-import data.CulturalContent;
-import data.Dao;
-import data.WalkingRoute;
+import data.*;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -20,17 +18,18 @@ public class AddCulturalContentController {
 
     private static final Logger logger = LogManager.getLogger(AddCulturalContentController.class);
 
+    MapPoint mapPoint;
+    Dao dao;
+    DetailedViewController detailedViewController;
+
     @FXML TextField urlTextField;
     @FXML TextArea infoTextBox;
     @FXML Label errorLabel;
 
-    WalkingRoute route;
-    Dao dao;
-    DetailedViewController detailedViewController;
 
-    public AddCulturalContentController(WalkingRoute route, Dao dao) {
+    public AddCulturalContentController(MapPoint mapPoint, Dao dao) {
         this.dao = dao;
-        this.route = route;
+        this.mapPoint = mapPoint;
     }
 
 
@@ -78,8 +77,7 @@ public class AddCulturalContentController {
      * @param stage is the stage of the window that will be closed.
      */
     void createCulturalContent(String textInfo, String url, String img, Stage stage) {
-        CulturalContent culturalContent = new CulturalContent(1, img, textInfo, url, this.route);
-        dao.saveCulturalContent(route, culturalContent);
+        dao.saveNewCulturalContent(this.mapPoint, img, textInfo, url);
         detailedViewController.AddCulturalContentCards();
         stage.close();
     }
@@ -107,7 +105,7 @@ public class AddCulturalContentController {
             if (validateURL(urlTextField.getText())) {
                 errorLabel.setVisible(false);
                 Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                createCulturalContent(infoTextBox.getText(), urlTextField.getText(), "/assets/Icon.png", stage);
+                createCulturalContent(infoTextBox.getText(), urlTextField.getText(),getClass().getResource("/assets/Icon.png").toString(), stage);
             } else {
                 errorLabel.setVisible(true);
                 errorLabel.setText("ERROR! Invalid URL");

@@ -1,5 +1,6 @@
 package ui;
 
+import data.*;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -9,6 +10,14 @@ import javafx.scene.shape.Line;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.time.Duration;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class WelcomeController extends ScreenController {
 
@@ -19,7 +28,6 @@ public class WelcomeController extends ScreenController {
     private Label araFinderText;
     @FXML
     private Button continueButton;
-
     @FXML
     private ImageView hikingImageView;
     @FXML
@@ -45,7 +53,6 @@ public class WelcomeController extends ScreenController {
         continueButton.prefWidthProperty().bind(welcomeGridPane.widthProperty().multiply(0.18));
         continueButton.prefHeightProperty().bind(welcomeGridPane.heightProperty().multiply(0.1));
 
-
         araFinderText.scaleXProperty().bind(welcomeGridPane.widthProperty().divide(600));
         araFinderText.scaleYProperty().bind(welcomeGridPane.heightProperty().divide(300));
 
@@ -58,11 +65,9 @@ public class WelcomeController extends ScreenController {
 
     @FXML
     private void onContinueButtonClicked() {
-
         getNavigationManager().setScreen(new ExploreController());
         getNavigationManager().setSideNavIsVisible(true);
     }
-
 
     @Override
     public String getFxmlFile() {
