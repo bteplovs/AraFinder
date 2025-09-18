@@ -1,18 +1,11 @@
 package data;
 
 import data.repository.DatabaseManager;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.stream.Stream;
 
 
-//@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class DatabaseDaoTest extends DaoTest {
     @TempDir
     static Path tempDir;
