@@ -31,7 +31,8 @@ public class Hut extends MapPoint {
     @Override
     public String toString() {
         return "Hut{" +
-                "bookable=" + bookable +
+                "name=" + getName() +
+                ", bookable=" + bookable +
                 ", facilities=" + facilities +
                 ", description='" + description + '\'' +
                 '}';

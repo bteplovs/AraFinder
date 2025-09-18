@@ -49,7 +49,8 @@ public class Campsite extends MapPoint {
     @Override
     public String toString() {
         return "Campsite{" +
-                "bookable=" + bookable +
+                "name=" + getName() +
+                ", bookable=" + bookable +
                 ", facilities=" + facilities +
                 ", category='" + category + '\'' +
                 ", activities=" + activities +

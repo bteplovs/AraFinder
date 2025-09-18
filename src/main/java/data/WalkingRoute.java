@@ -44,7 +44,8 @@ public class WalkingRoute extends MapRoute {
     @Override
     public String toString() {
         return "WalkingRoute{" +
-                "difficulty=" + difficulty +
+                "name=" + getName() +
+                ", difficulty=" + difficulty +
                 ", minTime=" + minTime +
                 ", maxTime=" + maxTime +
                 ", routeType=" + routeType +
