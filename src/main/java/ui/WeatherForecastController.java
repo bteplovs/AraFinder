@@ -160,7 +160,7 @@ public class WeatherForecastController {
                     expandedTemp.setText(oneDp(summary.getMaxTemp()) + "°");  // TODO: change maybe to average?
                     expandedCondition.setText(summary.getDominantCondition());
                      //TODO: figure out best way to determine wind dir for a day
-                    expandedWind.setText(oneDp(summary.getAverageWindSpeed()) + " km/h " + formatWindDir(summary.getAverageWindDirection()));
+                    expandedWind.setText(oneDp(summary.getAverageWindSpeed()) + " km/h  " + formatWindDir(summary.getAverageWindDirection()));
                     expandedRain.setText(oneDp(summary.getTotalRain()) + "mm of rain");
                     expandedMinMax.setText(oneDp(summary.getMinTemp()) + "° / " + oneDp(summary.getMaxTemp()) + "°");
 
