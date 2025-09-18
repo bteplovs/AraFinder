@@ -8,20 +8,16 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
-import javafx.scene.text.Font;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.util.InputMismatchException;
 
 public class CulturalCardController {
 
     private static final Logger logger = LogManager.getLogger(CulturalCardController.class);
 
     CulturalContent culturalContent;
-    Font ptUIRootFont;
 
     @FXML private GridPane culturalContentPane;
     @FXML private Label textWall;
@@ -58,14 +54,6 @@ public class CulturalCardController {
         );
         Image image = new Image(culturalContent.getImage());
         imageView.setImage(image);
-        try {
-            InputStream fontStream = getClass().getResourceAsStream("/fonts/pt-root-ui.light.ttf");
-            this.ptUIRootFont = Font.loadFont(fontStream, 14);
-        } catch ( InputMismatchException e ) {
-            e.printStackTrace();
-        }
-        textWall.setFont(ptUIRootFont);
-        moreInfoButton.setFont(ptUIRootFont);
 
     }
 
@@ -99,7 +87,8 @@ public class CulturalCardController {
 
     /**
      * Handles the event that the info button is clicked. Gets the operating system (windows, linux, mac) and based
-     * on this, opens the URL that is stored for the specific cultural content.
+     * on this, opens the URL that is stored for the specific cultural content. Inspired from stack overflow
+     * <a href="https://stackoverflow.com/questions/5226212/how-to-open-url-in-default-webbrowser-using-java">...</a>
      *
      * @throws IOException
      */

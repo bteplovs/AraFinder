@@ -85,7 +85,7 @@ public class WelcomeController extends ScreenController {
         Set<String> accessibleVehicles = new HashSet<String>();
         accessibleVehicles.addAll(List.of("Car", "Truck", "MotorBike"));
 
-        String description = "Avalanche Peak is the only peak in Arthur's Pass that is marked by a poled route to the summit. The climb is 1,100 m vertical from the village and over just 2.5 km horizontal. On a fine day, you will be rewarded with grand views of the surrounding";
+        String description = "Avalanche Peak is the only peak in Arthur's Pass that is marked by a poled route to the summit. The climb is 1,100 m vertical from the village and over just 2.5 km horizontal. On a fine day, you will be rewarded with grand views of the surrounding peaks.";
 
         Campsite cs = new Campsite(1, "Angelus Hut via Pinchgut Track and Robert Ridge Route", description, new Point(1.0, 1.0),
                 webpage, url, "Balclutha", "Otago", false, facilites, "Easy", activties,

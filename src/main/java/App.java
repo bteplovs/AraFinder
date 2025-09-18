@@ -72,7 +72,6 @@ public class App extends Application {
         // This allows resizing of elements
         navigationManager.prefWidthProperty().bind(root.widthProperty());
         navigationManager.prefHeightProperty().bind(root.heightProperty());
-        // Change back to new WelcomeController(). Keep more Details for now
 
         navigationManager.setScreen(new WelcomeController());
     }

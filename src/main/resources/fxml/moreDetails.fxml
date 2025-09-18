@@ -29,10 +29,13 @@
                   <Insets left="5.0" top="7.0" />
                </VBox.margin>
             </Label>
-            <Label fx:id="descriptionLabel" alignment="TOP_LEFT" contentDisplay="TEXT_ONLY" maxHeight="60.0" maxWidth="1.7976931348623157E308" prefHeight="45.0" prefWidth="700.0" text="&lt;Description&gt;" wrapText="true" VBox.vgrow="SOMETIMES">
+            <Label fx:id="descriptionLabel" alignment="TOP_LEFT" contentDisplay="TEXT_ONLY" maxHeight="50.0" maxWidth="1.7976931348623157E308" prefHeight="45.0" prefWidth="700.0" text="&lt;Description&gt;" wrapText="true" VBox.vgrow="SOMETIMES">
                <VBox.margin>
                   <Insets left="5.0" />
                </VBox.margin>
+               <font>
+                  <Font size="13.0" />
+               </font>
             </Label>
             <ScrollPane hbarPolicy="NEVER" maxHeight="100.0" maxWidth="800.0" prefHeight="80.0" prefWidth="630.0" VBox.vgrow="ALWAYS">
                <content>
@@ -100,12 +103,12 @@
                   <Font name="System Bold" size="15.0" />
                </font>
             </Label>
-            <Button fx:id="addCulturalContButton" mnemonicParsing="false" onAction="#handleAddCulturalContent" prefHeight="46.0" prefWidth="160.0" text="Add Kaupapa Maori (Indigenous Content)" wrapText="true" VBox.vgrow="ALWAYS">
+            <Button fx:id="addCulturalContButton" mnemonicParsing="false" onAction="#handleAddCulturalContent" prefHeight="46.0" prefWidth="160.0" text="Add Kaupapa Maori (Indigenous Content)" textAlignment="CENTER" wrapText="true" VBox.vgrow="ALWAYS">
                <VBox.margin>
                   <Insets left="10.0" right="10.0" top="10.0" />
                </VBox.margin>
                <font>
-                  <Font size="10.0" />
+                  <Font size="11.0" />
                </font>
             </Button>
             <Button fx:id="createNewTripButton" mnemonicParsing="false" onAction="#handleCreateNewTrip" prefHeight="46.0" prefWidth="160.0" text="Create New Trip" wrapText="true">

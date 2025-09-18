@@ -13,15 +13,12 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URI;
 import java.net.URL;
-import java.util.InputMismatchException;
 import java.util.List;
 
 
@@ -31,7 +28,6 @@ public class DetailedViewController extends ScreenController {
 
 
     MapPoint mapPoint;
-    Font ptUIRootFont;
     ObservableList<Node> children;
 
     // Button Labels
@@ -83,38 +79,18 @@ public class DetailedViewController extends ScreenController {
               placeLabel, regionLabel, bookableLabel, facilitiesLabel, categoryLabel, activitiesLabel, accessibleVehiclesLabel));
     }
 
+    /**
+     * Sets all the labels to either visibile or not visible
+     *
+     * @param visible - boolean on whether the labels should be visible or not
+     * @param labels - List of labels
+     */
     void setLabelVisible(Boolean visible, List<Label> labels) {
         for (Label label : labels) {
             label.setVisible(visible);
         }
     }
 
-    /**
-     * load the custom font. Claude used for cleaning up error handling
-     */
-    private void loadCustomFont() {
-        try (InputStream fontStream = getClass().getResourceAsStream("/fonts/pt-root-ui.light.ttf")) {
-            if (fontStream != null) {
-                this.ptUIRootFont = Font.loadFont(fontStream, 14);
-            } else {
-                logger.warn("File for font not found: {}", "/fonts/pt-root-ui.light.ttf");
-                this.ptUIRootFont = Font.getDefault();
-            }
-        } catch (Exception e) {
-            logger.error("Error loading custom font", e);
-            this.ptUIRootFont = Font.getDefault();
-        }
-    }
-
-    /**
-     * Set Component Fonts
-     */
-    void setComponentFonts() {
-        descriptionLabel.setFont(ptUIRootFont);
-        addCulturalContButton.setFont(ptUIRootFont);
-        docPageButton.setFont(ptUIRootFont);
-        createNewTripButton.setFont(ptUIRootFont);
-    }
 
     /**
      * Sets the details of the border and background to certain colors and radius. Sets font of all labels to 'ptRootUIFont'
@@ -127,15 +103,12 @@ public class DetailedViewController extends ScreenController {
                 "-fx-border-insets: 5;" +
                 "-fx-background-color: #d7d9d8;" +
                 "-fx-background-radius: 10;");
-        loadCustomFont();
-        setComponentFonts();
     }
 
-    void applyLabelFonts(List<Label> labels) {
-        if (ptUIRootFont != null) {
-            for (Label label : labels) {
-                label.setFont(ptUIRootFont);}}}
-
+    /**
+     * Move the labels from bottom of the vbox to the top
+     * @param labels - list of labels
+     */
     void moveLabelBottomToTop(List<Label> labels) {
         for (Label label : labels) {
             children.remove(label);
@@ -162,8 +135,6 @@ public class DetailedViewController extends ScreenController {
         regionLabel.setText("Region: " + route.getRegion());
         setLabelVisible(true, List.of(difficultyLabel, completionTimeLabel, lengthLabel, routeLabel, routeTypeLabel,
                 regionLabel));
-        applyLabelFonts(List.of(difficultyLabel, completionTimeLabel, lengthLabel, routeLabel, routeTypeLabel,
-                regionLabel));
         moveLabelBottomToTop(List.of(routeTypeLabel, routeLabel, lengthLabel, difficultyLabel, completionTimeLabel));
 
     }
@@ -187,8 +158,6 @@ public class DetailedViewController extends ScreenController {
         activitiesLabel.setText("Activities: " + String.join(", ", campsite.getActivities()));
         accessibleVehiclesLabel.setText("Accessible Vehicles: " + String.join(", ", campsite.getAccessibleVehicles()));
         setLabelVisible(true, List.of(placeLabel, regionLabel, bookableLabel, facilitiesLabel, categoryLabel, activitiesLabel,
-                accessibleVehiclesLabel));
-        applyLabelFonts(List.of(placeLabel, regionLabel, bookableLabel, facilitiesLabel, categoryLabel, activitiesLabel,
                 accessibleVehiclesLabel));
         moveLabelBottomToTop(List.of(accessibleVehiclesLabel, activitiesLabel, categoryLabel, facilitiesLabel, bookableLabel,
                 placeLabel, regionLabel));
@@ -215,7 +184,6 @@ public class DetailedViewController extends ScreenController {
         facilitiesLabel.setVisible(true);
         facilitiesLabel.setText("Facilities: " + String.join(", ", hut.getFacilities()));
         setLabelVisible(true, List.of(placeLabel, regionLabel, bookableLabel, facilitiesLabel));
-        applyLabelFonts(List.of(placeLabel, regionLabel, bookableLabel, facilitiesLabel));
         moveLabelBottomToTop(List.of(facilitiesLabel, bookableLabel,
                 placeLabel, regionLabel));
     }
@@ -296,7 +264,6 @@ public class DetailedViewController extends ScreenController {
         } else {
             Label noContentLabel = new Label("No cultural content found");
             noContentLabel.setAlignment(Pos.CENTER);
-            noContentLabel.setFont(ptUIRootFont);
             noContentLabel.setPrefSize(300, 40);
             culturalContentContainer.getChildren().add(noContentLabel);
         }
