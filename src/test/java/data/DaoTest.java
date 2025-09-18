@@ -368,8 +368,8 @@ abstract class DaoTest {
     void filterHuts() throws MalformedURLException {
         Dao simpleDao = getEmptyDao();
 
-        Hut target = new Hut(3, "A Unique Name", "Some funny description", new Point(0, 0), "https://example.com/a-unique-page",
-                URI.create("https://example.com/image.png").toURL(), "stoke", false, Set.of("toilets", "bbq"));
+        Hut target = new Hut(hutCounter++, "A Unique Name", "Some funny description", new Point(0, 0), "https://example.com/a-unique-page",
+                URI.create("https://example.com/unique_image.png").toURL(), "stoke", false, Set.of("toilets", "bbq"));
         Hut[] sites = {testHut("Rocket Mountain"), testHut("Tahuna Hill"), testHut("Dwarf Hill")};
 
         simpleDao.saveHuts(List.of(target));
@@ -404,7 +404,7 @@ abstract class DaoTest {
     void filterWalkingRoutes() throws MalformedURLException {
         Dao simpleDao = getEmptyDao();
 
-        WalkingRoute target = new WalkingRoute(3, "A Unique Name", "Some funny description", new Point(0, 0), "https://example.com/a-unique-page",
+        WalkingRoute target = new WalkingRoute(routeCounter++, "A Unique Name", "Some funny description", new Point(0, 0), "https://example.com/a-unique-page",
                 URI.create("https://example.com/image.png").toURL(), "stoke", "json would go here", 1500, Difficulty.ADVANCED, 20, 60, WalkingRoute.RouteType.RETURN);
         WalkingRoute[] sites = {testWalkingRoute("Rocket Mountain", 10_300), testWalkingRoute("Tahuna Hill", 3000), testWalkingRoute("Dwarf Hill", 1210)};
 
