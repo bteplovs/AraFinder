@@ -29,7 +29,7 @@ public class App extends Application {
 
         // Set the DAO
         //TODO: the dao will likely have some overhead when its being created so should be moved to a run later.
-        Dao dao = new SimpleDao();
+        Dao dao = new DatabaseDao(new DatabaseManager());
         navigationManager.setDao(dao);
 
         AnchorPane root = new AnchorPane();
