@@ -216,11 +216,11 @@ public class DatabaseDao implements Dao {
                 parameters.put("regions", filterParameters.getRegionsAnyOf());
             }
             if (isNotEmpty(filterParameters.getMinLength())) {
-                sqlBuilder.append(" AND length > :minLength\n");
+                sqlBuilder.append(" AND length >= :minLength\n");
                 parameters.put("minLength", filterParameters.getMinLength());
             }
             if (isNotEmpty(filterParameters.getMaxLength())) {
-                sqlBuilder.append(" AND length < :maxLength\n");
+                sqlBuilder.append(" AND length <= :maxLength\n");
                 parameters.put("maxLength", filterParameters.getMaxLength());
             }
             if (isNotEmpty(filterParameters.getDifficultiesAnyOf())) {
