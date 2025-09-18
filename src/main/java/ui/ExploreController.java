@@ -36,6 +36,7 @@ public class ExploreController extends ScreenController {
     private static final Logger logger = LogManager.getLogger(ExploreController.class);
 
     private static final int MAX_DISTANCE_RANGE = 20;
+    private static final double DEBOUNCE_SECONDS = 0.3;
 
     private final FilterParametersBuilder filterParametersBuilder = new FilterParametersBuilder();
     private final List<Difficulty> difficulties = List.of(Difficulty.values());
@@ -46,54 +47,25 @@ public class ExploreController extends ScreenController {
 
     private View selectedView = View.WALKING_ROUTE;
 
+
     public enum View {
         CAMPSITE {
-
-            ObservableList<Campsite> items = FXCollections.observableArrayList();;
-            private final TableView<Campsite> table = new TableView<>(items);
-
-            {
+            @Override
+            public List<TableColumn<? extends MapPoint, String>> getCols() {
                 TableColumn<Campsite, String> nameCol = new TableColumn<>("Name");
                 nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
 
                 TableColumn<Campsite, String> regionCol = new TableColumn<>("Region");
                 regionCol.setCellValueFactory(new PropertyValueFactory<>("region"));
 
-
                 TableColumn<Campsite, String> facilitiesCol = new TableColumn<>("Facilities");
                 facilitiesCol.setCellValueFactory(new PropertyValueFactory<>("facilities"));
-
 
                 TableColumn<Campsite, String> activitiesCol = new TableColumn<>("Activities");
                 activitiesCol.setCellValueFactory(new PropertyValueFactory<>("activities"));
 
-                table.getColumns().addAll(List.of(nameCol, regionCol, facilitiesCol, activitiesCol));
-                table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-                VBox.setVgrow(table, Priority.ALWAYS);
+                return List.of(nameCol, regionCol, facilitiesCol, activitiesCol);
             }
-
-            @Override
-            public TableView<Campsite> getTable() {
-                table.setRowFactory(tv -> {
-                    TableRow<Campsite> row = new TableRow<>();
-                    row.setOnMouseClicked(event -> {
-                        if (event.getClickCount() == 2 && !row.isEmpty()) {
-                            Campsite campsite = row.getItem();
-                            // You still need navigation manager here - see solutions below
-                            navigationManager.setScreen(new MapController());
-                        }
-                    });
-                    return row;
-                });
-                return table;
-            }
-
-            @Override
-            public void setData(Dao dao, FilterParameters filterParameters) {
-                List<Campsite> freshData = dao.getCampsites(filterParameters);
-                items.setAll(freshData);
-            }
-
 
             @Override
             public List<String> visibleFilters() {
@@ -105,15 +77,9 @@ public class ExploreController extends ScreenController {
                 return "Campsites";
             }
 
-            @Override
-            public int getNumberOfRows() {
-                return items.size();
-            }
         }, HUT {
-            ObservableList<Hut> items = FXCollections.observableArrayList();;
-            private final TableView<Hut> table = new TableView<>(items);
-
-            {
+            @Override
+            public List<TableColumn<? extends MapPoint, String>> getCols() {
                 TableColumn<Hut, String> nameCol = new TableColumn<>("Name");
                 nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
 
@@ -123,37 +89,12 @@ public class ExploreController extends ScreenController {
                 TableColumn<Hut, String> facilitiesCol = new TableColumn<>("Facilities");
                 facilitiesCol.setCellValueFactory(new PropertyValueFactory<>("facilities"));
 
-                table.getColumns().addAll(List.of(nameCol,regionCol, facilitiesCol));
-                table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-                VBox.setVgrow(table, Priority.ALWAYS);
+                return List.of(nameCol, regionCol, facilitiesCol);
             }
-
-            @Override
-            public TableView<Hut> getTable() {
-                table.setRowFactory(tv -> {
-                    TableRow<Hut> row = new TableRow<>();
-                    row.setOnMouseClicked(event -> {
-                        if (event.getClickCount() == 2 && !row.isEmpty()) {
-                            Hut hut = row.getItem();
-                            // You still need navigation manager here - see solutions below
-                            navigationManager.setScreen(new MapController());
-                        }
-                    });
-                    return row;
-                });
-                return table;
-            }
-
-            @Override
-            public void setData(Dao dao, FilterParameters filterParameters) {
-                List<Hut> freshData = dao.getHuts(filterParameters);
-                items.setAll(freshData);
-            }
-
 
             @Override
             public List<String> visibleFilters() {
-                return List.of("region", "facilities" );
+                return List.of("region", "facilities");
             }
 
             @Override
@@ -161,16 +102,9 @@ public class ExploreController extends ScreenController {
                 return "Huts";
             }
 
-            @Override
-            public int getNumberOfRows() {
-                return items.size();
-            }
         }, WALKING_ROUTE {
-
-            ObservableList<WalkingRoute> items = FXCollections.observableArrayList();;
-            private final TableView<WalkingRoute> table = new TableView<>(items);
-
-            {
+            @Override
+            public List<TableColumn<? extends MapPoint, String>> getCols() {
                 TableColumn<WalkingRoute, String> nameCol = new TableColumn<>("Name");
                 nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
 
@@ -194,31 +128,7 @@ public class ExploreController extends ScreenController {
                     return new SimpleStringProperty(minTime + "-" + maxTime + " mins");
                 });
 
-                table.getColumns().addAll(List.of(nameCol, regionCol, difficultyCol, lengthCol, timeCol));
-                table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-                VBox.setVgrow(table, Priority.ALWAYS);
-            }
-
-            @Override
-            public TableView<WalkingRoute> getTable() {
-                table.setRowFactory(tv -> {
-                    TableRow<WalkingRoute> row = new TableRow<>();
-                    row.setOnMouseClicked(event -> {
-                        if (event.getClickCount() == 2 && !row.isEmpty()) {
-                            WalkingRoute route = row.getItem();
-                            // You still need navigation manager here - see solutions below
-                            navigationManager.setScreen(new MapController());
-                        }
-                    });
-                    return row;
-                });
-                return table;
-            }
-
-            @Override
-            public void setData(Dao dao, FilterParameters filterParameters) {
-                List<WalkingRoute> freshData = dao.getWalkingRoutes(filterParameters);
-                items.setAll(freshData);
+                return List.of(nameCol, regionCol, difficultyCol, lengthCol, timeCol);
             }
 
             @Override
@@ -231,26 +141,11 @@ public class ExploreController extends ScreenController {
                 return "Walks";
             }
 
-            @Override
-            public int getNumberOfRows() {
-                return items.size();
-            }
-
         };
 
-        NavigationManager navigationManager;
-
-        public void setNavigationManager(NavigationManager navigationManager) {
-            this.navigationManager = navigationManager;
-        }
-
-        public abstract TableView<? extends MapPoint> getTable();
-
-        public abstract void setData(Dao dao, FilterParameters filterParameters);
+        public abstract List<TableColumn<? extends MapPoint, String>> getCols();
 
         public abstract List<String> visibleFilters();
-
-        public abstract int getNumberOfRows();
 
 
     }
@@ -274,7 +169,7 @@ public class ExploreController extends ScreenController {
 
     @FXML
     private VBox tableContainerVbox;
-    private TableView<?> dataTableView;
+    private TableView<? extends MapPoint> dataTableView;
 
     private Map<String, Button> filterMap = new HashMap<>();
 
@@ -286,17 +181,46 @@ public class ExploreController extends ScreenController {
     private Text rowsLoadedText;
 
 
+    // Suppress warning for casting dataTableView to tableView of specific type
+    @SuppressWarnings("unchecked")
     private void updateData() {
         FilterParameters fp = filterParametersBuilder.build();
-        selectedView.setData(getDao(), fp);
-
+        switch (selectedView) {
+            case CAMPSITE ->
+                    ((TableView<Campsite>) dataTableView).setItems(FXCollections.observableArrayList(getDao().getCampsites(fp)));
+            case HUT ->
+                    ((TableView<Hut>) dataTableView).setItems(FXCollections.observableArrayList(getDao().getHuts(fp)));
+            case WALKING_ROUTE ->
+                    ((TableView<WalkingRoute>) dataTableView).setItems(FXCollections.observableArrayList(getDao().getWalkingRoutes(fp)));
+        }
         updateRowsLoadedText();
     }
 
-    private void setTable(View view) {
-        dataTableView = view.getTable();
+    @SuppressWarnings("unchecked")
+    private <T extends MapPoint> void setTable(View view) {
+        TableView<T> table = new TableView<>();
+
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        VBox.setVgrow(table, Priority.ALWAYS);
+
+        for (TableColumn<? extends MapPoint, ?> column : selectedView.getCols()) {
+            table.getColumns().add((TableColumn<T, ?>) column);
+        }
+
+        table.setRowFactory(tv -> {
+            TableRow<T> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && !row.isEmpty()) {
+                    getNavigationManager().setScreen(new MapController());
+                }
+            });
+            return row;
+        });
+
         tableContainerVbox.getChildren().clear();
-        tableContainerVbox.getChildren().add(dataTableView);
+        tableContainerVbox.getChildren().add(table);
+
+        dataTableView = table;
     }
 
     private void updateFilters() {
@@ -338,7 +262,7 @@ public class ExploreController extends ScreenController {
     }
 
     private void updateRowsLoadedText() {
-        rowsLoadedText.setText(selectedView.getNumberOfRows() + " rows loaded");
+        rowsLoadedText.setText(dataTableView.getItems().size() + " rows loaded");
     }
 
     private void initialiseTableAndFilters() {
@@ -349,22 +273,17 @@ public class ExploreController extends ScreenController {
         filterMap.put("access", accessFilterButton);
         filterMap.put("activities", activitiesFilterButton);
 
-        // Give the views a navigation manager to use
-        View.WALKING_ROUTE.setNavigationManager(getNavigationManager());
-        View.HUT.setNavigationManager(getNavigationManager());
-        View.CAMPSITE.setNavigationManager(getNavigationManager());
-
         setTable(selectedView);
         updateFilters();
         updateData();
     }
 
     /**
-     * initialises the text filter box with a debounce
+     * initialises the text filter box with debounce
      */
     private void initialiseTextFilter() {
         // Add debounce
-        PauseTransition pause = new PauseTransition(Duration.seconds(0.5));
+        PauseTransition pause = new PauseTransition(Duration.seconds(DEBOUNCE_SECONDS));
 
         textFilterTextField.textProperty().addListener((observable, oldValue, newValue) -> {
             filterParametersBuilder.textQuery(newValue);
@@ -430,12 +349,12 @@ public class ExploreController extends ScreenController {
         PopOver popOver = PopOverBuilder.create().withTitle("Distance Filter").withWidth(300).withContent(popOverContentVBox).withActionButton("Apply", event -> {
             int minDistance = (int) distanceRangeSlider.getLowValue();
             int maxDistance = (int) distanceRangeSlider.getHighValue();
-            filterParametersBuilder.minDistance((double) minDistance * 1000); //todo this logic should be handled instead in filterParams. should accept km.
+            filterParametersBuilder.minDistance((double) minDistance * 1000); // TODO: this logic should be handled instead in filterParams. should accept km.
 
             if (maxDistance == MAX_DISTANCE_RANGE) {
                 filterParametersBuilder.maxDistance(null);
             } else {
-                filterParametersBuilder.maxDistance(distanceRangeSlider.getHighValue() * 1000);//todo this logic should be handled instead in filterParams. should accept km.
+                filterParametersBuilder.maxDistance(distanceRangeSlider.getHighValue() * 1000);// TODO: this logic should be handled instead in filterParams. should accept km.
             }
 
             distanceFilterButton.setText(formatDistanceButtonText(minDistance, maxDistance));
