@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -73,8 +74,8 @@ abstract class DaoTest {
         culturalList.add(cultural2);
         culturalList.add(cultural3);
         List<CulturalContent> culturalListDao = simpleDao.getAllCulturalContent();
-        assertTrue(culturalList.containsAll(culturalListDao));
-        assertTrue(culturalListDao.containsAll(culturalList));
+        var cmp = Comparator.comparingInt(CulturalContent::getId);
+        assertEquals(culturalList.stream().sorted(cmp).toList(), culturalListDao.stream().sorted(cmp).toList());
     }
 
     @Test
