@@ -30,10 +30,8 @@ public class DetailedViewController extends ScreenController {
     MapPoint mapPoint;
     ObservableList<Node> children;
 
-    // Button Labels
-    @FXML private Button addCulturalContButton;
+    // action buttons
     @FXML private Button docPageButton;
-    @FXML private Button createNewTripButton;
     // Container Labels
     @FXML private VBox culturalContentContainer;
     @FXML private VBox actionsContainer;
@@ -65,7 +63,6 @@ public class DetailedViewController extends ScreenController {
     public void initialize() {
         children = labelsVBox.getChildren();
         hideAllLabels();
-        setStylings();
         setLabels();
         alterButtons();
         AddCulturalContentCards();
@@ -88,21 +85,8 @@ public class DetailedViewController extends ScreenController {
     void setLabelVisible(Boolean visible, List<Label> labels) {
         for (Label label : labels) {
             label.setVisible(visible);
+            label.setManaged(visible);
         }
-    }
-
-
-    /**
-     * Sets the details of the border and background to certain colors and radius. Sets font of all labels to 'ptRootUIFont'
-     */
-    void setStylings() {
-        actionsContainer.setStyle("-fx-border-color: black; " +
-                "-fx-border-width: 1; " +
-                "-fx-border-style: solid; " +
-                "-fx-border-radius: 5; " +
-                "-fx-border-insets: 5;" +
-                "-fx-background-color: #d7d9d8;" +
-                "-fx-background-radius: 10;");
     }
 
     /**
