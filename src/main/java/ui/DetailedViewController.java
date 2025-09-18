@@ -147,8 +147,8 @@ public class DetailedViewController extends ScreenController {
     void setWalkingRouteLabels(WalkingRoute route) {
         String formattedDifficulty = Character.toTitleCase(route.getDifficulty().toString().charAt(0)) + route.getDifficulty().toString().substring(1).toLowerCase();
         difficultyLabel.setText("Difficulty: " + formattedDifficulty);
-        completionTimeLabel.setText("Completion Time: " + route.getMinTime() + "-" + route.getMaxTime() + "hrs");
-        lengthLabel.setText("Length: " + route.getLength() + "km");
+        completionTimeLabel.setText("Completion Time: " + route.getMinTime() + "-" + route.getMaxTime() + "min");
+        lengthLabel.setText("Length: " + route.getLength() + "m");
         routeLabel.setText("Route: " + route.getRoute());
         routeTypeLabel.setText("Route Type: " + Character.toTitleCase(route.getRouteType().toString().charAt(0)) + route.getRouteType().toString().replace("_", " ").substring(1).toLowerCase());
         regionLabel.setText("Region: " + route.getRegion());
