@@ -73,7 +73,8 @@ abstract class DaoTest {
         culturalList.add(cultural2);
         culturalList.add(cultural3);
         List<CulturalContent> culturalListDao = simpleDao.getAllCulturalContent();
-        assertTrue(culturalList.containsAll(culturalListDao) && culturalListDao.containsAll(culturalList));
+        assertTrue(culturalList.containsAll(culturalListDao));
+        assertTrue(culturalListDao.containsAll(culturalList));
     }
 
     @Test
@@ -338,22 +339,23 @@ abstract class DaoTest {
         FilterParameters activitiesFilter = new FilterParametersBuilder().activitiesAnyOf("hiking").build();
         FilterParameters facilitiesFilter = new FilterParametersBuilder().facilitiesAnyOf("bbq").build();
         FilterParameters regionFilter = new FilterParametersBuilder().regionsAnyOf("top of the south").build();
-        FilterParameters[] success = {nameFilter, activitiesFilter, facilitiesFilter, regionFilter};
 
-        for (FilterParameters filterParameters : success) {
-            List<Campsite> results = simpleDao.getCampsites(filterParameters);
-            assertEquals(List.of(target), results);
-        }
+        // not a loop to provide better errors
+        assertEquals(List.of(target), simpleDao.getCampsites(nameFilter));
+        assertEquals(List.of(target), simpleDao.getCampsites(activitiesFilter));
+        assertEquals(List.of(target), simpleDao.getCampsites(facilitiesFilter));
+        assertEquals(List.of(target), simpleDao.getCampsites(regionFilter));
 
         FilterParameters failNameFilter = new FilterParametersBuilder().textQuery("australia").build();
         FilterParameters failActivitiesFilter = new FilterParametersBuilder().activitiesAnyOf("death (mild)").build();
         FilterParameters failFacilitiesFilter = new FilterParametersBuilder().facilitiesAnyOf("shovels").build();
         FilterParameters failRegionFilter = new FilterParametersBuilder().regionsAnyOf("stewart island").build();
-        FilterParameters[] fail = {failNameFilter, failActivitiesFilter, failFacilitiesFilter, failRegionFilter};
-        for (FilterParameters filterParameters : fail) {
-            List<Campsite> results = simpleDao.getCampsites(filterParameters);
-            assertEquals(List.of(), results);
-        }
+
+        // not a loop to provide better errors
+        assertEquals(List.of(), simpleDao.getCampsites(failNameFilter));
+        assertEquals(List.of(), simpleDao.getCampsites(failActivitiesFilter));
+        assertEquals(List.of(), simpleDao.getCampsites(failFacilitiesFilter));
+        assertEquals(List.of(), simpleDao.getCampsites(failRegionFilter));
 
         FilterParameters combinedFilters = new FilterParametersBuilder().textQuery("beach").accessByAnyOf("roller skates").build();
         List<Campsite> results = simpleDao.getCampsites(combinedFilters);
@@ -376,21 +378,20 @@ abstract class DaoTest {
         FilterParameters nameFilter = new FilterParametersBuilder().textQuery("Unique").build();
         FilterParameters facilitiesFilter = new FilterParametersBuilder().facilitiesAnyOf("bbq").build();
         FilterParameters regionFilter = new FilterParametersBuilder().regionsAnyOf("stoke").build();
-        FilterParameters[] success = {nameFilter, facilitiesFilter, regionFilter};
 
-        for (FilterParameters filterParameters : success) {
-            List<Hut> results = simpleDao.getHuts(filterParameters);
-            assertEquals(List.of(target), results);
-        }
+        // not a loop to provide better errors
+        assertEquals(List.of(target), simpleDao.getHuts(nameFilter));
+        assertEquals(List.of(target), simpleDao.getHuts(facilitiesFilter));
+        assertEquals(List.of(target), simpleDao.getHuts(regionFilter));
 
         FilterParameters failNameFilter = new FilterParametersBuilder().textQuery("Australia").build();
         FilterParameters failFacilitiesFilter = new FilterParametersBuilder().facilitiesAnyOf("digging").build();
         FilterParameters failRegionFilter = new FilterParametersBuilder().regionsAnyOf("Stewart Island").build();
-        FilterParameters[] fail = {failNameFilter, failFacilitiesFilter, failRegionFilter};
-        for (FilterParameters filterParameters : fail) {
-            List<Hut> results = simpleDao.getHuts(filterParameters);
-            assertEquals(0, results.size());
-        }
+
+        // not a loop to provide better errors
+        assertEquals(0, simpleDao.getHuts(failNameFilter).size());
+        assertEquals(0, simpleDao.getHuts(failFacilitiesFilter).size());
+        assertEquals(0, simpleDao.getHuts(failRegionFilter).size());
 
         FilterParameters combinedFilters = new FilterParametersBuilder().textQuery("hill").facilitiesAnyOf("bunks").build();
         List<Hut> results = simpleDao.getHuts(combinedFilters);
@@ -414,12 +415,16 @@ abstract class DaoTest {
         FilterParameters difficulties = new FilterParametersBuilder().difficultiesAnyOf(Difficulty.ADVANCED).build();
         FilterParameters minMaxDistEqFilter = new FilterParametersBuilder().minDistance(1500d).maxDistance(1500d).build();
         FilterParameters minMaxDistZeroMassiveFilter = new FilterParametersBuilder().maxDistance(0d).maxDistance(10_000_000d).build();
-        FilterParameters[] success = {nameFilter, difficulties, minMaxDistEqFilter, minMaxDistZeroMassiveFilter};
 
-        for (FilterParameters filterParameters : success) {
-            List<WalkingRoute> results = simpleDao.getWalkingRoutes(filterParameters);
-            assertTrue(results.contains(target), () -> target.getName() + " not in results list: " + results);
-        }
+        // not a loop to provide better error messages
+        List<WalkingRoute> nameResults = simpleDao.getWalkingRoutes(nameFilter);
+        assertTrue(nameResults.contains(target), () -> target.getName() + " not in nameResults list: " + nameResults);
+        List<WalkingRoute> difficultyResults = simpleDao.getWalkingRoutes(difficulties);
+        assertTrue(difficultyResults.contains(target), () -> target.getName() + " not in difficultyResults list: " + difficultyResults);
+        List<WalkingRoute> minMaxResults = simpleDao.getWalkingRoutes(minMaxDistEqFilter);
+        assertTrue(minMaxResults.contains(target), () -> target.getName() + " not in minMaxResults list: " + minMaxResults);
+        List<WalkingRoute> minMaxZeroResults = simpleDao.getWalkingRoutes(minMaxDistZeroMassiveFilter);
+        assertTrue(minMaxZeroResults.contains(target), () -> target.getName() + " not in minMaxZeroResults list: " + minMaxZeroResults);
 
         FilterParameters failNameFilter = new FilterParametersBuilder().textQuery("Australia").build();
         FilterParameters failDifficultyFilter = new FilterParametersBuilder().difficultiesAnyOf(Difficulty.EASY).build();
@@ -427,11 +432,19 @@ abstract class DaoTest {
         FilterParameters failMaxJustBelow = new FilterParametersBuilder().maxDistance(1499d).build();
         FilterParameters failMinWayAbove = new FilterParametersBuilder().minDistance(1_000_000d).build();
         FilterParameters failMaxZeroBelow = new FilterParametersBuilder().maxDistance(0d).build();
-        FilterParameters[] fail = {failNameFilter, failDifficultyFilter, failMinJustAbove, failMaxJustBelow, failMinWayAbove, failMaxZeroBelow};
-        for (FilterParameters filterParameters : fail) {
-            List<WalkingRoute> results = simpleDao.getWalkingRoutes(filterParameters);
-            assertFalse(results.contains(target), () -> target.getName() + " in results list: " + results);
-        }
+        // not a loop to provide better error messages
+        List<WalkingRoute> failNameResults = simpleDao.getWalkingRoutes(failNameFilter);
+        assertFalse(failNameResults.contains(target), () -> target.getName() + " in failNameResults list: " + failNameResults);
+        List<WalkingRoute> failDifficultyResults = simpleDao.getWalkingRoutes(failDifficultyFilter);
+        assertFalse(failDifficultyResults.contains(target), () -> target.getName() + " in failDifficultyResults list: " + failDifficultyResults);
+        List<WalkingRoute> failMinJustResults = simpleDao.getWalkingRoutes(failMinJustAbove);
+        assertFalse(failMinJustResults.contains(target), () -> target.getName() + " in failMinJustResults list: " + failMinJustResults);
+        List<WalkingRoute> failMaxJustResults = simpleDao.getWalkingRoutes(failMaxJustBelow);
+        assertFalse(failMaxJustResults.contains(target), () -> target.getName() + " in failMaxJustResults list: " + failMaxJustResults);
+        List<WalkingRoute> failMinWayResults = simpleDao.getWalkingRoutes(failMinWayAbove);
+        assertFalse(failMinWayResults.contains(target), () -> target.getName() + " in failMinWayResults list: " + failMinWayResults);
+        List<WalkingRoute> failMaxZeroResults = simpleDao.getWalkingRoutes(failMaxZeroBelow);
+        assertFalse(failMaxZeroResults.contains(target), () -> target.getName() + " in failMaxZeroResults list: " + failMaxZeroResults);
 
         FilterParameters combinedFilters = new FilterParametersBuilder().textQuery("rocket").minDistance(10_000d).build();
         List<WalkingRoute> results = simpleDao.getWalkingRoutes(combinedFilters);
