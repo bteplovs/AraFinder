@@ -131,6 +131,10 @@ public class DatabaseDao implements Dao {
                 sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.activities) a WHERE a.value IN (:activities))");
                 parameters.put("activities", filterParameters.getActivitiesAnyOf());
             }
+            if (isNotEmpty(filterParameters.getFacilitiesAnyOf())) {
+                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.facilities) v WHERE v.value IN (:facilities))");
+                parameters.put("facilities", filterParameters.getFacilitiesAnyOf());
+            }
             if (isNotEmpty(filterParameters.getAccessByAnyOf())) {
                 sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.accessible_vehicles) v WHERE v.value IN (:accessibleVehicles))");
                 parameters.put("accessibleVehicles", filterParameters.getAccessByAnyOf());
