@@ -58,12 +58,12 @@ public class WalkingRouteRowParser implements RowParser<WalkingRoute> {
         Point location = WKTParser.getFirstCoordinate(route);
 
         EnumSet<Difficulty> difficultyEnumSet = DifficultyNormaliser.normalise(difficultyString);
-        Difficulty difficulty = difficultyEnumSet.toArray(new Difficulty[0])[0];
+        Difficulty difficulty = difficultyEnumSet.toArray(new Difficulty[0])[0]; // take the first difficulty
 
 
         int minMinutes = Objects.requireNonNullElse(completionTime.minMinutes(), 0);
         int maxMinutes = Objects.requireNonNullElse(completionTime.maxMinutes(), 0);
-        WalkingRoute.RouteType routeType = WalkingRoute.RouteType.valueOf(route);
+        WalkingRoute.RouteType routeType = completionTime.routeType();
 
         return new WalkingRoute(id, name, description, location, urlWebsite, thumbnail, region, route, length, difficulty,minMinutes,maxMinutes,routeType);
     }
