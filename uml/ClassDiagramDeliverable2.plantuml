@@ -4,43 +4,49 @@
 top to bottom direction
 skinparam linetype ortho
 
+package data{
+    class Campsite
+    class CulturalContent
+    class ConcatList<T>
+    interface Dao << interface >>
+    class DatabaseDao
+    enum Difficulty << enumeration >>
+    class Hut
+    class MapPoint
+    class MapRoute
+    entity Point << record >>
+    class SimpleDao
+    class Trip
+    class WalkingRoute
+}
+
 class AddCulturalContentController
 class App
-class Campsite
 class CampsiteResultSetHandler
 class CampsiteRowParser
 class CompletionTimeNormaliser
-class ConcatList<T>
 class CulturalCardController
-class CulturalContent
+
 class CulturalContentSetHandler
-interface Dao << interface >>
-class DatabaseDao
+
 class DatabaseManager
 class DetailedViewController
-enum Difficulty << enumeration >>
 class DifficultyNormaliser
 class ExploreController
 class FilterParameters
 class FilterParametersBuilder
-class Hut
 class HutResultSetHandler
 class HutRowParser
 class JsonConverter
 class MapController
-class MapPoint
-class MapRoute
 class NavigationManager
 class ParserUtils
-entity Point << record >>
 class PopOverBuilder
 class RowParseException
 interface RowParser<T> << interface >>
 enum Screen << enumeration >>
 class ScreenController
 class SideNavController
-class SimpleDao
-class Trip
 class TripCardController
 class TripPDFBuilder
 class TripPlannerController
@@ -48,7 +54,6 @@ class TripResultSetHandler
 class TripsController
 class WKTParser
 class WKTToGeoJson
-class WalkingRoute
 class WalkingRouteResultSetHandler
 class WalkingRouteRowParser
 class WelcomeController
