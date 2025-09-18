@@ -33,4 +33,14 @@ public class CulturalContent {
     public int hashCode() {
         return Objects.hash(id, image, info, url);
     }
+
+    @Override
+    public String toString() {
+        return "CulturalContent{" +
+                "id=" + id +
+                ", image='" + image + '\'' +
+                ", info='" + info + '\'' +
+                ", url='" + url + '\'' +
+                '}';
+    }
 }
