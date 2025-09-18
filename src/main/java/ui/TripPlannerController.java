@@ -263,6 +263,7 @@ public class TripPlannerController extends ScreenController {
             editedTrip.setEndDate(endDate);
             editedTrip.setNotes(description);
             editedTrip.setGear(gearList);
+            getDao().saveTrip(editedTrip);
         } else {
             Trip trip = getDao().saveNewTrip(tripName,
                     startDate,
