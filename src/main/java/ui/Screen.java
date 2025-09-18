@@ -7,4 +7,5 @@ public enum Screen {
     TRIP,
     DETAILED,
     MAP,
+    UPLOAD
 }
