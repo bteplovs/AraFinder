@@ -210,7 +210,7 @@ public class DatabaseDao implements Dao {
         }
         if (isNotEmpty(filterParameters.getDifficultiesAnyOf())) {
             sqlBuilder.append(" AND difficulty IN (:difficulties)\n");
-            parameters.put("difficulties", filterParameters.getDifficultiesAnyOf());
+            parameters.put("difficulties", filterParameters.getDifficultiesAnyOf().stream().map(Enum::name).toList());
         }
 
         return database.querySql(sqlBuilder.toString(), parameters, new WalkingRouteResultSetHandler());
@@ -230,22 +230,22 @@ public class DatabaseDao implements Dao {
                     )
                 """;
         List<Map<String, Object>> batchParameters = walkingRoutes.stream()
-                .map(campsite -> {
+                .map(walkingRoute -> {
                     Map<String, Object> map = new HashMap<>();
-                    map.put("objectId", campsite.getObjectId());
-                    map.put("name", campsite.getName());
-                    map.put("description", campsite.getDescription());
-                    map.put("latitude", campsite.getLocation().getLatitude());
-                    map.put("longitude", campsite.getLocation().getLongitude());
-                    map.put("route", campsite.getRoute());
-                    map.put("webpage", campsite.getWebpage());
-                    map.put("thumbnail", campsite.getThumbnail().toString());
-                    map.put("region", campsite.getRegion());
-                    map.put("difficulty", campsite.getDifficulty().toString());
-                    map.put("minTime", campsite.getMinTime());
-                    map.put("maxTime", campsite.getMaxTime());
-                    map.put("length", campsite.getLength());
-                    map.put("routeType", campsite.getRouteType());
+                    map.put("objectId", walkingRoute.getObjectId());
+                    map.put("name", walkingRoute.getName());
+                    map.put("description", walkingRoute.getDescription());
+                    map.put("latitude", walkingRoute.getLocation().getLatitude());
+                    map.put("longitude", walkingRoute.getLocation().getLongitude());
+                    map.put("route", walkingRoute.getRoute());
+                    map.put("webpage", walkingRoute.getWebpage());
+                    map.put("thumbnail", walkingRoute.getThumbnail().toString());
+                    map.put("region", walkingRoute.getRegion());
+                    map.put("difficulty", walkingRoute.getDifficulty().name());
+                    map.put("minTime", walkingRoute.getMinTime());
+                    map.put("maxTime", walkingRoute.getMaxTime());
+                    map.put("length", walkingRoute.getLength());
+                    map.put("routeType", walkingRoute.getRouteType().name());
                     return map;
                 })
                 .toList();
@@ -259,7 +259,7 @@ public class DatabaseDao implements Dao {
         String sql = "DELETE FROM walking_routes WHERE route_id = :route_id";
 
         List<Map<String, Object>> batchParameters = walkingRoutes.stream()
-                .map(campsite -> Map.<String, Object>of("route_id", campsite.getObjectId()))
+                .map(walkingRoute -> Map.<String, Object>of("route_id", walkingRoute.getObjectId()))
                 .toList();
 
         database.runBatchedSql(sql, batchParameters);
