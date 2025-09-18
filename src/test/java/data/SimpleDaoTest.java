@@ -43,9 +43,9 @@ class SimpleDaoTest {
     void allCulturalContentReturned() {
         Dao simpleDao = getEmptyDao();
         List<CulturalContent> culturalList = new ArrayList<>();
-        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/", fakePoint);
-        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/", fakePoint);
-        CulturalContent cultural3 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/", fakePoint);
+        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/");
+        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/");
+        CulturalContent cultural3 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/");
 
         MapRoute route = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "",20, Difficulty.EASY, 300, 200,  WalkingRoute.RouteType.ONE_WAY);
         MapRoute route2 = new WalkingRoute(2, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "",20, Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
@@ -64,10 +64,10 @@ class SimpleDaoTest {
     @Test
     void culturalContentSavedSameRoute() {
         Dao simpleDao = getEmptyDao();
-        List<CulturalContent> culturalList = new ArrayList<>();
-        MapRoute route = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "json goes here", 2000, Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
-        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/", route);
-        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/", route);
+        List<CulturalContent> culturalList = new ArrayList<CulturalContent>();
+        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/");
+        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/");
+        MapRoute route = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "", 100,Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
         simpleDao.saveCulturalContent(route, cultural1);
         simpleDao.saveCulturalContent(route, cultural2);
         culturalList.add(cultural1);
@@ -81,8 +81,8 @@ class SimpleDaoTest {
         Dao simpleDao = getEmptyDao();
         MapRoute route = new WalkingRoute(1,"fake","testing purposes only",new Point(-50.604167, 165.973),null,null,"Ruapehu","LINESTRING (0 0)",100,Difficulty.EASY,200,400,WalkingRoute.RouteType.ONE_WAY);
         MapRoute route2 = new WalkingRoute(2, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "LINESTRING (0 0)",200, Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
-        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/", route);
-        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/", route2);
+        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/");
+        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/");
         simpleDao.saveCulturalContent(route, cultural1);
         simpleDao.saveCulturalContent(route2, cultural2);
         List<CulturalContent> culturalList1 = simpleDao.getCulturalContent(route);
@@ -96,13 +96,13 @@ class SimpleDaoTest {
 
         MapRoute route1 = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "json-here", 300, Difficulty.EASY, 200, 400, WalkingRoute.RouteType.ONE_WAY);
         MapRoute route2 = new WalkingRoute(2, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "json-here", 300, Difficulty.EASY, 200, 400, WalkingRoute.RouteType.ONE_WAY);
-        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/", route1);
-        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/", route2);
+        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/");
+        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/");
 
         simpleDao.saveCulturalContent(route1, cultural1);
         simpleDao.saveCulturalContent(route2, cultural2);
 
-        simpleDao.deleteCulturalContent(route2);
+        simpleDao.deleteCulturalContent(cultural2);
 
         List<CulturalContent> results = simpleDao.getAllCulturalContent();
         assertEquals(1, results.size());

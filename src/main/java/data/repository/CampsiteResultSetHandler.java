@@ -3,7 +3,7 @@ package data.repository;
 import data.Campsite;
 import data.Point;
 import org.sql2o.ResultSetHandler;
-import service.JsonArrayConverter;
+import service.JsonConverter;
 
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -11,8 +11,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class CampsiteResultSetHandler implements ResultSetHandler<Campsite> {
-
-    private final JsonArrayConverter converter = new JsonArrayConverter();
 
     @Override
     public Campsite handle(ResultSet resultSet) throws SQLException {
@@ -28,10 +26,10 @@ public class CampsiteResultSetHandler implements ResultSetHandler<Campsite> {
                     resultSet.getString("thumbnail") != null ? new URL(resultSet.getString("thumbnail")) : null,
                     resultSet.getString("region"),
                     resultSet.getBoolean("bookable"),
-                    converter.toSet(resultSet.getString("facilities")),
+                    JsonConverter.toSet(resultSet.getString("facilities")),
                     resultSet.getString("category"),
-                    converter.toSet(resultSet.getString("activities")),
-                    converter.toSet(resultSet.getString("accessible_vehicles"))
+                    JsonConverter.toSet(resultSet.getString("activities")),
+                    JsonConverter.toSet(resultSet.getString("accessible_vehicles"))
             );
         } catch (MalformedURLException e) {
             throw new SQLException("Invalid thumbnail URL", e);

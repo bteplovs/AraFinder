@@ -1,0 +1,15 @@
+package data.repository;
+
+import data.CulturalContent;
+import org.sql2o.ResultSetHandler;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+public class CulturalContentSetHandler implements ResultSetHandler<CulturalContent> {
+
+    @Override
+    public CulturalContent handle(ResultSet rs) throws SQLException {
+        return new CulturalContent(rs.getInt("content_id"), rs.getString("image"), rs.getString("text_info"), rs.getString("url"));
+    }
+}

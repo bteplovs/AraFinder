@@ -1,11 +1,9 @@
 package data.repository;
 
-
 import data.Hut;
 import data.Point;
 import org.sql2o.ResultSetHandler;
-import service.JsonArrayConverter;
-
+import service.JsonConverter;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.sql.ResultSet;
@@ -13,7 +11,6 @@ import java.sql.SQLException;
 
 public class HutResultSetHandler implements ResultSetHandler<Hut> {
 
-    private final JsonArrayConverter converter = new JsonArrayConverter();
 
     @Override
     public Hut handle(ResultSet rs) throws SQLException {
@@ -29,7 +26,7 @@ public class HutResultSetHandler implements ResultSetHandler<Hut> {
                     rs.getString("thumbnail") != null ? new URL(rs.getString("thumbnail")) : null,
                     rs.getString("region"),
                     rs.getBoolean("bookable"),
-                    converter.toSet(rs.getString("facilities"))
+                    JsonConverter.toSet(rs.getString("facilities"))
             );
         } catch (MalformedURLException e) {
             throw new SQLException("Invalid thumbnail URL", e);
