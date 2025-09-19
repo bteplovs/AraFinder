@@ -224,7 +224,7 @@ public class DatabaseDao implements Dao {
                 parameters.put("maxLength", filterParameters.getMaxLength());
             }
             if (isNotEmpty(filterParameters.getDifficultiesAnyOf())) {
-                sqlBuilder.append(" AND LOWER(difficulty) IN (:difficulties)\n");
+                sqlBuilder.append(" AND difficulty IN (:difficulties)\n");
                 parameters.put("difficulties", filterParameters.getDifficultiesAnyOf().stream().map(Enum::name).toList());
             }
         }
