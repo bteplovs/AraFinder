@@ -1,6 +1,8 @@
 package data;
 
 import filter.FilterParameters;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -8,24 +10,25 @@ import java.util.List;
 /**
  * The base interface for all data access objects.
  */
+@NotNullByDefault
 public interface Dao {
     /**
      * @param filterParameters Filter parameters to filter the list of huts by. Pass null for no filtering
      * @return The filtered list of huts. There is no guarantee that this is mutable, so copy it if you wish to mutate it.
      */
-    List<Hut> getHuts(FilterParameters filterParameters);
+    List<Hut> getHuts(@Nullable FilterParameters filterParameters);
 
     /**
      * @param filterParameters Filter parameters to filter the list of campsites by. Pass null for no filtering
      * @return The filtered list of campsites. There is no guarantee that this is mutable, so copy it if you wish to mutate it.
      */
-    List<Campsite> getCampsites(FilterParameters filterParameters);
+    List<Campsite> getCampsites(@Nullable FilterParameters filterParameters);
 
     /**
      * @param filterParameters Filter parameters to filter the list of map points by. Pass null for no filtering.
      * @return The filtered list of map points. There is no guarantee that this is mutable, so copy it if you wish to mutate it.
      */
-    default List<? extends MapPoint> getPoints(FilterParameters filterParameters) {
+    default List<? extends MapPoint> getPoints(@Nullable FilterParameters filterParameters) {
         return new ConcatList<>(getHuts(filterParameters), getCampsites(filterParameters));
     }
 
@@ -33,18 +36,19 @@ public interface Dao {
      * @param filterParameters Filter parameters to filter the list of walking routes by. Pass null for no filtering.
      * @return The filtered list of walking routes. There is no guarantee that this is mutable, so copy it if you wish to mutate it.
      */
-    List<WalkingRoute> getWalkingRoutes(FilterParameters filterParameters);
+    List<WalkingRoute> getWalkingRoutes(@Nullable FilterParameters filterParameters);
 
     /**
      * @param filterParameters Filter parameters to filter the list of routes by. Pass null for no filtering.
      * @return The filtered list of routes. There is no guarantee that this is mutable, so copy it if you wish to mutate it.
      */
-    default List<? extends MapRoute> getRoutes(FilterParameters filterParameters) {
+    default List<? extends MapRoute> getRoutes(@Nullable FilterParameters filterParameters) {
         return getWalkingRoutes(filterParameters);
     }
     /**
      * @return A list of cultural content for the provided point, or null if no content exists.
      */
+    @Nullable
     List<CulturalContent> getCulturalContent(MapPoint point);
 
 

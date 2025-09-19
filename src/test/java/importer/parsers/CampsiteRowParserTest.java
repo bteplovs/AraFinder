@@ -12,15 +12,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-
 import java.util.HashMap;
 import java.util.Map;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
-
-import importer.ParserUtils;
-
 
 
 @DisplayName("Tests for CampsiteRowParser")
@@ -39,7 +34,7 @@ public class CampsiteRowParserTest {
         parser = new CampsiteRowParser();
         headerMap = new HashMap<>();
         headerMap.put("name", 0);
-        headerMap.put("place", 1);
+        headerMap.put("description", 1);
         headerMap.put("region", 2);
         headerMap.put("bookable", 3);
         headerMap.put("facilities", 4);
@@ -70,7 +65,7 @@ public class CampsiteRowParserTest {
     @Test
     void parseWithAllFieldsValidReturnsPopulatedCampsite() throws RowParseException {
         mockCellWithValue(0, "Mavora Lakes Campsite");
-        mockCellWithValue(1, "Fiordland");
+        mockCellWithValue(1, "A Campsite somewhere");
         mockCellWithValue(2, "Southland");
         mockCellWithValue(3, "Yes");
         mockCellWithValue(4, "Toilets - non-flush, Water from stream");
@@ -87,6 +82,7 @@ public class CampsiteRowParserTest {
 
         assertNotNull(result);
         assertEquals("Mavora Lakes Campsite", result.getName());
+        assertEquals("A Campsite somewhere", result.getDescription());
         assertEquals("Southland", result.getRegion());
         assertTrue(result.isBookable());
         assertEquals(2, result.getFacilities().size());

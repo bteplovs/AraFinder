@@ -1,6 +1,6 @@
 import data.Dao;
-import data.SimpleDao;
-import data.WalkingRoute;
+import data.DatabaseDao;
+import data.repository.DatabaseManager;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Application;
@@ -9,11 +9,8 @@ import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import ui.DetailedViewController;
 import ui.NavigationManager;
 import ui.WelcomeController;
 
@@ -31,7 +28,7 @@ public class App extends Application {
 
         // Set the DAO
         //TODO: the dao will likely have some overhead when its being created so should be moved to a run later.
-        Dao dao = new SimpleDao();
+        Dao dao = new DatabaseDao(new DatabaseManager(), true);
         navigationManager.setDao(dao);
 
         AnchorPane root = new AnchorPane();

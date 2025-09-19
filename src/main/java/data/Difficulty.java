@@ -11,4 +11,9 @@ public enum Difficulty {
     public String displayName() {
         return this.name().charAt(0) + this.name().substring(1).toLowerCase(Locale.ROOT);
     }
+
+    @Override
+    public String toString() {
+        return displayName();
+    }
 }

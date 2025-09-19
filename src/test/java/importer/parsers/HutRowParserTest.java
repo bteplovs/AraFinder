@@ -37,7 +37,7 @@ class HutRowParserTest {
 
         headerMap = new HashMap<>();
         headerMap.put("name", 0);
-        headerMap.put("place", 1);
+        headerMap.put("description", 1);
         headerMap.put("region", 2);
         headerMap.put("bookable", 3);
         headerMap.put("facilities", 4);
@@ -66,7 +66,7 @@ class HutRowParserTest {
         void parseWithAllFieldsValidReturnsPopulatedHut() throws RowParseException {
 
             mockCellWithValue(0, "Pioneer Hut");
-            mockCellWithValue(1, "Fox Glacier");
+            mockCellWithValue(1, "Pioneer Hut description");
             mockCellWithValue(2, "West Coast");
             mockCellWithValue(3, "Yes");
             mockCellWithValue(4, "Bunks, Toilets - non-flush");
@@ -77,6 +77,7 @@ class HutRowParserTest {
 
             assertNotNull(result);
             assertEquals("Pioneer Hut", result.getName());
+            assertEquals("Pioneer Hut description", result.getDescription());
             assertEquals("West Coast", result.getRegion());
             assertTrue(result.isBookable());
             assertEquals(2, result.getFacilities().size());

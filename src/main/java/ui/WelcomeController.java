@@ -1,6 +1,5 @@
 package ui;
 
-import data.*;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -9,15 +8,6 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.shape.Line;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import java.net.MalformedURLException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.net.URL;
-import java.time.Duration;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 
 public class WelcomeController extends ScreenController {
 
@@ -67,6 +57,11 @@ public class WelcomeController extends ScreenController {
     private void onContinueButtonClicked() {
         getNavigationManager().setScreen(new ExploreController());
         getNavigationManager().setSideNavIsVisible(true);
+    }
+
+    @FXML
+    private void onLicensesClicked() {
+        getNavigationManager().openPopupWindow(new LicensesController());
     }
 
     @Override

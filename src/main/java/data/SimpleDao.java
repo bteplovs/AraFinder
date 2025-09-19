@@ -1,18 +1,22 @@
 package data;
 
 import filter.FilterParameters;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.LocalDate;
 import java.util.*;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
  * A simple Dao implementation that just keeps everything in memory in lists and maps.
  * Useful for testing and as a just-in-case backup.
+ *
  * @see Dao
  */
+@NotNullByDefault
 public class SimpleDao implements Dao {
     private final List<Hut> huts;
     private final List<Campsite> campsites;
@@ -21,8 +25,13 @@ public class SimpleDao implements Dao {
     private final List<Trip> trips;
     private int currentMaxTripId = 0;
     private int currentMaxCulturalId = 0;
+    private int currentMaxHutId = 0;
+    private int currentMaxCampsiteId = 0;
 
-    /** Make a new empty SimpleDao, with no data */
+
+    /**
+     * Make a new empty SimpleDao, with no data
+     */
     public SimpleDao() {
         huts = new ArrayList<>();
         campsites = new ArrayList<>();
@@ -32,7 +41,7 @@ public class SimpleDao implements Dao {
     }
 
     @Override
-    public List<Hut> getHuts(FilterParameters filterParameters) {
+    public List<Hut> getHuts(@Nullable FilterParameters filterParameters) {
         if (filterParameters == null)
             return Collections.unmodifiableList(huts);
 
@@ -46,7 +55,7 @@ public class SimpleDao implements Dao {
     }
 
     @Override
-    public List<Campsite> getCampsites(FilterParameters filterParameters) {
+    public List<Campsite> getCampsites(@Nullable FilterParameters filterParameters) {
         if (filterParameters == null)
             return Collections.unmodifiableList(campsites);
 
@@ -61,7 +70,7 @@ public class SimpleDao implements Dao {
     }
 
     @Override
-    public List<WalkingRoute> getWalkingRoutes(FilterParameters filterParameters) {
+    public List<WalkingRoute> getWalkingRoutes(@Nullable FilterParameters filterParameters) {
         if (filterParameters == null)
             return Collections.unmodifiableList(walkingRoutes);
 
@@ -105,13 +114,38 @@ public class SimpleDao implements Dao {
     @Override
     public void saveHuts(List<Hut> newHuts) {
         this.huts.removeIf(ht1 -> newHuts.stream().anyMatch(ht2 -> ht2.getObjectId() == ht1.getObjectId()));
-        this.huts.addAll(newHuts);
+        this.huts.addAll(newHuts.stream().map((hut) -> hut.getObjectId() == -1 ?
+                new Hut(currentMaxHutId++,
+                        hut.getName(),
+                        hut.getDescription(),
+                        hut.getLocation(),
+                        hut.getWebpage(),
+                        hut.getThumbnail(),
+                        hut.getRegion(),
+                        hut.isBookable(),
+                        hut.getFacilities()
+                )
+                : hut).toList());
     }
 
     @Override
     public void saveCampsites(List<Campsite> newCampsites) {
         this.campsites.removeIf(cm1 -> newCampsites.stream().anyMatch(cm2 -> cm2.getObjectId() == cm1.getObjectId()));
-        this.campsites.addAll(newCampsites);
+        this.campsites.addAll(newCampsites.stream().map(campsite -> campsite.getObjectId() == -1 ?
+                new Campsite(currentMaxCampsiteId++,
+                        campsite.getName(),
+                        campsite.getDescription(),
+                        campsite.getLocation(),
+                        campsite.getWebpage(),
+                        campsite.getThumbnail(),
+                        campsite.getRegion(),
+                        campsite.isBookable(),
+                        campsite.getFacilities(),
+                        campsite.getCategory(),
+                        campsite.getActivities(),
+                        campsite.getAccessibleVehicles()
+                )
+                : campsite).toList());
     }
 
     @Override
@@ -141,7 +175,7 @@ public class SimpleDao implements Dao {
 
     @Override
     public CulturalContent saveNewCulturalContent(MapPoint point, String image, String info, String url) {
-        CulturalContent culturalContent = new CulturalContent(currentMaxCulturalId++, image,info, url);
+        CulturalContent culturalContent = new CulturalContent(currentMaxCulturalId++, image, info, url);
         saveCulturalContent(point, culturalContent);
         return culturalContent;
     }
@@ -177,10 +211,11 @@ public class SimpleDao implements Dao {
 
     /**
      * Filters a stream by if values contained by its objects contain all of a set of values.
-     * @param <T> The type held by the stream
-     * @param <V> The type of the object being compared
-     * @param stream The stream to be filtered
-     * @param allOf The collection that has the values that must be held by T
+     *
+     * @param <T>            The type held by the stream
+     * @param <V>            The type of the object being compared
+     * @param stream         The stream to be filtered
+     * @param allOf          The collection that has the values that must be held by T
      * @param valueExtractor A function to extract the collection of values from the objects contained in the stream
      * @return A (possibly filtered) stream, may be the same as the stream passed in to {@code stream}
      */
@@ -193,9 +228,10 @@ public class SimpleDao implements Dao {
 
     /**
      * Filters a stream by if values contained by its objects match any of a collection of strings, ignoring case.
-     * @param <T> The type held by the stream
-     * @param stream The stream to be filtered
-     * @param anyOf The collection that has all strings to try match against
+     *
+     * @param <T>            The type held by the stream
+     * @param stream         The stream to be filtered
+     * @param anyOf          The collection that has all strings to try match against
      * @param valueExtractor A function to extract the value from the objects contained in the stream
      * @return A (possibly filtered) stream, may be the same as the stream passed in to {@code stream}
      */
@@ -208,9 +244,10 @@ public class SimpleDao implements Dao {
 
     /**
      * Filter a stream by if a particular string held by its objects contains a substring
-     * @param <T> The type held by the stream
-     * @param stream The stream to filter
-     * @param toMatch The string to check
+     *
+     * @param <T>            The type held by the stream
+     * @param stream         The stream to filter
+     * @param toMatch        The string to check
      * @param valueExtractor A function to extract the string from the objects contained in the stream
      * @return A (possibly filtered) stream, may be the same as the stream passed in to {@code stream}
      */

@@ -7,7 +7,7 @@ import javafx.scene.control.Button;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class SideNavController {
+public class SideNavController implements ScreenChangeListener {
 
     private static final Logger logger = LogManager.getLogger(SideNavController.class);
 
@@ -32,18 +32,16 @@ public class SideNavController {
 
         tripsNavButton.setOnAction((event) -> {
             navigationManager.setScreen(new TripsController());
-            hideSelectedNavButton();
         });
 
         exploreNavButton.setOnAction((event) -> {
             navigationManager.setScreen(new ExploreController());
-            hideSelectedNavButton();
         });
 
         mapNavButton.setOnAction((event) -> {
             navigationManager.setScreen(new MapController());
-            hideSelectedNavButton();
         });
+
     }
 
     private void hideSelectedNavButton() {
@@ -58,5 +56,10 @@ public class SideNavController {
     @FXML
     public void onExitButtonClicked() {
         Platform.exit();
+    }
+
+    @Override
+    public void onScreenChanged() {
+        hideSelectedNavButton();
     }
 }
