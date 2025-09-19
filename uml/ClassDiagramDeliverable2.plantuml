@@ -17,11 +17,6 @@ package data {
        category: String
        mapIcon: String
     }
-    class ConcatList<T> {
-      + ConcatList(List<T>, List<T>):
-      + get(int): T
-      + size(): int
-    }
     class CulturalContent {
       + CulturalContent(int, String, String, String):
        image: String
@@ -83,16 +78,24 @@ package data {
        facilities: Set<String>
        mapIcon: String
     }
-    class MapPoint {
-      # MapPoint(int, String, String, Point, String, URL, String):
-       name: String
-       description: String
-       webpage: String
-       location: Point
-       mapIcon: String
-       region: String
-       objectId: int
-       thumbnail: URL
+    together {
+        class MapPoint {
+          # MapPoint(int, String, String, Point, String, URL, String):
+           name: String
+           description: String
+           webpage: String
+           location: Point
+           mapIcon: String
+           region: String
+           objectId: int
+           thumbnail: URL
+        }
+        entity Point << record >> {
+          + Point(double, double):
+
+           latitude: double
+           longitude: double
+        }
     }
     class MapRoute {
       # MapRoute(int, String, String, Point, String, URL, String, String, int):
@@ -109,12 +112,6 @@ package data {
        endDate: LocalDate
        tripName: String
     }
-    entity Point << record >> {
-      + Point(double, double):
-
-       latitude: double
-       longitude: double
-    }
     class WalkingRoute {
       + WalkingRoute(int, String, String, Point, String, URL, String, String, int, Difficulty, int, int, RouteType):
        difficulty: Difficulty
@@ -125,13 +122,14 @@ package data {
     }
 }
 package importer {
-    package parsers {
-        class dummy {}
-        hide dummy
-    }
     interface RowParser<T> << interface >> {
       + parse(Row, Map<String, Integer>): T
     }
+    together {
+    package parsers {
+    }
+    }
+
     class XlsxImporter<T> {
       + XlsxImporter(RowParser<T>):
       + importFromStream(InputStream): List<T>
@@ -139,19 +137,6 @@ package importer {
 }
 
 package service {
-    class CompletionTimeNormaliser {
-      + parse(String): CompletionTime
-      + detectForm(String): RouteType
-    }
-    class DifficultyNormaliser {
-      + normalise(String): EnumSet<Difficulty>
-    }
-    class JsonConverter {
-      + toMap(String): Map<String, Boolean>
-      + mapToJsonString(Map<String, Boolean>): String
-      + toSet(String): Set<String>
-      + setToJsonString(Set<String>): String
-    }
     class TripPDFBuilder {
       + TripPDFBuilder(Trip):
       + savePDF(String): void
@@ -202,18 +187,22 @@ DatabaseDao                     --^  Dao
 Hut                             --^  MapPoint
 MapRoute                        --^  MapPoint
 SimpleDao                       --^  Dao
-WalkingRoute                    --^  MapRoute
+WalkingRoute                    -^  MapRoute
 
 DatabaseDao                     --> DatabaseManager
 DatabaseDao                     -> repository
-MapPoint                        --* Point
+MapPoint                        -* Point
 
-XlsxImporter                    -* parsers
+XlsxImporter                    -* RowParser
+parsers                         .^ RowParser
 
 ui                              -> data
-ui                              -> importer
-data                            --> filter
+ui                              --> importer
+service                         <-- ui
+filter                          <-- data
 
-WKTToGeoJson                    --* WKTParser
+WKTToGeoJson                    -* WKTParser
+
+App                             -[norank]-> ui
 
 @enduml
