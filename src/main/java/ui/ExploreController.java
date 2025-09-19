@@ -8,7 +8,6 @@ import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.geometry.Bounds;
 import javafx.scene.control.*;
@@ -39,14 +38,14 @@ public class ExploreController extends ScreenController {
     private static final double DEBOUNCE_SECONDS = 0.3;
 
     private final FilterParametersBuilder filterParametersBuilder = new FilterParametersBuilder();
+    // Todo: these shouldn't be hardcoded in D3
     private final List<Difficulty> difficulties = List.of(Difficulty.values());
-    private final List<String> facilities = List.of("fire-pit", "toilet", "shower");
+    private final List<String> facilities = List.of("BBQ", "Boat launching", "Cookers/electric stove", "Cooking", "Dump station", "Fire pit/place for campfires (except in fire bans)", "Heating", "Jetty", "Lighting", "Mattresses", "Non-powered/tent sites", "Phone", "Powered sites", "Shelter for cooking", "Shop", "Shower - cold", "Shower - hot", "Toilets", "Toilets - flush", "Toilets - non-flush", "Water from stream", "Water from tap - not treated", "Water from tap - treated", "Water supply", "Wheelchair accessible", "Wheelchair accessible with assistance", "boil before use", "suitable for drinking");
     private final List<String> regions = List.of("manawatu-whanganui", "nelson-tasman", "marlborough", "canterbury", "hawkes-bay", "northland", "otago", "west-coast", "taranaki", "east-coast", "bay-of-plenty", "wairarapa", "auckland", "southland", "central-north-island", "wellington-kapiti", "waikato", "coromandel", "fiordland", "chatham-islands"); // TODO: shouldn't be hard coded
-    private final List<String> accessByValues = List.of("Campervan", "Car", "Caravan");
-    private final List<String> activities = List.of("hiking", "fishing", "swimming");
+    private final List<String> accessByValues = List.of("Campervan", "Car", "Caravan", "Boat", "Foot", "4WD", "Mountain bike");
+    private final List<String> activities = List.of("Boating", "Walking and tramping", "Swimming", "Fishing", "Mountain biking", "Picnicking", "Kayaking and canoeing", "Horse riding", "Four wheel driving", "Hunting", "Bird and wildlife watching", "Diving and snorkelling", "Skiing and ski touring", "Rafting", "Caving", "Climbing", "Scenic driving", "Camping");
 
     private View selectedView = View.WALKING_ROUTE;
-
 
     public enum View {
         CAMPSITE {
@@ -59,10 +58,10 @@ public class ExploreController extends ScreenController {
                 regionCol.setCellValueFactory(new PropertyValueFactory<>("region"));
 
                 TableColumn<Campsite, String> facilitiesCol = new TableColumn<>("Facilities");
-                facilitiesCol.setCellValueFactory(new PropertyValueFactory<>("facilities"));
+                facilitiesCol.setCellValueFactory(campsiteStringCellDataFeatures -> new SimpleStringProperty(String.join(", ", campsiteStringCellDataFeatures.getValue().getFacilities())));
 
                 TableColumn<Campsite, String> activitiesCol = new TableColumn<>("Activities");
-                activitiesCol.setCellValueFactory(new PropertyValueFactory<>("activities"));
+                activitiesCol.setCellValueFactory(campsiteStringCellDataFeatures -> new SimpleStringProperty(String.join(", ", campsiteStringCellDataFeatures.getValue().getActivities())));
 
                 return List.of(nameCol, regionCol, facilitiesCol, activitiesCol);
             }
@@ -87,7 +86,7 @@ public class ExploreController extends ScreenController {
                 regionCol.setCellValueFactory(new PropertyValueFactory<>("region"));
 
                 TableColumn<Hut, String> facilitiesCol = new TableColumn<>("Facilities");
-                facilitiesCol.setCellValueFactory(new PropertyValueFactory<>("facilities"));
+                facilitiesCol.setCellValueFactory(hutStringCellDataFeatures -> new SimpleStringProperty(String.join(", ", hutStringCellDataFeatures.getValue().getFacilities())));
 
                 return List.of(nameCol, regionCol, facilitiesCol);
             }
@@ -125,7 +124,13 @@ public class ExploreController extends ScreenController {
                     WalkingRoute route = cellData.getValue();
                     int minTime = route.getMinTime(); // or whatever your getter is
                     int maxTime = route.getMaxTime();
-                    return new SimpleStringProperty(minTime + "-" + maxTime + " mins");
+
+                    if (minTime == maxTime) {
+                        return new SimpleStringProperty(formatMinutes(minTime) );
+                    } else{
+                        return new SimpleStringProperty(formatMinutes(minTime) + " to " + formatMinutes(maxTime));
+
+                    }
                 });
 
                 return List.of(nameCol, regionCol, difficultyCol, lengthCol, timeCol);
@@ -176,7 +181,8 @@ public class ExploreController extends ScreenController {
     private Map<String, Button> filterMap = new HashMap<>();
 
 
-    public ExploreController() {}
+    public ExploreController() {
+    }
 
     @FXML
     private Text rowsLoadedText;
@@ -206,7 +212,9 @@ public class ExploreController extends ScreenController {
         VBox.setVgrow(table, Priority.ALWAYS);
 
         for (TableColumn<? extends MapPoint, ?> column : selectedView.getCols()) {
-            table.getColumns().add((TableColumn<T, ?>) column);
+            TableColumn<T, ?> col = (TableColumn<T, ?>) column;
+            col.setPrefWidth(150);
+            table.getColumns().add(col);
         }
 
         table.setRowFactory(tv -> {
@@ -315,7 +323,6 @@ public class ExploreController extends ScreenController {
     private <T> void initialiseCheckListFilter(Button filterButton, String title, List<T> items, Consumer<List<T>> onApply) {
 
         CheckListView<T> checkListView = new CheckListView<>(FXCollections.observableList(items));
-        checkListView.getCheckModel().checkAll();
 
         PopOver popOver = PopOverBuilder.create().withTitle("Access Filter").withWidth(200).withHeight(300).withContent(checkListView).withActionButton("Apply", event -> {
             List<T> checkedItems = checkListView.getCheckModel().getCheckedItems();
@@ -475,9 +482,7 @@ public class ExploreController extends ScreenController {
      * "Difficulty: Easy", "Difficulty: Easy, Medium")
      */
     private String formatCheckListButtonText(String title, List<String> all, List<String> selected) {
-        if (selected.isEmpty()) {
-            return String.format("%s: None", title);
-        } else if (selected.size() == all.size()) {
+        if (selected.isEmpty() || selected.size() == all.size()) {
             return String.format("%s: All", title);
         } else if (selected.size() == 1) {
             return String.format("%s: %s", title, selected.getFirst());
@@ -485,6 +490,29 @@ public class ExploreController extends ScreenController {
             return String.format("%s: %s", title, String.join(", ", selected));
         } else {
             return String.format("%s: %d+ selected", title, selected.size());
+        }
+    }
+
+    /**
+     * Converts a time given in total minutes into a human-readable string.
+     * For example:<br>
+     * - 135 minutes → "2h 15m" <br>
+     * - 120 minutes → "2h"<br>
+     * - 45 minutes → "45m"<br>
+     *
+     * @param totalMinutes the total number of minutes to format; must be non-negative
+     * @return a string representing the duration in hours and minutes
+     */
+    public static String formatMinutes(int totalMinutes) {
+        int hours = totalMinutes / 60;
+        int minutes = totalMinutes % 60;
+
+        if (hours > 0 && minutes > 0) {
+            return hours + "h " + minutes + "m";
+        } else if (hours > 0) {
+            return hours + "h";
+        } else {
+            return minutes + "m";
         }
     }
 
