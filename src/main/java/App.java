@@ -1,6 +1,5 @@
 import data.Dao;
 import data.DatabaseDao;
-import data.SimpleDao;
 import data.repository.DatabaseManager;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -29,7 +28,7 @@ public class App extends Application {
 
         // Set the DAO
         //TODO: the dao will likely have some overhead when its being created so should be moved to a run later.
-        Dao dao = new DatabaseDao(new DatabaseManager());
+        Dao dao = new DatabaseDao(new DatabaseManager(), true);
         navigationManager.setDao(dao);
 
         AnchorPane root = new AnchorPane();
