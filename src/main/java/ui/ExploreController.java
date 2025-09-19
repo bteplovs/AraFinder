@@ -7,6 +7,7 @@ import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -16,6 +17,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
+import javafx.util.Callback;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
 import org.apache.logging.log4j.LogManager;
@@ -30,6 +32,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 public class ExploreController extends ScreenController {
 
@@ -47,7 +50,6 @@ public class ExploreController extends ScreenController {
 
     private View selectedView = View.WALKING_ROUTE;
 
-
     public enum View {
         CAMPSITE {
             @Override
@@ -59,10 +61,12 @@ public class ExploreController extends ScreenController {
                 regionCol.setCellValueFactory(new PropertyValueFactory<>("region"));
 
                 TableColumn<Campsite, String> facilitiesCol = new TableColumn<>("Facilities");
-                facilitiesCol.setCellValueFactory(new PropertyValueFactory<>("facilities"));
+                facilitiesCol.setCellValueFactory(campsiteStringCellDataFeatures ->
+                        new SimpleStringProperty(String.join(", ",campsiteStringCellDataFeatures.getValue().getFacilities())));
 
                 TableColumn<Campsite, String> activitiesCol = new TableColumn<>("Activities");
-                activitiesCol.setCellValueFactory(new PropertyValueFactory<>("activities"));
+                activitiesCol.setCellValueFactory(campsiteStringCellDataFeatures ->
+                        new SimpleStringProperty(String.join(", ", campsiteStringCellDataFeatures.getValue().getActivities())));
 
                 return List.of(nameCol, regionCol, facilitiesCol, activitiesCol);
             }
@@ -87,7 +91,9 @@ public class ExploreController extends ScreenController {
                 regionCol.setCellValueFactory(new PropertyValueFactory<>("region"));
 
                 TableColumn<Hut, String> facilitiesCol = new TableColumn<>("Facilities");
-                facilitiesCol.setCellValueFactory(new PropertyValueFactory<>("facilities"));
+                facilitiesCol.setCellValueFactory(hutStringCellDataFeatures ->
+                        new SimpleStringProperty(String.join(", ", hutStringCellDataFeatures.getValue().getFacilities()))
+                        );
 
                 return List.of(nameCol, regionCol, facilitiesCol);
             }
@@ -176,7 +182,8 @@ public class ExploreController extends ScreenController {
     private Map<String, Button> filterMap = new HashMap<>();
 
 
-    public ExploreController() {}
+    public ExploreController() {
+    }
 
     @FXML
     private Text rowsLoadedText;
@@ -206,7 +213,9 @@ public class ExploreController extends ScreenController {
         VBox.setVgrow(table, Priority.ALWAYS);
 
         for (TableColumn<? extends MapPoint, ?> column : selectedView.getCols()) {
-            table.getColumns().add((TableColumn<T, ?>) column);
+            TableColumn<T, ?> col = (TableColumn<T, ?>) column;
+            col.setPrefWidth(150);
+            table.getColumns().add(col);
         }
 
         table.setRowFactory(tv -> {
@@ -315,7 +324,6 @@ public class ExploreController extends ScreenController {
     private <T> void initialiseCheckListFilter(Button filterButton, String title, List<T> items, Consumer<List<T>> onApply) {
 
         CheckListView<T> checkListView = new CheckListView<>(FXCollections.observableList(items));
-        checkListView.getCheckModel().checkAll();
 
         PopOver popOver = PopOverBuilder.create().withTitle("Access Filter").withWidth(200).withHeight(300).withContent(checkListView).withActionButton("Apply", event -> {
             List<T> checkedItems = checkListView.getCheckModel().getCheckedItems();
@@ -475,9 +483,7 @@ public class ExploreController extends ScreenController {
      * "Difficulty: Easy", "Difficulty: Easy, Medium")
      */
     private String formatCheckListButtonText(String title, List<String> all, List<String> selected) {
-        if (selected.isEmpty()) {
-            return String.format("%s: None", title);
-        } else if (selected.size() == all.size()) {
+        if (selected.isEmpty()||selected.size() == all.size()) {
             return String.format("%s: All", title);
         } else if (selected.size() == 1) {
             return String.format("%s: %s", title, selected.getFirst());
