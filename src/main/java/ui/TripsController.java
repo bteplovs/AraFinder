@@ -15,6 +15,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/** The controller for the my trips screen, where all trips are listed */
 public class TripsController extends ScreenController {
 
     private static final Logger logger = LogManager.getLogger(TripsController.class);

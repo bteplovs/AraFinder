@@ -14,6 +14,7 @@ import org.apache.logging.log4j.Logger;
 import java.net.URI;
 import java.net.URL;
 
+/** The controller for the add cultural content screen */
 public class AddCulturalContentController {
 
     private static final Logger logger = LogManager.getLogger(AddCulturalContentController.class);
@@ -78,7 +79,7 @@ public class AddCulturalContentController {
      */
     void createCulturalContent(String textInfo, String url, String img, Stage stage) {
         dao.saveNewCulturalContent(this.mapPoint, img, textInfo, url);
-        detailedViewController.AddCulturalContentCards();
+        detailedViewController.addCulturalContentCards();
         stage.close();
     }
 

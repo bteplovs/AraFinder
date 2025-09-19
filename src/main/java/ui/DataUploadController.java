@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 
 import static ui.Screen.UPLOAD;
 
+/** The controller for the external data upload screen */
 public class DataUploadController extends ScreenController {
 
     private static final Logger logger = LogManager.getLogger(DataUploadController.class);

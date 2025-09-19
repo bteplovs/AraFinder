@@ -23,7 +23,7 @@ import java.util.List;
 
 import static weather.WeatherUtils.*;
 
-
+/** The controller for the weather forecast embedded in the detailed view screen */
 public class WeatherForecastController {
 
     private static final Logger logger = LogManager.getLogger(WeatherForecastController.class);
@@ -53,7 +53,7 @@ public class WeatherForecastController {
         Task<List<DailyWeatherSummary>> fetchTask = new Task<>() {
 
             @Override
-            protected List<DailyWeatherSummary> call() throws Exception {
+            protected List<DailyWeatherSummary> call() {
                 var threeHourIntervals = service.getFiveDayThreeHourForecast(point);
                 return forecastAnalyser.summaryDaily(threeHourIntervals);
             }
@@ -79,7 +79,7 @@ public class WeatherForecastController {
      * Sets up the javafx nodes and sets their styling
      */
     private void setUpListCellFactory() {
-        daysListView.setCellFactory(listView -> new ListCell<DailyWeatherSummary>() {
+        daysListView.setCellFactory(listView -> new ListCell<>() {
 
             // standard view
             private final HBox collapsedPane = new HBox(12);
@@ -141,8 +141,9 @@ public class WeatherForecastController {
 
             /**
              * Updates the Icons based on the weather summary
+             *
              * @param summary Weather summary
-             * @param empty boolean value of if the DailyWeatherSummary is empty or not
+             * @param empty   boolean value of if the DailyWeatherSummary is empty or not
              */
             @Override
             protected void updateItem(DailyWeatherSummary summary, boolean empty) {
@@ -159,7 +160,7 @@ public class WeatherForecastController {
                     expandedIcon.setImage(loadIcon(summary.getDominantIcon()));
                     expandedTemp.setText(oneDp(summary.getMaxTemp()) + "°");  // TODO: change maybe to average?
                     expandedCondition.setText(summary.getDominantCondition());
-                     //TODO: figure out best way to determine wind dir for a day currently average
+                    //TODO: figure out best way to determine wind dir for a day currently average
                     expandedWind.setText(oneDp(summary.getAverageWindSpeed()) + " km/h  " + formatWindDir(summary.getAverageWindDirection()));
                     expandedRain.setText(oneDp(summary.getTotalRain()) + "mm of rain");
                     expandedMinMax.setText(oneDp(summary.getMinTemp()) + "° / " + oneDp(summary.getMaxTemp()) + "°");

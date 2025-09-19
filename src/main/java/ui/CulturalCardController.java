@@ -3,7 +3,6 @@ package ui;
 import data.CulturalContent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -13,6 +12,7 @@ import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
 
+/** The controller for each card of cultural content shown in the detailed view screen */
 public class CulturalCardController {
 
     private static final Logger logger = LogManager.getLogger(CulturalCardController.class);
@@ -62,7 +62,7 @@ public class CulturalCardController {
      * on this, opens the URL that is stored for the specific cultural content. Inspired from stack overflow
      * <a href="https://stackoverflow.com/questions/5226212/how-to-open-url-in-default-webbrowser-using-java">...</a>
      *
-     * @throws IOException
+     * @throws IOException if opening the url fails
      */
     @FXML
     void onInfoButtonClicked() throws IOException {
@@ -77,7 +77,7 @@ public class CulturalCardController {
             Runtime rt = Runtime.getRuntime();
             String[] browsers = { "google-chrome", "firefox", "mozilla", "epiphany", "konqueror",
                     "netscape", "opera", "links", "lynx" };
-            StringBuffer cmd = new StringBuffer();
+            StringBuilder cmd = new StringBuilder();
             for (int i = 0; i < browsers.length; i++)
                 if(i == 0)
                     cmd.append(String.format(    "%s \"%s\"", browsers[i], culturalContent.getUrl()));

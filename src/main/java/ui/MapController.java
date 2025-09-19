@@ -9,6 +9,7 @@ import javafx.scene.web.WebView;
 
 import java.util.logging.Logger;
 
+/** The controller for the map screen */
 public class MapController extends ScreenController{
 
     private static final Logger logger = Logger.getLogger(MapController.class.getName());

@@ -13,6 +13,7 @@ import java.io.InputStreamReader;
 import java.util.stream.Collectors;
 
 //TODO: make this close when the app closes, rather than keeping it running.
+/** The controller for the 3rd party licenses popup screen */
 public class LicensesController extends ScreenController {
     @FXML
     private Text licensesText;
