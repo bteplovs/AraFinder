@@ -129,7 +129,8 @@ public class TripPDFBuilder {
         } finally {
             document.close();
         }
-        openPDF(outputPath);
+        // Causes Deadlock on linux. Fix coming in next release.
+        // openPDF(outputPath);
     }
 
     private void openPDF(String path) {
