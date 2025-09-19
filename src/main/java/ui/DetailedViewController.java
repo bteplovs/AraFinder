@@ -58,8 +58,6 @@ public class DetailedViewController extends ScreenController {
     @FXML
     private Label lengthLabel;
     @FXML
-    private Label routeLabel;
-    @FXML
     private Label routeTypeLabel;
     @FXML
     private Label regionLabel;
@@ -110,7 +108,7 @@ public class DetailedViewController extends ScreenController {
      * Hides all labels of routes, campsites and huts initially
      */
     void hideAllLabels() {
-        setLabelVisible(false, List.of(difficultyLabel, completionTimeLabel, lengthLabel, routeLabel, routeTypeLabel, regionLabel, bookableLabel, facilitiesLabel, categoryLabel, activitiesLabel, accessibleVehiclesLabel));
+        setLabelVisible(false, List.of(difficultyLabel, completionTimeLabel, lengthLabel, routeTypeLabel, regionLabel, bookableLabel, facilitiesLabel, categoryLabel, activitiesLabel, accessibleVehiclesLabel));
     }
 
     /**
@@ -149,11 +147,10 @@ public class DetailedViewController extends ScreenController {
         difficultyLabel.setText("Difficulty: " + formattedDifficulty);
         completionTimeLabel.setText("Completion Time: " + route.getMinTime() + "-" + route.getMaxTime() + "min");
         lengthLabel.setText("Length: " + route.getLength() + "m");
-        routeLabel.setText("Route: " + route.getRoute());
         routeTypeLabel.setText("Route Type: " + Character.toTitleCase(route.getRouteType().toString().charAt(0)) + route.getRouteType().toString().replace("_", " ").substring(1).toLowerCase());
         regionLabel.setText("Region: " + route.getRegion());
-        setLabelVisible(true, List.of(difficultyLabel, completionTimeLabel, lengthLabel, routeLabel, routeTypeLabel, regionLabel));
-        moveLabelBottomToTop(List.of(routeTypeLabel, routeLabel, lengthLabel, difficultyLabel, completionTimeLabel));
+        setLabelVisible(true, List.of(difficultyLabel, completionTimeLabel, lengthLabel, routeTypeLabel, regionLabel));
+        moveLabelBottomToTop(List.of(routeTypeLabel, lengthLabel, difficultyLabel, completionTimeLabel));
 
     }
 
