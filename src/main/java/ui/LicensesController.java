@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 //TODO: make this close when the app closes, rather than keeping it running.
 public class LicensesController extends ScreenController {
     @FXML
-    private Text text;
+    private Text licensesText;
     private static final Logger logger = LogManager.getLogger(LicensesController.class);
 
     private static final String[] licenses = {
@@ -49,8 +49,8 @@ public class LicensesController extends ScreenController {
         for (String license : licenses) {
             builder.append(getLicenseText(license)).append("\n\n\n");
         }
-        text.setFont(javafx.scene.text.Font.font(Font.MONOSPACED));
-        text.setText(builder.toString());
+        licensesText.setFont(javafx.scene.text.Font.font(Font.MONOSPACED));
+        licensesText.setText(builder.toString());
     }
 
     @Override

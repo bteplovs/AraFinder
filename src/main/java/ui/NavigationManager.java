@@ -68,7 +68,7 @@ public class NavigationManager extends BorderPane {
         }
     }
 
-    public void openAnnoyingPopupWindow(ScreenController screenController) {
+    public void openPopupWindow(ScreenController screenController) {
         try {
             FXMLLoader Loader = new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
 

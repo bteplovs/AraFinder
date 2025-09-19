@@ -61,7 +61,7 @@ public class WelcomeController extends ScreenController {
 
     @FXML
     private void onLicensesClicked() {
-        getNavigationManager().openAnnoyingPopupWindow(new LicensesController());
+        getNavigationManager().openPopupWindow(new LicensesController());
     }
 
     @Override
