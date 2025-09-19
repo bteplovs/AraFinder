@@ -233,7 +233,7 @@ WeatherService                  -l-> weather
 NavigationManager               -* ScreenController
 
 'for display diagram:
-'note top of App: For class diagram with\nmembers, see appendix
+'note top of App: For class diagram with\nmembers, see class_diagram.png\nin submission zip
 'remove $dummy
 'hide members
 
