@@ -23,7 +23,6 @@ import data.Difficulty;
  * normalise("Intermediate, Advanced")           == [INTERMEDIATE, ADVANCED]
  * normalise("Advanced, Expert")                 == [ADVANCED, EXPERT]
  * normalise("Advanced, Expert, Easy")           == [ADVANCED, EXPERT, EASY]
- * normalise("  ") or normalise(null)            == [UNKNOWN]
  * </pre>
  */
 

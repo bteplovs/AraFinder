@@ -3,12 +3,15 @@ package ui;
 import data.Dao;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class NavigationManager extends BorderPane {
 
@@ -17,12 +20,14 @@ public class NavigationManager extends BorderPane {
     Stage stage;
     Dao dao;
 
-    Boolean navIsVisible;
     ScreenController currentScreen;
+
+    List<ScreenChangeListener> screenChangeListeners;
 
     public NavigationManager(Stage stage) {
         super();
         this.stage = stage;
+        this.screenChangeListeners = new ArrayList<>();
     }
 
     public void setDao(Dao dao) {
@@ -31,6 +36,25 @@ public class NavigationManager extends BorderPane {
 
     public Dao getDao() { return dao; }
 
+    /**
+     * Adds the navigation listener
+     * @param listener a {@link ScreenChangeListener} to be added
+     */
+    public void addScreenChangeListener(ScreenChangeListener listener) {
+        screenChangeListeners.add(listener);
+    }
+
+    /**
+     * Removes the navigation listener
+     * @param listener a {@link ScreenChangeListener} to be removed
+     */
+    public void removeScreenChangeListener(ScreenChangeListener listener) {
+        screenChangeListeners.remove(listener);
+    }
+
+    /**
+     * @param screenController the current screen that will be displayed in the center portion of the window
+     */
     public void setScreen(ScreenController screenController) {
         this.currentScreen=screenController;
         try {
@@ -46,24 +70,53 @@ public class NavigationManager extends BorderPane {
             stage.setTitle(screenController.getTitle());
             this.setCenter(loadScreen);
             stage.show();
+
+            for (ScreenChangeListener screenChangeListener : screenChangeListeners) {
+                screenChangeListener.onScreenChanged();
+            }
         } catch (Exception e) {
             logger.error("Failed to load screen",e);
         }
     }
 
+    /**
+     * Sets the visibility of the navigation
+     * @param isVisible if {@code true} then nav is shown hidden otherwise
+     */
     public void setSideNavIsVisible(boolean isVisible) {
-        this.navIsVisible = isVisible;
         if (isVisible) {
             try {
                 FXMLLoader Loader = new FXMLLoader(getClass().getResource("/fxml/sideNav.fxml"));
-                Loader.setControllerFactory(param -> new SideNavController(this));
+                SideNavController sideNavController = new SideNavController(this);
+                Loader.setControllerFactory(param -> sideNavController);
                 Parent loadNav = Loader.load();
                 this.setLeft(loadNav);
+                addScreenChangeListener(sideNavController);
             } catch (IOException e) {
                 logger.error("Failed to load sideNav",e);
             }
         } else {
             this.setLeft(null);
+        }
+    }
+
+    public void openPopupWindow(ScreenController screenController) {
+        try {
+            FXMLLoader Loader = new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
+
+            // set controller
+            Loader.setControllerFactory(param -> screenController);
+            screenController.setNavigationManager(this);
+            screenController.setDao(this.getDao());
+
+            // set the title and content
+            var newStage = new Stage();
+            newStage.setWidth(700);
+            newStage.setScene(new Scene(Loader.load()));
+            newStage.setTitle(screenController.getTitle());
+            newStage.show();
+        } catch (Exception e) {
+            logger.error("Failed to load screen",e);
         }
     }
 

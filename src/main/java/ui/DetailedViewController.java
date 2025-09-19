@@ -13,9 +13,11 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.web.WebView;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import weather.WeatherDTO;
 
 import java.io.IOException;
 import java.net.URI;
@@ -30,6 +32,8 @@ public class DetailedViewController extends ScreenController {
 
     MapPoint mapPoint;
     ObservableList<Node> children;
+
+    private WeatherForecastController weatherForecastController;
 
     // action buttons
     @FXML
@@ -71,6 +75,10 @@ public class DetailedViewController extends ScreenController {
     @FXML
     private Label accessibleVehiclesLabel;
 
+    // Weather related
+    @FXML
+    private VBox weatherContainerVBox;
+
 
     public DetailedViewController(MapPoint mapPoint) {
         this.mapPoint = mapPoint;
@@ -83,6 +91,19 @@ public class DetailedViewController extends ScreenController {
         setLabels();
         alterButtons();
         AddCulturalContentCards();
+        integrateWeatherView();
+        weatherForecastController.loadWeatherData(mapPoint.getLocation());
+    }
+
+    private void integrateWeatherView() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/weatherForecast.fxml"));
+            Node weatherView = loader.load();
+            weatherForecastController = loader.getController();
+            weatherContainerVBox.getChildren().add(weatherView);
+        } catch (IOException e) {
+            logger.error("Failed to display weather VBox", e);
+        }
     }
 
     /**
@@ -126,8 +147,8 @@ public class DetailedViewController extends ScreenController {
     void setWalkingRouteLabels(WalkingRoute route) {
         String formattedDifficulty = Character.toTitleCase(route.getDifficulty().toString().charAt(0)) + route.getDifficulty().toString().substring(1).toLowerCase();
         difficultyLabel.setText("Difficulty: " + formattedDifficulty);
-        completionTimeLabel.setText("Completion Time: " + route.getMinTime() + "-" + route.getMaxTime() + "hrs");
-        lengthLabel.setText("Length: " + route.getLength() + "km");
+        completionTimeLabel.setText("Completion Time: " + route.getMinTime() + "-" + route.getMaxTime() + "min");
+        lengthLabel.setText("Length: " + route.getLength() + "m");
         routeLabel.setText("Route: " + route.getRoute());
         routeTypeLabel.setText("Route Type: " + Character.toTitleCase(route.getRouteType().toString().charAt(0)) + route.getRouteType().toString().replace("_", " ").substring(1).toLowerCase());
         regionLabel.setText("Region: " + route.getRegion());
