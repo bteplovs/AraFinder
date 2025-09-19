@@ -3,6 +3,7 @@ package ui;
 import data.Dao;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
@@ -96,6 +97,26 @@ public class NavigationManager extends BorderPane {
             }
         } else {
             this.setLeft(null);
+        }
+    }
+
+    public void openPopupWindow(ScreenController screenController) {
+        try {
+            FXMLLoader Loader = new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
+
+            // set controller
+            Loader.setControllerFactory(param -> screenController);
+            screenController.setNavigationManager(this);
+            screenController.setDao(this.getDao());
+
+            // set the title and content
+            var newStage = new Stage();
+            newStage.setWidth(700);
+            newStage.setScene(new Scene(Loader.load()));
+            newStage.setTitle(screenController.getTitle());
+            newStage.show();
+        } catch (Exception e) {
+            logger.error("Failed to load screen",e);
         }
     }
 
