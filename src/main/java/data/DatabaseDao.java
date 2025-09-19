@@ -82,8 +82,8 @@ public class DatabaseDao implements Dao {
 
         List<Map<String, Object>> batchParameters = huts.stream()
                 .map(hut -> {
-                    Map<String, Object> map = new HashMap<>();
-                    map.put("objectId", hut.getObjectId());
+                    Map<String, @Nullable Object> map = new HashMap<>();
+                    map.put("objectId", hut.getObjectId() == -1 ? null : hut.getObjectId());
                     map.put("name", hut.getName());
                     map.put("description", hut.getDescription());
                     map.put("latitude", hut.getLocation().getLatitude());
@@ -165,8 +165,8 @@ public class DatabaseDao implements Dao {
 
         List<Map<String, Object>> batchParameters = campsites.stream()
                 .map(campsite -> {
-                    Map<String, Object> map = new HashMap<>();
-                    map.put("objectId", campsite.getObjectId());
+                    Map<String, @Nullable Object> map = new HashMap<>();
+                    map.put("objectId", campsite.getObjectId() == -1 ? null : campsite.getObjectId());
                     map.put("name", campsite.getName());
                     map.put("description", campsite.getDescription());
                     map.put("latitude", campsite.getLocation().getLatitude());
