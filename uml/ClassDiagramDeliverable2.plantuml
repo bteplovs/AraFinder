@@ -1,83 +1,219 @@
 @startuml
 
-!theme plain
-top to bottom direction
-skinparam linetype ortho
+left to right direction
 
-package data{
-    package repository{
-        class CampsiteResultSetHandler
-        class CulturalContentSetHandler
-        class DatabaseManager
-        class HutResultSetHandler
-        class TripResultSetHandler
-        class WalkingRouteResultSetHandler
+class App {
+  + App():
+  + main(String[]): void
+  + start(Stage): void
+}
+package data {
+    class Campsite {
+      + Campsite(int, String, String, Point, String, URL, String, boolean, Set<String>, String, Set<String>, Set<String>):
+       accessibleVehicles: Set<String>
+       activities: Set<String>
+       facilities: Set<String>
+       bookable: boolean
+       category: String
+       mapIcon: String
     }
-    class Campsite
-    class CulturalContent
-    class ConcatList<T>
-    interface Dao << interface >>
-    class DatabaseDao
-    enum Difficulty << enumeration >>
-    class Hut
-    class MapPoint
-    class MapRoute
-    entity Point << record >>
-    class SimpleDao
-    class Trip
-    class WalkingRoute
-}
-package filter{
-    class FilterParameters
-    class FilterParametersBuilder
-}
+    class ConcatList<T> {
+      + ConcatList(List<T>, List<T>):
+      + get(int): T
+      + size(): int
+    }
+    class CulturalContent {
+      + CulturalContent(int, String, String, String):
+       image: String
+       id: int
+       url: String
+       info: String
+    }
+    together {
+        package repository {
+            class dummy {}
+            hide dummy
+        }
+        interface Dao << interface >> {
+          + getHuts(FilterParameters): List<Hut>
+          + saveNewTrip(String, LocalDate, LocalDate, MapPoint): Trip
+          + getCampsites(FilterParameters): List<Campsite>
+          + deleteTrip(Trip): void
+          + saveHuts(List<Hut>): void
+          + getRoutes(FilterParameters): List<MapRoute>
+          + getCulturalContent(MapPoint): List<CulturalContent>
+          + saveCampsites(List<Campsite>): void
+          + deleteWalkingRoutes(List<WalkingRoute>): void
+          + getPoints(FilterParameters): List<MapPoint>
+          + getWalkingRoutes(FilterParameters): List<WalkingRoute>
+          + deleteCulturalContent(CulturalContent): void
+          + deleteCampsites(List<Campsite>): void
+          + saveNewCulturalContent(MapPoint, String, String, String): CulturalContent
+          + saveTrip(Trip): void
+          + deleteHuts(List<Hut>): void
+          + saveWalkingRoutes(List<WalkingRoute>): void
+          + saveCulturalContent(MapPoint, CulturalContent): void
+          + getAllCulturalContent(): List<CulturalContent>
+          + getTrips(): List<Trip>
+        }
+        class SimpleDao {
+          + SimpleDao():
+        }
+        class DatabaseDao {
+          + DatabaseDao(DatabaseManager):
+        }
+        class DatabaseManager {
+          + DatabaseManager():
+          + DatabaseManager(String):
+          + runSqlFromFile(String): void
+          + isTableEmpty(String): boolean
+          + insertAndGetId(String, Map<String, Object>): int
+          + runSql(String): void
+          + runSql(String, Map<String, Object>): void
+          + querySql(String, Map<String, Object>, ResultSetHandler<T>): List<T>
+          + runBatchedSql(String, List<Map<String, Object>>): void
+          + getDatabasePath(): String
+          + getSql2o(): Sql2o
+        }
+    }
 
+    class Hut {
+      + Hut(int, String, String, Point, String, URL, String, boolean, Set<String>):
+       bookable: boolean
+       facilities: Set<String>
+       mapIcon: String
+    }
+    class MapPoint {
+      # MapPoint(int, String, String, Point, String, URL, String):
+       name: String
+       description: String
+       webpage: String
+       location: Point
+       mapIcon: String
+       region: String
+       objectId: int
+       thumbnail: URL
+    }
+    class MapRoute {
+      # MapRoute(int, String, String, Point, String, URL, String, String, int):
+       route: String
+       length: int
+    }
+    class Trip {
+      + Trip(int, String, LocalDate, LocalDate, String, Map<String, Boolean>, MapPoint):
+       notes: String
+       gear: Map<String, Boolean>
+       id: int
+       startDate: LocalDate
+       destination: MapPoint
+       endDate: LocalDate
+       tripName: String
+    }
+    entity Point << record >> {
+      + Point(double, double):
+
+       latitude: double
+       longitude: double
+    }
+    class WalkingRoute {
+      + WalkingRoute(int, String, String, Point, String, URL, String, String, int, Difficulty, int, int, RouteType):
+       difficulty: Difficulty
+       minTime: int
+       mapIcon: String
+       maxTime: int
+       routeType: RouteType
+    }
+}
 package importer {
     package parsers {
-        class CampsiteRowParser
-        class HutRowParser
-        class WalkingRouteRowParser
+        class dummy {}
+        hide dummy
     }
-    class ParserUtils
-    class RowParseException
-    interface RowParser<T> << interface >>
-    class XlsxImporter<T>
+    interface RowParser<T> << interface >> {
+      + parse(Row, Map<String, Integer>): T
+    }
+    class XlsxImporter<T> {
+      + XlsxImporter(RowParser<T>):
+      + importFromStream(InputStream): List<T>
+    }
 }
 
 package service {
-    class CompletionTimeNormaliser
-    class DifficultyNormaliser
-    class JsonConverter
-    class TripPDFBuilder
-    class WKTParser
-    class WKTToGeoJson
-}
-
-package ui {
-    package utils {
-        class PopOverBuilder
+    class CompletionTimeNormaliser {
+      + parse(String): CompletionTime
+      + detectForm(String): RouteType
     }
-
-    enum Screen << enumeration >>
-    class ScreenController
-
+    class DifficultyNormaliser {
+      + normalise(String): EnumSet<Difficulty>
+    }
+    class JsonConverter {
+      + toMap(String): Map<String, Boolean>
+      + mapToJsonString(Map<String, Boolean>): String
+      + toSet(String): Set<String>
+      + setToJsonString(Set<String>): String
+    }
+    class TripPDFBuilder {
+      + TripPDFBuilder(Trip):
+      + savePDF(String): void
+    }
+    class WKTParser {
+      ~ WKTParser(String):
+      + getFirstCoordinate(String): Point
+      ~ parse(): List<List<Point>>
+    }
+    class WKTToGeoJson {
+      + WKTToGeoJson():
+      ~ writePointListToJson(List<List<Point>>): JsonObject
+      ~ writeMultiLineString(List<List<Point>>): JsonObject
+      ~ writeLineString(List<Point>): JsonObject
+      ~ writeLines(List<List<Point>>): JsonElement
+      + convert(String, Map<String, String>?): String
+      ~ writePoint(Point): JsonElement
+      ~ writeLine(List<Point>): JsonElement
+    }
+}
+package filter {
+class dummy {}
+hide dummy
+}
+package ui {
+    class NavigationManager {
+      + NavigationManager(Stage):
+      ~ dao: Dao
+      ~ currentScreen: ScreenController
+       screen: ScreenController
+       sideNavIsVisible: boolean
+       dao: Dao
+       currentScreen: ScreenController
+    }
+    class ScreenController {
+      + ScreenController():
+       navigationManager: NavigationManager
+       screenId: Screen
+       title: String
+       fxmlFile: String
+       dao: Dao
+    }
 }
 
-class App
 
-Campsite                      -[#000082,plain]-^  MapPoint                     
-CampsiteRowParser             -[#008200,dashed]-^  RowParser                    
-DatabaseDao                   -[#008200,dashed]-^  Dao                          
-DetailedViewController        -[#000082,plain]-^  ScreenController             
-ExploreController             -[#000082,plain]-^  ScreenController             
-Hut                           -[#000082,plain]-^  MapPoint                     
-HutRowParser                  -[#008200,dashed]-^  RowParser                    
-MapController                 -[#000082,plain]-^  ScreenController             
-MapRoute                      -[#000082,plain]-^  MapPoint                     
-SimpleDao                     -[#008200,dashed]-^  Dao                          
-TripPlannerController         -[#000082,plain]-^  ScreenController             
-TripsController               -[#000082,plain]-^  ScreenController             
-WalkingRoute                  -[#000082,plain]-^  MapRoute                     
-WalkingRouteRowParser         -[#008200,dashed]-^  RowParser                    
-WelcomeController             -[#000082,plain]-^  ScreenController             
+Campsite                        --^  MapPoint
+DatabaseDao                     --^  Dao
+Hut                             --^  MapPoint
+MapRoute                        --^  MapPoint
+SimpleDao                       --^  Dao
+WalkingRoute                    --^  MapRoute
+
+DatabaseDao                     --> DatabaseManager
+DatabaseDao                     -> repository
+MapPoint                        --* Point
+
+XlsxImporter                    -* parsers
+
+ui                              -> data
+ui                              -> importer
+data                            --> filter
+
+WKTToGeoJson                    --* WKTParser
+
 @enduml
