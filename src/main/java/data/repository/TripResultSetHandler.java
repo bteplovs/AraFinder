@@ -35,7 +35,7 @@ public class TripResultSetHandler implements ResultSetHandler<Trip> {
                     resultSet.getString("route_name"),
                     resultSet.getString("description"),
                     location,
-                    resultSet.getString("thumbnail"),
+                    resultSet.getString("webpage"),
                     thumbnail,
                     resultSet.getString("region"),
                     resultSet.getString("route"),
