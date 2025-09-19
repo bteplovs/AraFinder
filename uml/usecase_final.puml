@@ -1,37 +1,48 @@
 @startuml
 left to right direction
+
 actor User
+
 rectangle AraFinder {
+    (Upload Cultural Content) as UC_1
+    (Load Saved Data) as UC_2 $hidden
+    (Import External data) as UC_3
     together {
-        (Validate Tramping Data) as UC8
-        (Load External Tramping Data) as UC5
-        (Edit Tramping Data) as UC3
+        (Create Trip) as UC_4
+        (View Trip Details) as UC_5
+        (View Trip Weather) as UC_6
+        (Edit Trip) as UC_7
+        (Delete Trip) as UC_8 $hidden
+        (Export Trip as PDF) as UC_9 $hidden
     }
-    (Upload Cultural Content) as UC1
-    (Create Trip) as UC2
-    (Edit Tramping Data) as UC3
-    (Load Saved Tramping Data) as UC4
-    (Save Data) as UC6
-    (View Tramping Data) as UC7
-    (Visualise Tramping Data) as UC10
-    (Generate Graphs) as UC11
+    (Visualise Map with Filters) as UC_10 $hidden
+    (View Loaded Data) as UC_11
+    (Edit Data) as UC_12
+    (Generate Graphs) as UC_13
 }
 
-User -- UC1
-User -- UC2
-User -- UC3
-User -- UC4
-User -- UC5
-User -- UC6
-User -- UC7
 
-UC5 <. UC8: <<include>>
-UC3 <. UC8: <<include>>
-UC1 <. UC8: <<include>>
-UC7 <. UC2: <<include>>
-UC6 <. UC7: <<extend>>
-UC6 <. UC2: <<extend>>
-UC7 .> UC10: <<extend>>
-UC7 .> UC11: <<extend>>
+User -- UC_1
+User -- UC_2
+User -- UC_3
+User -- UC_4
+User -- UC_5
+User -- UC_6
+User -- UC_7
+User -- UC_8
+User -- UC_9
+User -- UC_10
+User -- UC_11
+User -- UC_12
+User -- UC_13
+
+UC_7 .> UC_5: <<include>>
+UC_8 .> UC_5: <<include>>
+UC_9 .> UC_5: <<include>>
+UC_6 .> UC_5: <<extend>>
+
+
+'remove some elements that are not as important and cause clutter'
+remove $hidden
 
 @enduml

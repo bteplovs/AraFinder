@@ -153,6 +153,8 @@ public class ExploreController extends ScreenController {
     @FXML
     private ChoiceBox<View> viewChoiceBox;
     @FXML
+    private Button uploadButton;
+    @FXML
     private TextField textFilterTextField;
     @FXML
     private Button distanceFilterButton;
@@ -174,12 +176,10 @@ public class ExploreController extends ScreenController {
     private Map<String, Button> filterMap = new HashMap<>();
 
 
-    public ExploreController() {
-    }
+    public ExploreController() {}
 
     @FXML
     private Text rowsLoadedText;
-
 
     // Suppress warning for casting dataTableView to tableView of specific type
     @SuppressWarnings("unchecked")
@@ -213,7 +213,9 @@ public class ExploreController extends ScreenController {
             TableRow<T> row = new TableRow<>();
             row.setOnMouseClicked(event -> {
                 if (event.getClickCount() == 2 && !row.isEmpty()) {
-                    getNavigationManager().setScreen(new DetailedViewController(row.getItem()));
+
+                    MapPoint selectedPoint = row.getItem();
+                    getNavigationManager().setScreen(new DetailedViewController(selectedPoint));
                 }
             });
             return row;
@@ -250,6 +252,10 @@ public class ExploreController extends ScreenController {
                 updateFilters();
                 updateData();
             }
+        });
+
+        uploadButton.setOnAction(event -> {
+            getNavigationManager().setScreen(new DataUploadController());
         });
 
         initialiseTableAndFilters();

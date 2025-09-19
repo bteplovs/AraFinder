@@ -14,7 +14,7 @@ import java.util.Set;
 public class CampsiteRowParser implements RowParser<Campsite> {
 
     private static final String HEADER_NAME = "name";
-    private static final String HEADER_PLACE = "place";
+    private static final String HEADER_DESCRIPTION = "description";
     private static final String HEADER_REGION = "region";
     private static final String HEADER_BOOKABLE = "bookable";
     private static final String HEADER_FACILITIES = "facilities";
@@ -31,7 +31,7 @@ public class CampsiteRowParser implements RowParser<Campsite> {
 
         /* -- Extract data into local variables -- */
         String name = ParserUtils.getStringValue(row, headerMap, HEADER_NAME);
-        String place = ParserUtils.getStringValue(row, headerMap, HEADER_PLACE);
+        String description = ParserUtils.getStringValue(row, headerMap, HEADER_DESCRIPTION);
         String region = ParserUtils.getStringValue(row, headerMap, HEADER_REGION);
         Boolean bookable = ParserUtils.getBooleanValue(row, headerMap, HEADER_BOOKABLE);
         String category = ParserUtils.getStringValue(row, headerMap, HEADER_CATEGORY);
@@ -61,7 +61,7 @@ public class CampsiteRowParser implements RowParser<Campsite> {
         Set<String> accessBy = ParserUtils.parseCsvToSet(accessByStr);
         Set<String> activities = ParserUtils.parseCsvToSet(activitiesStr);
 
-        return new Campsite(0, name, "", location, urlWebsite, thumbnail, region, bookable, facilities, category, activities, accessBy);
+        return new Campsite(-1, name, description, location, urlWebsite, thumbnail, region, bookable, facilities, category, activities, accessBy);
 
     }
 }

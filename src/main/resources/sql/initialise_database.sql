@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS cultural_content
 CREATE TABLE IF NOT EXISTS campsites
 (
     camp_id             INTEGER PRIMARY KEY AUTOINCREMENT,
-    name                VARCHAR(64)  NOT NULL UNIQUE,
+    name                VARCHAR(64)  NOT NULL,
     description         TEXT,
     longitude           REAL         NOT NULL,
     latitude            REAL         NOT NULL,
@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS campsites
     category            VARCHAR(16),
     activities          VARCHAR(255),
     accessible_vehicles VARCHAR(64),
-    webpage             VARCHAR(255) UNIQUE,
+    webpage             VARCHAR(255),
     thumbnail           VARCHAR(225),
     UNIQUE (longitude, latitude)
 );
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS campsites
 CREATE TABLE IF NOT EXISTS huts
 (
     hut_id      INTEGER PRIMARY KEY AUTOINCREMENT,
-    name        VARCHAR(64)  NOT NULL UNIQUE,
+    name        VARCHAR(64)  NOT NULL,
     description TEXT,
     longitude   REAL         NOT NULL,
     latitude    REAL         NOT NULL,
@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS huts
     place       VARCHAR(128),
     bookable    INTEGER CHECK (bookable in (0, 1)),
     facilities  VARCHAR(255),
-    webpage     VARCHAR(255) UNIQUE,
+    webpage     VARCHAR(255),
     thumbnail   VARCHAR(225),
     UNIQUE (longitude, latitude)
 );
@@ -80,9 +80,7 @@ CREATE TABLE IF NOT EXISTS walking_routes
     maxTime     INTEGER,
     length      INTEGER,
     routeType   VARCHAR(32),
-    webpage     VARCHAR(255) UNIQUE,
-    thumbnail   VARCHAR(225),
-    -- NOTE: names are unique within a region, Lat long are not unique as multiple walks can start from same point.
-    UNIQUE (name, region)
+    webpage     VARCHAR(255),
+    thumbnail   VARCHAR(225)
 );
 

@@ -6,6 +6,8 @@ import importer.XlsxImporter;
 import importer.parsers.WalkingRouteRowParser;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 import service.JsonConverter;
 
 import java.time.LocalDate;
@@ -18,15 +20,16 @@ import java.util.Map;
 /**
  * A data access object implementation for accessing and modifying data stored via a database.
  */
+@NotNullByDefault
 public class DatabaseDao implements Dao {
     private static final Logger logger = LogManager.getLogger(DatabaseDao.class);
 
     private final DatabaseManager database;
 
-    public DatabaseDao(DatabaseManager database) {
+    public DatabaseDao(DatabaseManager database, boolean fillTable) {
         this.database = database;
 
-        if (database.isTableEmpty("walking_routes")) {
+        if (fillTable && database.isTableEmpty("walking_routes")) {
             XlsxImporter<WalkingRoute> xlsxImporter = new XlsxImporter<>(new WalkingRouteRowParser());
             List<WalkingRoute> walkingRoutes =  xlsxImporter.importFromStream(getClass().getResourceAsStream("/data/walking_routes.xlsx"));
 
@@ -37,22 +40,27 @@ public class DatabaseDao implements Dao {
 
 
     @Override
-    public List<Hut> getHuts(FilterParameters filterParameters) {
+    public List<Hut> getHuts(@Nullable FilterParameters filterParameters) {
         StringBuilder sqlBuilder = new StringBuilder();
         Map<String, Object> parameters = new HashMap<>();
 
         sqlBuilder.append("SELECT * FROM huts h WHERE TRUE");
 
-        // Only add conditions if the corresponding filter values are non-null and not empty
-        if (isNotEmpty(filterParameters.getTextQuery())) {
-            sqlBuilder.append(" AND name LIKE :name_like");
-            parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
+        if (filterParameters != null) {
+            // Only add conditions if the corresponding filter values are non-null and not empty
+            if (isNotEmpty(filterParameters.getTextQuery())) {
+                sqlBuilder.append(" AND LOWER(name) LIKE :name_like");
+                parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
+            }
+            if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
+                sqlBuilder.append(" AND LOWER(region) IN (:regions)");
+                parameters.put("regions", filterParameters.getRegionsAnyOf());
+            }
+            if (isNotEmpty(filterParameters.getFacilitiesAnyOf())) {
+                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(h.facilities) v WHERE LOWER(v.value) IN (:facilities))");
+                parameters.put("facilities", filterParameters.getFacilitiesAnyOf());
+            }
         }
-        if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
-            sqlBuilder.append(" AND region IN (:regions)");
-            parameters.put("regions", filterParameters.getRegionsAnyOf());
-        }
-
 
         return database.querySql(sqlBuilder.toString(), parameters, new HutResultSetHandler());
     }
@@ -74,8 +82,8 @@ public class DatabaseDao implements Dao {
 
         List<Map<String, Object>> batchParameters = huts.stream()
                 .map(hut -> {
-                    Map<String, Object> map = new HashMap<>();
-                    map.put("objectId", hut.getObjectId());
+                    Map<String, @Nullable Object> map = new HashMap<>();
+                    map.put("objectId", hut.getObjectId() == -1 ? null : hut.getObjectId());
                     map.put("name", hut.getName());
                     map.put("description", hut.getDescription());
                     map.put("latitude", hut.getLocation().getLatitude());
@@ -95,10 +103,10 @@ public class DatabaseDao implements Dao {
     @Override
     public void deleteHuts(List<Hut> huts) {
         // language=SQLite
-        String sql = "DELETE FROM huts WHERE hut_id = :hutId";
+        String sql = "DELETE FROM huts WHERE hut_id = :hut_id";
 
         List<Map<String, Object>> batchParameters = huts.stream()
-                .map(hut -> Map.<String, Object>of("camp_id", hut.getObjectId()))
+                .map(hut -> Map.<String, Object>of("hut_id", hut.getObjectId()))
                 .toList();
 
         database.runBatchedSql(sql, batchParameters);
@@ -107,28 +115,34 @@ public class DatabaseDao implements Dao {
     }
 
     @Override
-    public List<Campsite> getCampsites(FilterParameters filterParameters) {
+    public List<Campsite> getCampsites(@Nullable FilterParameters filterParameters) {
         StringBuilder sqlBuilder = new StringBuilder();
         Map<String, Object> parameters = new HashMap<>();
 
         sqlBuilder.append("SELECT * FROM campsites c WHERE TRUE");
 
-        // Only add conditions if the corresponding filter values are non-null and not empty
-        if (isNotEmpty(filterParameters.getTextQuery())) {
-            sqlBuilder.append(" AND name LIKE :name_like");
-            parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
-        }
-        if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
-            sqlBuilder.append(" AND region IN (:regions)");
-            parameters.put("regions", filterParameters.getRegionsAnyOf());
-        }
-        if (isNotEmpty(filterParameters.getActivitiesAnyOf())) {
-            sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.activities) a WHERE a.value IN (:activities))");
-            parameters.put("activities", filterParameters.getActivitiesAnyOf());
-        }
-        if (isNotEmpty(filterParameters.getAccessByAnyOf())) {
-            sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.accessible_vehicles) v WHERE v.value IN (:accessibleVehicles))");
-            parameters.put("accessibleVehicles", filterParameters.getAccessByAnyOf());
+        if (filterParameters != null) {
+            // Only add conditions if the corresponding filter values are non-null and not empty
+            if (isNotEmpty(filterParameters.getTextQuery())) {
+                sqlBuilder.append(" AND LOWER(name) LIKE :name_like");
+                parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
+            }
+            if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
+                sqlBuilder.append(" AND LOWER(region) IN (:regions)");
+                parameters.put("regions", filterParameters.getRegionsAnyOf());
+            }
+            if (isNotEmpty(filterParameters.getActivitiesAnyOf())) {
+                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.activities) a WHERE LOWER(a.value) IN (:activities))");
+                parameters.put("activities", filterParameters.getActivitiesAnyOf());
+            }
+            if (isNotEmpty(filterParameters.getFacilitiesAnyOf())) {
+                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.facilities) v WHERE LOWER(v.value) IN (:facilities))");
+                parameters.put("facilities", filterParameters.getFacilitiesAnyOf());
+            }
+            if (isNotEmpty(filterParameters.getAccessByAnyOf())) {
+                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.accessible_vehicles) v WHERE LOWER(v.value) IN (:accessibleVehicles))");
+                parameters.put("accessibleVehicles", filterParameters.getAccessByAnyOf());
+            }
         }
 
         return database.querySql(sqlBuilder.toString(), parameters, new CampsiteResultSetHandler());
@@ -151,8 +165,8 @@ public class DatabaseDao implements Dao {
 
         List<Map<String, Object>> batchParameters = campsites.stream()
                 .map(campsite -> {
-                    Map<String, Object> map = new HashMap<>();
-                    map.put("objectId", campsite.getObjectId());
+                    Map<String, @Nullable Object> map = new HashMap<>();
+                    map.put("objectId", campsite.getObjectId() == -1 ? null : campsite.getObjectId());
                     map.put("name", campsite.getName());
                     map.put("description", campsite.getDescription());
                     map.put("latitude", campsite.getLocation().getLatitude());
@@ -185,32 +199,34 @@ public class DatabaseDao implements Dao {
     }
 
     @Override
-    public List<WalkingRoute> getWalkingRoutes(FilterParameters filterParameters) {
+    public List<WalkingRoute> getWalkingRoutes(@Nullable FilterParameters filterParameters) {
         StringBuilder sqlBuilder = new StringBuilder();
         Map<String, Object> parameters = new HashMap<>();
 
         sqlBuilder.append("SELECT * FROM walking_routes c WHERE TRUE");
 
-        // Only add conditions if the corresponding filter values are non-null and not empty
-        if (isNotEmpty(filterParameters.getTextQuery())) {
-            sqlBuilder.append(" AND name LIKE :name_like");
-            parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
-        }
-        if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
-            sqlBuilder.append(" AND region IN (:regions)");
-            parameters.put("regions", filterParameters.getRegionsAnyOf());
-        }
-        if (isNotEmpty(filterParameters.getMinLength())) {
-            sqlBuilder.append(" AND length > :minLength\n");
-            parameters.put("minLength", filterParameters.getMinLength());
-        }
-        if (isNotEmpty(filterParameters.getMaxLength())) {
-            sqlBuilder.append(" AND length < :maxLength\n");
-            parameters.put("maxLength", filterParameters.getMaxLength());
-        }
-        if (isNotEmpty(filterParameters.getDifficultiesAnyOf())) {
-            sqlBuilder.append(" AND difficulty IN (:difficulties)\n");
-            parameters.put("difficulties", filterParameters.getDifficultiesAnyOf().stream().map(Enum::name).toList());
+        if (filterParameters != null) {
+            // Only add conditions if the corresponding filter values are non-null and not empty
+            if (isNotEmpty(filterParameters.getTextQuery())) {
+                sqlBuilder.append(" AND LOWER(name) LIKE :name_like");
+                parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
+            }
+            if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
+                sqlBuilder.append(" AND LOWER(region) IN (:regions)");
+                parameters.put("regions", filterParameters.getRegionsAnyOf());
+            }
+            if (isNotEmpty(filterParameters.getMinLength())) {
+                sqlBuilder.append(" AND length >= :minLength\n");
+                parameters.put("minLength", filterParameters.getMinLength());
+            }
+            if (isNotEmpty(filterParameters.getMaxLength())) {
+                sqlBuilder.append(" AND length <= :maxLength\n");
+                parameters.put("maxLength", filterParameters.getMaxLength());
+            }
+            if (isNotEmpty(filterParameters.getDifficultiesAnyOf())) {
+                sqlBuilder.append(" AND difficulty IN (:difficulties)\n");
+                parameters.put("difficulties", filterParameters.getDifficultiesAnyOf().stream().map(Enum::name).toList());
+            }
         }
 
         return database.querySql(sqlBuilder.toString(), parameters, new WalkingRouteResultSetHandler());
@@ -286,10 +302,7 @@ public class DatabaseDao implements Dao {
 
     @Override
     public List<CulturalContent> getAllCulturalContent() {
-        StringBuilder sqlBuilder = new StringBuilder();
-        Map<String, Object> parameters = new HashMap<>();
-        sqlBuilder.append("SELECT * FROM cultural_content");
-        return database.querySql(sqlBuilder.toString(), parameters, new CulturalContentSetHandler());
+        return database.querySql("SELECT * FROM cultural_content", new HashMap<>(), new CulturalContentSetHandler());
     }
 
     @Override
@@ -301,9 +314,9 @@ public class DatabaseDao implements Dao {
                 ) VALUES ( :objectId, :image, :textInfo, :url, :campsite, :hut, :walking_route)
                 """;
         List<CulturalContent> culturalContents = List.of(culturalContent);
-        List<Map<String, Object>> batchParameters = culturalContents.stream()
+        List<Map<String, @Nullable Object>> batchParameters = culturalContents.stream()
                 .map(culturalcontent -> {
-                    Map<String, Object> map = new HashMap<>();
+                    Map<String, @Nullable Object> map = new HashMap<>();
                     map.put("objectId", culturalContent.getId());
                     map.put("image", culturalContent.getImage());
                     map.put("textInfo", culturalContent.getInfo());
@@ -325,7 +338,7 @@ public class DatabaseDao implements Dao {
                                 ) VALUES ( :image, :textInfo, :url, :campsite, :hut, :walking_route)
                      """;
 
-        Map<String, Object> parameters = new HashMap<>();
+        Map<String, @Nullable Object> parameters = new HashMap<>();
         parameters.put("image", image);
         parameters.put("textInfo", info);
         parameters.put("url", url);
@@ -379,7 +392,7 @@ public class DatabaseDao implements Dao {
                     notes = :notes,
                     start_date = :startDate,
                     end_date = :endDate
-               WHERE trip_id = :tripId 
+               WHERE trip_id = :tripId
                """;
 
 
@@ -434,21 +447,23 @@ public class DatabaseDao implements Dao {
     /**
      * Util methods to check if a collection is null or empty
      */
-    private boolean isNotEmpty(Collection<?> collection) {
+    private boolean isNotEmpty(@Nullable Collection<?> collection) {
         return collection != null && !collection.isEmpty();
     }
 
     /**
      * Util methods to check if a string is null or empty
      */
-    private boolean isNotEmpty(String s) {
+    private boolean isNotEmpty(@Nullable String s) {
         return s != null && !s.isEmpty();
     }
 
     /**
      * Util methods to check if a Double is null, NaN or Infinite
      */
-    private boolean isNotEmpty(Double s) {
+    private boolean isNotEmpty(@Nullable Double s) {
         return s != null && !s.isInfinite() && !s.isNaN();
     }
+
+
 }

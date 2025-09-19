@@ -16,7 +16,7 @@ import java.util.Set;
 public class HutRowParser implements RowParser<Hut> {
 
     private static final String HEADER_NAME = "name";
-    private static final String HEADER_PLACE = "place";
+    private static final String HEADER_DESCRIPTION = "description";
     private static final String HEADER_REGION = "region";
     private static final String HEADER_BOOKABLE = "bookable";
     private static final String HEADER_FACILITIES = "facilities";
@@ -30,7 +30,7 @@ public class HutRowParser implements RowParser<Hut> {
 
         /* -- Extract data into local variables -- */
         String name = ParserUtils.getStringValue(row, headerMap, HEADER_NAME);
-        String place = ParserUtils.getStringValue(row, headerMap, HEADER_PLACE);
+        String description = ParserUtils.getStringValue(row, headerMap, HEADER_DESCRIPTION);
         String region = ParserUtils.getStringValue(row, headerMap, HEADER_REGION);
         Boolean bookable = ParserUtils.getBooleanValue(row, headerMap, HEADER_BOOKABLE);
         String facilitiesStr = ParserUtils.getStringValue(row, headerMap, HEADER_FACILITIES);
@@ -55,8 +55,6 @@ public class HutRowParser implements RowParser<Hut> {
         Point location = new Point(lat, lon);
         Set<String> facilities = ParserUtils.parseCsvToSet(facilitiesStr);
 
-        return new Hut(0, name, "", location, urlWebsite, thumbnail, region, bookable, facilities);
+        return new Hut(-1, name, description, location, urlWebsite, thumbnail, region, bookable, facilities);
     }
-
-
 }

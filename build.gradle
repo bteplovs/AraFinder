@@ -20,7 +20,6 @@ repositories {
     mavenCentral()
 }
 
-
 dependencies {
     // JavaFX modules
     implementation "org.openjfx:javafx-controls:${javafxVersion}"
@@ -35,6 +34,7 @@ dependencies {
     // Mockito
     testImplementation 'org.mockito:mockito-core:5.5.0'
     testImplementation 'org.mockito:mockito-junit-jupiter:5.5.0'
+
 
     // TestFX for JavaFX UI testing
     testImplementation 'org.testfx:testfx-core:4.0.16-alpha'
@@ -74,13 +74,13 @@ dependencies {
     // Jetbrains annotations for better static analysis. Only need to be present at compile time, they are stripped and so are not present at runtime.
     compileOnly 'org.jetbrains:annotations:26.0.2'
 
+    // GSON - JSON to J.O and vice versa
+    implementation 'com.google.code.gson:gson:2.13.2'
+
     // Apache poi for XLSX
     implementation 'org.apache.poi:poi:5.2.5'
     implementation 'org.apache.poi:poi-ooxml:5.2.5'
     implementation 'org.apache.xmlbeans:xmlbeans:5.2.0'
-
-    // gson for json handling
-    implementation 'com.google.code.gson:gson:2.13.1'
 
     // For saving objects to PDF
     // https://mvnrepository.com/artifact/com.github.librepdf/openpdf

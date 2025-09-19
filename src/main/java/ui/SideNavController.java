@@ -41,6 +41,7 @@ public class SideNavController implements ScreenChangeListener {
         mapNavButton.setOnAction((event) -> {
             navigationManager.setScreen(new MapController());
         });
+
     }
 
     private void hideSelectedNavButton() {
