@@ -13,18 +13,16 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.web.WebView;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import weather.WeatherDTO;
 
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
 import java.util.List;
 
-
+/** The controller for the detailed view page that shows detailed information (including cultural content) of a map point */
 public class DetailedViewController extends ScreenController {
 
     private static final Logger logger = LogManager.getLogger(DetailedViewController.class);
@@ -88,7 +86,7 @@ public class DetailedViewController extends ScreenController {
         hideAllLabels();
         setLabels();
         alterButtons();
-        AddCulturalContentCards();
+        addCulturalContentCards();
         integrateWeatherView();
         weatherForecastController.loadWeatherData(mapPoint.getLocation());
     }
@@ -202,14 +200,11 @@ public class DetailedViewController extends ScreenController {
         nameLabel.setText(mapPoint.getName());
         descriptionLabel.setText(mapPoint.getDescription());
 
-        if (mapPoint instanceof WalkingRoute) {
-            WalkingRoute route = (WalkingRoute) mapPoint;
+        if (mapPoint instanceof WalkingRoute route) {
             setWalkingRouteLabels(route);
-        } else if (mapPoint instanceof Campsite) {
-            Campsite campsite = (Campsite) mapPoint;
+        } else if (mapPoint instanceof Campsite campsite) {
             setCampsiteLabels(campsite);
-        } else if (mapPoint instanceof Hut) {
-            Hut hut = (Hut) mapPoint;
+        } else if (mapPoint instanceof Hut hut) {
             setHutLabels(hut);
         }
 
@@ -249,7 +244,7 @@ public class DetailedViewController extends ScreenController {
      * Gets the list of cultural content for the corresponding route from the simpleDao class. If not null, it loops
      * through each Culture Content object and creates a new card which is placed in a Vbox in the more details screen.
      */
-    void AddCulturalContentCards() {
+    void addCulturalContentCards() {
         culturalContentContainer.getChildren().clear();
         List<CulturalContent> culturalContents = getDao().getCulturalContent(this.mapPoint);
 
@@ -258,13 +253,13 @@ public class DetailedViewController extends ScreenController {
                 System.out.println(culturalContent);
                 try {
                     FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/culturalContentCards.fxml"));
-                    GridPane culturalCard = (GridPane) fxmlLoader.load();
+                    GridPane culturalCard = fxmlLoader.load();
                     CulturalCardController controller = fxmlLoader.getController();
                     controller.setCulturalContent(culturalContent);
                     controller.setSceneDetails();
                     culturalContentContainer.getChildren().add(culturalCard);
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    logger.error(e);
                 }
             }
         } else {
@@ -300,7 +295,7 @@ public class DetailedViewController extends ScreenController {
      * For linux, it does more data validating and has a list of browsers. This is inspired from stack overflow
      * <a href="https://stackoverflow.com/questions/5226212/how-to-open-url-in-default-webbrowser-using-java">...</a>
      *
-     * @throws IOException
+     * @throws IOException if opening the url fails
      */
     @FXML
     void goDocPage() throws IOException {
@@ -315,7 +310,7 @@ public class DetailedViewController extends ScreenController {
         } else if (os.contains("nux") || os.contains("lin")) {
             Runtime rt = Runtime.getRuntime();
             String[] browsers = {"google-chrome", "firefox", "mozilla", "epiphany", "konqueror", "netscape", "opera", "links", "lynx"};
-            StringBuffer cmd = new StringBuffer();
+            StringBuilder cmd = new StringBuilder();
             for (int i = 0; i < browsers.length; i++)
                 if (i == 0) cmd.append(String.format("%s \"%s\"", browsers[i], mapPoint.getWebpage()));
                 else cmd.append(String.format(" || %s \"%s\"", browsers[i], mapPoint.getWebpage()));

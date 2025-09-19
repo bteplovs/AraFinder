@@ -58,15 +58,15 @@ public class NavigationManager extends BorderPane {
     public void setScreen(ScreenController screenController) {
         this.currentScreen=screenController;
         try {
-            FXMLLoader Loader = new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
 
             // set controller
-            Loader.setControllerFactory(param -> screenController);
+            loader.setControllerFactory(param -> screenController);
             screenController.setNavigationManager(this);
             screenController.setDao(this.getDao());
 
             // set the title and content
-            Parent loadScreen = Loader.load();
+            Parent loadScreen = loader.load();
             stage.setTitle(screenController.getTitle());
             this.setCenter(loadScreen);
             stage.show();
@@ -86,10 +86,10 @@ public class NavigationManager extends BorderPane {
     public void setSideNavIsVisible(boolean isVisible) {
         if (isVisible) {
             try {
-                FXMLLoader Loader = new FXMLLoader(getClass().getResource("/fxml/sideNav.fxml"));
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/sideNav.fxml"));
                 SideNavController sideNavController = new SideNavController(this);
-                Loader.setControllerFactory(param -> sideNavController);
-                Parent loadNav = Loader.load();
+                loader.setControllerFactory(param -> sideNavController);
+                Parent loadNav = loader.load();
                 this.setLeft(loadNav);
                 addScreenChangeListener(sideNavController);
             } catch (IOException e) {
@@ -102,17 +102,17 @@ public class NavigationManager extends BorderPane {
 
     public void openPopupWindow(ScreenController screenController) {
         try {
-            FXMLLoader Loader = new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
 
             // set controller
-            Loader.setControllerFactory(param -> screenController);
+            loader.setControllerFactory(param -> screenController);
             screenController.setNavigationManager(this);
             screenController.setDao(this.getDao());
 
             // set the title and content
             var newStage = new Stage();
             newStage.setWidth(700);
-            newStage.setScene(new Scene(Loader.load()));
+            newStage.setScene(new Scene(loader.load()));
             newStage.setTitle(screenController.getTitle());
             newStage.show();
         } catch (Exception e) {

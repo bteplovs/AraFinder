@@ -9,6 +9,7 @@ import javafx.scene.shape.Line;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/** The controller for the welcome screen, which is the first screen you see when you open the app */
 public class WelcomeController extends ScreenController {
 
     private static final Logger logger = LogManager.getLogger(WelcomeController.class);

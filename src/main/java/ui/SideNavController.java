@@ -7,6 +7,7 @@ import javafx.scene.control.Button;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/** The controller for the side navigation bar that is shown on most screens */
 public class SideNavController implements ScreenChangeListener {
 
     private static final Logger logger = LogManager.getLogger(SideNavController.class);
