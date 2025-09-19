@@ -38,11 +38,12 @@ public class ExploreController extends ScreenController {
     private static final double DEBOUNCE_SECONDS = 0.3;
 
     private final FilterParametersBuilder filterParametersBuilder = new FilterParametersBuilder();
+    // Todo: these shouldn't be hardcoded in D3
     private final List<Difficulty> difficulties = List.of(Difficulty.values());
-    private final List<String> facilities = List.of("fire-pit", "toilet", "shower");
+    private final List<String> facilities = List.of("BBQ", "Boat launching", "Cookers/electric stove", "Cooking", "Dump station", "Fire pit/place for campfires (except in fire bans)", "Heating", "Jetty", "Lighting", "Mattresses", "Non-powered/tent sites", "Phone", "Powered sites", "Shelter for cooking", "Shop", "Shower - cold", "Shower - hot", "Toilets", "Toilets - flush", "Toilets - non-flush", "Water from stream", "Water from tap - not treated", "Water from tap - treated", "Water supply", "Wheelchair accessible", "Wheelchair accessible with assistance", "boil before use", "suitable for drinking");
     private final List<String> regions = List.of("manawatu-whanganui", "nelson-tasman", "marlborough", "canterbury", "hawkes-bay", "northland", "otago", "west-coast", "taranaki", "east-coast", "bay-of-plenty", "wairarapa", "auckland", "southland", "central-north-island", "wellington-kapiti", "waikato", "coromandel", "fiordland", "chatham-islands"); // TODO: shouldn't be hard coded
-    private final List<String> accessByValues = List.of("Campervan", "Car", "Caravan");
-    private final List<String> activities = List.of("hiking", "fishing", "swimming");
+    private final List<String> accessByValues = List.of("Campervan", "Car", "Caravan", "Boat", "Foot", "4WD", "Mountain bike");
+    private final List<String> activities = List.of("Boating", "Walking and tramping", "Swimming", "Fishing", "Mountain biking", "Picnicking", "Kayaking and canoeing", "Horse riding", "Four wheel driving", "Hunting", "Bird and wildlife watching", "Diving and snorkelling", "Skiing and ski touring", "Rafting", "Caving", "Climbing", "Scenic driving", "Camping");
 
     private View selectedView = View.WALKING_ROUTE;
 
@@ -57,12 +58,10 @@ public class ExploreController extends ScreenController {
                 regionCol.setCellValueFactory(new PropertyValueFactory<>("region"));
 
                 TableColumn<Campsite, String> facilitiesCol = new TableColumn<>("Facilities");
-                facilitiesCol.setCellValueFactory(campsiteStringCellDataFeatures ->
-                        new SimpleStringProperty(String.join(", ",campsiteStringCellDataFeatures.getValue().getFacilities())));
+                facilitiesCol.setCellValueFactory(campsiteStringCellDataFeatures -> new SimpleStringProperty(String.join(", ", campsiteStringCellDataFeatures.getValue().getFacilities())));
 
                 TableColumn<Campsite, String> activitiesCol = new TableColumn<>("Activities");
-                activitiesCol.setCellValueFactory(campsiteStringCellDataFeatures ->
-                        new SimpleStringProperty(String.join(", ", campsiteStringCellDataFeatures.getValue().getActivities())));
+                activitiesCol.setCellValueFactory(campsiteStringCellDataFeatures -> new SimpleStringProperty(String.join(", ", campsiteStringCellDataFeatures.getValue().getActivities())));
 
                 return List.of(nameCol, regionCol, facilitiesCol, activitiesCol);
             }
@@ -87,9 +86,7 @@ public class ExploreController extends ScreenController {
                 regionCol.setCellValueFactory(new PropertyValueFactory<>("region"));
 
                 TableColumn<Hut, String> facilitiesCol = new TableColumn<>("Facilities");
-                facilitiesCol.setCellValueFactory(hutStringCellDataFeatures ->
-                        new SimpleStringProperty(String.join(", ", hutStringCellDataFeatures.getValue().getFacilities()))
-                        );
+                facilitiesCol.setCellValueFactory(hutStringCellDataFeatures -> new SimpleStringProperty(String.join(", ", hutStringCellDataFeatures.getValue().getFacilities())));
 
                 return List.of(nameCol, regionCol, facilitiesCol);
             }
@@ -479,7 +476,7 @@ public class ExploreController extends ScreenController {
      * "Difficulty: Easy", "Difficulty: Easy, Medium")
      */
     private String formatCheckListButtonText(String title, List<String> all, List<String> selected) {
-        if (selected.isEmpty()||selected.size() == all.size()) {
+        if (selected.isEmpty() || selected.size() == all.size()) {
             return String.format("%s: All", title);
         } else if (selected.size() == 1) {
             return String.format("%s: %s", title, selected.getFirst());
