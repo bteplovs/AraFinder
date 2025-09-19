@@ -124,7 +124,13 @@ public class ExploreController extends ScreenController {
                     WalkingRoute route = cellData.getValue();
                     int minTime = route.getMinTime(); // or whatever your getter is
                     int maxTime = route.getMaxTime();
-                    return new SimpleStringProperty(minTime + "-" + maxTime + " mins");
+
+                    if (minTime == maxTime) {
+                        return new SimpleStringProperty(formatMinutes(minTime) );
+                    } else{
+                        return new SimpleStringProperty(formatMinutes(minTime) + " to " + formatMinutes(maxTime));
+
+                    }
                 });
 
                 return List.of(nameCol, regionCol, difficultyCol, lengthCol, timeCol);
@@ -484,6 +490,29 @@ public class ExploreController extends ScreenController {
             return String.format("%s: %s", title, String.join(", ", selected));
         } else {
             return String.format("%s: %d+ selected", title, selected.size());
+        }
+    }
+
+    /**
+     * Converts a time given in total minutes into a human-readable string.
+     * For example:<br>
+     * - 135 minutes → "2h 15m" <br>
+     * - 120 minutes → "2h"<br>
+     * - 45 minutes → "45m"<br>
+     *
+     * @param totalMinutes the total number of minutes to format; must be non-negative
+     * @return a string representing the duration in hours and minutes
+     */
+    public static String formatMinutes(int totalMinutes) {
+        int hours = totalMinutes / 60;
+        int minutes = totalMinutes % 60;
+
+        if (hours > 0 && minutes > 0) {
+            return hours + "h " + minutes + "m";
+        } else if (hours > 0) {
+            return hours + "h";
+        } else {
+            return minutes + "m";
         }
     }
 
