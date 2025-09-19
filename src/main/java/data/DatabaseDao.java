@@ -53,11 +53,11 @@ public class DatabaseDao implements Dao {
                 parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
             }
             if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
-                sqlBuilder.append(" AND region IN (:regions)");
+                sqlBuilder.append(" AND LOWER(region) IN (:regions)");
                 parameters.put("regions", filterParameters.getRegionsAnyOf());
             }
             if (isNotEmpty(filterParameters.getFacilitiesAnyOf())) {
-                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(h.facilities) v WHERE v.value IN (:facilities))");
+                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(h.facilities) v WHERE LOWER(v.value) IN (:facilities))");
                 parameters.put("facilities", filterParameters.getFacilitiesAnyOf());
             }
         }
@@ -128,19 +128,19 @@ public class DatabaseDao implements Dao {
                 parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
             }
             if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
-                sqlBuilder.append(" AND region IN (:regions)");
+                sqlBuilder.append(" AND LOWER(region) IN (:regions)");
                 parameters.put("regions", filterParameters.getRegionsAnyOf());
             }
             if (isNotEmpty(filterParameters.getActivitiesAnyOf())) {
-                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.activities) a WHERE a.value IN (:activities))");
+                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.activities) a WHERE LOWER(a.value) IN (:activities))");
                 parameters.put("activities", filterParameters.getActivitiesAnyOf());
             }
             if (isNotEmpty(filterParameters.getFacilitiesAnyOf())) {
-                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.facilities) v WHERE v.value IN (:facilities))");
+                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.facilities) v WHERE LOWER(v.value) IN (:facilities))");
                 parameters.put("facilities", filterParameters.getFacilitiesAnyOf());
             }
             if (isNotEmpty(filterParameters.getAccessByAnyOf())) {
-                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.accessible_vehicles) v WHERE v.value IN (:accessibleVehicles))");
+                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.accessible_vehicles) v WHERE LOWER(v.value) IN (:accessibleVehicles))");
                 parameters.put("accessibleVehicles", filterParameters.getAccessByAnyOf());
             }
         }
@@ -212,7 +212,7 @@ public class DatabaseDao implements Dao {
                 parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
             }
             if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
-                sqlBuilder.append(" AND region IN (:regions)");
+                sqlBuilder.append(" AND LOWER(region) IN (:regions)");
                 parameters.put("regions", filterParameters.getRegionsAnyOf());
             }
             if (isNotEmpty(filterParameters.getMinLength())) {
