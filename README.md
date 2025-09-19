@@ -20,6 +20,10 @@ AraFinders features includes:
 The culmination of these features sets us apart from other similiar products on the market, particularly when it 
 comes to uploading validated datasets and having bi-cultural content specific to walking routes, campsites and huts.
 
+## API References
+
+OpenWeatherMap API - https://openweathermap.org/ - Provides weather forecasts, nowcasts and history in a fast and elegant way
+
 ### Authors
 user5, user1, Bodgans, user2, user4
 
@@ -47,9 +51,17 @@ Run/Debug configuration at the top of the page, go to 'edit configurations' and 
 This is product version 1.0, the minimum viable product. The use cases implemented in this version (referred from the 
 AraFinder project document) is being able to Upload Cultural Content, loading saved data, importing external data,
 creating a trip, viewing trip details, editing a trip, deleting a trip, exporting a pdf of trip details, viewing weather details 
-and viewing loaded data. Features were are most proud of is our database, data filtering methods on the explore page, 
-weather details for each track and our trip related functionality (create, view, delete and edit a trip). Requirements not
-implemented in this feature include the AI weather model, proper UI styling, comprehensive map filters & UI, generated graphs
+and viewing loaded data. 
+
+Features were are most proud of include:  
+* Data filtering methods on the explore page. This is because it allows our end users and stakeholders to filter through
+extensive data and allow them to retrieve walking routes, campsites and routes personalised to them.
+* Weather details for each track. This is a crucial feature that allows advanced trampers and hikers (one of our key stakeholder),
+to plan their trips based on weather details.  
+* Trip related functionality (create, view, delete and edit a trip) - The number of user flows that allow user to create 
+highly customised trips is one of the impressive parts of our product and is highly curtailed towards our stakeholders.
+
+Requirements not implemented in this feature include the AI weather model, proper UI styling, comprehensive map filters & UI, generated graphs
 and editing data. 
 
 
