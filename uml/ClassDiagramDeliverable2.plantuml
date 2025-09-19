@@ -5,6 +5,14 @@ top to bottom direction
 skinparam linetype ortho
 
 package data{
+    package repository{
+        class CampsiteResultSetHandler
+        class CulturalContentSetHandler
+        class DatabaseManager
+        class HutResultSetHandler
+        class TripResultSetHandler
+        class WalkingRouteResultSetHandler
+    }
     class Campsite
     class CulturalContent
     class ConcatList<T>
@@ -19,45 +27,43 @@ package data{
     class Trip
     class WalkingRoute
 }
+package filter{
+    class FilterParameters
+    class FilterParametersBuilder
+}
 
-class AddCulturalContentController
+package importer {
+    package parsers {
+        class CampsiteRowParser
+        class HutRowParser
+        class WalkingRouteRowParser
+    }
+    class ParserUtils
+    class RowParseException
+    interface RowParser<T> << interface >>
+    class XlsxImporter<T>
+}
+
+package service {
+    class CompletionTimeNormaliser
+    class DifficultyNormaliser
+    class JsonConverter
+    class TripPDFBuilder
+    class WKTParser
+    class WKTToGeoJson
+}
+
+package ui {
+    package utils {
+        class PopOverBuilder
+    }
+
+    enum Screen << enumeration >>
+    class ScreenController
+
+}
+
 class App
-class CampsiteResultSetHandler
-class CampsiteRowParser
-class CompletionTimeNormaliser
-class CulturalCardController
-
-class CulturalContentSetHandler
-
-class DatabaseManager
-class DetailedViewController
-class DifficultyNormaliser
-class ExploreController
-class FilterParameters
-class FilterParametersBuilder
-class HutResultSetHandler
-class HutRowParser
-class JsonConverter
-class MapController
-class NavigationManager
-class ParserUtils
-class PopOverBuilder
-class RowParseException
-interface RowParser<T> << interface >>
-enum Screen << enumeration >>
-class ScreenController
-class SideNavController
-class TripCardController
-class TripPDFBuilder
-class TripPlannerController
-class TripResultSetHandler
-class TripsController
-class WKTParser
-class WKTToGeoJson
-class WalkingRouteResultSetHandler
-class WalkingRouteRowParser
-class WelcomeController
-class XlsxImporter<T>
 
 Campsite                      -[#000082,plain]-^  MapPoint                     
 CampsiteRowParser             -[#008200,dashed]-^  RowParser                    
