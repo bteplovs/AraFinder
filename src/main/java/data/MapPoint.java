@@ -1,6 +1,7 @@
 package data;
 
 import java.net.URL;
+import java.util.Objects;
 
 public abstract class MapPoint {
 
@@ -51,4 +52,16 @@ public abstract class MapPoint {
     }
 
     public abstract String getMapIcon();
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof MapPoint mapPoint)) return false;
+
+        return objectId == mapPoint.objectId && Objects.equals(name, mapPoint.name) && Objects.equals(description, mapPoint.description) && Objects.equals(location, mapPoint.location) && Objects.equals(webpage, mapPoint.webpage) && Objects.equals(thumbnail, mapPoint.thumbnail) && Objects.equals(region, mapPoint.region);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(objectId, name, description, location, webpage, thumbnail, region);
+    }
 }

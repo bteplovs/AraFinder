@@ -213,7 +213,9 @@ public class ExploreController extends ScreenController {
             TableRow<T> row = new TableRow<>();
             row.setOnMouseClicked(event -> {
                 if (event.getClickCount() == 2 && !row.isEmpty()) {
-                    getNavigationManager().setScreen(new DetailedViewController(row.getItem()));
+
+                    MapPoint selectedPoint = row.getItem();
+                    getNavigationManager().setScreen(new DetailedViewController(selectedPoint));
                 }
             });
             return row;

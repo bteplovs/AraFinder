@@ -1,6 +1,7 @@
 package data;
 
 import java.net.URL;
+import java.util.Objects;
 import java.util.Set;
 
 public class Campsite extends MapPoint {
@@ -43,5 +44,29 @@ public class Campsite extends MapPoint {
     @Override
     public String getMapIcon() {
         throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    @Override
+    public String toString() {
+        return "Campsite{" +
+                "name=" + getName() +
+                ", bookable=" + bookable +
+                ", facilities=" + facilities +
+                ", category='" + category + '\'' +
+                ", activities=" + activities +
+                ", accessibleVehicles=" + accessibleVehicles +
+                ", description='" + description + '\'' +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Campsite campsite)) return false;
+        return super.equals(campsite) && bookable == campsite.bookable && Objects.equals(facilities, campsite.facilities) && Objects.equals(category, campsite.category) && Objects.equals(activities, campsite.activities) && Objects.equals(accessibleVehicles, campsite.accessibleVehicles);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(super.hashCode(), bookable, facilities, category, activities, accessibleVehicles);
     }
 }
