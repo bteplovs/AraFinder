@@ -8,7 +8,7 @@ plugins {
 archivesBaseName = 'arafinder-project-name'
 group = ''
 version = '1.0-SNAPSHOT'
-mainClassName = 'App'
+mainClassName = 'MainWrapper'
 
 def javaVersion = '21'
 def javafxVersion = '21.0.2'
