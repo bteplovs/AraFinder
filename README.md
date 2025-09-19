@@ -1,7 +1,7 @@
 # AraFinder 
 
-## Current Version
-v1.0
+## Current Version - v1.0
+
 ## COURSE-25-Team2
 AraFinder is the perfect app for exploring and planning outdoorsy trips around the country you love, Aotearoa New Zealand! 
 
