@@ -1,6 +1,9 @@
 @startuml
 
 left to right direction
+skinparam classFontSize 18
+skinparam packageFontSize 20
+skinparam classAttributeFontSize 16
 
 class App {
   + App():
@@ -26,8 +29,7 @@ package data {
     }
     together {
         package repository {
-            class dummy {}
-            hide dummy
+            class dummy $dummy {}
         }
         interface Dao << interface >> {
           + getHuts(FilterParameters): List<Hut>
@@ -135,7 +137,6 @@ package importer {
       + importFromStream(InputStream): List<T>
     }
 }
-
 package service {
     class TripPDFBuilder {
       + TripPDFBuilder(Trip):
@@ -156,10 +157,29 @@ package service {
       ~ writePoint(Point): JsonElement
       ~ writeLine(List<Point>): JsonElement
     }
+    class WeatherService {
+      + WeatherService(OpenWeatherMapClient):
+      + getFiveDayThreeHourForecast(Point): List<WeatherForecast>
+    }
+}
+package weather {
 }
 package filter {
-class dummy {}
-hide dummy
+    class FilterParametersBuilder {
+      + FilterParametersBuilder():
+      + build(): FilterParameters
+    }
+    class FilterParameters {
+      ~ FilterParameters(String, Double, Double, Set<String>, Set<Difficulty>, Set<String>, Set<String>, Set<String>):
+       regionsAnyOf: Set<String>
+       facilitiesAnyOf: Set<String>
+       activitiesAnyOf: Set<String>
+       difficultiesAnyOf: Set<Difficulty>
+       maxLength: Double
+       accessByAnyOf: Set<String>
+       textQuery: String
+       minLength: Double
+    }
 }
 package ui {
     class NavigationManager {
@@ -180,6 +200,7 @@ package ui {
        dao: Dao
     }
 }
+
 
 
 Campsite                        --^  MapPoint
@@ -203,6 +224,20 @@ filter                          <-- data
 
 WKTToGeoJson                    -* WKTParser
 
-App                             -[norank]-> ui
+App                             --> ui
+
+FilterParametersBuilder         .> FilterParameters: <<create>>
+
+WeatherService                  -l-> weather
+
+NavigationManager               -* ScreenController
+
+'for display diagram:
+'note top of App: For class diagram with\nmembers, see appendix
+'remove $dummy
+'hide members
+
+'for full diagram:
+hide $dummy
 
 @enduml
