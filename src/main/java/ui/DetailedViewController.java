@@ -145,7 +145,7 @@ public class DetailedViewController extends ScreenController {
     void setWalkingRouteLabels(WalkingRoute route) {
         String formattedDifficulty = Character.toTitleCase(route.getDifficulty().toString().charAt(0)) + route.getDifficulty().toString().substring(1).toLowerCase();
         difficultyLabel.setText("Difficulty: " + formattedDifficulty);
-        completionTimeLabel.setText("Completion Time: " + route.getMinTime() + "-" + route.getMaxTime() + "min");
+        completionTimeLabel.setText("Completion Time: " + route.getMinTime() + "-" + route.getMaxTime() + "mins");
         lengthLabel.setText("Length: " + route.getLength() + "m");
         routeTypeLabel.setText("Route Type: " + Character.toTitleCase(route.getRouteType().toString().charAt(0)) + route.getRouteType().toString().replace("_", " ").substring(1).toLowerCase());
         regionLabel.setText("Region: " + route.getRegion());
@@ -340,6 +340,29 @@ public class DetailedViewController extends ScreenController {
     @FXML
     void handleCreateNewTrip() throws IOException {
         getNavigationManager().setScreen(new TripPlannerController(this.mapPoint));
+    }
+
+    /**
+     * Converts a time given in total minutes into a human-readable string.
+     * For example:<br>
+     * - 135 minutes → "2h 15m" <br>
+     * - 120 minutes → "2h"<br>
+     * - 45 minutes → "45m"<br>
+     *
+     * @param totalMinutes the total number of minutes to format; must be non-negative
+     * @return a string representing the duration in hours and minutes
+     */
+    public static String formatMinutes(int totalMinutes) {
+        int hours = totalMinutes / 60;
+        int minutes = totalMinutes % 60;
+
+        if (hours > 0 && minutes > 0) {
+            return hours + "h " + minutes + "m";
+        } else if (hours > 0) {
+            return hours + "h";
+        } else {
+            return minutes + "m";
+        }
     }
 
 
