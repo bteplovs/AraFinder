@@ -11,7 +11,7 @@ and trip planning.
 AraFinders features includes:
 
 * Customized trip planning functionality with the ability to create, replace, update and delete trips.
-* Detailed weather data for up to 5 in advance for all regions in new zealand.
+* Detailed weather data for up to 5 days in advance for all regions in New Zealand.
 * Advanced filtering for walking routes, campsites and huts.
 * Functionality for uploading personal datasets with validation.
 * Kaupapa Maori (bi-cultural content) exclusive to each walking route, campsite and hut with the ability to add more bi-cultural content
