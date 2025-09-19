@@ -11,7 +11,7 @@ and trip planning.
 AraFinders features includes:
 
 * Customized trip planning functionality with the ability to create, replace, update and delete trips.
-* Detailed weather data for up to 7 in advance for all regions in new zealand.
+* Detailed weather data for up to 5 in advance for all regions in new zealand.
 * Advanced filtering for walking routes, campsites and huts.
 * Functionality for uploading personal datasets with validation.
 * Kaupapa Maori (bi-cultural content) exclusive to each walking route, campsite and hut with the ability to add more bi-cultural content
@@ -20,12 +20,15 @@ AraFinders features includes:
 The culmination of these features sets us apart from other similiar products on the market, particularly when it 
 comes to uploading validated datasets and having bi-cultural content specific to walking routes, campsites and huts.
 
-## API References
-
-OpenWeatherMap API - https://openweathermap.org/ - Provides weather forecasts, nowcasts and history in a fast and elegant way
 
 ### Authors
 user5, user1, Bodgans, user2, user4
+
+
+### API References
+
+OpenWeatherMap API - https://openweathermap.org/ - Provides weather forecasts, nowcasts and history in a fast and elegant way
+
 
 ### Setup
 First clone the repository. How you do this depends on how you authenticate with eng-git (most people use https).
