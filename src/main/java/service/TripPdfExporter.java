@@ -1,9 +1,7 @@
 package service;
 
-import data.Trip;
-import data.WalkingRoute;
-import javafx.stage.FileChooser;
-import javafx.stage.Window;
+import data.model.Trip;
+import data.model.WalkingRoute;
 import org.openpdf.text.*;
 import org.openpdf.text.pdf.PdfWriter;
 
@@ -16,9 +14,9 @@ import java.util.Map;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class TripPDFBuilder {
+public class TripPdfExporter {
 
-    private static final Logger logger = LogManager.getLogger(TripPDFBuilder.class);
+    private static final Logger logger = LogManager.getLogger(TripPdfExporter.class);
 
     private final Trip trip;
 
@@ -31,7 +29,7 @@ public class TripPDFBuilder {
     private static final int ALIGN_RIGHT = Element.ALIGN_RIGHT;
 
 
-    public TripPDFBuilder(Trip trip) {
+    public TripPdfExporter(Trip trip) {
         this.trip = trip;
     }
 

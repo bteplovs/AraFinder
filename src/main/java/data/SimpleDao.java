@@ -1,5 +1,12 @@
 package data;
 
+import data.model.Campsite;
+import data.model.CulturalContent;
+import data.model.Difficulty;
+import data.model.Hut;
+import data.model.MapPoint;
+import data.model.Trip;
+import data.model.WalkingRoute;
 import filter.FilterParameters;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
@@ -7,7 +14,6 @@ import org.jetbrains.annotations.Nullable;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**

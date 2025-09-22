@@ -1,6 +1,7 @@
 package ui;
 
 import data.*;
+import data.model.MapPoint;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;

@@ -1,6 +1,6 @@
-package ui;
+package ui.components;
 
-import data.CulturalContent;
+import data.model.CulturalContent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -32,16 +32,14 @@ public class CulturalCardController {
         culturalContentPane.setAlignment(Pos.CENTER);
     }
 
-    @FXML
-    void setCulturalContent(CulturalContent culturalContent) {
+    public void setCulturalContent(CulturalContent culturalContent) {
         this.culturalContent = culturalContent;
     }
 
     /**
      * Sets the visual details of the cultural Content Card including border and background.
      */
-    @FXML
-    void setSceneDetails() {
+    public void setSceneDetails() {
         textWall.setText(culturalContent.getInfo());
         culturalContentPane.setStyle("-fx-border-color: #808080; " +
                 "-fx-border-width: 0.5; " +

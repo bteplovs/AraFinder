@@ -1,11 +1,12 @@
 package service;
 
-import data.Point;
+import data.model.Point;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Assumptions;
-import weather.OpenWeatherMapClient;
-import weather.WeatherForecast;
+import service.weather.OpenWeatherMapClient;
+import service.weather.WeatherForecast;
+import service.weather.WeatherService;
 
 import java.util.List;
 

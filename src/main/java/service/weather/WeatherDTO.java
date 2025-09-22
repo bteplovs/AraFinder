@@ -1,4 +1,4 @@
-package weather;
+package service.weather;
 
 import com.google.gson.annotations.SerializedName;
 import java.util.List;

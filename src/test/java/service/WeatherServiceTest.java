@@ -2,17 +2,17 @@ package service;
 
 import com.google.gson.Gson;
 
-import data.Point;
+import data.model.Point;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import weather.OpenWeatherMapClient;
-import weather.WeatherDTO;
-import weather.WeatherForecast;
+import service.weather.OpenWeatherMapClient;
+import service.weather.WeatherDTO;
+import service.weather.WeatherForecast;
+import service.weather.WeatherService;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -20,9 +20,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 
 

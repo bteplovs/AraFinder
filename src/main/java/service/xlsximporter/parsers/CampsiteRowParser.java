@@ -1,10 +1,10 @@
-package importer.parsers;
+package service.xlsximporter.parsers;
 
-import data.Campsite;
-import data.Point;
-import importer.ParserUtils;
-import importer.RowParseException;
-import importer.RowParser;
+import data.model.Campsite;
+import data.model.Point;
+import service.xlsximporter.ParserUtils;
+import service.xlsximporter.RowParseException;
+import service.xlsximporter.RowParser;
 import org.apache.poi.ss.usermodel.Row;
 
 import java.net.URL;

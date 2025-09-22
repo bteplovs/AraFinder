@@ -1,4 +1,4 @@
-package importer;
+package service.xlsximporter;
 
 public class RowParseException extends Exception {
 

@@ -1,6 +1,6 @@
 package filter;
 
-import data.Difficulty;
+import data.model.Difficulty;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;

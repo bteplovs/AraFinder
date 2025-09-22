@@ -1,7 +1,11 @@
 package ui;
 
 
-import data.*;
+import data.model.Campsite;
+import data.model.CulturalContent;
+import data.model.Hut;
+import data.model.MapPoint;
+import data.model.WalkingRoute;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -16,6 +20,8 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import ui.components.CulturalCardController;
+import ui.components.WeatherForecastController;
 
 import java.io.IOException;
 import java.net.URI;

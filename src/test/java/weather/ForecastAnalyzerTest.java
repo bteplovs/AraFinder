@@ -2,6 +2,10 @@ package weather;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import service.weather.DailyWeatherSummary;
+import service.weather.ForecastAnalyser;
+import service.weather.WeatherForecast;
+
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;

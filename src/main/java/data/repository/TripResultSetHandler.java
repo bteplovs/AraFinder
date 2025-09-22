@@ -1,11 +1,11 @@
 package data.repository;
 
-import data.Difficulty;
-import data.WalkingRoute;
+import data.model.Difficulty;
+import data.model.WalkingRoute;
 import org.sql2o.ResultSetHandler;
 
-import data.Point;
-import data.Trip;
+import data.model.Point;
+import data.model.Trip;
 import service.JsonConverter;
 
 import java.net.MalformedURLException;
@@ -13,7 +13,6 @@ import java.net.URL;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.Map;
 
 

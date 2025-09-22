@@ -1,4 +1,4 @@
-package data;
+package data.model;
 
 import java.net.URL;
 import java.util.Objects;

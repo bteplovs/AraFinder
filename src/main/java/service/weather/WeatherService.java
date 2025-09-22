@@ -1,12 +1,9 @@
-package service;
+package service.weather;
 
-import data.Point;
-import weather.OpenWeatherMapClient;
+import data.model.Point;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import weather.WeatherDTO;
-import weather.WeatherForecast;
 import java.time.*;
 import java.util.*;
 import java.util.stream.Collectors;

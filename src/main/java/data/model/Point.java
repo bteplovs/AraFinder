@@ -1,4 +1,4 @@
-package data;
+package data.model;
 
 public record Point(double longitude, double latitude) {
     public double getLongitude() {

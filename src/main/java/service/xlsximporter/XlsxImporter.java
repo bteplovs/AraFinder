@@ -1,4 +1,4 @@
-package importer;
+package service.xlsximporter;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -7,6 +7,8 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import service.xlsximporter.parsers.HutRowParser;
+
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -26,7 +28,7 @@ public class XlsxImporter<T> {
 
     /**
      * Constructs an importer that will use the provided parser for the type
-     * @param rowParser The specific parser e.g. {@link importer.parsers.HutRowParser} to use
+     * @param rowParser The specific parser e.g. {@link HutRowParser} to use
      */
     public XlsxImporter(RowParser<T> rowParser) {
         this.rowParser = rowParser;

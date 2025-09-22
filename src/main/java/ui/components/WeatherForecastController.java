@@ -1,12 +1,12 @@
-package ui;
+package ui.components;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import service.WeatherService;
-import weather.DailyWeatherSummary;
-import weather.ForecastAnalyser;
-import weather.OpenWeatherMapClient;
-import data.Point;
+import service.weather.WeatherService;
+import service.weather.DailyWeatherSummary;
+import service.weather.ForecastAnalyser;
+import service.weather.OpenWeatherMapClient;
+import data.model.Point;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -21,7 +21,7 @@ import java.text.DecimalFormat;
 import java.util.List;
 
 
-import static weather.WeatherUtils.*;
+import static service.weather.WeatherUtils.*;
 
 /** The controller for the weather forecast embedded in the detailed view screen */
 public class WeatherForecastController {

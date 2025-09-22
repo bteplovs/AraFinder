@@ -1,7 +1,7 @@
 package importer.parsers;
 
-import data.Hut;
-import importer.RowParseException;
+import data.model.Hut;
+import service.xlsximporter.RowParseException;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
@@ -13,6 +13,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import service.xlsximporter.parsers.HutRowParser;
+
 import java.util.HashMap;
 import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;

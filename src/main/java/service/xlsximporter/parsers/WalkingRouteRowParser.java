@@ -1,9 +1,11 @@
-package importer.parsers;
+package service.xlsximporter.parsers;
 
-import data.*;
-import importer.ParserUtils;
-import importer.RowParseException;
-import importer.RowParser;
+import data.model.Difficulty;
+import data.model.Point;
+import data.model.WalkingRoute;
+import service.xlsximporter.ParserUtils;
+import service.xlsximporter.RowParseException;
+import service.xlsximporter.RowParser;
 import org.apache.poi.ss.usermodel.Row;
 import service.CompletionTimeNormaliser;
 import service.DifficultyNormaliser;

@@ -1,5 +1,14 @@
 package data;
 
+import data.model.Campsite;
+import data.model.CulturalContent;
+import data.model.Difficulty;
+import data.model.Hut;
+import data.model.MapPoint;
+import data.model.MapRoute;
+import data.model.Point;
+import data.model.Trip;
+import data.model.WalkingRoute;
 import filter.FilterParameters;
 import filter.FilterParametersBuilder;
 import org.junit.jupiter.api.Test;

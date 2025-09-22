@@ -1,6 +1,6 @@
 package service;
 
-import data.Point;
+import data.model.Point;
 import org.apache.commons.text.CharacterPredicate;
 import org.jetbrains.annotations.Nullable;
 

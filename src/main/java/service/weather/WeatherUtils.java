@@ -1,4 +1,4 @@
-package weather;
+package service.weather;
 
 import javafx.scene.image.Image;
 

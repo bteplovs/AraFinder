@@ -1,11 +1,11 @@
 package ui;
 
-import data.Campsite;
-import data.Hut;
-import data.MapPoint;
-import importer.XlsxImporter;
-import importer.parsers.CampsiteRowParser;
-import importer.parsers.HutRowParser;
+import data.model.Campsite;
+import data.model.Hut;
+import data.model.MapPoint;
+import service.xlsximporter.XlsxImporter;
+import service.xlsximporter.parsers.CampsiteRowParser;
+import service.xlsximporter.parsers.HutRowParser;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;

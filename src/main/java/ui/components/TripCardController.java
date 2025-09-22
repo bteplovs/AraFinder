@@ -1,7 +1,7 @@
-package ui;
+package ui.components;
 
 import data.Dao;
-import data.Trip;
+import data.model.Trip;
 import javafx.fxml.FXML;
 import javafx.scene.Cursor;
 import javafx.scene.control.*;
@@ -13,7 +13,10 @@ import javafx.stage.FileChooser;
 import javafx.stage.Window;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import service.TripPDFBuilder;
+import service.TripPdfExporter;
+import ui.DetailedViewController;
+import ui.NavigationManager;
+import ui.TripPlannerController;
 
 import java.io.File;
 import java.net.URL;
@@ -93,7 +96,7 @@ public class TripCardController {
     @FXML
     private void handleExportPDF() {
         Window window = parentContainer.getScene().getWindow();
-        TripPDFBuilder builder = new TripPDFBuilder(trip);
+        TripPdfExporter builder = new TripPdfExporter(trip);
         String outputPath = chooseOutputPath(window);
         builder.savePDF(outputPath);
     }
