@@ -7,7 +7,7 @@ The format of your code can be checked with `gradle spotlessCheck`. This will gi
 the format requirements or not, and if so which files have problems.
 
 ## Applying formatting:
-Unlike Checkstyle, Spotless can fix formatting problems for you! Just run `gradle SpotlessApply`. This will fix all
+Unlike Checkstyle, Spotless can fix formatting problems for you! Just run `gradle spotlessApply`. This will fix all
 formatting errors in your code automatically. It is recommended to do this before pushing.
 
 ## Automatically format before push
