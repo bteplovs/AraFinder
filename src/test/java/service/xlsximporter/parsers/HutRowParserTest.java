@@ -1,4 +1,4 @@
-package importer.parsers;
+package service.xlsximporter.parsers;
 
 import data.model.Hut;
 import service.xlsximporter.RowParseException;
@@ -13,7 +13,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import service.xlsximporter.parsers.HutRowParser;
 
 import java.util.HashMap;
 import java.util.Map;

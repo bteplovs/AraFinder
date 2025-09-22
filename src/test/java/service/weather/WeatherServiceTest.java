@@ -1,4 +1,4 @@
-package service;
+package service.weather;
 
 import com.google.gson.Gson;
 
@@ -9,10 +9,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import service.weather.OpenWeatherMapClient;
-import service.weather.WeatherDTO;
-import service.weather.WeatherForecast;
-import service.weather.WeatherService;
 
 import java.io.IOException;
 import java.net.URISyntaxException;

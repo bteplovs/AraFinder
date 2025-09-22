@@ -1,4 +1,4 @@
-package importer;
+package service.xlsximporter;
 
 import data.model.Hut;
 import org.apache.poi.ss.usermodel.Cell;
@@ -11,9 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import service.xlsximporter.RowParseException;
-import service.xlsximporter.RowParser;
-import service.xlsximporter.XlsxImporter;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
