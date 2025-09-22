@@ -143,7 +143,7 @@ tasks.named('jacocoTestReport') {
 
 spotless {
     // Only complain about files that you have changed.
-    ratchetFrom 'origin/main'
+    //ratchetFrom 'origin/main'
 
 
     java {
