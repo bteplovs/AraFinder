@@ -1,0 +1,8 @@
+# This file is a list of commit hashes to ignore for running git blame.
+# Used for formatting passes or moving lots of files around, but not changing any code.
+
+# To use this file run `git config blame.ignoreRevsFile .git-blame-ignore-revs`
+
+
+# Package refactor
+4cc0ea9c58235f1ac26441693e52c6e0d751ee52
