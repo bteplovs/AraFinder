@@ -3,6 +3,12 @@ junit:
   script:
     - ./gradlew test
 
+spotless:
+  stage: format
+  script:
+    - ./gradlew spotlessCheck
+
+
 generate_artifacts:
   stage: deploy
   script:
