@@ -6,7 +6,7 @@
 
 <VBox xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
-      fx:controller="ui.WeatherForecastController"
+      fx:controller="ui.components.WeatherForecastController"
       alignment="TOP_CENTER" prefHeight="620" prefWidth="980"
       style="-fx-background-color: #f4f8fa;">
 

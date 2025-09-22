@@ -1,6 +1,6 @@
 package service;
 
-import data.Point;
+import data.model.Point;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 

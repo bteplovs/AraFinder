@@ -1,9 +1,8 @@
 package data.repository;
 
-import data.Campsite;
-import data.Difficulty;
-import data.Point;
-import data.WalkingRoute;
+import data.model.Difficulty;
+import data.model.Point;
+import data.model.WalkingRoute;
 import org.sql2o.ResultSetHandler;
 
 import java.net.MalformedURLException;

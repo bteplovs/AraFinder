@@ -1,7 +1,7 @@
 package data.repository;
 
-import data.Campsite;
-import data.Point;
+import data.model.Campsite;
+import data.model.Point;
 import org.sql2o.ResultSetHandler;
 import service.JsonConverter;
 

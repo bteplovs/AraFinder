@@ -1,7 +1,7 @@
 package ui;
 
-import data.MapPoint;
-import data.Trip;
+import data.model.MapPoint;
+import data.model.Trip;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;

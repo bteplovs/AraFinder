@@ -1,9 +1,15 @@
 package data;
 
+import data.model.Campsite;
+import data.model.CulturalContent;
+import data.model.Hut;
+import data.model.MapPoint;
+import data.model.Trip;
+import data.model.WalkingRoute;
 import data.repository.*;
 import filter.FilterParameters;
-import importer.XlsxImporter;
-import importer.parsers.WalkingRouteRowParser;
+import service.xlsximporter.XlsxImporter;
+import service.xlsximporter.parsers.WalkingRouteRowParser;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNullByDefault;

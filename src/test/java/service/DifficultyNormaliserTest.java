@@ -1,11 +1,10 @@
 package service;
 
-import data.Difficulty;
+import data.model.Difficulty;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import service.DifficultyNormaliser;
 
-import static data.Difficulty.*;
+import static data.model.Difficulty.*;
 
 import java.util.EnumSet;
 

@@ -1,7 +1,7 @@
 package service;
 
 
-import data.WalkingRoute.RouteType;
+import data.model.WalkingRoute.RouteType;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

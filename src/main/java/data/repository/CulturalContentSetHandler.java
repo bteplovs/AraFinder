@@ -1,6 +1,6 @@
 package data.repository;
 
-import data.CulturalContent;
+import data.model.CulturalContent;
 import org.sql2o.ResultSetHandler;
 
 import java.sql.ResultSet;

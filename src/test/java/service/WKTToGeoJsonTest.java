@@ -2,7 +2,7 @@ package service;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
-import data.Point;
+import data.model.Point;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 

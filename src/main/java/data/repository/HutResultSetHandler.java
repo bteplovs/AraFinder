@@ -1,7 +1,7 @@
 package data.repository;
 
-import data.Hut;
-import data.Point;
+import data.model.Hut;
+import data.model.Point;
 import org.sql2o.ResultSetHandler;
 import service.JsonConverter;
 import java.net.MalformedURLException;
