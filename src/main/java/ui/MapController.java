@@ -49,10 +49,10 @@ public class MapController extends ScreenController{
 
                 // initialize map
                javaScriptConnector.call("initMap");
+                javaScriptConnector.call("addMarker",1,"a","a",-43.5231413,172.5799474);
             }
         });
 
-        javaScriptConnector.call("addMarker",1,"a","a",-43.5231413,172.5799474);
 
 
     }
