@@ -7,7 +7,7 @@ junit:
     paths:
       - build/test-results/test
     reports:
-      junit: build/test-results/test/
+      junit: build/test-results/test/TEST-*.xml
 
 
 spotless:
