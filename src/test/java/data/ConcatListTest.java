@@ -57,7 +57,7 @@ public class ConcatListTest {
 
         List<String> concat = new ConcatList<>(l1, l2);
 
-        assertEquals(2, concat.size());
+        assertEquals(3, concat.size());
         for (int i = 0; i < 3; i++) {
             assertEquals(target.get(i), concat.get(i));
         }
