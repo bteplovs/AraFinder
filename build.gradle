@@ -3,6 +3,7 @@ plugins {
     id 'java'
     id "org.openjfx.javafxplugin" version "0.0.13"
     id 'jacoco'
+    id 'com.diffplug.spotless' version '7.2.1'
 }
 
 archivesBaseName = 'arafinder-project-name'
@@ -140,3 +141,17 @@ tasks.named('jacocoTestReport') {
     dependsOn(tasks.named('startScripts'))
 }
 
+spotless {
+    // Only complain about files that you have changed.
+    ratchetFrom 'origin/main'
+
+
+    java {
+        // let you enable and disable spotless with //spotless:off and //spotless:on comments
+        toggleOffOn()
+        // make unused imports a problem
+        removeUnusedImports()
+        // use googles formatting with some settings changes
+        googleJavaFormat().aosp().formatJavadoc(false).reorderImports(false).reflowLongStrings(false)
+    }
+}
