@@ -22,6 +22,8 @@ public class MapController extends ScreenController{
 
     private JavaScriptBridge javaScriptBridge;
 
+    private JSObject javaScriptConnector;
+
 
     @FXML
     private void initialize() {
@@ -42,11 +44,15 @@ public class MapController extends ScreenController{
                 JSObject window = (JSObject) webEngine.executeScript("window");
                 window.setMember("javaScriptBridge", javaScriptBridge);
 
+                javaScriptConnector = (JSObject) webEngine.executeScript("jsConnector");
+
+
                 // initialize map
-                webEngine.executeScript("initMap()");
+               javaScriptConnector.call("initMap");
             }
         });
 
+        javaScriptConnector.call("addMarker",1,"a","a",-43.5231413,172.5799474);
 
 
     }

@@ -24,8 +24,13 @@
 <script>
     let map;
     var javaScriptBridge; // must be declared as var (will not be correctly assigned in java with let keyword)
+    let markers = [];
 
+    let jsConnector = {
+        initMap : initMap,
+        addMarker: addMarker
 
+    }
     function initMap() {
         let mapOptions = {
             center: [-43.5231413,172.5799474],
@@ -39,6 +44,16 @@
             let point = map.mouseEventToLatLng(map_event.originalEvent)
             javaScriptBridge.logPointFromClick(`{"latitude": ${point.lat}, "longitude": ${point.lng}}`)
         })
+    }
+
+    function addMarker(id, type, name, latitude,longitude) {
+
+        let marker = new L.Marker([latitude,longitude]);
+
+        marker.bindPopup(name).openPopup();
+
+        marker.addTo(map).on("click", console.log("Clicked: " + name));
+        markers.push(marker);
     }
 </script>
 </body>
