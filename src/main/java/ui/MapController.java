@@ -5,6 +5,8 @@ import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
+import netscape.javascript.JSObject;
+import ui.utils.JavaScriptBridge;
 
 
 import java.util.logging.Logger;
@@ -18,11 +20,15 @@ public class MapController extends ScreenController{
     private WebView webView;
     private WebEngine webEngine;
 
+    private JavaScriptBridge javaScriptBridge;
+
 
     @FXML
     private void initialize() {
         webEngine = webView.getEngine();
         webEngine.setJavaScriptEnabled(true);
+
+        javaScriptBridge = new JavaScriptBridge(getDao());
 
         webEngine.load(getClass().getClassLoader().getResource("html/map.html").toExternalForm());
 
@@ -32,10 +38,16 @@ public class MapController extends ScreenController{
 
         webEngine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
             if (newState == Worker.State.SUCCEEDED) {
+                // Uses the window inside the web engine to set the javaSxript bridge to allow methods to be called from another fucntion
+                JSObject window = (JSObject) webEngine.executeScript("window");
+                window.setMember("javaScriptBridge", javaScriptBridge);
+
                 // initialize map
                 webEngine.executeScript("initMap()");
             }
         });
+
+
 
     }
 
