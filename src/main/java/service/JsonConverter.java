@@ -1,14 +1,11 @@
 package service;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import com.google.gson.reflect.TypeToken;
-
 import java.lang.reflect.Type;
 import java.util.*;
-
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Utility class for converting collection types to and from their JSON String representatives
@@ -18,7 +15,8 @@ public final class JsonConverter {
     private static final Gson gson = new Gson();
 
     private static final Type SET_OF_STRINGS_TYPE = new TypeToken<HashSet<String>>() {}.getType();
-    private static final Type MAP_STRING_TO_BOOLEAN_TYPE = new TypeToken<HashMap<String, Boolean>>() {}.getType();
+    private static final Type MAP_STRING_TO_BOOLEAN_TYPE =
+            new TypeToken<HashMap<String, Boolean>>() {}.getType();
 
     private JsonConverter() {}
 
@@ -46,13 +44,12 @@ public final class JsonConverter {
      * @param strings the list of strings to convert
      * @return a JSON string representing the list as a JSON array
      */
-    public static String  setToJsonString(Set<String> strings) {
+    public static String setToJsonString(@Nullable Set<String> strings) {
         if (strings == null || strings.isEmpty()) {
             return "[]";
         }
         return gson.toJson(strings, SET_OF_STRINGS_TYPE);
     }
-
 
     /**
      * Converts a JSON string back into a hashmap
@@ -62,7 +59,8 @@ public final class JsonConverter {
     public static Map<String, Boolean> toMap(String jsonString) {
         if (jsonString == null || jsonString.isBlank()) {
             return Collections.emptyMap();
-        } try {
+        }
+        try {
             HashMap<String, Boolean> map = gson.fromJson(jsonString, MAP_STRING_TO_BOOLEAN_TYPE);
             return map != null ? map : Collections.emptyMap();
         } catch (JsonSyntaxException e) {

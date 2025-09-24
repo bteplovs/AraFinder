@@ -1,5 +1,7 @@
 package data;
 
+import data.dao.CampsiteDao;
+import data.dao.CampsiteFilter;
 import data.model.Campsite;
 import data.model.CulturalContent;
 import data.model.Hut;
@@ -26,14 +28,18 @@ import java.util.Map;
 /**
  * A data access object implementation for accessing and modifying data stored via a database.
  */
+@Deprecated // spotless:off
 @NotNullByDefault
 public class DatabaseDao implements Dao {
     private static final Logger logger = LogManager.getLogger(DatabaseDao.class);
 
     private final DatabaseManager database;
 
+    private final data.dao.Dao<Campsite, data.dao.FilterParameters<Campsite>, data.dao.Dao.Builder<Campsite>> campsites;
+
     public DatabaseDao(DatabaseManager database, boolean fillTable) {
         this.database = database;
+        this.campsites = new CampsiteDao(database);
 
         if (fillTable && database.isTableEmpty("walking_routes")) {
             XlsxImporter<WalkingRoute> xlsxImporter = new XlsxImporter<>(new WalkingRouteRowParser());
@@ -473,3 +479,4 @@ public class DatabaseDao implements Dao {
 
 
 }
+// spotless:on
