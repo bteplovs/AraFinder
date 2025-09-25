@@ -24,7 +24,7 @@
 <script>
     let map;
     var javaScriptBridge; // must be declared as var (will not be correctly assigned in java with let keyword)
-    let markers = [];
+    let markers;
 
     let jsConnector = {
         initMap : initMap,
@@ -40,21 +40,40 @@
         new L.TileLayer('https://tile.csse.canterbury.ac.nz/hot/{z}/{x}/{y}.png', { // UCs tilemap server
         }).addTo(map)
 
-        map.on("click", (map_event) => {
-            let point = map.mouseEventToLatLng(map_event.originalEvent)
-            javaScriptBridge.printPoint(point.lat,point.lng)
-        })
+        markers = L.markerClusterGroup({
+            spiderfyOnMaxZoom: true,
+            showCoverageOnHover: true,
+            zoomToBoundsOnClick: true,
+            maxClusterRadius: 100,
+            chunkedLoading: true
+
+        });
+        map.addLayer(markers);
+
+
+        map.on("click", onMapClicked)
     }
 
-    function addMarker(id, type, name, latitude,longitude) {
+    function onMapClicked(event) {
+        let point = map.mouseEventToLatLng(event.originalEvent)
+        javaScriptDispatcher.call("printPoint", [point.lat, point.lng]);
+    }
 
-        let marker = new L.Marker([latitude,longitude]);
 
-        marker.bindPopup(`<b>${name}</b> <br> <p>${type}</p>`).openPopup();
+    function addMarker(id, type, name, latitude, longitude, iconPath) {
+        let markerIcon = iconPath ? L.icon({
+            iconUrl: iconPath,
+            // iconUrl: 'https://static.thenounproject.com/attribution/5116558-600.png',
+            iconSize: [24, 24],
+            iconAnchor: [12, 0],
+        }) : undefined;
 
-        marker.addTo(map).on("click", console.log("Clicked: " + name));
+
+        let marker = new L.Marker([latitude, longitude], {icon: markerIcon});
+
+        marker.bindPopup(`<b>${name}</b> <br> <p>${type}</p>`);
+
         markers.push(marker);
-        console.log("Marker added")
     }
 </script>
 </body>

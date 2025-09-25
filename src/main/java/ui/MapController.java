@@ -74,7 +74,8 @@ public class MapController extends ScreenController {
                 type,
                 point.getName(),
                 point.getLocation().getLatitude(),
-                point.getLocation().getLongitude());
+                point.getLocation().getLongitude(),
+                point.getMapIcon());
     }
 
     @Override
