@@ -1,7 +1,7 @@
 package data;
 
 import data.dao.CampsiteDao;
-import data.dao.CampsiteFilter;
+import data.dao.HutDao;
 import data.model.Campsite;
 import data.model.CulturalContent;
 import data.model.Hut;
@@ -9,24 +9,26 @@ import data.model.MapPoint;
 import data.model.Trip;
 import data.model.WalkingRoute;
 import data.repository.*;
+import filter.CampsiteFilterBuilder;
 import filter.FilterParameters;
-import service.xlsximporter.XlsxImporter;
-import service.xlsximporter.parsers.WalkingRouteRowParser;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import org.jetbrains.annotations.NotNullByDefault;
-import org.jetbrains.annotations.Nullable;
-import service.JsonConverter;
-
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import filter.HutFilterBuilder;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
+import service.JsonConverter;
+import service.xlsximporter.XlsxImporter;
+import service.xlsximporter.parsers.WalkingRouteRowParser;
 
 /**
  * A data access object implementation for accessing and modifying data stored via a database.
+ * @deprecated Use individual Dao's instead
  */
 @Deprecated // spotless:off
 @NotNullByDefault
@@ -35,11 +37,13 @@ public class DatabaseDao implements Dao {
 
     private final DatabaseManager database;
 
-    private final data.dao.Dao<Campsite, data.dao.FilterParameters<Campsite>, data.dao.Dao.Builder<Campsite>> campsites;
+    private final CampsiteDao campsites;
+    private final HutDao huts;
 
     public DatabaseDao(DatabaseManager database, boolean fillTable) {
         this.database = database;
         this.campsites = new CampsiteDao(database);
+        this.huts = new HutDao(database);
 
         if (fillTable && database.isTableEmpty("walking_routes")) {
             XlsxImporter<WalkingRoute> xlsxImporter = new XlsxImporter<>(new WalkingRouteRowParser());
@@ -53,161 +57,57 @@ public class DatabaseDao implements Dao {
 
     @Override
     public List<Hut> getHuts(@Nullable FilterParameters filterParameters) {
-        StringBuilder sqlBuilder = new StringBuilder();
-        Map<String, Object> parameters = new HashMap<>();
+        HutFilterBuilder filters = new HutFilterBuilder();
 
-        sqlBuilder.append("SELECT * FROM huts h WHERE TRUE");
-
+        // convert old dao to new dao
         if (filterParameters != null) {
-            // Only add conditions if the corresponding filter values are non-null and not empty
-            if (isNotEmpty(filterParameters.getTextQuery())) {
-                sqlBuilder.append(" AND LOWER(name) LIKE :name_like");
-                parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
-            }
-            if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
-                sqlBuilder.append(" AND LOWER(region) IN (:regions)");
-                parameters.put("regions", filterParameters.getRegionsAnyOf());
-            }
-            if (isNotEmpty(filterParameters.getFacilitiesAnyOf())) {
-                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(h.facilities) v WHERE LOWER(v.value) IN (:facilities))");
-                parameters.put("facilities", filterParameters.getFacilitiesAnyOf());
-            }
+            if (isNotEmpty(filterParameters.getTextQuery())) filters.withTextQuery(filterParameters.getTextQuery());
+            if (isNotEmpty(filterParameters.getRegionsAnyOf())) filters.regionsAnyOf(filterParameters.getRegionsAnyOf());
+            if (isNotEmpty(filterParameters.getFacilitiesAnyOf())) filters.facilitiesAnyOf(filterParameters.getFacilitiesAnyOf());
         }
 
-        return database.querySql(sqlBuilder.toString(), parameters, new HutResultSetHandler());
+        return this.huts.get(filters.build());
     }
 
 
     @Override
     public void saveHuts(List<Hut> huts) {
-        // language=SQLite
-        String sql = """ 
-                    INSERT OR REPLACE INTO huts (
-                        hut_id, name, description, latitude, longitude, webpage, thumbnail,
-                        place, region, bookable, facilities
-                    ) VALUES (
-                        :objectId, :name, :description, :latitude, :longitude, :webpage, :thumbnail,
-                        :place, :region, :bookable, :facilities
-                    )
-                """;
-
-
-        List<Map<String, Object>> batchParameters = huts.stream()
-                .map(hut -> {
-                    Map<String, @Nullable Object> map = new HashMap<>();
-                    map.put("objectId", hut.getObjectId() == -1 ? null : hut.getObjectId());
-                    map.put("name", hut.getName());
-                    map.put("description", hut.getDescription());
-                    map.put("latitude", hut.getLocation().getLatitude());
-                    map.put("longitude", hut.getLocation().getLongitude());
-                    map.put("webpage", hut.getWebpage());
-                    map.put("thumbnail", hut.getThumbnail().toString());
-                    map.put("region", hut.getRegion());
-                    map.put("bookable",hut.isBookable());
-                    map.put("facilities", JsonConverter.setToJsonString(hut.getFacilities()));
-                    return map;
-                })
-                .toList();
-
-        database.runBatchedSql(sql, batchParameters);
+        for (Hut hut : huts) {
+            this.huts.update(hut).build();
+        }
     }
 
     @Override
     public void deleteHuts(List<Hut> huts) {
-        // language=SQLite
-        String sql = "DELETE FROM huts WHERE hut_id = :hut_id";
-
-        List<Map<String, Object>> batchParameters = huts.stream()
-                .map(hut -> Map.<String, Object>of("hut_id", hut.getObjectId()))
-                .toList();
-
-        database.runBatchedSql(sql, batchParameters);
-
-
+        this.huts.delete(huts);
     }
 
     @Override
     public List<Campsite> getCampsites(@Nullable FilterParameters filterParameters) {
-        StringBuilder sqlBuilder = new StringBuilder();
-        Map<String, Object> parameters = new HashMap<>();
+        CampsiteFilterBuilder campsiteFilterBuilder = new CampsiteFilterBuilder();
 
-        sqlBuilder.append("SELECT * FROM campsites c WHERE TRUE");
-
+        // convert old to new
         if (filterParameters != null) {
-            // Only add conditions if the corresponding filter values are non-null and not empty
-            if (isNotEmpty(filterParameters.getTextQuery())) {
-                sqlBuilder.append(" AND LOWER(name) LIKE :name_like");
-                parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
-            }
-            if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
-                sqlBuilder.append(" AND LOWER(region) IN (:regions)");
-                parameters.put("regions", filterParameters.getRegionsAnyOf());
-            }
-            if (isNotEmpty(filterParameters.getActivitiesAnyOf())) {
-                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.activities) a WHERE LOWER(a.value) IN (:activities))");
-                parameters.put("activities", filterParameters.getActivitiesAnyOf());
-            }
-            if (isNotEmpty(filterParameters.getFacilitiesAnyOf())) {
-                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.facilities) v WHERE LOWER(v.value) IN (:facilities))");
-                parameters.put("facilities", filterParameters.getFacilitiesAnyOf());
-            }
-            if (isNotEmpty(filterParameters.getAccessByAnyOf())) {
-                sqlBuilder.append(" AND EXISTS (SELECT 1 FROM json_each(c.accessible_vehicles) v WHERE LOWER(v.value) IN (:accessibleVehicles))");
-                parameters.put("accessibleVehicles", filterParameters.getAccessByAnyOf());
-            }
+            if (isNotEmpty(filterParameters.getTextQuery())) campsiteFilterBuilder.withTextQuery(filterParameters.getTextQuery());
+            if (isNotEmpty(filterParameters.getRegionsAnyOf())) campsiteFilterBuilder.regionsAnyOf(filterParameters.getRegionsAnyOf());
+            if (isNotEmpty(filterParameters.getActivitiesAnyOf())) campsiteFilterBuilder.activitiesAnyOf(filterParameters.getActivitiesAnyOf());
+            if (isNotEmpty(filterParameters.getFacilitiesAnyOf())) campsiteFilterBuilder.facilitiesAnyOf(filterParameters.getFacilitiesAnyOf());
+            if (isNotEmpty(filterParameters.getAccessByAnyOf())) campsiteFilterBuilder.accessByAnyOf(filterParameters.getAccessByAnyOf());
         }
 
-        return database.querySql(sqlBuilder.toString(), parameters, new CampsiteResultSetHandler());
+        return campsites.get(campsiteFilterBuilder.build());
     }
 
     @Override
     public void saveCampsites(List<Campsite> campsites) {
-        // language=SQLite
-        String sql = """ 
-                    INSERT OR REPLACE INTO campsites (
-                        camp_id, name, description, latitude, longitude, webpage, thumbnail,
-                        place, region, bookable, facilities, category, activities, accessible_vehicles
-                    ) VALUES (
-                        :objectId, :name, :description, :latitude, :longitude, :webpage, :thumbnail,
-                        :place, :region, :bookable, :facilities, :category, :activities, :accessibleVehicles
-                    )
-                """;
-
-
-
-        List<Map<String, Object>> batchParameters = campsites.stream()
-                .map(campsite -> {
-                    Map<String, @Nullable Object> map = new HashMap<>();
-                    map.put("objectId", campsite.getObjectId() == -1 ? null : campsite.getObjectId());
-                    map.put("name", campsite.getName());
-                    map.put("description", campsite.getDescription());
-                    map.put("latitude", campsite.getLocation().getLatitude());
-                    map.put("longitude", campsite.getLocation().getLongitude());
-                    map.put("webpage", campsite.getWebpage());
-                    map.put("thumbnail", campsite.getThumbnail().toString());
-                    map.put("region", campsite.getRegion());
-                    map.put("bookable", campsite.isBookable());
-                    map.put("facilities", JsonConverter.setToJsonString(campsite.getFacilities()));
-                    map.put("category", campsite.getCategory());
-                    map.put("activities", JsonConverter.setToJsonString(campsite.getActivities()));
-                    map.put("accessibleVehicles", JsonConverter.setToJsonString(campsite.getAccessibleVehicles()));
-                    return map;
-                })
-                .toList();
-
-        database.runBatchedSql(sql, batchParameters);
+        for (Campsite campsite : campsites) {
+            this.campsites.update(campsite).build();
+        }
     }
 
     @Override
     public void deleteCampsites(List<Campsite> campsites) {
-        // language=SQLite
-        String sql = "DELETE FROM campsites WHERE camp_id = :camp_id";
-
-        List<Map<String, Object>> batchParameters = campsites.stream()
-                .map(campsite -> Map.<String, Object>of("camp_id", campsite.getObjectId()))
-                .toList();
-
-        database.runBatchedSql(sql, batchParameters);
+        this.campsites.delete(campsites);
     }
 
     @Override

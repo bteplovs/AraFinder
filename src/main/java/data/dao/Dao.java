@@ -6,18 +6,20 @@ import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 /**
+ * <h3>DESIGN NOTE:</h3>
+ *
  * @param <T> The type of object this Dao is for
- * @param <F> The type of object this Dao filters for
+ * @param <F> The type of object this Dao filters by
  * @param <B> The type of the builder for this Dao
  */
 @NotNullByDefault
-public interface Dao<T, F, B extends Dao.Builder<T>> {
+public interface Dao<T, B extends Dao.Builder<T>> {
 
     /**
      * @param filter The object to filter by. How this filters is implementation dependent.
      * @return A list of all objects that match the filter
      */
-    List<T> get(F filter);
+    List<T> get(SqlSpecification<T> filter);
 
     /**
      * @return All saved objects

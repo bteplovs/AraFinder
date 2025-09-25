@@ -4,22 +4,20 @@ import data.model.MapPoint;
 import data.model.Point;
 import data.repository.DatabaseManager;
 import java.net.URL;
-import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 import org.sql2o.ResultSetHandler;
 
 /**
- * A Dao for MapPoint objects that has helpers for some of the commonalities between all MapPoints.
+ * A Dao for MapPoint objects that has helpers and concrete implementations for some of the commonalities between all MapPoints.
  * @see Dao
  */
 @NotNullByDefault
-public abstract class MapPointDao<
-                T extends MapPoint, F extends FilterParameters<T>, C extends Dao.Builder<T>>
-        implements Dao<T, F, C> {
+public abstract class MapPointDao<T extends MapPoint, B extends Dao.Builder<T>>
+        implements Dao<T, B> {
 
     protected final DatabaseManager database;
 
@@ -35,9 +33,15 @@ public abstract class MapPointDao<
 
     @Override
     public final @Nullable T getById(int id) {
-        // language=SQLite
-        return database.querySql("SELECT * FROM " + tableName() + " WHERE id :id", Map.of("id", id), getResultSetHandler())
-                .stream().findFirst().orElse(null);
+        return database
+                .querySql(
+                        // language=SQLite
+                        "SELECT * FROM " + tableName() + " WHERE id :id",
+                        Map.of("id", id),
+                        getResultSetHandler())
+                .stream()
+                .findFirst()
+                .orElse(null);
     }
 
     protected abstract String tableName();
@@ -49,9 +53,10 @@ public abstract class MapPointDao<
         // language=SQLite
         String sql = "DELETE FROM " + tableName() + " WHERE id = :id";
 
-        List<Map<String, Object>> batchParameters = points.stream()
-                .map(mapPoint -> Map.<String, Object>of("id", mapPoint.getObjectId()))
-                .toList();
+        List<Map<String, Object>> batchParameters =
+                points.stream()
+                        .map(mapPoint -> Map.<String, Object>of("id", mapPoint.getObjectId()))
+                        .toList();
 
         database.runBatchedSql(sql, batchParameters);
     }
@@ -110,26 +115,26 @@ public abstract class MapPointDao<
             this.region = region;
             return this;
         }
-    }
 
-    /**
-     * Util methods to check if a collection is null or empty
-     */
-    protected static boolean isNotEmpty(@Nullable Collection<?> collection) {
-        return collection != null && !collection.isEmpty();
-    }
+        /**
+         * @return SQL parameters common to all MapPoint objects
+         */
+        protected Map<String, @Nullable Object> getParams() {
+            Map<String, @Nullable Object> params = new HashMap<>();
 
-    /**
-     * Util methods to check if a string is null or empty
-     */
-    protected static boolean isNotEmpty(@Nullable String s) {
-        return s != null && !s.isEmpty();
-    }
+            if (location == null)
+                throw new IllegalStateException("Cannot build MapPoint without location");
 
-    /**
-     * Util methods to check if a Double is null, NaN or Infinite
-     */
-    protected static boolean isNotEmpty(@Nullable Double s) {
-        return s != null && !s.isInfinite() && !s.isNaN();
+            params.put("objectId", id);
+            params.put("name", name);
+            params.put("description", description);
+            params.put("latitude", location.getLatitude());
+            params.put("longitude", location.getLongitude());
+            params.put("webpage", webpage);
+            params.put("thumbnail", thumbnail == null ? null : thumbnail.toString());
+            params.put("region", region);
+
+            return params;
+        }
     }
 }
