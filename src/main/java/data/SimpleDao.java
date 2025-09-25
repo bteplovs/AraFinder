@@ -8,13 +8,12 @@ import data.model.MapPoint;
 import data.model.Trip;
 import data.model.WalkingRoute;
 import filter.FilterParameters;
-import org.jetbrains.annotations.NotNullByDefault;
-import org.jetbrains.annotations.Nullable;
-
 import java.time.LocalDate;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A simple Dao implementation that just keeps everything in memory in lists and maps.
@@ -22,6 +21,7 @@ import java.util.stream.Stream;
  *
  * @see Dao
  */
+@Deprecated
 @NotNullByDefault
 public class SimpleDao implements Dao {
     private final List<Hut> huts;
@@ -33,7 +33,6 @@ public class SimpleDao implements Dao {
     private int currentMaxCulturalId = 0;
     private int currentMaxHutId = 0;
     private int currentMaxCampsiteId = 0;
-
 
     /**
      * Make a new empty SimpleDao, with no data
@@ -48,8 +47,7 @@ public class SimpleDao implements Dao {
 
     @Override
     public List<Hut> getHuts(@Nullable FilterParameters filterParameters) {
-        if (filterParameters == null)
-            return Collections.unmodifiableList(huts);
+        if (filterParameters == null) return Collections.unmodifiableList(huts);
 
         Stream<Hut> stream = huts.stream();
 
@@ -62,8 +60,7 @@ public class SimpleDao implements Dao {
 
     @Override
     public List<Campsite> getCampsites(@Nullable FilterParameters filterParameters) {
-        if (filterParameters == null)
-            return Collections.unmodifiableList(campsites);
+        if (filterParameters == null) return Collections.unmodifiableList(campsites);
 
         Stream<Campsite> stream = campsites.stream();
 
@@ -77,14 +74,14 @@ public class SimpleDao implements Dao {
 
     @Override
     public List<WalkingRoute> getWalkingRoutes(@Nullable FilterParameters filterParameters) {
-        if (filterParameters == null)
-            return Collections.unmodifiableList(walkingRoutes);
+        if (filterParameters == null) return Collections.unmodifiableList(walkingRoutes);
 
         Stream<WalkingRoute> stream = walkingRoutes.stream();
 
         stream = contains(stream, filterParameters.getTextQuery(), WalkingRoute::getName);
 
-        if (filterParameters.getDifficultiesAnyOf() != null && !filterParameters.getDifficultiesAnyOf().isEmpty()) {
+        if (filterParameters.getDifficultiesAnyOf() != null
+                && !filterParameters.getDifficultiesAnyOf().isEmpty()) {
             Set<Difficulty> difficulties = filterParameters.getDifficultiesAnyOf();
             stream = stream.filter(t -> difficulties.contains(t.getDifficulty()));
         }
@@ -105,10 +102,10 @@ public class SimpleDao implements Dao {
         return culturalContent.get(point);
     }
 
-
     @Override
     public List<CulturalContent> getAllCulturalContent() {
-        // Using Stream.concat to concatenate various streams before converting to list of cultural Contents, Used Claude AI to help in debugging.
+        // Using Stream.concat to concatenate various streams before converting to list of cultural
+        // Contents, Used Claude AI to help in debugging.
         return culturalContent.values().stream().flatMap(Collection::stream).toList();
     }
 
@@ -119,44 +116,61 @@ public class SimpleDao implements Dao {
 
     @Override
     public void saveHuts(List<Hut> newHuts) {
-        this.huts.removeIf(ht1 -> newHuts.stream().anyMatch(ht2 -> ht2.getObjectId() == ht1.getObjectId()));
-        this.huts.addAll(newHuts.stream().map((hut) -> hut.getObjectId() == -1 ?
-                new Hut(currentMaxHutId++,
-                        hut.getName(),
-                        hut.getDescription(),
-                        hut.getLocation(),
-                        hut.getWebpage(),
-                        hut.getThumbnail(),
-                        hut.getRegion(),
-                        hut.isBookable(),
-                        hut.getFacilities()
-                )
-                : hut).toList());
+        this.huts.removeIf(
+                ht1 -> newHuts.stream().anyMatch(ht2 -> ht2.getObjectId() == ht1.getObjectId()));
+        this.huts.addAll(
+                newHuts.stream()
+                        .map(
+                                (hut) ->
+                                        hut.getObjectId() == -1
+                                                ? new Hut(
+                                                        currentMaxHutId++,
+                                                        hut.getName(),
+                                                        hut.getDescription(),
+                                                        hut.getLocation(),
+                                                        hut.getWebpage(),
+                                                        hut.getThumbnail(),
+                                                        hut.getRegion(),
+                                                        hut.isBookable(),
+                                                        hut.getFacilities())
+                                                : hut)
+                        .toList());
     }
 
     @Override
     public void saveCampsites(List<Campsite> newCampsites) {
-        this.campsites.removeIf(cm1 -> newCampsites.stream().anyMatch(cm2 -> cm2.getObjectId() == cm1.getObjectId()));
-        this.campsites.addAll(newCampsites.stream().map(campsite -> campsite.getObjectId() == -1 ?
-                new Campsite(currentMaxCampsiteId++,
-                        campsite.getName(),
-                        campsite.getDescription(),
-                        campsite.getLocation(),
-                        campsite.getWebpage(),
-                        campsite.getThumbnail(),
-                        campsite.getRegion(),
-                        campsite.isBookable(),
-                        campsite.getFacilities(),
-                        campsite.getCategory(),
-                        campsite.getActivities(),
-                        campsite.getAccessibleVehicles()
-                )
-                : campsite).toList());
+        this.campsites.removeIf(
+                cm1 ->
+                        newCampsites.stream()
+                                .anyMatch(cm2 -> cm2.getObjectId() == cm1.getObjectId()));
+        this.campsites.addAll(
+                newCampsites.stream()
+                        .map(
+                                campsite ->
+                                        campsite.getObjectId() == -1
+                                                ? new Campsite(
+                                                        currentMaxCampsiteId++,
+                                                        campsite.getName(),
+                                                        campsite.getDescription(),
+                                                        campsite.getLocation(),
+                                                        campsite.getWebpage(),
+                                                        campsite.getThumbnail(),
+                                                        campsite.getRegion(),
+                                                        campsite.isBookable(),
+                                                        campsite.getFacilities(),
+                                                        campsite.getCategory(),
+                                                        campsite.getActivities(),
+                                                        campsite.getAccessibleVehicles())
+                                                : campsite)
+                        .toList());
     }
 
     @Override
     public void saveWalkingRoutes(List<WalkingRoute> newWalkingRoutes) {
-        this.walkingRoutes.removeIf(wr1 -> newWalkingRoutes.stream().anyMatch(wr2 -> wr2.getObjectId() == wr1.getObjectId()));
+        this.walkingRoutes.removeIf(
+                wr1 ->
+                        newWalkingRoutes.stream()
+                                .anyMatch(wr2 -> wr2.getObjectId() == wr1.getObjectId()));
         this.walkingRoutes.addAll(newWalkingRoutes);
     }
 
@@ -167,8 +181,17 @@ public class SimpleDao implements Dao {
     }
 
     @Override
-    public Trip saveNewTrip(String tripName, LocalDate startDate, LocalDate endDate, MapPoint destination) {
-        Trip trip = new Trip(currentMaxTripId++, tripName, startDate, endDate, "", new HashMap<>(), destination);
+    public Trip saveNewTrip(
+            String tripName, LocalDate startDate, LocalDate endDate, MapPoint destination) {
+        Trip trip =
+                new Trip(
+                        currentMaxTripId++,
+                        tripName,
+                        startDate,
+                        endDate,
+                        "",
+                        new HashMap<>(),
+                        destination);
         this.trips.add(trip);
         return trip;
     }
@@ -178,35 +201,43 @@ public class SimpleDao implements Dao {
         this.culturalContent.computeIfAbsent(point, p -> new ArrayList<>()).add(culturalContent);
     }
 
-
     @Override
-    public CulturalContent saveNewCulturalContent(MapPoint point, String image, String info, String url) {
-        CulturalContent culturalContent = new CulturalContent(currentMaxCulturalId++, image, info, url);
+    public CulturalContent saveNewCulturalContent(
+            MapPoint point, String image, String info, String url) {
+        CulturalContent culturalContent =
+                new CulturalContent(currentMaxCulturalId++, image, info, url);
         saveCulturalContent(point, culturalContent);
         return culturalContent;
     }
 
-
     @Override
     public void deleteHuts(List<Hut> hutsToRemove) {
-        huts.removeIf(ht1 -> hutsToRemove.stream().anyMatch(ht2 -> ht1.getObjectId() == ht2.getObjectId()));
+        huts.removeIf(
+                ht1 ->
+                        hutsToRemove.stream()
+                                .anyMatch(ht2 -> ht1.getObjectId() == ht2.getObjectId()));
     }
 
     @Override
     public void deleteCampsites(List<Campsite> campsitesToRemove) {
-        campsites.removeIf(cm1 -> campsitesToRemove.stream().anyMatch(cm2 -> cm1.getObjectId() == cm2.getObjectId()));
+        campsites.removeIf(
+                cm1 ->
+                        campsitesToRemove.stream()
+                                .anyMatch(cm2 -> cm1.getObjectId() == cm2.getObjectId()));
     }
 
     @Override
     public void deleteWalkingRoutes(List<WalkingRoute> walkingRoutesToRmove) {
-        walkingRoutes.removeIf(wr1 -> walkingRoutesToRmove.stream().anyMatch(wr2 -> wr1.getObjectId() == wr2.getObjectId()));
+        walkingRoutes.removeIf(
+                wr1 ->
+                        walkingRoutesToRmove.stream()
+                                .anyMatch(wr2 -> wr1.getObjectId() == wr2.getObjectId()));
     }
 
     @Override
     public void deleteCulturalContent(CulturalContent culturalContent) {
         for (ArrayList<CulturalContent> value : this.culturalContent.values()) {
-            if (value.removeIf(cc -> cc.getId() == culturalContent.getId()))
-                return;
+            if (value.removeIf(cc -> cc.getId() == culturalContent.getId())) return;
         }
     }
 
@@ -225,7 +256,10 @@ public class SimpleDao implements Dao {
      * @param valueExtractor A function to extract the collection of values from the objects contained in the stream
      * @return A (possibly filtered) stream, may be the same as the stream passed in to {@code stream}
      */
-    private static <T, V> Stream<T> subset(Stream<T> stream, @Nullable Collection<V> allOf, Function<T, Collection<V>> valueExtractor) {
+    private static <T, V> Stream<T> subset(
+            Stream<T> stream,
+            @Nullable Collection<V> allOf,
+            Function<T, Collection<V>> valueExtractor) {
         if (allOf != null && !allOf.isEmpty()) {
             stream = stream.filter(t -> valueExtractor.apply(t).containsAll(allOf));
         }
@@ -241,9 +275,16 @@ public class SimpleDao implements Dao {
      * @param valueExtractor A function to extract the value from the objects contained in the stream
      * @return A (possibly filtered) stream, may be the same as the stream passed in to {@code stream}
      */
-    private static <T> Stream<T> anyOf(Stream<T> stream, @Nullable Collection<String> anyOf, Function<T, String> valueExtractor) {
+    private static <T> Stream<T> anyOf(
+            Stream<T> stream,
+            @Nullable Collection<String> anyOf,
+            Function<T, String> valueExtractor) {
         if (anyOf != null && !anyOf.isEmpty()) {
-            stream = stream.filter(t -> anyOf.stream().anyMatch(valueExtractor.apply(t)::equalsIgnoreCase));
+            stream =
+                    stream.filter(
+                            t ->
+                                    anyOf.stream()
+                                            .anyMatch(valueExtractor.apply(t)::equalsIgnoreCase));
         }
         return stream;
     }
@@ -257,9 +298,16 @@ public class SimpleDao implements Dao {
      * @param valueExtractor A function to extract the string from the objects contained in the stream
      * @return A (possibly filtered) stream, may be the same as the stream passed in to {@code stream}
      */
-    private static <T> Stream<T> contains(Stream<T> stream, @Nullable String toMatch, Function<T, String> valueExtractor) {
+    private static <T> Stream<T> contains(
+            Stream<T> stream, @Nullable String toMatch, Function<T, String> valueExtractor) {
         if (toMatch != null && !toMatch.isEmpty()) {
-            stream = stream.filter(t -> valueExtractor.apply(t).toLowerCase(Locale.ROOT).contains(toMatch));
+            stream =
+                    stream.filter(
+                            t ->
+                                    valueExtractor
+                                            .apply(t)
+                                            .toLowerCase(Locale.ROOT)
+                                            .contains(toMatch));
         }
         return stream;
     }

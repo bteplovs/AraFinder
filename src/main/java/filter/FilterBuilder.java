@@ -3,7 +3,6 @@ package filter;
 import data.dao.MapPointSpecification;
 import data.dao.SqlSpecification;
 import data.model.MapPoint;
-
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Locale;
@@ -27,8 +26,7 @@ public abstract class FilterBuilder<T extends MapPoint> {
         MapPointSpecification<T> spec = MapPointSpecification.alwaysTrue();
         if (textQuery != null && !textQuery.isEmpty())
             spec = spec.and(MapPointSpecification.name(textQuery));
-        if (regionsAnyOf != null)
-            spec = spec.and(MapPointSpecification.region(regionsAnyOf));
+        if (regionsAnyOf != null) spec = spec.and(MapPointSpecification.region(regionsAnyOf));
         return spec;
     }
 

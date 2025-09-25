@@ -11,13 +11,12 @@ import data.model.WalkingRoute;
 import data.repository.*;
 import filter.CampsiteFilterBuilder;
 import filter.FilterParameters;
+import filter.HutFilterBuilder;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import filter.HutFilterBuilder;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNullByDefault;

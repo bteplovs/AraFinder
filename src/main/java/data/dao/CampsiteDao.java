@@ -107,7 +107,8 @@ public class CampsiteDao extends MapPointDao<Campsite, CampsiteDao.Builder> {
             this.accessibleVehicles = campsite.getAccessibleVehicles();
         }
 
-        // Specifying this blank constructor is required or else we lose the no-arg constructor for CampsiteDao#create
+        // Specifying this blank constructor is required or else we lose the no-arg constructor for
+        // CampsiteDao#create
         protected Builder() {
             super();
         }

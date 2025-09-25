@@ -1,0 +1,111 @@
+package data.dao;
+
+import data.model.Hut;
+import data.repository.DatabaseManager;
+import data.repository.HutResultSetHandler;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
+import org.sql2o.ResultSetHandler;
+import service.JsonConverter;
+
+@NotNullByDefault
+public class HutDao extends MapPointDao<Hut, HutDao.Builder> {
+    public HutDao(DatabaseManager database) {
+        super(database);
+    }
+
+    @Override
+    protected String tableName() {
+        return "huts";
+    }
+
+    @Override
+    protected ResultSetHandler<Hut> getResultSetHandler() {
+        return new HutResultSetHandler();
+    }
+
+    @Override
+    public List<Hut> get(SqlSpecification<Hut> filter) {
+        SqlCondition condition = filter.toSql("c");
+        String query = "SELECT * FROM huts c WHERE " + condition.text();
+
+        return database.querySql(query, condition.params(), getResultSetHandler());
+    }
+
+    @Override
+    public Builder create() {
+        return new Builder();
+    }
+
+    @Override
+    public void createAll(List<Hut> list) {}
+
+    @Override
+    public Builder update(Hut hut) {
+        return new Builder(hut);
+    }
+
+    public class Builder extends MapPointDao.Builder<Hut> {
+
+        @Nullable private Boolean bookable;
+        @Nullable private Set<String> facilities;
+
+        protected Builder(Hut hut) {
+            super(hut);
+            this.bookable = hut.isBookable();
+            this.facilities = hut.getFacilities();
+        }
+
+        protected Builder() {
+            super();
+        }
+
+        public Builder withBookable(@Nullable Boolean bookable) {
+            this.bookable = bookable;
+            return this;
+        }
+
+        public Builder withFacilities(@Nullable Set<String> facilities) {
+            this.facilities = facilities;
+            return this;
+        }
+
+        @Override
+        public Hut build() {
+            // language=SQLite
+            String sql =
+                    """
+                        INSERT OR REPLACE INTO huts (
+                            hut_id, name, description, latitude, longitude, webpage, thumbnail,
+                            region, bookable, facilities
+                        ) VALUES (
+                            :objectId, :name, :description, :latitude, :longitude, :webpage, :thumbnail,
+                            :region, :bookable, :facilities
+                        )
+                    """;
+
+            if (bookable == null)
+                throw new IllegalStateException("Cannot build hut without bookable!");
+
+            Map<String, @Nullable Object> params = super.getParams();
+            params.put("bookable", bookable);
+            params.put("facilities", JsonConverter.setToJsonString(facilities));
+
+            int id = database.insertAndGetId(sql, params);
+
+            return new Hut(
+                    id,
+                    name,
+                    description,
+                    location,
+                    webpage,
+                    thumbnail,
+                    region,
+                    bookable,
+                    facilities);
+        }
+    }
+}
