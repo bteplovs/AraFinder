@@ -1,13 +1,18 @@
 package ui;
 
 import com.sun.javafx.webkit.WebConsoleListener;
+import java.util.logging.Logger;
+
+import data.model.Hut;
+import data.model.MapPoint;
+import filter.FilterParameters;
+import filter.FilterParametersBuilder;
 import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
 import ui.utils.JavaScriptBridge;
-
 
 import java.util.logging.Logger;
 
@@ -16,8 +21,7 @@ public class MapController extends ScreenController{
 
     private static final Logger logger = Logger.getLogger(MapController.class.getName());
 
-    @FXML
-    private WebView webView;
+    @FXML private WebView webView;
     private WebEngine webEngine;
 
     private JavaScriptBridge javaScriptBridge;
@@ -35,8 +39,12 @@ public class MapController extends ScreenController{
         webEngine.load(getClass().getClassLoader().getResource("html/map.html").toExternalForm());
 
         // setup so console.log is outputted from the logger.
-        WebConsoleListener.setDefaultListener((view, message, lineNumber, sourceId) ->
-                logger.info(String.format("Map WebView console log line: %d, message : %s", lineNumber, message)));
+        WebConsoleListener.setDefaultListener(
+                (view, message, lineNumber, sourceId) ->
+                        logger.info(
+                                String.format(
+                                        "Map WebView console log line: %d, message : %s",
+                                        lineNumber, message)));
 
         webEngine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
             if (newState == Worker.State.SUCCEEDED) {
@@ -47,15 +55,26 @@ public class MapController extends ScreenController{
                 javaScriptConnector = (JSObject) webEngine.executeScript("jsConnector");
 
 
-                // initialize map
-               javaScriptConnector.call("initMap");
-                javaScriptConnector.call("addMarker",1,"a","a",-43.5231413,172.5799474);
-            }
-        });
+                                // initialize map
+                                initMap();
 
-
-
+                            }
+                            //
+                        });
     }
+
+    private void initMap() {
+        javaScriptConnector.call("initMap");
+
+        getDao().getHuts(null).forEach(this::addPoint);
+    }
+    private <T extends MapPoint> void addPoint(T point) {
+        String type = point instanceof Hut ? "HUT" : "CAMPSITE";
+        logger.info("Adding point " + type + " to Map");
+        javaScriptConnector.call("addMarker", 1, type,point.getName(), point.getLocation().getLatitude(), point.getLocation().getLongitude());
+    }
+
+
 
 
     @Override

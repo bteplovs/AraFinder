@@ -50,10 +50,11 @@
 
         let marker = new L.Marker([latitude,longitude]);
 
-        marker.bindPopup(name).openPopup();
+        marker.bindPopup(`<b>${name}</b> <br> <p>${type}</p>`).openPopup();
 
         marker.addTo(map).on("click", console.log("Clicked: " + name));
         markers.push(marker);
+        console.log("Marker added")
     }
 </script>
 </body>
