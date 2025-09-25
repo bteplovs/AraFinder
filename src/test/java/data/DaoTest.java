@@ -27,24 +27,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * <H2>WARNING: Some fields are unique, so when adding tests be careful to make sure you aren't duplicating these</H2>
- * For reference purposes these are the unique fields at time of writing:
- * campsites
- *     id
- *     name
- *     webpage
- *     position
- * huts
- *     id
- *     name
- *     webpage
- *     long, lat
- * walking routes
- *     id
- *     webpage
- *     name, region
- */
+@SuppressWarnings("deprecation") // this is a test for a deprecated class, of course it will use deprecated methods...
 abstract class DaoTest {
 
     protected abstract Dao getEmptyDao();
@@ -222,9 +205,12 @@ abstract class DaoTest {
 
         List<WalkingRoute> results = simpleDao.getWalkingRoutes(null);
 
-        for (var walkingRoute : expected) {
-            assertTrue(results.contains(walkingRoute), () -> walkingRoute.getName() + " not in results list: " + results);
-        }
+        // unroll loop for easier debugging
+        assertTrue(results.contains(expected[0]), () -> expected[0].getName() + " not in results list: " + results);
+        assertTrue(results.contains(expected[1]), () -> expected[1].getName() + " not in results list: " + results);
+        assertTrue(results.contains(expected[2]), () -> expected[2].getName() + " not in results list: " + results);
+        assertTrue(results.contains(expected[3]), () -> expected[3].getName() + " not in results list: " + results);
+        assertTrue(results.contains(expected[4]), () -> expected[4].getName() + " not in results list: " + results);
     }
 
     @Test

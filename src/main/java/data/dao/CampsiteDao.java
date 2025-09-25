@@ -24,6 +24,11 @@ public class CampsiteDao extends MapPointDao<Campsite, CampsiteDao.Builder> {
     }
 
     @Override
+    protected String idColumnName() {
+        return "camp_id";
+    }
+
+    @Override
     protected String tableName() {
         return "campsites";
     }
@@ -91,6 +96,7 @@ public class CampsiteDao extends MapPointDao<Campsite, CampsiteDao.Builder> {
      * An inner class that can build campsites then save the finished built object.
      * Without being an inner class it could not access the {@link DatabaseManager} held by {@link MapPointDao}
      */
+    @SuppressWarnings("unused")
     public class Builder extends MapPointDao.Builder<Campsite> {
 
         @Nullable private Boolean bookable;

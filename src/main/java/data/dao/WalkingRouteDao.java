@@ -21,6 +21,11 @@ public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteDao.B
     }
 
     @Override
+    protected String idColumnName() {
+        return "route_id";
+    }
+
+    @Override
     protected String tableName() {
         return "walking_routes";
     }
@@ -82,6 +87,7 @@ public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteDao.B
         return new Builder(walkingRoute);
     }
 
+    @SuppressWarnings("unused")
     public class Builder extends MapPointDao.Builder<WalkingRoute> {
 
         @Nullable private Difficulty difficulty;
@@ -152,6 +158,7 @@ public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteDao.B
             p.put("maxTime", maxTime);
             p.put("routeType", routeType);
             p.put("route", route);
+            p.put("length", length);
 
             // language=SQLite
             String sql = """

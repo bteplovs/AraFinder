@@ -13,7 +13,9 @@ import java.util.Set;
 
 /**
  * A class holding all 'implementations' of {@link SqlSpecification}. Package private as these are implementation details.
+ * Implementations of these are lambdas to avoid class boilerplate.
  * All user of the API can obtain full functionality using the exposed builders for the specific types.
+ * @see SqlSpecification
  */
 class Specifications {
 
@@ -22,7 +24,7 @@ class Specifications {
     }
 
     static <T extends MapPoint> SqlSpecification<T> name(String name) {
-        return _t -> new SqlCondition("LOWER(name) LIKE :name_like", Map.of("name_like", name));
+        return _t -> new SqlCondition("LOWER(name) LIKE :name_like", Map.of("name_like", '%' + name + '%'));
     }
 
     static <T extends MapPoint> SqlSpecification<T> region(Set<String> region) {
@@ -32,15 +34,17 @@ class Specifications {
     static <T extends MapPoint> SqlSpecification<T> facilities(Set<String> facilities) {
         return table ->
                 new SqlCondition(
+                        // language=SQLite
                         "EXISTS (SELECT 1 from json_each("
                                 + table
-                                + ".facilities) __v WHERE LOWER(__v.value) IN (:facilities)",
+                                + ".`facilities`) __v WHERE LOWER(__v.value) IN (:facilities))",
                         Map.of("facilities", facilities));
     }
 
     static <T extends MapPoint> SqlSpecification<T> activities(Set<String> activities) {
         return table ->
                 new SqlCondition(
+                        // language=SQLite
                         "EXISTS (SELECT 1 FROM json_each("
                                 + table
                                 + ".activities) __v WHERE LOWER(__v.value) IN (:activities))",
@@ -50,6 +54,7 @@ class Specifications {
     static SqlSpecification<Campsite> accessBy(Set<String> access) {
         return table ->
                 new SqlCondition(
+                        // language=SQLite
                         "EXISTS (SELECT 1 FROM json_each("
                                 + table
                                 + ".accessible_vehicles) __v WHERE LOWER(__v.value) IN (:accessibleVehicles))",

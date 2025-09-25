@@ -36,13 +36,15 @@ public abstract class MapPointDao<T extends MapPoint, B extends Dao.Builder<T>>
         return database
                 .querySql(
                         // language=SQLite
-                        "SELECT * FROM " + tableName() + " WHERE id :id",
+                        "SELECT * FROM " + tableName() + " WHERE " + idColumnName() + " :id",
                         Map.of("id", id),
                         getResultSetHandler())
                 .stream()
                 .findFirst()
                 .orElse(null);
     }
+
+    protected abstract String idColumnName();
 
     protected abstract String tableName();
 
@@ -51,7 +53,7 @@ public abstract class MapPointDao<T extends MapPoint, B extends Dao.Builder<T>>
     @Override
     public final void delete(List<T> points) {
         // language=SQLite
-        String sql = "DELETE FROM " + tableName() + " WHERE id = :id";
+        String sql = "DELETE FROM " + tableName() + " WHERE " + idColumnName() + " = :id";
 
         List<Map<String, Object>> batchParameters =
                 points.stream()
@@ -61,6 +63,7 @@ public abstract class MapPointDao<T extends MapPoint, B extends Dao.Builder<T>>
         database.runBatchedSql(sql, batchParameters);
     }
 
+    @SuppressWarnings("unused")
     protected abstract static class Builder<T> extends Dao.Builder<T> {
 
         @Nullable protected String name;

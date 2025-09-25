@@ -24,7 +24,7 @@ class SqlSpecificationTest {
         var c = Specifications.alwaysTrue();
         var d = Specifications.alwaysTrue();
         var expected = new SqlCondition("TRUE AND TRUE AND TRUE AND TRUE", Map.of());
-        assertEquals(expected, a.and(b).and(c).toSql("n/a"));
+        assertEquals(expected, a.and(b).and(c).and(d).toSql("n/a"));
     }
 
     @Test

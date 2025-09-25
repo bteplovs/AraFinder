@@ -19,6 +19,11 @@ public class HutDao extends MapPointDao<Hut, HutDao.Builder> {
     }
 
     @Override
+    protected String idColumnName() {
+        return "hut_id";
+    }
+
+    @Override
     protected String tableName() {
         return "huts";
     }
@@ -49,6 +54,7 @@ public class HutDao extends MapPointDao<Hut, HutDao.Builder> {
         return new Builder(hut);
     }
 
+    @SuppressWarnings("unused")
     public class Builder extends MapPointDao.Builder<Hut> {
 
         @Nullable private Boolean bookable;
