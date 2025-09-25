@@ -24,7 +24,9 @@ class Specifications {
     }
 
     static <T extends MapPoint> SqlSpecification<T> name(String name) {
-        return _t -> new SqlCondition("LOWER(name) LIKE :name_like", Map.of("name_like", '%' + name + '%'));
+        return _t ->
+                new SqlCondition(
+                        "LOWER(name) LIKE :name_like", Map.of("name_like", '%' + name + '%'));
     }
 
     static <T extends MapPoint> SqlSpecification<T> region(Set<String> region) {

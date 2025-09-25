@@ -1,5 +1,7 @@
 package data;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import data.model.Campsite;
 import data.model.CulturalContent;
 import data.model.Difficulty;
@@ -11,8 +13,6 @@ import data.model.Trip;
 import data.model.WalkingRoute;
 import filter.FilterParameters;
 import filter.FilterParametersBuilder;
-import org.junit.jupiter.api.Test;
-
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.time.Instant;
@@ -24,9 +24,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
-
+// spotless:off
 @SuppressWarnings("deprecation") // this is a test for a deprecated class, of course it will use deprecated methods...
 abstract class DaoTest {
 
@@ -447,3 +447,4 @@ abstract class DaoTest {
         assertTrue(results.contains(sites[0]), () -> sites[0].getName() + " not in results list: " + results);
     }
 }
+// spotless:on

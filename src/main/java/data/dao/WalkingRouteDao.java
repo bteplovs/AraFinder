@@ -5,13 +5,12 @@ import data.model.Difficulty;
 import data.model.WalkingRoute;
 import data.repository.DatabaseManager;
 import data.repository.WalkingRouteResultSetHandler;
-import org.jetbrains.annotations.NotNullByDefault;
-import org.jetbrains.annotations.Nullable;
-import org.sql2o.ResultSetHandler;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
+import org.sql2o.ResultSetHandler;
 
 @NotNullByDefault
 public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteDao.Builder> {
@@ -51,7 +50,8 @@ public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteDao.B
     @Override
     public void createAll(List<WalkingRoute> list) {
         // language=SQLite
-        String sql = """ 
+        String sql =
+                """
                     INSERT OR REPLACE INTO walking_routes (
                         route_id, name, description, latitude,longitude, route, webpage, thumbnail,
                         region,difficulty, minTime, maxTime, length, routeType
@@ -60,24 +60,28 @@ public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteDao.B
                         :region, :difficulty, :minTime, :maxTime, :length, :routeType
                     )
                 """;
-        List<Map<String, Object>> batchParameters = list.stream().map(walkingRoute -> {
-            Map<String, Object> map = new HashMap<>();
-            map.put("objectId", walkingRoute.getObjectId());
-            map.put("name", walkingRoute.getName());
-            map.put("description", walkingRoute.getDescription());
-            map.put("latitude", walkingRoute.getLocation().getLatitude());
-            map.put("longitude", walkingRoute.getLocation().getLongitude());
-            map.put("route", walkingRoute.getRoute());
-            map.put("webpage", walkingRoute.getWebpage());
-            map.put("thumbnail", walkingRoute.getThumbnail().toString());
-            map.put("region", walkingRoute.getRegion());
-            map.put("difficulty", walkingRoute.getDifficulty().name());
-            map.put("minTime", walkingRoute.getMinTime());
-            map.put("maxTime", walkingRoute.getMaxTime());
-            map.put("length", walkingRoute.getLength());
-            map.put("routeType", walkingRoute.getRouteType().name());
-            return map;
-        }).toList();
+        List<Map<String, Object>> batchParameters =
+                list.stream()
+                        .map(
+                                walkingRoute -> {
+                                    Map<String, Object> map = new HashMap<>();
+                                    map.put("objectId", walkingRoute.getObjectId());
+                                    map.put("name", walkingRoute.getName());
+                                    map.put("description", walkingRoute.getDescription());
+                                    map.put("latitude", walkingRoute.getLocation().getLatitude());
+                                    map.put("longitude", walkingRoute.getLocation().getLongitude());
+                                    map.put("route", walkingRoute.getRoute());
+                                    map.put("webpage", walkingRoute.getWebpage());
+                                    map.put("thumbnail", walkingRoute.getThumbnail().toString());
+                                    map.put("region", walkingRoute.getRegion());
+                                    map.put("difficulty", walkingRoute.getDifficulty().name());
+                                    map.put("minTime", walkingRoute.getMinTime());
+                                    map.put("maxTime", walkingRoute.getMaxTime());
+                                    map.put("length", walkingRoute.getLength());
+                                    map.put("routeType", walkingRoute.getRouteType().name());
+                                    return map;
+                                })
+                        .toList();
 
         database.runBatchedSql(sql, batchParameters);
     }
@@ -161,7 +165,8 @@ public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteDao.B
             p.put("length", length);
 
             // language=SQLite
-            String sql = """
+            String sql =
+                    """
                     INSERT OR REPLACE INTO walking_routes (
                         route_id, name, description, latitude,longitude, route, webpage, thumbnail,
                         region,difficulty, minTime, maxTime, length, routeType
@@ -171,7 +176,20 @@ public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteDao.B
                     )
                     """;
             int id = database.insertAndGetId(sql, p);
-            return new WalkingRoute(id, name, description, location, webpage, thumbnail, region, route, length, difficulty, minTime, maxTime, routeType);
+            return new WalkingRoute(
+                    id,
+                    name,
+                    description,
+                    location,
+                    webpage,
+                    thumbnail,
+                    region,
+                    route,
+                    length,
+                    difficulty,
+                    minTime,
+                    maxTime,
+                    routeType);
         }
     }
 }

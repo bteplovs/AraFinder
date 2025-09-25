@@ -1,11 +1,10 @@
 package data.filter;
 
-import data.dao.SqlCondition;
-import org.junit.jupiter.api.Test;
-
-import java.util.Map;
-
 import static org.junit.jupiter.api.Assertions.*;
+
+import data.dao.SqlCondition;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
 
 class SqlSpecificationTest {
 
@@ -29,9 +28,14 @@ class SqlSpecificationTest {
 
     @Test
     <T> void andActual() {
-        SqlSpecification<T> a = _t -> new SqlCondition("variants IN (:variants)", Map.of("variants", "a,b,c"));
-        SqlSpecification<T> b = _t -> new SqlCondition("variants IN (:variants2)", Map.of("variants2", "d,e,f"));
-        var expected = new SqlCondition("variants IN (:variants) AND variants IN (:variants2)", Map.of("variants", "a,b,c", "variants2", "d,e,f"));
+        SqlSpecification<T> a =
+                _t -> new SqlCondition("variants IN (:variants)", Map.of("variants", "a,b,c"));
+        SqlSpecification<T> b =
+                _t -> new SqlCondition("variants IN (:variants2)", Map.of("variants2", "d,e,f"));
+        var expected =
+                new SqlCondition(
+                        "variants IN (:variants) AND variants IN (:variants2)",
+                        Map.of("variants", "a,b,c", "variants2", "d,e,f"));
         assertEquals(expected, a.and(b).toSql("n/a"));
     }
 }
