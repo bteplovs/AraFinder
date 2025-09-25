@@ -21,7 +21,7 @@ public abstract class MapPointDao<T extends MapPoint, B extends Dao.Builder<T>>
 
     protected final DatabaseManager database;
 
-    protected MapPointDao(DatabaseManager database) {
+    public MapPointDao(DatabaseManager database) {
         this.database = database;
     }
 
@@ -120,10 +120,10 @@ public abstract class MapPointDao<T extends MapPoint, B extends Dao.Builder<T>>
          * @return SQL parameters common to all MapPoint objects
          */
         protected Map<String, @Nullable Object> getParams() {
-            Map<String, @Nullable Object> params = new HashMap<>();
-
             if (location == null)
                 throw new IllegalStateException("Cannot build MapPoint without location");
+
+            Map<String, @Nullable Object> params = new HashMap<>();
 
             params.put("objectId", id);
             params.put("name", name);

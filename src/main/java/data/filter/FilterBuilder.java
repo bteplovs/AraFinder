@@ -1,18 +1,24 @@
-package filter;
+package data.filter;
 
-import data.dao.MapPointSpecification;
-import data.dao.SqlSpecification;
 import data.model.MapPoint;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
+/**
+ * Base class for building filters for filtering {@link MapPoint} objects. Contains builder fields for common fields used in
+ * filtering for all {@link MapPoint} implementations.
+ * @param <T> The type that this builds filters for. Primarily for type safety, has little functional use.
+ */
+@NotNullByDefault
 public abstract class FilterBuilder<T extends MapPoint> {
-    protected String textQuery;
-    protected Set<String> regionsAnyOf;
+    @Nullable protected String textQuery;
+    @Nullable protected Set<String> regionsAnyOf;
 
-    public FilterBuilder<T> withTextQuery(String textQuery) {
+    public FilterBuilder<T> textQuery(String textQuery) {
         this.textQuery = textQuery;
         return this;
     }
@@ -22,11 +28,17 @@ public abstract class FilterBuilder<T extends MapPoint> {
         return this;
     }
 
+    /**
+     * Build the currently collected parameters into a {@link SqlSpecification}.
+     * Subclasses overriding this method should use {@code super.}{@link #build()}
+     * then {@link SqlSpecification#and(SqlSpecification)} to build their specifications.
+     * @return The built specification.
+     */
     public SqlSpecification<T> build() {
-        MapPointSpecification<T> spec = MapPointSpecification.alwaysTrue();
+        SqlSpecification<T> spec = Specifications.alwaysTrue();
         if (textQuery != null && !textQuery.isEmpty())
-            spec = spec.and(MapPointSpecification.name(textQuery));
-        if (regionsAnyOf != null) spec = spec.and(MapPointSpecification.region(regionsAnyOf));
+            spec = spec.and(Specifications.name(textQuery));
+        if (regionsAnyOf != null) spec = spec.and(Specifications.region(regionsAnyOf));
         return spec;
     }
 
@@ -35,7 +47,8 @@ public abstract class FilterBuilder<T extends MapPoint> {
      * @param string String to normalise
      * @return Normalised string or null if input is null/blank
      */
-    private static String normalise(String string) {
+    @Nullable
+    private static String normalise(@Nullable String string) {
         if (string == null) {
             return null;
         }
@@ -49,7 +62,8 @@ public abstract class FilterBuilder<T extends MapPoint> {
      * @return normalisedSet: normalised set or null if normalisedSet is empty
      * @see CampsiteFilterBuilder#normalise(String)
      */
-    protected static Set<String> normaliseSet(Collection<String> set) {
+    @Nullable
+    protected static Set<String> normaliseSet(@Nullable Collection<String> set) {
         if (set == null || set.isEmpty()) {
             return null;
         }

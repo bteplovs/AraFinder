@@ -1,24 +1,23 @@
 package service;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import java.util.Map;
-import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.*;
-
 
 class JsonConverterTest {
 
     @Nested
-
     class SetConversionTests {
 
         @Test
         void toSetWithValidJsonArrayReturnsCorrectSet() {
-            String json = """
+            String json =
+                    """
                 [
                     "value1",
                     "value2",
@@ -48,7 +47,7 @@ class JsonConverterTest {
         }
 
         @ParameterizedTest(name = "Input: \"{0}\"")
-        @ValueSource(strings = {"[\"a\", \"b\"", "{\"key\":\"value\"}", "just text"})
+        @ValueSource(strings = {"[\"a\", \"b\"", "{\"key\":\"value\"}", "just query"})
         void toSetWithMalformedJsonReturnsEmptySet(String malformedJson) {
             Set<String> result = JsonConverter.toSet(malformedJson);
             assertNotNull(result);
@@ -86,7 +85,8 @@ class JsonConverterTest {
 
         @Test
         void toMapWithValidJsonObjectReturnsCorrectMap() {
-            String json = """
+            String json =
+                    """
                 {
                     "lightsOn": true,
                     "doorClosed": false,
@@ -101,11 +101,7 @@ class JsonConverterTest {
         }
 
         @ParameterizedTest(name = "Input: \"{0}\"")
-        @ValueSource(strings = {
-                "",
-                "   ",
-                "{}"
-        })
+        @ValueSource(strings = {"", "   ", "{}"})
         void toMapWithEmptyOrBlankJsonReturnsEmptyMap(String json) {
             Map<String, Boolean> result = JsonConverter.toMap(json);
             assertNotNull(result);
@@ -120,11 +116,7 @@ class JsonConverterTest {
         }
 
         @ParameterizedTest(name = "Input: \"{0}\"")
-        @ValueSource(strings = {
-                "{\"key\":true,",
-                "[\"a\"]",
-                "just text"
-        })
+        @ValueSource(strings = {"{\"key\":true,", "[\"a\"]", "just query"})
         void toMapWithMalformedJsonReturnsEmptyMap(String malformedJson) {
             Map<String, Boolean> result = JsonConverter.toMap(malformedJson);
             assertNotNull(result);

@@ -2,6 +2,10 @@ package data;
 
 import data.dao.CampsiteDao;
 import data.dao.HutDao;
+import data.dao.WalkingRouteDao;
+import data.filter.CampsiteFilterBuilder;
+import data.filter.HutFilterBuilder;
+import data.filter.WalkingRouteFilterBuilder;
 import data.model.Campsite;
 import data.model.CulturalContent;
 import data.model.Hut;
@@ -9,9 +13,7 @@ import data.model.MapPoint;
 import data.model.Trip;
 import data.model.WalkingRoute;
 import data.repository.*;
-import filter.CampsiteFilterBuilder;
 import filter.FilterParameters;
-import filter.HutFilterBuilder;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashMap;
@@ -38,11 +40,13 @@ public class DatabaseDao implements Dao {
 
     private final CampsiteDao campsites;
     private final HutDao huts;
+    private final WalkingRouteDao walkingRoutes;
 
     public DatabaseDao(DatabaseManager database, boolean fillTable) {
         this.database = database;
         this.campsites = new CampsiteDao(database);
         this.huts = new HutDao(database);
+        this.walkingRoutes = new WalkingRouteDao(database);
 
         if (fillTable && database.isTableEmpty("walking_routes")) {
             XlsxImporter<WalkingRoute> xlsxImporter = new XlsxImporter<>(new WalkingRouteRowParser());
@@ -60,7 +64,7 @@ public class DatabaseDao implements Dao {
 
         // convert old dao to new dao
         if (filterParameters != null) {
-            if (isNotEmpty(filterParameters.getTextQuery())) filters.withTextQuery(filterParameters.getTextQuery());
+            if (isNotEmpty(filterParameters.getTextQuery())) filters.textQuery(filterParameters.getTextQuery());
             if (isNotEmpty(filterParameters.getRegionsAnyOf())) filters.regionsAnyOf(filterParameters.getRegionsAnyOf());
             if (isNotEmpty(filterParameters.getFacilitiesAnyOf())) filters.facilitiesAnyOf(filterParameters.getFacilitiesAnyOf());
         }
@@ -87,7 +91,7 @@ public class DatabaseDao implements Dao {
 
         // convert old to new
         if (filterParameters != null) {
-            if (isNotEmpty(filterParameters.getTextQuery())) campsiteFilterBuilder.withTextQuery(filterParameters.getTextQuery());
+            if (isNotEmpty(filterParameters.getTextQuery())) campsiteFilterBuilder.textQuery(filterParameters.getTextQuery());
             if (isNotEmpty(filterParameters.getRegionsAnyOf())) campsiteFilterBuilder.regionsAnyOf(filterParameters.getRegionsAnyOf());
             if (isNotEmpty(filterParameters.getActivitiesAnyOf())) campsiteFilterBuilder.activitiesAnyOf(filterParameters.getActivitiesAnyOf());
             if (isNotEmpty(filterParameters.getFacilitiesAnyOf())) campsiteFilterBuilder.facilitiesAnyOf(filterParameters.getFacilitiesAnyOf());
@@ -111,85 +115,28 @@ public class DatabaseDao implements Dao {
 
     @Override
     public List<WalkingRoute> getWalkingRoutes(@Nullable FilterParameters filterParameters) {
-        StringBuilder sqlBuilder = new StringBuilder();
-        Map<String, Object> parameters = new HashMap<>();
-
-        sqlBuilder.append("SELECT * FROM walking_routes c WHERE TRUE");
+        WalkingRouteFilterBuilder filters = new WalkingRouteFilterBuilder();
 
         if (filterParameters != null) {
-            // Only add conditions if the corresponding filter values are non-null and not empty
-            if (isNotEmpty(filterParameters.getTextQuery())) {
-                sqlBuilder.append(" AND LOWER(name) LIKE :name_like");
-                parameters.put("name_like", "%" + filterParameters.getTextQuery() + "%");
-            }
-            if (isNotEmpty(filterParameters.getRegionsAnyOf())) {
-                sqlBuilder.append(" AND LOWER(region) IN (:regions)");
-                parameters.put("regions", filterParameters.getRegionsAnyOf());
-            }
-            if (isNotEmpty(filterParameters.getMinLength())) {
-                sqlBuilder.append(" AND length >= :minLength\n");
-                parameters.put("minLength", filterParameters.getMinLength());
-            }
-            if (isNotEmpty(filterParameters.getMaxLength())) {
-                sqlBuilder.append(" AND length <= :maxLength\n");
-                parameters.put("maxLength", filterParameters.getMaxLength());
-            }
-            if (isNotEmpty(filterParameters.getDifficultiesAnyOf())) {
-                sqlBuilder.append(" AND difficulty IN (:difficulties)\n");
-                parameters.put("difficulties", filterParameters.getDifficultiesAnyOf().stream().map(Enum::name).toList());
-            }
+            if (isNotEmpty(filterParameters.getTextQuery())) filters.textQuery(filterParameters.getTextQuery());
+            if (filterParameters.getMinLength() != null) filters.minDistance(filterParameters.getMinLength());
+            if (filterParameters.getMaxLength() != null) filters.maxDistance(filterParameters.getMaxLength());
+            if (isNotEmpty(filterParameters.getDifficultiesAnyOf())) filters.difficultiesAnyOf(filterParameters.getDifficultiesAnyOf());
         }
 
-        return database.querySql(sqlBuilder.toString(), parameters, new WalkingRouteResultSetHandler());
-
+        return this.walkingRoutes.get(filters.build());
     }
 
     @Override
     public void saveWalkingRoutes(List<WalkingRoute> walkingRoutes) {
-        // language=SQLite
-        String sql = """ 
-                    INSERT OR REPLACE INTO walking_routes (
-                        route_id, name, description, latitude,longitude, route, webpage, thumbnail,
-                        region,difficulty, minTime, maxTime, length, routeType
-                    ) VALUES (
-                        :objectId, :name, :description, :latitude, :longitude, :route, :webpage, :thumbnail,
-                        :region, :difficulty, :minTime, :maxTime, :length, :routeType
-                    )
-                """;
-        List<Map<String, Object>> batchParameters = walkingRoutes.stream()
-                .map(walkingRoute -> {
-                    Map<String, Object> map = new HashMap<>();
-                    map.put("objectId", walkingRoute.getObjectId());
-                    map.put("name", walkingRoute.getName());
-                    map.put("description", walkingRoute.getDescription());
-                    map.put("latitude", walkingRoute.getLocation().getLatitude());
-                    map.put("longitude", walkingRoute.getLocation().getLongitude());
-                    map.put("route", walkingRoute.getRoute());
-                    map.put("webpage", walkingRoute.getWebpage());
-                    map.put("thumbnail", walkingRoute.getThumbnail().toString());
-                    map.put("region", walkingRoute.getRegion());
-                    map.put("difficulty", walkingRoute.getDifficulty().name());
-                    map.put("minTime", walkingRoute.getMinTime());
-                    map.put("maxTime", walkingRoute.getMaxTime());
-                    map.put("length", walkingRoute.getLength());
-                    map.put("routeType", walkingRoute.getRouteType().name());
-                    return map;
-                })
-                .toList();
-
-        database.runBatchedSql(sql, batchParameters);
+        for (WalkingRoute walkingRoute : walkingRoutes) {
+            this.walkingRoutes.update(walkingRoute).build();
+        }
     }
 
     @Override
     public void deleteWalkingRoutes(List<WalkingRoute> walkingRoutes) {
-        // language=SQLite
-        String sql = "DELETE FROM walking_routes WHERE route_id = :route_id";
-
-        List<Map<String, Object>> batchParameters = walkingRoutes.stream()
-                .map(walkingRoute -> Map.<String, Object>of("route_id", walkingRoute.getObjectId()))
-                .toList();
-
-        database.runBatchedSql(sql, batchParameters);
+        this.walkingRoutes.delete(walkingRoutes);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package data.dao;
 
+import data.filter.SqlSpecification;
 import data.model.Hut;
 import data.repository.DatabaseManager;
 import data.repository.HutResultSetHandler;
@@ -30,7 +31,7 @@ public class HutDao extends MapPointDao<Hut, HutDao.Builder> {
     @Override
     public List<Hut> get(SqlSpecification<Hut> filter) {
         SqlCondition condition = filter.toSql("c");
-        String query = "SELECT * FROM huts c WHERE " + condition.text();
+        String query = "SELECT * FROM huts c WHERE " + condition.query();
 
         return database.querySql(query, condition.params(), getResultSetHandler());
     }

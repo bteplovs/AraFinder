@@ -1,5 +1,6 @@
 package data.dao;
 
+import data.filter.SqlSpecification;
 import java.util.List;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNullByDefault;

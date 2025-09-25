@@ -1,25 +1,24 @@
-package filter;
+package data.filter;
 
-import data.dao.MapPointSpecification;
-import data.dao.SqlSpecification;
 import data.model.Campsite;
 import java.util.Collection;
 import java.util.Set;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
+@NotNullByDefault
 public class CampsiteFilterBuilder extends FilterBuilder<Campsite> {
-    private Set<String> facilitiesAnyOf;
-    private Set<String> activitiesAnyOf;
-    private Set<String> accessByAnyOf;
+
+    @Nullable private Set<String> facilitiesAnyOf;
+    @Nullable private Set<String> activitiesAnyOf;
+    @Nullable private Set<String> accessByAnyOf;
 
     @Override
     public SqlSpecification<Campsite> build() {
         SqlSpecification<Campsite> base = super.build();
-        if (facilitiesAnyOf != null)
-            base = base.and(MapPointSpecification.facilities(facilitiesAnyOf));
-        if (activitiesAnyOf != null)
-            base = base.and(MapPointSpecification.activities(activitiesAnyOf));
-        if (accessByAnyOf != null)
-            base = base.and(MapPointSpecification.accessBy(accessByAnyOf));
+        if (facilitiesAnyOf != null) base = base.and(Specifications.facilities(facilitiesAnyOf));
+        if (activitiesAnyOf != null) base = base.and(Specifications.activities(activitiesAnyOf));
+        if (accessByAnyOf != null) base = base.and(Specifications.accessBy(accessByAnyOf));
         return base;
     }
 

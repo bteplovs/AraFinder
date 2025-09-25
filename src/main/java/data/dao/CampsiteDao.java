@@ -1,5 +1,6 @@
 package data.dao;
 
+import data.filter.SqlSpecification;
 import data.model.Campsite;
 import data.repository.CampsiteResultSetHandler;
 import data.repository.DatabaseManager;
@@ -35,7 +36,7 @@ public class CampsiteDao extends MapPointDao<Campsite, CampsiteDao.Builder> {
     @Override
     public List<Campsite> get(SqlSpecification<Campsite> filter) {
         SqlCondition condition = filter.toSql("c");
-        String query = "SELECT * FROM campsites c WHERE " + condition.text();
+        String query = "SELECT * FROM campsites c WHERE " + condition.query();
 
         return database.querySql(query, condition.params(), getResultSetHandler());
     }
