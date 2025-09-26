@@ -2,7 +2,11 @@ package data;
 
 import data.dao.CampsiteDao;
 import data.dao.HutDao;
+import data.dao.SqlDao;
 import data.dao.WalkingRouteDao;
+import data.dao.builder.CampsiteBuilder;
+import data.dao.builder.HutBuilder;
+import data.dao.builder.WalkingRouteBuilder;
 import data.filter.CampsiteFilterBuilder;
 import data.filter.HutFilterBuilder;
 import data.filter.WalkingRouteFilterBuilder;
@@ -38,9 +42,9 @@ public class DatabaseDao implements Dao {
 
     private final DatabaseManager database;
 
-    private final CampsiteDao campsites;
-    private final HutDao huts;
-    private final WalkingRouteDao walkingRoutes;
+    private final SqlDao<Campsite, CampsiteBuilder> campsites;
+    private final SqlDao<Hut, HutBuilder> huts;
+    private final SqlDao<WalkingRoute, WalkingRouteBuilder> walkingRoutes;
 
     public DatabaseDao(DatabaseManager database, boolean fillTable) {
         this.database = database;

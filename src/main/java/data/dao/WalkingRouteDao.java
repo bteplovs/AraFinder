@@ -1,5 +1,6 @@
 package data.dao;
 
+import data.dao.builder.WalkingRouteBuilder;
 import data.filter.SqlSpecification;
 import data.model.Difficulty;
 import data.model.WalkingRoute;
@@ -13,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import org.sql2o.ResultSetHandler;
 
 @NotNullByDefault
-public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteDao.Builder> {
+public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteBuilder> {
 
     public WalkingRouteDao(DatabaseManager database) {
         super(database);
@@ -43,7 +44,7 @@ public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteDao.B
     }
 
     @Override
-    public Builder create() {
+    public WalkingRouteBuilder create() {
         return new Builder();
     }
 
@@ -87,12 +88,13 @@ public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteDao.B
     }
 
     @Override
-    public Builder update(WalkingRoute walkingRoute) {
+    public WalkingRouteBuilder update(WalkingRoute walkingRoute) {
         return new Builder(walkingRoute);
     }
 
     @SuppressWarnings("unused")
-    public class Builder extends MapPointDao.Builder<WalkingRoute> {
+    protected class Builder extends MapPointDao.Builder<WalkingRoute>
+            implements WalkingRouteBuilder {
 
         @Nullable private Difficulty difficulty;
         @Nullable private Integer minTime;
@@ -115,31 +117,37 @@ public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteDao.B
             super();
         }
 
+        @Override
         public Builder difficulty(Difficulty difficulty) {
             this.difficulty = difficulty;
             return this;
         }
 
+        @Override
         public Builder minTime(Integer minTime) {
             this.minTime = minTime;
             return this;
         }
 
+        @Override
         public Builder maxTime(Integer maxTime) {
             this.maxTime = maxTime;
             return this;
         }
 
+        @Override
         public Builder routeType(WalkingRoute.RouteType routeType) {
             this.routeType = routeType;
             return this;
         }
 
+        @Override
         public Builder route(String route) {
             this.route = route;
             return this;
         }
 
+        @Override
         public Builder length(Integer length) {
             this.length = length;
             return this;

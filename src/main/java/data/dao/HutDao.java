@@ -1,5 +1,6 @@
 package data.dao;
 
+import data.dao.builder.HutBuilder;
 import data.filter.SqlSpecification;
 import data.model.Hut;
 import data.repository.DatabaseManager;
@@ -13,7 +14,7 @@ import org.sql2o.ResultSetHandler;
 import service.JsonConverter;
 
 @NotNullByDefault
-public class HutDao extends MapPointDao<Hut, HutDao.Builder> {
+public class HutDao extends MapPointDao<Hut, HutBuilder> {
     public HutDao(DatabaseManager database) {
         super(database);
     }
@@ -42,7 +43,7 @@ public class HutDao extends MapPointDao<Hut, HutDao.Builder> {
     }
 
     @Override
-    public Builder create() {
+    public HutBuilder create() {
         return new Builder();
     }
 
@@ -50,12 +51,12 @@ public class HutDao extends MapPointDao<Hut, HutDao.Builder> {
     public void createAll(List<Hut> list) {}
 
     @Override
-    public Builder update(Hut hut) {
+    public HutBuilder update(Hut hut) {
         return new Builder(hut);
     }
 
     @SuppressWarnings("unused")
-    public class Builder extends MapPointDao.Builder<Hut> {
+    protected class Builder extends MapPointDao.Builder<Hut> implements HutBuilder {
 
         @Nullable private Boolean bookable;
         @Nullable private Set<String> facilities;
@@ -70,11 +71,13 @@ public class HutDao extends MapPointDao<Hut, HutDao.Builder> {
             super();
         }
 
+        @Override
         public Builder withBookable(@Nullable Boolean bookable) {
             this.bookable = bookable;
             return this;
         }
 
+        @Override
         public Builder withFacilities(@Nullable Set<String> facilities) {
             this.facilities = facilities;
             return this;

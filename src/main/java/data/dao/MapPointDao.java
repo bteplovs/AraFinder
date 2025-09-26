@@ -1,5 +1,6 @@
 package data.dao;
 
+import data.dao.builder.MapPointBuilder;
 import data.model.MapPoint;
 import data.model.Point;
 import data.repository.DatabaseManager;
@@ -13,11 +14,11 @@ import org.sql2o.ResultSetHandler;
 
 /**
  * A Dao for MapPoint objects that has helpers and concrete implementations for some of the commonalities between all MapPoints.
- * @see Dao
+ * @see SqlDao
  */
 @NotNullByDefault
-public abstract class MapPointDao<T extends MapPoint, B extends Dao.Builder<T>>
-        implements Dao<T, B> {
+public abstract class MapPointDao<T extends MapPoint, B extends MapPointBuilder<T>>
+        implements SqlDao<T, B> {
 
     protected final DatabaseManager database;
 
@@ -64,7 +65,8 @@ public abstract class MapPointDao<T extends MapPoint, B extends Dao.Builder<T>>
     }
 
     @SuppressWarnings("unused")
-    protected abstract static class Builder<T> extends Dao.Builder<T> {
+    protected abstract static class Builder<T extends MapPoint> extends BaseBuilder<T>
+            implements MapPointBuilder<T> {
 
         @Nullable protected String name;
         @Nullable protected String description;
@@ -89,32 +91,38 @@ public abstract class MapPointDao<T extends MapPoint, B extends Dao.Builder<T>>
             super();
         }
 
-        Builder<T> withName(String name) {
+        @Override
+        public MapPointBuilder<T> withName(String name) {
             this.name = name;
             return this;
         }
 
-        Builder<T> withDescription(String description) {
+        @Override
+        public Builder<T> withDescription(String description) {
             this.description = description;
             return this;
         }
 
-        Builder<T> withLocation(Point location) {
+        @Override
+        public Builder<T> withLocation(Point location) {
             this.location = location;
             return this;
         }
 
-        Builder<T> withWebpage(String webpage) {
+        @Override
+        public Builder<T> withWebpage(String webpage) {
             this.webpage = webpage;
             return this;
         }
 
-        Builder<T> withThumbnail(URL thumbnail) {
+        @Override
+        public Builder<T> withThumbnail(URL thumbnail) {
             this.thumbnail = thumbnail;
             return this;
         }
 
-        Builder<T> withRegion(String region) {
+        @Override
+        public Builder<T> withRegion(String region) {
             this.region = region;
             return this;
         }

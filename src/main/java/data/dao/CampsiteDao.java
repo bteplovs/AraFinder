@@ -1,5 +1,6 @@
 package data.dao;
 
+import data.dao.builder.CampsiteBuilder;
 import data.filter.SqlSpecification;
 import data.model.Campsite;
 import data.repository.CampsiteResultSetHandler;
@@ -17,7 +18,7 @@ import service.JsonConverter;
  * A Dap for CRUD operations on campsites in a database.
  */
 @NotNullByDefault
-public class CampsiteDao extends MapPointDao<Campsite, CampsiteDao.Builder> {
+public class CampsiteDao extends MapPointDao<Campsite, CampsiteBuilder> {
 
     public CampsiteDao(DatabaseManager databaseManager) {
         super(databaseManager);
@@ -47,7 +48,7 @@ public class CampsiteDao extends MapPointDao<Campsite, CampsiteDao.Builder> {
     }
 
     @Override
-    public Builder create() {
+    public CampsiteBuilder create() {
         return new Builder();
     }
 
@@ -88,7 +89,7 @@ public class CampsiteDao extends MapPointDao<Campsite, CampsiteDao.Builder> {
     }
 
     @Override
-    public Builder update(Campsite campsite) {
+    public CampsiteBuilder update(Campsite campsite) {
         return new Builder(campsite);
     }
 
@@ -97,7 +98,7 @@ public class CampsiteDao extends MapPointDao<Campsite, CampsiteDao.Builder> {
      * Without being an inner class it could not access the {@link DatabaseManager} held by {@link MapPointDao}
      */
     @SuppressWarnings("unused")
-    public class Builder extends MapPointDao.Builder<Campsite> {
+    private class Builder extends MapPointDao.Builder<Campsite> implements CampsiteBuilder {
 
         @Nullable private Boolean bookable;
         @Nullable private Set<String> facilities;
@@ -120,26 +121,31 @@ public class CampsiteDao extends MapPointDao<Campsite, CampsiteDao.Builder> {
             super();
         }
 
+        @Override
         public Builder withBookable(@Nullable Boolean bookable) {
             this.bookable = bookable;
             return this;
         }
 
+        @Override
         public Builder withFacilities(@Nullable Set<String> facilities) {
             this.facilities = facilities;
             return this;
         }
 
+        @Override
         public Builder withCategory(@Nullable String category) {
             this.category = category;
             return this;
         }
 
+        @Override
         public Builder withActivities(@Nullable Set<String> activities) {
             this.activities = activities;
             return this;
         }
 
+        @Override
         public Builder withAccessibleVehicles(@Nullable Set<String> accessibleVehicles) {
             this.accessibleVehicles = accessibleVehicles;
             return this;
