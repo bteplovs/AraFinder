@@ -17,6 +17,10 @@ import java.util.stream.Stream;
 @FunctionalInterface
 public interface SqlSpecification<T> {
 
+    static <T> SqlSpecification<T> empty() {
+        return t -> SqlCondition.TRUE;
+    }
+
     /** Convert this specification to an SQL query condition */
     SqlCondition toSql(String tableNickname);
 
