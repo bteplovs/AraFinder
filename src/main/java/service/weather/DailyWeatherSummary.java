@@ -1,6 +1,7 @@
 package service.weather;
 
 import java.time.LocalDate;
+import java.util.List;
 
 
 public class DailyWeatherSummary {
@@ -16,10 +17,11 @@ public class DailyWeatherSummary {
     private final String dominantIcon;
     private final double averageWindSpeed;
     private final int averageWindDirection;
-
+    private final List<WeatherForecast> intervals;
 
     public DailyWeatherSummary(LocalDate date, double minTemp, double maxTemp, double totalRain, double totalSnow,
-                               double averageHumidity, double averagePressure, String dominantCondition, String dominantIcon, double averageWindSpeed, int averageWindDirection) {
+                               double averageHumidity, double averagePressure, String dominantCondition, String dominantIcon,
+                               double averageWindSpeed, int averageWindDirection, List<WeatherForecast> intervals) {
         this.date = date;
         this.minTemp = minTemp;
         this.maxTemp = maxTemp;
@@ -31,6 +33,7 @@ public class DailyWeatherSummary {
         this.dominantIcon = dominantIcon;
         this.averageWindSpeed = averageWindSpeed;
         this.averageWindDirection = averageWindDirection;
+        this.intervals = intervals;
     }
 
     public LocalDate getDate() { return date; }
@@ -44,6 +47,7 @@ public class DailyWeatherSummary {
     public String getDominantIcon() { return dominantIcon; }
     public double getAverageWindSpeed() { return averageWindSpeed; }
     public int getAverageWindDirection() { return averageWindDirection; }
+    public List<WeatherForecast> getIntervals() { return intervals; }
 
     @Override
     public String toString() {

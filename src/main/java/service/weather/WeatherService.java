@@ -66,9 +66,11 @@ public class WeatherService {
                     double snowAmount = (data.snow != null) ? data.snow.threeHour : 0.0;
 
                     ZoneId nzZone = ZoneId.of("Pacific/Auckland");
+                    LocalDateTime dateTime = Instant.ofEpochSecond(data.dt).atZone(nzZone).toLocalDateTime();
 
                     return new WeatherForecast(
-                            Instant.ofEpochSecond(data.dt).atZone(nzZone).toLocalDate(),
+                            dateTime.toLocalDate(),
+                            dateTime,
                             data.main.temp,
                             data.main.tempMin,
                             data.main.tempMax,

@@ -1,10 +1,17 @@
 package service.weather;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
+/**
+ * Represents a single interval of data
+ */
 
 public class WeatherForecast {
 
     private final LocalDate date;
+    private final LocalDateTime dateTime;
     private final double temp;
     private final double tempMin;
     private final double tempMax;
@@ -21,11 +28,12 @@ public class WeatherForecast {
     private final int cloudCover;
     private final int visibility;
 
-    public WeatherForecast(LocalDate date, double temp, double tempMin, double tempMax, double feelsLike,
+    public WeatherForecast(LocalDate date, LocalDateTime dateTime, double temp, double tempMin, double tempMax, double feelsLike,
                            double humidity, int pressure, double windSpeed, int windDirection, String condition, String icon,
                            double precipitationChance, double precipitationAmount, double snowAmount, int cloudCover, int visibility) {
 
         this.date = date;
+        this.dateTime = dateTime;
         this.temp = temp;
         this.tempMin = tempMin;
         this.tempMax = tempMax;
@@ -45,6 +53,7 @@ public class WeatherForecast {
     }
 
     public LocalDate getDate() { return date; }
+    public LocalDateTime getDateTime() { return dateTime; }
     public double getTemp() { return temp; }
     public double getTempMin() { return tempMin; }
     public double getTempMax() { return tempMax; }
@@ -63,6 +72,6 @@ public class WeatherForecast {
 
     @Override
     public String toString() {
-        return String.format("Weather [%s: %.1fC, %s, %.0f%% chance of rain]", date, temp, condition, precipitationChance);
+        return String.format("Weather [%s: %.1fC, %s, %.0f%% chance of rain]", dateTime, temp, condition, precipitationChance);
     }
 }

@@ -56,7 +56,8 @@ public class ForecastAnalyser {
                             dominantCondition.getKey(),
                             dominantIcon.getKey(),
                             avgWindSpeed,
-                            dominantWindDir.getKey()
+                            dominantWindDir.getKey(),
+                            dailyIntervals
                     );
                 })
                 .collect(Collectors.toList());

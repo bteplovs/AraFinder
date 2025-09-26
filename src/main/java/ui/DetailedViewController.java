@@ -27,6 +27,8 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
 import java.util.List;
+import ui.WeatherChartsController;
+import service.weather.DailyWeatherSummary;
 
 /** The controller for the detailed view page that shows detailed information (including cultural content) of a map point */
 public class DetailedViewController extends ScreenController {
@@ -102,6 +104,14 @@ public class DetailedViewController extends ScreenController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/weatherForecast.fxml"));
             Node weatherView = loader.load();
             weatherForecastController = loader.getController();
+
+            weatherForecastController.setOnDayDoubleClicked(day -> {
+                if (day != null && day.getIntervals() != null) {
+                    getNavigationManager().setScreen(new WeatherChartsController(day));
+                } else {
+                    logger.warn("No interval data to show for selected day");
+                }
+            });
             weatherContainerVBox.getChildren().add(weatherView);
         } catch (IOException e) {
             logger.error("Failed to display weather VBox", e);

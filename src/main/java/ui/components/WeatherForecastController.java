@@ -19,6 +19,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import java.text.DecimalFormat;
 import java.util.List;
+import java.util.function.Consumer;
 
 
 import static service.weather.WeatherUtils.*;
@@ -36,6 +37,12 @@ public class WeatherForecastController {
 
     private static final DecimalFormat dp = new DecimalFormat("0.0");
     private static String oneDp(double v) { return dp.format(v); }
+
+    private Consumer<DailyWeatherSummary> onDayDoubleClicked;
+
+    public void setOnDayDoubleClicked(Consumer<DailyWeatherSummary> onDayDoubleClicked) {
+        this.onDayDoubleClicked = onDayDoubleClicked;
+    }
 
     @FXML
     private void initialize() {
@@ -136,6 +143,14 @@ public class WeatherForecastController {
 
                 cellRoot.setCenter(collapsedPane);
                 setPrefHeight(Region.USE_COMPUTED_SIZE);
+
+                cellRoot.setOnMouseClicked(e -> {
+                    if (e.getClickCount() == 2 && !isEmpty()) {
+                        if (onDayDoubleClicked != null) {
+                            onDayDoubleClicked.accept(getItem());
+                        }
+                    }
+                });
 
             }
 
