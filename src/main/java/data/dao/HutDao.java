@@ -5,6 +5,8 @@ import data.filter.SqlSpecification;
 import data.model.Hut;
 import data.repository.DatabaseManager;
 import data.repository.HutResultSetHandler;
+
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -48,7 +50,38 @@ public class HutDao extends MapPointDao<Hut, HutBuilder> {
     }
 
     @Override
-    public void createAll(List<Hut> list) {}
+    public void createAll(List<Hut> list) {
+        // language=SQLite
+        String sql = """ 
+                    INSERT INTO huts (
+                        hut_id, name, description, latitude, longitude, webpage, thumbnail,
+                        place, region, bookable, facilities
+                    ) VALUES (
+                        :objectId, :name, :description, :latitude, :longitude, :webpage, :thumbnail,
+                        :place, :region, :bookable, :facilities
+                    )
+                """;
+
+
+        List<Map<String, Object>> batchParameters = list.stream()
+                .map(hut -> {
+                    Map<String, @Nullable Object> map = new HashMap<>();
+                    map.put("objectId", hut.getObjectId() == -1 ? null : hut.getObjectId());
+                    map.put("name", hut.getName());
+                    map.put("description", hut.getDescription());
+                    map.put("latitude", hut.getLocation().getLatitude());
+                    map.put("longitude", hut.getLocation().getLongitude());
+                    map.put("webpage", hut.getWebpage());
+                    map.put("thumbnail", hut.getThumbnail().toString());
+                    map.put("region", hut.getRegion());
+                    map.put("bookable",hut.isBookable());
+                    map.put("facilities", JsonConverter.setToJsonString(hut.getFacilities()));
+                    return map;
+                })
+                .toList();
+
+        database.runBatchedSql(sql, batchParameters);
+    }
 
     @Override
     public HutBuilder update(Hut hut) {
