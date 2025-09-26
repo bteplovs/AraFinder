@@ -3,9 +3,11 @@ package data;
 import data.dao.CampsiteDao;
 import data.dao.HutDao;
 import data.dao.SqlDao;
+import data.dao.TripDao;
 import data.dao.WalkingRouteDao;
 import data.dao.builder.CampsiteBuilder;
 import data.dao.builder.HutBuilder;
+import data.dao.builder.TripBuilder;
 import data.dao.builder.WalkingRouteBuilder;
 import data.filter.CampsiteFilterBuilder;
 import data.filter.HutFilterBuilder;
@@ -27,7 +29,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
-import service.JsonConverter;
 import service.xlsximporter.XlsxImporter;
 import service.xlsximporter.parsers.WalkingRouteRowParser;
 
@@ -45,12 +46,14 @@ public class DatabaseDao implements Dao {
     private final SqlDao<Campsite, CampsiteBuilder> campsites;
     private final SqlDao<Hut, HutBuilder> huts;
     private final SqlDao<WalkingRoute, WalkingRouteBuilder> walkingRoutes;
+    private final SqlDao<Trip, TripBuilder> trips;
 
     public DatabaseDao(DatabaseManager database, boolean fillTable) {
         this.database = database;
         this.campsites = new CampsiteDao(database);
         this.huts = new HutDao(database);
         this.walkingRoutes = new WalkingRouteDao(database);
+        this.trips = new TripDao(database);
 
         if (fillTable && database.isTableEmpty("walking_routes")) {
             XlsxImporter<WalkingRoute> xlsxImporter = new XlsxImporter<>(new WalkingRouteRowParser());
@@ -231,79 +234,35 @@ public class DatabaseDao implements Dao {
 
     @Override
     public List<Trip> getTrips() {
-        // language=SQLite
-        String sql = """
-                SELECT t.*, r.*, r.name AS route_name
-                FROM trips t
-                JOIN walking_routes r ON t.walking_route = r.route_id
-                """;
-
-        Map<String, Object> parameters = new HashMap<>();
-
-        return database.querySql(sql, parameters, new TripResultSetHandler());
+        return trips.getAll();
     }
 
 
     @Override
     public void saveTrip(Trip trip) {
-        // language=SQLite
-        String sql = """
-                UPDATE trips SET
-                    trip_name = :tripName,
-                    gear_list = :gearList,
-                    notes = :notes,
-                    start_date = :startDate,
-                    end_date = :endDate
-               WHERE trip_id = :tripId
-               """;
-
-
-        Map<String, Object> parameters = new HashMap<>();
-        parameters.put("tripId", trip.getId());
-        parameters.put("tripName", trip.getTripName());
-        parameters.put("gearList", JsonConverter.mapToJsonString(trip.getGear()));
-        parameters.put("notes", trip.getNotes());
-        parameters.put("startDate", trip.getStartDate().toString());
-        parameters.put("endDate", trip.getEndDate().toString());
-
-        database.runSql(sql, parameters);
+        trips.update(trip)
+                .tripName(trip.getTripName())
+                .destination(trip.getDestination())
+                .startDate(trip.getStartDate())
+                .endDate(trip.getEndDate())
+                .notes(trip.getNotes())
+                .gear(trip.getGear())
+                .build();
     }
 
     @Override
     public Trip saveNewTrip(String tripName, LocalDate startDate, LocalDate endDate, MapPoint destination) {
-        int routeId = destination.getObjectId();
-        // language=SQLite
-        String sql = """
-                INSERT INTO trips (trip_name, start_date, end_date, walking_route)
-                VALUES (:tripName, :startDate, :endDate, :routeId)
-                """;
-
-        Map<String, Object> tripParameters = new HashMap<>();
-        tripParameters.put("tripName", tripName);
-        tripParameters.put("startDate", startDate);
-        tripParameters.put("endDate", endDate);
-        tripParameters.put("routeId", routeId);
-
-
-        int newTripId = database.insertAndGetId(sql, tripParameters);
-
-        return new Trip(
-                newTripId,
-                tripName,
-                startDate,
-                endDate,
-                "", // default empty notes
-                new HashMap<>(), // default empty gear list
-                destination
-        );
+        return trips.create()
+                .destination(destination)
+                .tripName(tripName)
+                .startDate(startDate)
+                .endDate(endDate)
+                .build();
     }
 
     @Override
     public void deleteTrip(Trip trip) {
-        // language=SQLite
-        String sql = "DELETE FROM trips WHERE trip_id = :trip_id";
-        Map<String, Object> parameters = Map.of("trip_id", trip.getId());
-        database.runSql(sql, parameters);
+        trips.delete(trip);
     }
 
     /**

@@ -53,6 +53,10 @@ public interface SqlDao<T, B extends Builder<T>> {
 
     void delete(List<T> t);
 
+    default void delete(T t) {
+        delete(List.of(t));
+    }
+
     /** @see Builder */
     abstract class BaseBuilder<T> implements Builder<T> {
         /** The unique id of the object being built. null if this object is new and so has no known id yet. */

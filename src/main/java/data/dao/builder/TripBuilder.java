@@ -1,0 +1,20 @@
+package data.dao.builder;
+
+import data.model.MapPoint;
+import data.model.Trip;
+import java.time.LocalDate;
+import java.util.Map;
+
+public interface TripBuilder extends Builder<Trip> {
+    TripBuilder tripName(String name);
+
+    TripBuilder startDate(LocalDate startDate);
+
+    TripBuilder endDate(LocalDate endDate);
+
+    TripBuilder notes(String notes);
+
+    TripBuilder gear(Map<String, Boolean> gear);
+
+    TripBuilder destination(MapPoint destination);
+}
