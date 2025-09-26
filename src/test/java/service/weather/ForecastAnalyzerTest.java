@@ -1,15 +1,13 @@
 package service.weather;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import service.weather.DailyWeatherSummary;
-import service.weather.ForecastAnalyser;
-import service.weather.WeatherForecast;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class ForecastAnalyzerTest {
 
@@ -25,16 +23,18 @@ public class ForecastAnalyzerTest {
 
         LocalDate today = LocalDate.now();
         LocalDate tomorrow = today.plusDays(1);
+        LocalDateTime todayTime = LocalDateTime.now();
+        LocalDateTime tomorrowTime = LocalDateTime.now().plusDays(1);
 
-        List<WeatherForecast> forecasts = List.of(
-                createForecast(today, 5.0, 10.0, 0.0, 80, "Clouds", "04d"),
-                createForecast(today, 8.0, 15.0, 1.2, 75, "Rain", "10d"),
-                createForecast(today, 12.0, 18.0, 0.5, 70, "Clouds", "04d"),
-                createForecast(today, 10.0, 16.0, 0.0, 85, "Clouds", "04d"),
-
-                createForecast(tomorrow, 10.0, 20.0, 0.0, 60, "Clear", "01d"),
-                createForecast(tomorrow, 15.0, 25.0, 0.0, 55, "Clear", "01d")
-        );
+        List<WeatherForecast> forecasts =
+                List.of(
+                        createForecast(today, todayTime, 5.0, 10.0, 0.0, 80, "Clouds", "04d"),
+                        createForecast(today, todayTime, 8.0, 15.0, 1.2, 75, "Rain", "10d"),
+                        createForecast(today, todayTime, 12.0, 18.0, 0.5, 70, "Clouds", "04d"),
+                        createForecast(today, todayTime, 10.0, 16.0, 0.0, 85, "Clouds", "04d"),
+                        createForecast(tomorrow, tomorrowTime, 10.0, 20.0, 0.0, 60, "Clear", "01d"),
+                        createForecast(
+                                tomorrow, tomorrowTime, 15.0, 25.0, 0.0, 55, "Clear", "01d"));
 
         List<DailyWeatherSummary> summaries = forecastAnalyser.summaryDaily(forecasts);
 
@@ -56,7 +56,8 @@ public class ForecastAnalyzerTest {
 
     @Test
     void summaryDailyWithEmptyListShouldReturnEmptyList() {
-        List<DailyWeatherSummary> summaries = forecastAnalyser.summaryDaily(Collections.emptyList());
+        List<DailyWeatherSummary> summaries =
+                forecastAnalyser.summaryDaily(Collections.emptyList());
         assertThat(summaries).isEmpty();
     }
 
@@ -64,28 +65,36 @@ public class ForecastAnalyzerTest {
     void summaryDailyWithEqualDominantConditionShouldReturnCorrectSummary() {
 
         LocalDate today = LocalDate.now();
+        LocalDateTime todayTime = LocalDateTime.now();
 
-        List<WeatherForecast> forecasts = List.of(
-                createForecast(today, 10, 15, 0, 80, "Rain", "10d"),
-                createForecast(today, 10, 15, 0, 80, "Rain", "10d"),
-                createForecast(today, 10, 15, 0, 80, "Clouds", "04d"),
-                createForecast(today, 10, 15, 0, 80, "Clouds", "04d")
-        );
+        List<WeatherForecast> forecasts =
+                List.of(
+                        createForecast(today, todayTime, 10, 15, 0, 80, "Rain", "10d"),
+                        createForecast(today, todayTime, 10, 15, 0, 80, "Rain", "10d"),
+                        createForecast(today, todayTime, 10, 15, 0, 80, "Clouds", "04d"),
+                        createForecast(today, todayTime, 10, 15, 0, 80, "Clouds", "04d"));
 
         List<DailyWeatherSummary> summaries = forecastAnalyser.summaryDaily(forecasts);
 
         assertThat(summaries.get(0).getDominantCondition()).isIn("Rain", "Clouds");
-
     }
-
 
     /**
      * Helper method to create WeatherForecast instances for testing.
      * Some are hardcoded as tests don't need all parameters
      */
-    private WeatherForecast createForecast(LocalDate date, double tempMin, double tempMax, double rain, double humidity, String condition, String icon) {
+    private WeatherForecast createForecast(
+            LocalDate date,
+            LocalDateTime dateTime,
+            double tempMin,
+            double tempMax,
+            double rain,
+            double humidity,
+            String condition,
+            String icon) {
         return new WeatherForecast(
                 date,
+                dateTime,
                 (tempMin + tempMax) / 2, // temp
                 tempMin,
                 tempMax,
@@ -93,14 +102,14 @@ public class ForecastAnalyzerTest {
                 humidity,
                 1012, // pressure
                 15.0, // windSpeed
-                180,  // windDirection
+                180, // windDirection
                 condition,
                 icon,
                 50.0, // precipitationChance
                 rain, // precipitationAmount
-                0.0,  // snowAmount
-                75,   // cloudCover
+                0.0, // snowAmount
+                75, // cloudCover
                 10000 // visibility
-        );
+                );
     }
 }

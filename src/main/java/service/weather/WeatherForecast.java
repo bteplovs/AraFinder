@@ -3,11 +3,9 @@ package service.weather;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-
 /**
  * Represents a single interval of data
  */
-
 public class WeatherForecast {
 
     private final LocalDate date;
@@ -28,9 +26,24 @@ public class WeatherForecast {
     private final int cloudCover;
     private final int visibility;
 
-    public WeatherForecast(LocalDate date, LocalDateTime dateTime, double temp, double tempMin, double tempMax, double feelsLike,
-                           double humidity, int pressure, double windSpeed, int windDirection, String condition, String icon,
-                           double precipitationChance, double precipitationAmount, double snowAmount, int cloudCover, int visibility) {
+    public WeatherForecast(
+            LocalDate date,
+            LocalDateTime dateTime,
+            double temp,
+            double tempMin,
+            double tempMax,
+            double feelsLike,
+            double humidity,
+            int pressure,
+            double windSpeed,
+            int windDirection,
+            String condition,
+            String icon,
+            double precipitationChance,
+            double precipitationAmount,
+            double snowAmount,
+            int cloudCover,
+            int visibility) {
 
         this.date = date;
         this.dateTime = dateTime;
@@ -49,29 +62,80 @@ public class WeatherForecast {
         this.snowAmount = snowAmount;
         this.cloudCover = cloudCover;
         this.visibility = visibility;
-
     }
 
-    public LocalDate getDate() { return date; }
-    public LocalDateTime getDateTime() { return dateTime; }
-    public double getTemp() { return temp; }
-    public double getTempMin() { return tempMin; }
-    public double getTempMax() { return tempMax; }
-    public double getFeelsLike() { return feelsLike; }
-    public double getHumidity() { return humidity; }
-    public int getPressure() { return pressure; }
-    public double getWindSpeed() { return windSpeed; }
-    public int getWindDirection() { return windDirection; }
-    public String getCondition() { return condition; }
-    public String getIcon() { return icon; }
-    public double getPrecipitationChance() { return precipitationChance; }
-    public double getPrecipitationAmount() { return precipitationAmount; }
-    public double getSnowAmount() { return snowAmount; }
-    public int getCloudCover() { return cloudCover; }
-    public int getVisibility() { return visibility; }
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public LocalDateTime getDateTime() {
+        return dateTime;
+    }
+
+    public double getTemp() {
+        return temp;
+    }
+
+    public double getTempMin() {
+        return tempMin;
+    }
+
+    public double getTempMax() {
+        return tempMax;
+    }
+
+    public double getFeelsLike() {
+        return feelsLike;
+    }
+
+    public double getHumidity() {
+        return humidity;
+    }
+
+    public int getPressure() {
+        return pressure;
+    }
+
+    public double getWindSpeed() {
+        return windSpeed;
+    }
+
+    public int getWindDirection() {
+        return windDirection;
+    }
+
+    public String getCondition() {
+        return condition;
+    }
+
+    public String getIcon() {
+        return icon;
+    }
+
+    public double getPrecipitationChance() {
+        return precipitationChance;
+    }
+
+    public double getPrecipitationAmount() {
+        return precipitationAmount;
+    }
+
+    public double getSnowAmount() {
+        return snowAmount;
+    }
+
+    public int getCloudCover() {
+        return cloudCover;
+    }
+
+    public int getVisibility() {
+        return visibility;
+    }
 
     @Override
     public String toString() {
-        return String.format("Weather [%s: %.1fC, %s, %.0f%% chance of rain]", dateTime, temp, condition, precipitationChance);
+        return String.format(
+                "Weather [%s: %.1fC, %s, %.0f%% chance of rain]",
+                dateTime, temp, condition, precipitationChance);
     }
 }

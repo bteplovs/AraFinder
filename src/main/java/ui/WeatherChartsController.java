@@ -1,30 +1,23 @@
 package ui;
 
+import static service.weather.WeatherUtils.formatDayName;
+
+import java.util.List;
+import java.util.function.Function;
 import javafx.fxml.FXML;
 import javafx.scene.chart.AreaChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import service.weather.DailyWeatherSummary;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.function.Function;
 import service.weather.WeatherForecast;
-
-import static service.weather.WeatherUtils.formatDayName;
 
 public class WeatherChartsController extends ScreenController {
 
-    @FXML
-    private Label dateLabel;
-    @FXML
-    private AreaChart<Number, Number> weatherChart;
-    @FXML
-    private NumberAxis xAxis;
-    @FXML
-    private NumberAxis yAxis;
-
+    @FXML private Label dateLabel;
+    @FXML private AreaChart<Number, Number> weatherChart;
+    @FXML private NumberAxis xAxis;
+    @FXML private NumberAxis yAxis;
 
     private final DailyWeatherSummary summary;
 
@@ -45,37 +38,24 @@ public class WeatherChartsController extends ScreenController {
         showTemperatureChart();
     }
 
-
-    //TODO: add more parameters
+    // TODO: add more parameters
     @FXML
     void showTemperatureChart() {
-        updateChart(
-                "Temperature",
-                "Temperature (C*)",
-                WeatherForecast::getTemp
-        );
+        updateChart("Temperature", "Temperature (C*)", WeatherForecast::getTemp);
     }
 
     @FXML
     void showWindChart() {
-        updateChart(
-                "Wind Speed",
-                "Wind Speed (km/h)",
-                WeatherForecast::getWindSpeed
-        );
+        updateChart("Wind Speed", "Wind Speed (km/h)", WeatherForecast::getWindSpeed);
     }
-
 
     @FXML
     void showRainChart() {
-        updateChart(
-                "Rain fall",
-                "Rain for 3h (mm)",
-                WeatherForecast::getPrecipitationAmount
-        );
+        updateChart("Rain fall", "Rain for 3h (mm)", WeatherForecast::getPrecipitationAmount);
     }
 
-    private void updateChart(String titleName, String yAxisLabel, Function<WeatherForecast, Number> function) {
+    private void updateChart(
+            String titleName, String yAxisLabel, Function<WeatherForecast, Number> function) {
         weatherChart.getData().clear();
         yAxis.setLabel(yAxisLabel);
 
@@ -101,17 +81,21 @@ public class WeatherChartsController extends ScreenController {
             series.getData().add(new XYChart.Data<>(24, endVal));
         }
 
-
-
         weatherChart.getData().add(series);
     }
 
     @Override
-    public String getFxmlFile() { return "/fxml/weatherCharts.fxml"; }
+    public String getFxmlFile() {
+        return "/fxml/weatherCharts.fxml";
+    }
 
     @Override
-    public String getTitle() { return "Weather Charts"; }
+    public String getTitle() {
+        return "Weather Charts";
+    }
 
     @Override
-    public Screen getScreenId() { return Screen.WEATHER_CHART; }
+    public Screen getScreenId() {
+        return Screen.WEATHER_CHART;
+    }
 }
