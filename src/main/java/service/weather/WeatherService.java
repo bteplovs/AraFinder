@@ -61,7 +61,7 @@ public class WeatherService {
                 .map(data -> {
 
 
-                    WeatherDTO.Weather weatherData = data.weather.get(0);
+                    WeatherDTO.Weather weatherData = data.weather.getFirst();
                     double rainAmount = (data.rain != null) ? data.rain.threeHour : 0.0;
                     double snowAmount = (data.snow != null) ? data.snow.threeHour : 0.0;
 

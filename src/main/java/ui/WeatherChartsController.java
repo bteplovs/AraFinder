@@ -1,13 +1,10 @@
 package ui;
 
-import javafx.css.converter.StringConverter;
-import javafx.fxml.FXML;
-
 import javafx.fxml.FXML;
 import javafx.scene.chart.AreaChart;
-import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import service.weather.DailyWeatherSummary;
 import java.time.format.DateTimeFormatter;
@@ -28,8 +25,8 @@ public class WeatherChartsController extends ScreenController {
     @FXML
     private NumberAxis yAxis;
 
+
     private final DailyWeatherSummary summary;
-    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("ha");
 
     public WeatherChartsController(DailyWeatherSummary summary) {
         this.summary = summary;
@@ -89,7 +86,7 @@ public class WeatherChartsController extends ScreenController {
 
         if (intervals != null) {
 
-            WeatherForecast first = intervals.get(0);
+            WeatherForecast first = intervals.getFirst();
             Number startVal = function.apply(first);
             series.getData().add(new XYChart.Data<>(0, startVal));
 
@@ -99,7 +96,7 @@ public class WeatherChartsController extends ScreenController {
                 series.getData().add(new XYChart.Data<>(hr, val));
             }
 
-            WeatherForecast last = intervals.get(intervals.size() - 1);
+            WeatherForecast last = intervals.getLast();
             Number endVal = function.apply(last);
             series.getData().add(new XYChart.Data<>(24, endVal));
         }

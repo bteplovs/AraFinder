@@ -27,8 +27,6 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
 import java.util.List;
-import ui.WeatherChartsController;
-import service.weather.DailyWeatherSummary;
 
 /** The controller for the detailed view page that shows detailed information (including cultural content) of a map point */
 public class DetailedViewController extends ScreenController {

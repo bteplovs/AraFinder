@@ -2,7 +2,7 @@ package service.weather;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
+
 
 /**
  * Represents a single interval of data
