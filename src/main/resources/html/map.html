@@ -5,6 +5,14 @@
     <title>AraFinder Map</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.8.0/dist/leaflet.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+    <link
+            rel="stylesheet"
+            href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+    />
+    <link
+            rel="stylesheet"
+            href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+    />
     <meta name="viewport" content="initial-scale=1.0">
     <style>
         html,body {
@@ -21,6 +29,7 @@
 <div id="map"></div>
 <script src="https://unpkg.com/leaflet@1.8.0/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
     let map;
     var javaScriptBridge; // must be declared as var (will not be correctly assigned in java with let keyword)
@@ -64,7 +73,7 @@
         let markerIcon = iconPath ? L.icon({
             iconUrl: iconPath,
             // iconUrl: 'https://static.thenounproject.com/attribution/5116558-600.png',
-            iconSize: [24, 24],
+            iconSize: [26, 26],
             iconAnchor: [12, 0],
         }) : undefined;
 
@@ -73,7 +82,7 @@
 
         marker.bindPopup(`<b>${name}</b> <br> <p>${type}</p>`);
 
-        markers.push(marker);
+        markers.addLayer(marker);
     }
 </script>
 </body>
