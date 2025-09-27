@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <title>AraFinder Map</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.8.0/dist/leaflet.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.8.0/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css"/>
     <link
             rel="stylesheet"
             href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
@@ -15,11 +15,12 @@
     />
     <meta name="viewport" content="initial-scale=1.0">
     <style>
-        html,body {
+        html, body {
             height: 100%;
             margin: 0;
             padding: 0;
         }
+
         #map {
             height: 100%; /* Full screen height */
         }
@@ -36,13 +37,14 @@
     let markers;
 
     let jsConnector = {
-        initMap : initMap,
+        initMap: initMap,
         addMarker: addMarker
 
     }
+
     function initMap() {
         let mapOptions = {
-            center: [-43.5231413,172.5799474],
+            center: [-43.5231413, 172.5799474],
             zoom: 10
         }
         map = new L.map('map', mapOptions);
@@ -65,7 +67,7 @@
 
     function onMapClicked(event) {
         let point = map.mouseEventToLatLng(event.originalEvent)
-        javaScriptBridge.printPoint(point.lat,point.lng)
+        javaScriptBridge.printPoint(point.lat, point.lng)
     }
 
 
