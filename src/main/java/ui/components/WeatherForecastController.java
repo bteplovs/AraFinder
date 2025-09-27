@@ -231,4 +231,8 @@ public class WeatherForecastController {
                             }
                         });
     }
+
+    public List<DailyWeatherSummary> getDailySummaries() {
+        return daysListView.getItems();
+    }
 }

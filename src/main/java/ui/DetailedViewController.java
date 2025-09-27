@@ -23,6 +23,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import service.weather.DailyWeatherSummary;
 import ui.components.CulturalCardController;
 import ui.components.WeatherForecastController;
 
@@ -86,7 +87,8 @@ public class DetailedViewController extends ScreenController {
             weatherForecastController.setOnDayDoubleClicked(
                     day -> {
                         if (day != null && day.getIntervals() != null) {
-                            getNavigationManager().setScreen(new WeatherChartsController(day));
+                            List<DailyWeatherSummary> allSummaries = weatherForecastController.getDailySummaries();
+                            getNavigationManager().setScreen(new WeatherChartsController(day, allSummaries));
                         } else {
                             logger.warn("No interval data to show for selected day");
                         }

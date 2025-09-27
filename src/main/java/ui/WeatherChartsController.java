@@ -2,13 +2,15 @@ package ui;
 
 import static service.weather.WeatherUtils.formatDayName;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import javafx.fxml.FXML;
 import javafx.scene.chart.AreaChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
 import service.weather.DailyWeatherSummary;
 import service.weather.WeatherForecast;
 
@@ -18,16 +20,37 @@ public class WeatherChartsController extends ScreenController {
     @FXML private AreaChart<Number, Number> weatherChart;
     @FXML private NumberAxis xAxis;
     @FXML private NumberAxis yAxis;
+    @FXML private Button prevDayButton;
+    @FXML private Button nextDayButton;
+    @FXML private ComboBox<String> chartTypeComboBox;
 
-    private final DailyWeatherSummary summary;
+    private DailyWeatherSummary currentSummary;
+    private int currentIndex;
+    private final List<DailyWeatherSummary> allSummaries;
+    private Map<String, Runnable> chartActions;
 
-    public WeatherChartsController(DailyWeatherSummary summary) {
-        this.summary = summary;
+    public WeatherChartsController(DailyWeatherSummary selectedSummary, List<DailyWeatherSummary> allSummaries) {
+        this.currentSummary = selectedSummary;
+        this.allSummaries = allSummaries;
+        this.currentIndex = allSummaries.indexOf(currentSummary);
     }
 
     @FXML
     public void initialize() {
-        dateLabel.setText("Forecast for " + formatDayName(summary.getDate()));
+
+        chartActions = new HashMap<>();
+        chartActions.put("Temperature", this::showTemperatureChart);
+        chartActions.put("Wind", this::showWindChart);
+        chartActions.put("Rain", this::showRainChart);
+
+        chartTypeComboBox.getItems().addAll("Temperature", "Wind", "Rain");
+        chartTypeComboBox.getSelectionModel().selectFirst();
+
+        chartTypeComboBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null) {
+                chartActions.get(newValue).run();
+            }
+        });
 
         xAxis.setAutoRanging(false);
         xAxis.setLowerBound(0);
@@ -35,10 +58,40 @@ public class WeatherChartsController extends ScreenController {
         xAxis.setTickUnit(6);
         xAxis.setMinorTickCount(2);
 
-        showTemperatureChart();
+        displayCurrentDay();
     }
 
-    // TODO: add more parameters
+    private void displayCurrentDay() {
+
+        currentSummary = allSummaries.get(currentIndex);
+        dateLabel.setText("Forecast for " + formatDayName(currentSummary.getDate()));
+
+        String selectedChart = chartTypeComboBox.getValue();
+        if (selectedChart != null) {
+            chartActions.get(selectedChart).run();
+        }
+
+        prevDayButton.setDisable(currentIndex == 0);
+        nextDayButton.setDisable(currentIndex == allSummaries.size() - 1);
+    }
+
+    @FXML
+    private void showPreviousDay() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            displayCurrentDay();
+        }
+    }
+
+    @FXML
+    private void showNextDay() {
+        if (currentIndex < (allSummaries.size() - 1)) {
+            currentIndex++;
+            displayCurrentDay();
+        }
+    }
+
+    // TODO: add more parameters for graphs
     @FXML
     void showTemperatureChart() {
         updateChart("Temperature", "Temperature (C*)", WeatherForecast::getTemp);
@@ -62,9 +115,9 @@ public class WeatherChartsController extends ScreenController {
         XYChart.Series<Number, Number> series = new XYChart.Series<>();
         series.setName(titleName);
 
-        List<WeatherForecast> intervals = summary.getIntervals();
+        List<WeatherForecast> intervals = currentSummary.getIntervals();
 
-        if (intervals != null) {
+        if (intervals != null && !intervals.isEmpty()) {
 
             WeatherForecast first = intervals.getFirst();
             Number startVal = function.apply(first);
