@@ -23,13 +23,13 @@ public class WeatherChartsController extends ScreenController {
     @FXML private Button prevDayButton;
     @FXML private Button nextDayButton;
     @FXML private ComboBox<String> chartTypeComboBox;
-
     private DailyWeatherSummary currentSummary;
     private int currentIndex;
     private final List<DailyWeatherSummary> allSummaries;
     private Map<String, Runnable> chartActions;
 
-    public WeatherChartsController(DailyWeatherSummary selectedSummary, List<DailyWeatherSummary> allSummaries) {
+    public WeatherChartsController(
+            DailyWeatherSummary selectedSummary, List<DailyWeatherSummary> allSummaries) {
         this.currentSummary = selectedSummary;
         this.allSummaries = allSummaries;
         this.currentIndex = allSummaries.indexOf(currentSummary);
@@ -46,11 +46,15 @@ public class WeatherChartsController extends ScreenController {
         chartTypeComboBox.getItems().addAll("Temperature", "Wind", "Rain");
         chartTypeComboBox.getSelectionModel().selectFirst();
 
-        chartTypeComboBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-            if (newValue != null) {
-                chartActions.get(newValue).run();
-            }
-        });
+        chartTypeComboBox
+                .getSelectionModel()
+                .selectedItemProperty()
+                .addListener(
+                        (observable, oldValue, newValue) -> {
+                            if (newValue != null) {
+                                chartActions.get(newValue).run();
+                            }
+                        });
 
         xAxis.setAutoRanging(false);
         xAxis.setLowerBound(0);

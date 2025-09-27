@@ -87,8 +87,10 @@ public class DetailedViewController extends ScreenController {
             weatherForecastController.setOnDayDoubleClicked(
                     day -> {
                         if (day != null && day.getIntervals() != null) {
+                            // spotless:off
                             List<DailyWeatherSummary> allSummaries = weatherForecastController.getDailySummaries();
                             getNavigationManager().setScreen(new WeatherChartsController(day, allSummaries));
+                            // spotless:on
                         } else {
                             logger.warn("No interval data to show for selected day");
                         }
