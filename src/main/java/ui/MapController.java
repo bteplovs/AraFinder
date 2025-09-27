@@ -67,7 +67,6 @@ public class MapController extends ScreenController {
 
     private <T extends MapPoint> void addPoint(T point) {
         String type = point instanceof Hut ? "HUT" : "CAMPSITE";
-        logger.info("Adding point " + type + " to Map");
         javaScriptConnector.call(
                 "addMarker",
                 1,

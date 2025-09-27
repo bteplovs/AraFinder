@@ -65,7 +65,7 @@
 
     function onMapClicked(event) {
         let point = map.mouseEventToLatLng(event.originalEvent)
-        javaScriptDispatcher.call("printPoint", [point.lat, point.lng]);
+        javaScriptBridge.printPoint(point.lat,point.lng)
     }
 
 
