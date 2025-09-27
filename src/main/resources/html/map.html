@@ -42,7 +42,7 @@
 
         map.on("click", (map_event) => {
             let point = map.mouseEventToLatLng(map_event.originalEvent)
-            javaScriptBridge.logPointFromClick(`{"latitude": ${point.lat}, "longitude": ${point.lng}}`)
+            javaScriptBridge.printPoint(point.lat,point.lng)
         })
     }
 

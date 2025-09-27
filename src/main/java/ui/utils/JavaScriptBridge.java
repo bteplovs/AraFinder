@@ -24,13 +24,7 @@ public class JavaScriptBridge {
     }
 
 
-    public void logPointFromClick(String point) {
-        JsonElement jsonElement = JsonParser.parseString(point);
-        JsonObject jsonObject = jsonElement.getAsJsonObject();
-
-        float lat = jsonObject.get("latitude").getAsFloat();
-        float lng = jsonObject.get("longitude").getAsFloat();
-
-        logger.info(lat + "," + lng);
+    public void printPoint(Double latitude, Double longitude) {
+        logger.info("Point: " + latitude+ ", " + longitude);
     }
 }
