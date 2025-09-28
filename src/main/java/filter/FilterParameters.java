@@ -1,11 +1,11 @@
 package filter;
 
 import data.model.Difficulty;
-import java.util.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Deprecated
+import java.util.*;
+
 public class FilterParameters {
 
     private static final Logger logger = LogManager.getLogger(FilterParameters.class);
@@ -27,7 +27,8 @@ public class FilterParameters {
             Set<Difficulty> difficultiesAnyOf,
             Set<String> facilitiesAnyOf,
             Set<String> activitiesAnyOf,
-            Set<String> accessByAnyOf) {
+            Set<String> accessByAnyOf
+    ) {
         this.textQuery = textQuery;
         this.minLength = minLength;
         this.maxLength = maxLength;
@@ -38,37 +39,14 @@ public class FilterParameters {
         this.accessByAnyOf = accessByAnyOf;
     }
 
-    public String getTextQuery() {
-        return textQuery;
-    }
-
-    public Double getMinLength() {
-        return minLength;
-    }
-
-    public Double getMaxLength() {
-        return maxLength;
-    }
-
-    public Set<String> getRegionsAnyOf() {
-        return regionsAnyOf;
-    }
-
-    public Set<Difficulty> getDifficultiesAnyOf() {
-        return difficultiesAnyOf;
-    }
-
-    public Set<String> getFacilitiesAnyOf() {
-        return facilitiesAnyOf;
-    }
-
-    public Set<String> getActivitiesAnyOf() {
-        return activitiesAnyOf;
-    }
-
-    public Set<String> getAccessByAnyOf() {
-        return accessByAnyOf;
-    }
+    public String getTextQuery() { return textQuery; }
+    public Double getMinLength() { return minLength; }
+    public Double getMaxLength() { return maxLength; }
+    public Set<String> getRegionsAnyOf() { return regionsAnyOf; }
+    public Set<Difficulty> getDifficultiesAnyOf() { return difficultiesAnyOf; }
+    public Set<String> getFacilitiesAnyOf() { return facilitiesAnyOf; }
+    public Set<String> getActivitiesAnyOf() { return activitiesAnyOf; }
+    public Set<String> getAccessByAnyOf() { return accessByAnyOf; }
 
     /**
      * @param string String to be determined if is null/blank or not
@@ -78,12 +56,15 @@ public class FilterParameters {
         return string == null || string.isBlank();
     }
 
+
     /**
      * @param set Set to be determined if is null/blank or not
      * @return null if set is null/empty, otherwise a copy of set
-     *
+
      */
     private static <T> Set<T> copyOrNull(Set<T> set) {
-        return (set == null || set.isEmpty()) ? null : Set.copyOf(set);
+        return  (set == null || set.isEmpty()) ? null : Set.copyOf(set);
     }
 }
+
+

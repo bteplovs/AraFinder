@@ -13,14 +13,7 @@ public abstract class MapPoint {
     private final URL thumbnail;
     private final String region;
 
-    protected MapPoint(
-            int objectId,
-            String name,
-            String description,
-            Point location,
-            String webpage,
-            URL thumbnail,
-            String region) {
+    protected MapPoint(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String region) {
         this.objectId = objectId;
         this.name = name;
         this.description = description;
@@ -64,13 +57,7 @@ public abstract class MapPoint {
     public boolean equals(Object o) {
         if (!(o instanceof MapPoint mapPoint)) return false;
 
-        return objectId == mapPoint.objectId
-                && Objects.equals(name, mapPoint.name)
-                && Objects.equals(description, mapPoint.description)
-                && Objects.equals(location, mapPoint.location)
-                && Objects.equals(webpage, mapPoint.webpage)
-                && Objects.equals(thumbnail, mapPoint.thumbnail)
-                && Objects.equals(region, mapPoint.region);
+        return objectId == mapPoint.objectId && Objects.equals(name, mapPoint.name) && Objects.equals(description, mapPoint.description) && Objects.equals(location, mapPoint.location) && Objects.equals(webpage, mapPoint.webpage) && Objects.equals(thumbnail, mapPoint.thumbnail) && Objects.equals(region, mapPoint.region);
     }
 
     @Override

@@ -9,16 +9,7 @@ public class Hut extends MapPoint {
     private final boolean bookable;
     private final Set<String> facilities;
 
-    public Hut(
-            int objectId,
-            String name,
-            String description,
-            Point location,
-            String webpage,
-            URL thumbnail,
-            String region,
-            boolean bookable,
-            Set<String> facilities) {
+    public Hut(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String region, boolean bookable, Set<String> facilities) {
         super(objectId, name, description, location, webpage, thumbnail, region);
         this.bookable = bookable;
         this.facilities = facilities;
@@ -39,32 +30,24 @@ public class Hut extends MapPoint {
 
     @Override
     public String toString() {
-        return "Hut{"
-                + "name="
-                + getName()
-                + ", bookable="
-                + bookable
-                + ", facilities="
-                + facilities
-                + ", description='"
-                + description
-                + '\''
-                + '}';
+        return "Hut{" +
+                "name=" + getName() +
+                ", bookable=" + bookable +
+                ", facilities=" + facilities +
+                ", description='" + description + '\'' +
+                '}';
     }
 
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Hut hut)) return false;
 
-        return super.equals(hut)
-                && this.bookable == hut.bookable
-                && Objects.equals(facilities, hut.facilities);
+        return super.equals(hut) && this.bookable == hut.bookable && Objects.equals(facilities, hut.facilities);
     }
 
     @Override
     public int hashCode() {
-        int result = super.hashCode();
-        result = 31 * result + Boolean.hashCode(bookable);
+        int result = Boolean.hashCode(bookable);
         result = 31 * result + Objects.hashCode(facilities);
         return result;
     }

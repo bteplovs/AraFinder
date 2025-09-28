@@ -1,11 +1,11 @@
 package filter;
 
 import data.model.Difficulty;
-import java.util.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Deprecated
+import java.util.*;
+
 public class FilterParametersBuilder {
 
     private static final Logger logger = LogManager.getLogger(FilterParametersBuilder.class);
@@ -52,65 +52,26 @@ public class FilterParametersBuilder {
         return normalisedSet.isEmpty() ? null : Set.copyOf(normalisedSet);
     }
 
+
     public FilterParametersBuilder textQuery(String textQuery) {
         this.textQuery = normalise(textQuery);
         return this;
     }
 
-    public FilterParametersBuilder regionsAnyOf(Collection<String> var) {
-        this.regionsAnyOf = normaliseSet(var);
-        return this;
-    }
+    public FilterParametersBuilder regionsAnyOf(Collection<String> var) {  this.regionsAnyOf = normaliseSet(var); return this; }
+    public FilterParametersBuilder difficultiesAnyOf(Collection<Difficulty> var) { this.difficultiesAnyOf = new LinkedHashSet<>(var); return this; }
+    public FilterParametersBuilder facilitiesAnyOf(Collection<String> var) { this.facilitiesAnyOf = normaliseSet(var); return this; }
+    public FilterParametersBuilder activitiesAnyOf(Collection<String> var) { this.activitiesAnyOf = normaliseSet(var); return this; }
+    public FilterParametersBuilder accessByAnyOf(Collection<String> var) { this.accessByAnyOf = normaliseSet(var); return this; }
 
-    public FilterParametersBuilder difficultiesAnyOf(Collection<Difficulty> var) {
-        this.difficultiesAnyOf = new LinkedHashSet<>(var);
-        return this;
-    }
+    public FilterParametersBuilder regionsAnyOf(String... var) { return regionsAnyOf(var == null ? null : Arrays.asList(var)); }
+    public FilterParametersBuilder difficultiesAnyOf(Difficulty... var) { return difficultiesAnyOf(var == null ? null : Arrays.asList(var)); }
+    public FilterParametersBuilder facilitiesAnyOf(String... var) { return facilitiesAnyOf(var == null ? null : Arrays.asList(var)); }
+    public FilterParametersBuilder activitiesAnyOf(String... var) { return activitiesAnyOf(var == null ? null : Arrays.asList(var)); }
+    public FilterParametersBuilder accessByAnyOf(String... var) { return accessByAnyOf(var == null ? null : Arrays.asList(var)); }
 
-    public FilterParametersBuilder facilitiesAnyOf(Collection<String> var) {
-        this.facilitiesAnyOf = normaliseSet(var);
-        return this;
-    }
-
-    public FilterParametersBuilder activitiesAnyOf(Collection<String> var) {
-        this.activitiesAnyOf = normaliseSet(var);
-        return this;
-    }
-
-    public FilterParametersBuilder accessByAnyOf(Collection<String> var) {
-        this.accessByAnyOf = normaliseSet(var);
-        return this;
-    }
-
-    public FilterParametersBuilder regionsAnyOf(String... var) {
-        return regionsAnyOf(var == null ? null : Arrays.asList(var));
-    }
-
-    public FilterParametersBuilder difficultiesAnyOf(Difficulty... var) {
-        return difficultiesAnyOf(var == null ? null : Arrays.asList(var));
-    }
-
-    public FilterParametersBuilder facilitiesAnyOf(String... var) {
-        return facilitiesAnyOf(var == null ? null : Arrays.asList(var));
-    }
-
-    public FilterParametersBuilder activitiesAnyOf(String... var) {
-        return activitiesAnyOf(var == null ? null : Arrays.asList(var));
-    }
-
-    public FilterParametersBuilder accessByAnyOf(String... var) {
-        return accessByAnyOf(var == null ? null : Arrays.asList(var));
-    }
-
-    public FilterParametersBuilder minDistance(Double var) {
-        this.minDistance = var;
-        return this;
-    }
-
-    public FilterParametersBuilder maxDistance(Double var) {
-        this.maxDistance = var;
-        return this;
-    }
+    public FilterParametersBuilder minDistance(Double var) { this.minDistance = var; return this; }
+    public FilterParametersBuilder maxDistance(Double var) { this.maxDistance = var; return this; }
 
     public FilterParameters build() {
         return new FilterParameters(
@@ -121,6 +82,7 @@ public class FilterParametersBuilder {
                 difficultiesAnyOf,
                 facilitiesAnyOf,
                 activitiesAnyOf,
-                accessByAnyOf);
+                accessByAnyOf
+        );
     }
 }
