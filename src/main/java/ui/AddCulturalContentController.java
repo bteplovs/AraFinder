@@ -49,11 +49,10 @@ public class AddCulturalContentController {
     }
 
     /**
-     * Handles adding an image to cultural content by saving it in a dedicated Repository
-     * @throws URISyntaxException
+     * Method which is called to set up the file chooser when adding Kaupapa Maori
+     * @return a File object that the user has selected
      */
-    @FXML
-    void handleAddImage() throws URISyntaxException {
+    public File chooseFile() {
         // Set up the file chooser
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Open Resource File");
@@ -67,9 +66,18 @@ public class AddCulturalContentController {
                 new FileChooser.ExtensionFilter("JPEG Image", "*jpeg"));
 
         // Show dialogue
-        File selectedFile = fileChooser.showOpenDialog((Stage)errorLabel.getScene().getWindow());
-        File imgfile = new File(selectedFile.getAbsolutePath());
+        return fileChooser.showOpenDialog((Stage)errorLabel.getScene().getWindow());
+    }
 
+    /**
+     * Handles adding an image to cultural content by saving it in a dedicated Repository relative to the jar file
+     * @throws URISyntaxException - Thrown when we try to get the directory of the jar file
+     */
+    @FXML
+    void handleAddImage() throws URISyntaxException {
+
+        File selectedFile = chooseFile();
+        File imgfile = new File(selectedFile.getAbsolutePath());
         // Get Jar file
         File jarFileDir = new File(getClass().getProtectionDomain().getCodeSource().getLocation().toURI().getPath()).getParentFile();
         File directory = new File(jarFileDir.getAbsolutePath() + "/KaupapaImages");
@@ -87,12 +95,10 @@ public class AddCulturalContentController {
         catch (java.io.IOException e) {logger.error(e);}
 
         // Store the new filepath
-        if (selectedFile != null) {
-            try {
-                filePath = targetFile.toURI().toURL().toExternalForm();
-            } catch (java.net.MalformedURLException e) {
-                logger.error(e);
-            }
+        try {
+            filePath = targetFile.toURI().toURL().toExternalForm();
+        } catch (java.net.MalformedURLException e) {
+            logger.error(e);
         }
     }
 

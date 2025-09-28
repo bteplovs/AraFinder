@@ -256,7 +256,6 @@ public class DetailedViewController extends ScreenController {
 
         if (culturalContents != null) {
             for (CulturalContent culturalContent : culturalContents) {
-                System.out.println(culturalContent);
                 try {
                     FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/culturalContentCards.fxml"));
                     GridPane culturalCard = fxmlLoader.load();
