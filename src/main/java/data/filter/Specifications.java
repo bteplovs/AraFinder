@@ -12,15 +12,33 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * A class holding all 'implementations' of {@link SqlSpecification}. Package private as these are implementation details.
- * Implementations of these are lambdas to avoid class boilerplate.
- * All user of the API can obtain full functionality using the exposed builders for the specific types.
+ * A class holding all 'implementations' of {@link SqlSpecification}. Only two of these methods are directly exposed,
+ * everything else is an implementation detail of extenders of {@link FilterBuilder}.
+ * Implementations of SqlSpecification are lambdas to avoid class boilerplate.
  * @see SqlSpecification
  */
-class Specifications {
+public class Specifications {
 
-    static <T extends MapPoint> SqlSpecification<T> alwaysTrue() {
+    public static <T> SqlSpecification<T> alwaysTrue() {
         return _t -> SqlCondition.TRUE;
+    }
+
+    public static SqlSpecification<CulturalContent> culturalContentOf(MapPoint point) {
+        Map<String, Object> param = Map.of("objectId", point.getObjectId());
+        return _t ->
+                new SqlCondition(
+                        switch (point) {
+                            case WalkingRoute _r -> "walking_route = :objectId";
+                            case Campsite _c -> "campsite = :objectId";
+                            case Hut _h -> "hut = :objectId";
+                            default ->
+                                    throw new IllegalStateException(
+                                            "Unexpected subclass of MapPoint: "
+                                                    + point.getClass()
+                                                    + "; Object: "
+                                                    + point);
+                        },
+                        param);
     }
 
     static <T extends MapPoint> SqlSpecification<T> name(String name) {
@@ -75,23 +93,5 @@ class Specifications {
         return _t ->
                 new SqlCondition(
                         "difficulty IN (:difficulties)", Map.of("difficulties", difficulties));
-    }
-
-    static SqlSpecification<CulturalContent> culturalContentOf(MapPoint point) {
-        Map<String, Object> param = Map.of("objectId", point.getObjectId());
-        return _t ->
-                new SqlCondition(
-                        switch (point) {
-                            case WalkingRoute _r -> "walking_route = :objectId";
-                            case Campsite _c -> "campsite = :objectId";
-                            case Hut _h -> "hut = :objectId";
-                            default ->
-                                    throw new IllegalStateException(
-                                            "Unexpected subclass of MapPoint: "
-                                                    + point.getClass()
-                                                    + "; Object: "
-                                                    + point);
-                        },
-                        param);
     }
 }

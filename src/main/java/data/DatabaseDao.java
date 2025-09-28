@@ -1,16 +1,19 @@
 package data;
 
 import data.dao.CampsiteDao;
+import data.dao.CulturalContentDao;
 import data.dao.HutDao;
 import data.dao.SqlDao;
 import data.dao.TripDao;
 import data.dao.WalkingRouteDao;
 import data.dao.builder.CampsiteBuilder;
+import data.dao.builder.CulturalContentBuilder;
 import data.dao.builder.HutBuilder;
 import data.dao.builder.TripBuilder;
 import data.dao.builder.WalkingRouteBuilder;
 import data.filter.CampsiteFilterBuilder;
 import data.filter.HutFilterBuilder;
+import data.filter.Specifications;
 import data.filter.WalkingRouteFilterBuilder;
 import data.model.Campsite;
 import data.model.CulturalContent;
@@ -22,9 +25,7 @@ import data.repository.*;
 import filter.FilterParameters;
 import java.time.LocalDate;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNullByDefault;
@@ -47,6 +48,7 @@ public class DatabaseDao implements Dao {
     private final SqlDao<Hut, HutBuilder> huts;
     private final SqlDao<WalkingRoute, WalkingRouteBuilder> walkingRoutes;
     private final SqlDao<Trip, TripBuilder> trips;
+    private final SqlDao<CulturalContent, CulturalContentBuilder> culturalContent;
 
     public DatabaseDao(DatabaseManager database, boolean fillTable) {
         this.database = database;
@@ -54,6 +56,7 @@ public class DatabaseDao implements Dao {
         this.huts = new HutDao(database);
         this.walkingRoutes = new WalkingRouteDao(database);
         this.trips = new TripDao(database);
+        this.culturalContent = new CulturalContentDao(database);
 
         if (fillTable && database.isTableEmpty("walking_routes")) {
             XlsxImporter<WalkingRoute> xlsxImporter = new XlsxImporter<>(new WalkingRouteRowParser());
@@ -148,87 +151,33 @@ public class DatabaseDao implements Dao {
 
     @Override
     public List<CulturalContent> getCulturalContent(MapPoint point) {
-        StringBuilder sqlBuilder = new StringBuilder();
-        Map<String, Object> parameters = new HashMap<>();
-        sqlBuilder.append("SELECT * FROM cultural_content WHERE TRUE");
-
-        if (point instanceof WalkingRoute) {
-            sqlBuilder.append(" AND walking_route = :objectId");
-            parameters.put("objectId", point.getObjectId());
-        } else if (point instanceof Campsite) {
-            sqlBuilder.append(" AND campsite = :objectId");
-            parameters.put("objectId", point.getObjectId());
-        } else if (point instanceof Hut) {
-            sqlBuilder.append(" AND hut = :objectId");
-            parameters.put("objectId", point.getObjectId());
-        }
-        return database.querySql(sqlBuilder.toString(), parameters, new CulturalContentSetHandler());
+        return culturalContent.get(Specifications.culturalContentOf(point));
     }
 
     @Override
     public List<CulturalContent> getAllCulturalContent() {
-        return database.querySql("SELECT * FROM cultural_content", new HashMap<>(), new CulturalContentSetHandler());
+        return this.culturalContent.getAll();
     }
 
     @Override
     public void saveCulturalContent(MapPoint point, CulturalContent culturalContent) {
-        // language=SQLite
-        String sql = """
-                INSERT OR REPLACE INTO cultural_content (
-                    content_id, image, text_info, url, campsite, hut, walking_route
-                ) VALUES ( :objectId, :image, :textInfo, :url, :campsite, :hut, :walking_route)
-                """;
-        List<CulturalContent> culturalContents = List.of(culturalContent);
-        List<Map<String, @Nullable Object>> batchParameters = culturalContents.stream()
-                .map(culturalcontent -> {
-                    Map<String, @Nullable Object> map = new HashMap<>();
-                    map.put("objectId", culturalContent.getId());
-                    map.put("image", culturalContent.getImage());
-                    map.put("textInfo", culturalContent.getInfo());
-                    map.put("url", culturalContent.getUrl());
-                    map.put("campsite", point instanceof Campsite ? point.getObjectId() : null);
-                    map.put("hut", point instanceof Hut ? point.getObjectId() : null);
-                    map.put("walking_route", point instanceof WalkingRoute ? point.getObjectId() : null);
-                    return map;
-                }).toList();
-        database.runBatchedSql(sql, batchParameters);
+        this.culturalContent.update(culturalContent).point(point).build();
     }
 
     @Override
     public CulturalContent saveNewCulturalContent(MapPoint point, String image, String info, String url) {
-        // language=SQLite
-        String sql = """
-                     INSERT OR REPLACE INTO cultural_content (
-                                 image, text_info, url, campsite, hut, walking_route
-                                ) VALUES ( :image, :textInfo, :url, :campsite, :hut, :walking_route)
-                     """;
-
-        Map<String, @Nullable Object> parameters = new HashMap<>();
-        parameters.put("image", image);
-        parameters.put("textInfo", info);
-        parameters.put("url", url);
-        parameters.put("campsite", point instanceof Campsite ? point.getObjectId() : null);
-        parameters.put("hut", point instanceof Hut ? point.getObjectId() : null);
-        parameters.put("walking_route", point instanceof WalkingRoute ? point.getObjectId() : null);
-
-        int newCulturalContentId = database.insertAndGetId(sql, parameters);
-
-        return new CulturalContent(
-                newCulturalContentId,
-                image,
-                info,
-                url
-        );
+        return this.culturalContent.create()
+                .point(point)
+                .image(image)
+                .info(info)
+                .url(url)
+                .build();
     }
 
 
     @Override
     public void deleteCulturalContent(CulturalContent culturalContent) {
-        // language=SQLite
-        String sql = "DELETE FROM cultural_content WHERE content_id = :content_id";
-
-        List<Map<String, Object>> batchParameters = List.of(Map.of("content_id", culturalContent.getId()));
-        database.runBatchedSql(sql, batchParameters);
+        this.culturalContent.delete(culturalContent);
     }
 
 
