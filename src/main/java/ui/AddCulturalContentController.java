@@ -5,11 +5,9 @@ import data.model.MapPoint;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.GridPane;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
@@ -23,7 +21,6 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 
 /** The controller for the add cultural content screen */
 public class AddCulturalContentController {
@@ -51,35 +48,52 @@ public class AddCulturalContentController {
         errorLabel.setVisible(false);
     }
 
-
+    /**
+     * Handles adding an image to cultural content by saving it in a dedicated Repository
+     * @throws URISyntaxException
+     */
     @FXML
     void handleAddImage() throws URISyntaxException {
+        // Set up the file chooser
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Open Resource File");
-        fileChooser.setInitialDirectory(new File("C:\\"));
+        // fileChooser.setInitialDirectory(new File("C:\\"));
+        File initialDir = new File(System.getProperty("user.home"));
+        if (initialDir.exists() && initialDir.isDirectory()) {
+            fileChooser.setInitialDirectory(initialDir);
+        }
         fileChooser.getExtensionFilters().addAll(new FileChooser.ExtensionFilter("JPG Image", "*.jpg"),
                 new FileChooser.ExtensionFilter("PNG Image", "*.png"),
                 new FileChooser.ExtensionFilter("JPEG Image", "*jpeg"));
+
+        // Show dialogue
         File selectedFile = fileChooser.showOpenDialog((Stage)errorLabel.getScene().getWindow());
         File imgfile = new File(selectedFile.getAbsolutePath());
-        if (selectedFile != null) {
-            try {
-                filePath = selectedFile.toURI().toURL().toExternalForm();
-            } catch (java.net.MalformedURLException e) {
-                logger.error(e);
-            }
-        }
+
+        // Get Jar file
         File jarFileDir = new File(getClass().getProtectionDomain().getCodeSource().getLocation().toURI().getPath()).getParentFile();
-        System.out.println("Path " + jarFileDir.getAbsolutePath());
         File directory = new File(jarFileDir.getAbsolutePath() + "/KaupapaImages");
+
+        // Check if directory exists, if not then get create it
         if (!directory.exists() || !directory.isDirectory()) {
             Path newDirPath = Paths.get(jarFileDir.getAbsolutePath() + "/KaupapaImages");
             try {Files.createDirectories(newDirPath);}
             catch (IOException e) { logger.error(e);}
         }
+
+        // Copy the file to the new directory
         File targetFile = new File(directory, imgfile.getName());
         try { Files.copy(imgfile.toPath(), targetFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);}
         catch (java.io.IOException e) {logger.error(e);}
+
+        // Store the new filepath
+        if (selectedFile != null) {
+            try {
+                filePath = targetFile.toURI().toURL().toExternalForm();
+            } catch (java.net.MalformedURLException e) {
+                logger.error(e);
+            }
+        }
     }
 
     void setDetailedViewController(DetailedViewController detailedViewController) {
