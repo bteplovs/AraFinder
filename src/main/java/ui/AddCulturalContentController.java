@@ -9,11 +9,21 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
+import java.io.File;
+import java.io.IOException;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 
 /** The controller for the add cultural content screen */
 public class AddCulturalContentController {
@@ -23,11 +33,12 @@ public class AddCulturalContentController {
     MapPoint mapPoint;
     Dao dao;
     DetailedViewController detailedViewController;
+    Stage stage;
 
     @FXML TextField urlTextField;
     @FXML TextArea infoTextBox;
     @FXML Label errorLabel;
-
+    @FXML String filePath = null;
 
     public AddCulturalContentController(MapPoint mapPoint, Dao dao) {
         this.dao = dao;
@@ -42,12 +53,33 @@ public class AddCulturalContentController {
 
 
     @FXML
-    void handleAddImage() {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Add Image feature Error");
-        alert.setHeaderText(null);
-        alert.setContentText("Add Image feature not implemented yet. To be implemented in deliverable 3!");
-        alert.showAndWait();
+    void handleAddImage() throws URISyntaxException {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Open Resource File");
+        fileChooser.setInitialDirectory(new File("C:\\"));
+        fileChooser.getExtensionFilters().addAll(new FileChooser.ExtensionFilter("JPG Image", "*.jpg"),
+                new FileChooser.ExtensionFilter("PNG Image", "*.png"),
+                new FileChooser.ExtensionFilter("JPEG Image", "*jpeg"));
+        File selectedFile = fileChooser.showOpenDialog((Stage)errorLabel.getScene().getWindow());
+        File imgfile = new File(selectedFile.getAbsolutePath());
+        if (selectedFile != null) {
+            try {
+                filePath = selectedFile.toURI().toURL().toExternalForm();
+            } catch (java.net.MalformedURLException e) {
+                logger.error(e);
+            }
+        }
+        File jarFileDir = new File(getClass().getProtectionDomain().getCodeSource().getLocation().toURI().getPath()).getParentFile();
+        System.out.println("Path " + jarFileDir.getAbsolutePath());
+        File directory = new File(jarFileDir.getAbsolutePath() + "/KaupapaImages");
+        if (!directory.exists() || !directory.isDirectory()) {
+            Path newDirPath = Paths.get(jarFileDir.getAbsolutePath() + "/KaupapaImages");
+            try {Files.createDirectories(newDirPath);}
+            catch (IOException e) { logger.error(e);}
+        }
+        File targetFile = new File(directory, imgfile.getName());
+        try { Files.copy(imgfile.toPath(), targetFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);}
+        catch (java.io.IOException e) {logger.error(e);}
     }
 
     void setDetailedViewController(DetailedViewController detailedViewController) {
@@ -107,7 +139,11 @@ public class AddCulturalContentController {
             if (validateURL(urlTextField.getText())) {
                 errorLabel.setVisible(false);
                 Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                createCulturalContent(infoTextBox.getText(), urlTextField.getText(),getClass().getResource("/assets/Icon.png").toString(), stage);
+                if (filePath != null) {
+                    createCulturalContent(infoTextBox.getText(), urlTextField.getText(), filePath, stage);
+                } else {
+                    createCulturalContent(infoTextBox.getText(), urlTextField.getText(),getClass().getResource("/assets/Icon.png").toString(), stage);
+                }
             } else {
                 errorLabel.setVisible(true);
                 errorLabel.setText("ERROR! Invalid URL");
