@@ -33,10 +33,11 @@ public class PopOverBuilder implements Builder<PopOver> {
     private double arrowIndent = 0; // We want it to grow by default
     private boolean isDetachable = false; // We want it to grow by default
 
+
     /**
-     * Sets the title query for the PopOver header.
+     * Sets the title text for the PopOver header.
      *
-     * @param title the title query to display; if null, defaults to "PopOver"
+     * @param title the title text to display; if null, defaults to "PopOver"
      * @return this builder instance for method chaining
      */
     public PopOverBuilder withTitle(String title) {
@@ -45,9 +46,9 @@ public class PopOverBuilder implements Builder<PopOver> {
     }
 
     /**
-     * Sets the description query displayed below the title.
+     * Sets the description text displayed below the title.
      *
-     * @param description the description query to display; if null, no description is shown
+     * @param description the description text to display; if null, no description is shown
      * @return this builder instance for method chaining
      */
     public PopOverBuilder withDescription(String description) {
@@ -72,12 +73,11 @@ public class PopOverBuilder implements Builder<PopOver> {
      * When clicked, the action button will execute the provided event handler
      * and then automatically hide the PopOver.
      *
-     * @param actionButtonText the query to display on the action button
+     * @param actionButtonText the text to display on the action button
      * @param actionEvent      the event handler to execute when the button is clicked
      * @return this builder instance for method chaining
      */
-    public PopOverBuilder withActionButton(
-            String actionButtonText, EventHandler<ActionEvent> actionEvent) {
+    public PopOverBuilder withActionButton(String actionButtonText, EventHandler<ActionEvent> actionEvent) {
         this.actionButtonText = actionButtonText;
         this.actionEvent = actionEvent;
         return this;
@@ -100,7 +100,7 @@ public class PopOverBuilder implements Builder<PopOver> {
      * @param width the preferred width in pixels; use -1 for auto-sizing
      * @return this builder instance for method chaining
      */
-    public PopOverBuilder withWidth(double width) {
+    public PopOverBuilder withWidth(double width){
         this.width = width;
         return this;
     }
@@ -126,6 +126,7 @@ public class PopOverBuilder implements Builder<PopOver> {
         this.arrowSize = arrowSize;
         return this;
     }
+
 
     /**
      * Sets the arrow indent of the PopOver
@@ -162,7 +163,7 @@ public class PopOverBuilder implements Builder<PopOver> {
      * Creates the header section of the PopOver containing title and description.
      * <br>
      * The header includes a bold title label and an optional description label
-     * with query wrapping enabled.
+     * with text wrapping enabled.
      *
      * @return a VBox containing the header components
      */
@@ -197,27 +198,28 @@ public class PopOverBuilder implements Builder<PopOver> {
         HBox popOverFooter = new HBox();
 
         Button popOverFooterCancelButton = new Button("Cancel");
-        popOverFooterCancelButton.setOnAction(
-                event -> {
-                    popOver.hide();
-                });
+        popOverFooterCancelButton.setOnAction(event -> {
+            popOver.hide();
+        });
 
         popOverFooter.getChildren().add(popOverFooterCancelButton);
+
 
         if (actionButtonText != null && !actionButtonText.isEmpty() && actionEvent != null) {
             // spacer
             Pane popOverFooterSpacer = new Pane();
             HBox.setHgrow(popOverFooterSpacer, Priority.ALWAYS);
 
+
             Button popOverFooterActionButton = new Button(actionButtonText);
-            popOverFooterActionButton.setOnAction(
-                    event -> {
-                        actionEvent.handle(event);
-                        popOver.hide();
-                    });
+            popOverFooterActionButton.setOnAction(event -> {
+                actionEvent.handle(event);
+                popOver.hide();
+            });
 
             popOverFooter.getChildren().addAll(popOverFooterSpacer, popOverFooterActionButton);
         }
+
 
         popOverFooter.setAlignment(Pos.BOTTOM_CENTER);
         VBox.setVgrow(popOverFooter, Priority.ALWAYS);

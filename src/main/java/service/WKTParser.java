@@ -1,10 +1,11 @@
 package service;
 
 import data.model.Point;
-import java.util.ArrayList;
-import java.util.List;
 import org.apache.commons.text.CharacterPredicate;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Parses a subset of WKT into {@code List<List<Point>>}. Only supports LINESTRING and MULTILINESTRING.
@@ -119,7 +120,8 @@ public class WKTParser {
 
     /** @throws WKTParseException if the next character is not {@code c}. */
     private void throwIfNot(char c) {
-        if (!consumeIf(c)) throw new WKTParseException(String.valueOf(c));
+        if (!consumeIf(c))
+            throw new WKTParseException(String.valueOf(c));
     }
 
     /**
@@ -132,7 +134,8 @@ public class WKTParser {
             for (i = index; i < string.length(); i++) {
                 char c = string.charAt(i);
                 // if it's not one of these valid number chars, break out and stop the number here
-                if (!(Character.isDigit(c) || c == '-' || c == '.')) break;
+                if (!(Character.isDigit(c) || c == '-' || c == '.'))
+                    break;
             }
             String s = string.substring(index, i);
             double n = Double.parseDouble(s);
@@ -161,7 +164,8 @@ public class WKTParser {
             skipWhitespace();
 
             double l = parseNumber();
-            if (!skipWhitespace()) throw new WKTParseException("!!whitespace!!");
+            if (!skipWhitespace())
+                throw new WKTParseException("!!whitespace!!");
             double r = parseNumber();
 
             collected.add(new Point(l, r));
@@ -207,6 +211,7 @@ public class WKTParser {
         return collected;
     }
 
+
     /**
      * Parses and outputs the result of parsing.
      * This method should only be called once!
@@ -217,18 +222,21 @@ public class WKTParser {
 
         if (consumeIf("LINESTRING")) {
             var parsed = parseList();
-            if (hasNext()) throw new WKTParseException("!!EOF!!");
+            if (hasNext())
+                throw new WKTParseException("!!EOF!!");
             return List.of(parsed);
         }
 
-        if (consumeIf("MULTILINESTRING")) {
+        if (consumeIf("MULTILINESTRING")){
             var parsed = parseListList();
-            if (hasNext()) throw new WKTParseException("!!EOF!!");
+            if (hasNext())
+                throw new WKTParseException("!!EOF!!");
             return parsed;
         }
 
         throw new WKTParseException("!!LINESTRING or MULTILINESTRING!!");
     }
+
 
     /**
      * Parses the first point from a Linestring
@@ -245,12 +253,12 @@ public class WKTParser {
         skipWhitespace();
 
         double l = parseNumber();
-        if (!skipWhitespace()) throw new WKTParseException("!!whitespace!!");
+        if (!skipWhitespace())
+            throw new WKTParseException("!!whitespace!!");
         double r = parseNumber();
 
         return new Point(l, r);
     }
-
     /**
      * Parses the first point from a MultiLinestring
      * @return single {@link Point}
@@ -266,6 +274,7 @@ public class WKTParser {
 
         return parseFirstCoordinateFromList();
     }
+
 
     /**
      * Gets the first coordinate from a WKT LINESTRING or MULTILINESTRING.
@@ -302,13 +311,13 @@ public class WKTParser {
     /**
      * An exception for errors encountered while parsing a WKT string.
      * Constructs an in depth detail message based on what was expected and what was actually there.
-     * Errors with query surrounded in !! indicates a non-literal string, ie {@code '!!EOF!!'} means we reached the end of the string,
+     * Errors with text surrounded in !! indicates a non-literal string, ie {@code '!!EOF!!'} means we reached the end of the string,
      * or {@code '!!number!!'} means it expected a number.
      * !!? indicates a method failing, ie {@code '!!?peek!!'}.
      */
-    public class WKTParseException extends RuntimeException {
+     public class WKTParseException extends RuntimeException {
 
-        /** @see WKTParseException#WKTParseException(String, Throwable) */
+         /** @see WKTParseException#WKTParseException(String, Throwable) */
         public WKTParseException(String expected) {
             this(expected, null);
         }
@@ -318,25 +327,16 @@ public class WKTParser {
          * @param cause The inner cause of the parse error, such as if a number failed to parse.
          */
         public WKTParseException(String expected, @Nullable Throwable cause) {
-            super(
-                    "Expected: '"
-                            + expected
-                            + "' but found '"
-                            +
-                            // This complicated ternary mess gets as much of a substring as we
-                            // can without throwing an IndexOutOfBounds exception. Cannot be done
-                            // neatly in an if before this
-                            // as we cannot have statements before a call to super (unless we update
-                            // to Java 25).
-                            (hasNext(expected.length())
-                                    ? string.substring(index, index + expected.length())
-                                    : (hasNext() ? string.substring(index) : "!!EOF!!"))
-                            + "' at index "
-                            + index
-                            + " while parsing '"
-                            + string
-                            + "'",
-                    cause);
+            super("Expected: '" + expected +
+                                    "' but found '" +
+            // This complicated ternary mess gets as much of a substring as we
+            // can without throwing an IndexOutOfBounds exception. Cannot be done neatly in an if before this
+            // as we cannot have statements before a call to super (unless we update to Java 25).
+                                    (hasNext(expected.length()) ?
+                                    string.substring(index, index + expected.length()) :
+                                    (hasNext() ? string.substring(index) : "!!EOF!!")) +
+                            "' at index " + index + " while parsing '" + string + "'"
+                    , cause);
         }
     }
 }

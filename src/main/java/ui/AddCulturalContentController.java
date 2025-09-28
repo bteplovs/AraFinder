@@ -2,8 +2,6 @@ package ui;
 
 import data.*;
 import data.model.MapPoint;
-import java.net.URI;
-import java.net.URL;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -14,6 +12,8 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import java.net.URI;
+import java.net.URL;
 
 /** The controller for the add cultural content screen */
 public class AddCulturalContentController {
@@ -28,23 +28,25 @@ public class AddCulturalContentController {
     @FXML TextArea infoTextBox;
     @FXML Label errorLabel;
 
+
     public AddCulturalContentController(MapPoint mapPoint, Dao dao) {
         this.dao = dao;
         this.mapPoint = mapPoint;
     }
+
 
     @FXML
     public void initialize() {
         errorLabel.setVisible(false);
     }
 
+
     @FXML
     void handleAddImage() {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Add Image feature Error");
         alert.setHeaderText(null);
-        alert.setContentText(
-                "Add Image feature not implemented yet. To be implemented in deliverable 3!");
+        alert.setContentText("Add Image feature not implemented yet. To be implemented in deliverable 3!");
         alert.showAndWait();
     }
 
@@ -63,9 +65,7 @@ public class AddCulturalContentController {
             URI uri = new URI(url);
             URL contenturl = uri.toURL();
             return true;
-        } catch (java.net.MalformedURLException
-                | java.net.URISyntaxException
-                | java.lang.IllegalArgumentException e) {
+        } catch (java.net.MalformedURLException | java.net.URISyntaxException | java.lang.IllegalArgumentException e) {
             return false;
         }
     }
@@ -74,7 +74,7 @@ public class AddCulturalContentController {
      * Creates a new cultural content object and stores it in the dao before closing the current window
      *
      * @param textInfo is the string of information that the user has entered
-     * @param url is url the user has entered into the query field
+     * @param url is url the user has entered into the text field
      * @param img is the image that the user has selected or the default AraFinder Icon
      * @param stage is the stage of the window that will be closed.
      */
@@ -107,15 +107,12 @@ public class AddCulturalContentController {
             if (validateURL(urlTextField.getText())) {
                 errorLabel.setVisible(false);
                 Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                createCulturalContent(
-                        infoTextBox.getText(),
-                        urlTextField.getText(),
-                        getClass().getResource("/assets/Icon.png").toString(),
-                        stage);
+                createCulturalContent(infoTextBox.getText(), urlTextField.getText(),getClass().getResource("/assets/Icon.png").toString(), stage);
             } else {
                 errorLabel.setVisible(true);
                 errorLabel.setText("ERROR! Invalid URL");
             }
         }
+
     }
 }
