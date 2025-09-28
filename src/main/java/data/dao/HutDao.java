@@ -14,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import org.sql2o.ResultSetHandler;
 import service.JsonConverter;
 
+/** A Dap for CRUD operations on {@link Hut}s in a database. */
 @NotNullByDefault
 public class HutDao extends MapPointDao<Hut, HutBuilder> {
     public HutDao(DatabaseManager database) {
@@ -99,12 +100,14 @@ public class HutDao extends MapPointDao<Hut, HutBuilder> {
         @Nullable private Boolean bookable;
         @Nullable private Set<String> facilities;
 
+        /** @param hut The Hut with which to prefill this builder with values from. */
         protected Builder(Hut hut) {
             super(hut);
             this.bookable = hut.isBookable();
             this.facilities = hut.getFacilities();
         }
 
+        /** Make a builder for a new object with a new unique id */
         protected Builder() {
             super();
         }
@@ -138,7 +141,7 @@ public class HutDao extends MapPointDao<Hut, HutBuilder> {
             if (bookable == null)
                 throw new IllegalStateException("Cannot build hut without bookable!");
 
-            Map<String, @Nullable Object> params = super.getParams();
+            Map<String, @Nullable Object> params = super.getCommonParams();
             params.put("bookable", bookable);
             params.put("facilities", JsonConverter.setToJsonString(facilities));
 

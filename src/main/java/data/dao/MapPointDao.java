@@ -130,7 +130,7 @@ public abstract class MapPointDao<T extends MapPoint, B extends MapPointBuilder<
         /**
          * @return SQL parameters common to all MapPoint objects
          */
-        protected Map<String, @Nullable Object> getParams() {
+        protected Map<String, @Nullable Object> getCommonParams() {
             if (location == null)
                 throw new IllegalStateException("Cannot build MapPoint without location");
 

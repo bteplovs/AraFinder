@@ -6,6 +6,10 @@ import java.util.Set;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * A builder for building filters for filtering huts with {@link data.dao.HutDao}
+ * @see data.dao.HutDao#get(SqlSpecification)
+ */
 @NotNullByDefault
 public class HutFilterBuilder extends FilterBuilder<Hut> {
     @Nullable private Set<String> facilitiesAnyOf;

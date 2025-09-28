@@ -14,6 +14,7 @@ import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 import service.JsonConverter;
 
+/** A Dap for CRUD operations on {@link Trip}s in a database. */
 @NotNullByDefault
 public class TripDao implements SqlDao<Trip, TripBuilder> {
 
@@ -65,7 +66,7 @@ public class TripDao implements SqlDao<Trip, TripBuilder> {
     }
 
     @Override
-    public void delete(List<Trip> t) {}
+    public void delete(List<Trip> list) {}
 
     protected class Builder extends BaseBuilder<Trip> implements TripBuilder {
 

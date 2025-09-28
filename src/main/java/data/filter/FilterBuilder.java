@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
  * Base class for building filters for filtering {@link MapPoint} objects. Contains builder fields for common fields used in
  * filtering for all {@link MapPoint} implementations.
  * @param <T> The type that this builds filters for. Primarily for type safety, has little functional use.
+ * @see data.dao.SqlDao#get(SqlSpecification)
  */
 @NotNullByDefault
 public abstract class FilterBuilder<T extends MapPoint> {
@@ -30,7 +31,7 @@ public abstract class FilterBuilder<T extends MapPoint> {
 
     /**
      * Build the currently collected parameters into a {@link SqlSpecification}.
-     * Subclasses overriding this method should use {@code super.}{@link #build()}
+     * Subclasses overriding this method should use {@code super.build()}
      * then {@link SqlSpecification#and(SqlSpecification)} to build their specifications.
      * @return The built specification.
      */

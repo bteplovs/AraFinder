@@ -5,6 +5,7 @@ import data.model.Trip;
 import java.time.LocalDate;
 import java.util.Map;
 
+/** Builds and saves a {@link Trip} from provided parameters. */
 public interface TripBuilder extends Builder<Trip> {
     TripBuilder tripName(String name);
 

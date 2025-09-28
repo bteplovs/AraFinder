@@ -19,10 +19,12 @@ import java.util.Set;
  */
 public class Specifications {
 
+    /** @return A SQL Specification that returns true for all queries */
     public static <T> SqlSpecification<T> alwaysTrue() {
         return _t -> SqlCondition.TRUE;
     }
 
+    /** @return a SQL Specification for filtering cultural content at the specified point */
     public static SqlSpecification<CulturalContent> culturalContentOf(MapPoint point) {
         Map<String, Object> param = Map.of("objectId", point.getObjectId());
         return _t ->
@@ -51,6 +53,8 @@ public class Specifications {
         return _t -> new SqlCondition("LOWER(region) IN (:regions)", Map.of("regions", region));
     }
 
+    // Technically this is only a property of Campsites and Huts, not all MapPoints, but due to
+    // generic erasure we can't have two methods with those different types.
     static <T extends MapPoint> SqlSpecification<T> facilities(Set<String> facilities) {
         return table ->
                 new SqlCondition(
@@ -61,7 +65,7 @@ public class Specifications {
                         Map.of("facilities", facilities));
     }
 
-    static <T extends MapPoint> SqlSpecification<T> activities(Set<String> activities) {
+    static SqlSpecification<Campsite> activities(Set<String> activities) {
         return table ->
                 new SqlCondition(
                         // language=SQLite

@@ -13,6 +13,7 @@ import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 import org.sql2o.ResultSetHandler;
 
+/** A Dap for CRUD operations on walking routes in a database. */
 @NotNullByDefault
 public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteBuilder> {
 
@@ -103,6 +104,7 @@ public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteBuild
         @Nullable private String route;
         @Nullable private Integer length;
 
+        /** @param walkingRoute The WalkingRoute with which to prefill this builder with values from. */
         public Builder(WalkingRoute walkingRoute) {
             super(walkingRoute);
             this.difficulty = walkingRoute.getDifficulty();
@@ -113,6 +115,7 @@ public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteBuild
             this.length = walkingRoute.getLength();
         }
 
+        /** Make a builder for a new object with a new unique id */
         public Builder() {
             super();
         }
@@ -163,7 +166,7 @@ public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteBuild
             if (maxTime == null)
                 throw new IllegalArgumentException("Cannot build walkingroute without maxTime!");
 
-            Map<String, @Nullable Object> p = getParams();
+            Map<String, @Nullable Object> p = getCommonParams();
 
             p.put("difficulty", difficulty);
             p.put("minTime", minTime);

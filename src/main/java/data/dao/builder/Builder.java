@@ -3,7 +3,8 @@ package data.dao.builder;
 import org.jetbrains.annotations.Contract;
 
 /**
- * @param <T> The type that this builder builds
+ * An interface that describes a generic builder that will build and save an object.
+ * @param <T> The type that this builder builds and saves
  */
 public interface Builder<T> {
     /**

@@ -6,6 +6,10 @@ import java.util.Set;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * A builder for building filters for filtering campsites with {@link data.dao.CampsiteDao}
+ * @see data.dao.CampsiteDao#get(SqlSpecification)
+ */
 @NotNullByDefault
 public class CampsiteFilterBuilder extends FilterBuilder<Campsite> {
 

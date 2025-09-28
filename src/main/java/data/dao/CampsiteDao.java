@@ -14,9 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import org.sql2o.ResultSetHandler;
 import service.JsonConverter;
 
-/**
- * A Dap for CRUD operations on campsites in a database.
- */
+/** A Dap for CRUD operations on {@link Campsite}s in a database. */
 @NotNullByDefault
 public class CampsiteDao extends MapPointDao<Campsite, CampsiteBuilder> {
 
@@ -106,6 +104,7 @@ public class CampsiteDao extends MapPointDao<Campsite, CampsiteBuilder> {
         @Nullable private Set<String> activities;
         @Nullable private Set<String> accessibleVehicles;
 
+        /** @param campsite The Campsite with which to prefill this builder with values from. */
         protected Builder(Campsite campsite) {
             super(campsite);
             this.bookable = campsite.isBookable();
@@ -115,8 +114,7 @@ public class CampsiteDao extends MapPointDao<Campsite, CampsiteBuilder> {
             this.accessibleVehicles = campsite.getAccessibleVehicles();
         }
 
-        // Specifying this blank constructor is required or else we lose the no-arg constructor for
-        // CampsiteDao#create
+        /** Make a builder for a new object with a new unique id */
         protected Builder() {
             super();
         }
@@ -168,7 +166,7 @@ public class CampsiteDao extends MapPointDao<Campsite, CampsiteBuilder> {
             if (bookable == null)
                 throw new IllegalStateException("Cannot build campsite without bookable!");
 
-            Map<String, @Nullable Object> parameters = super.getParams();
+            Map<String, @Nullable Object> parameters = super.getCommonParams();
             parameters.put("bookable", bookable);
             parameters.put("facilities", JsonConverter.setToJsonString(facilities));
             parameters.put("category", category);

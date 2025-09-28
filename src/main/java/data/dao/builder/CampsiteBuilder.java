@@ -3,6 +3,7 @@ package data.dao.builder;
 import data.model.Campsite;
 import java.util.Set;
 
+/** Builds and saves a {@link Campsite} from provided parameters. */
 public interface CampsiteBuilder extends MapPointBuilder<Campsite> {
     CampsiteBuilder withBookable(Boolean bookable);
 

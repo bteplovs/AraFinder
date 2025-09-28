@@ -15,6 +15,7 @@ import java.util.Map;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
+/** A Dap for CRUD operations on {@link CulturalContent} in a database. */
 @NotNullByDefault
 public class CulturalContentDao implements SqlDao<CulturalContent, CulturalContentBuilder> {
 
@@ -70,12 +71,14 @@ public class CulturalContentDao implements SqlDao<CulturalContent, CulturalConte
     }
 
     @Override
-    public void delete(List<CulturalContent> t) {
+    public void delete(List<CulturalContent> list) {
         // language=SQLite
         String sql = "DELETE FROM cultural_content WHERE content_id = :id";
 
         List<Map<String, Object>> batchParameters =
-                t.stream().map(content -> Map.<String, Object>of("id", content.getId())).toList();
+                list.stream()
+                        .map(content -> Map.<String, Object>of("id", content.getId()))
+                        .toList();
 
         database.runBatchedSql(sql, batchParameters);
     }
