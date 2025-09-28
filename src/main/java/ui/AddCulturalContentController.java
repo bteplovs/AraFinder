@@ -2,6 +2,14 @@ package ui;
 
 import data.*;
 import data.model.MapPoint;
+import java.io.File;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -12,15 +20,6 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import java.io.File;
-import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.net.URL;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 
 /** The controller for the add cultural content screen */
 public class AddCulturalContentController {
@@ -42,7 +41,6 @@ public class AddCulturalContentController {
         this.mapPoint = mapPoint;
     }
 
-
     @FXML
     public void initialize() {
         errorLabel.setVisible(false);
@@ -61,12 +59,15 @@ public class AddCulturalContentController {
         if (initialDir.exists() && initialDir.isDirectory()) {
             fileChooser.setInitialDirectory(initialDir);
         }
-        fileChooser.getExtensionFilters().addAll(new FileChooser.ExtensionFilter("JPG Image", "*.jpg"),
-                new FileChooser.ExtensionFilter("PNG Image", "*.png"),
-                new FileChooser.ExtensionFilter("JPEG Image", "*jpeg"));
+        fileChooser
+                .getExtensionFilters()
+                .addAll(
+                        new FileChooser.ExtensionFilter("JPG Image", "*.jpg"),
+                        new FileChooser.ExtensionFilter("PNG Image", "*.png"),
+                        new FileChooser.ExtensionFilter("JPEG Image", "*jpeg"));
 
         // Show dialogue
-        return fileChooser.showOpenDialog((Stage)errorLabel.getScene().getWindow());
+        return fileChooser.showOpenDialog((Stage) errorLabel.getScene().getWindow());
     }
 
     /**
@@ -79,20 +80,37 @@ public class AddCulturalContentController {
         File selectedFile = chooseFile();
         File imgfile = new File(selectedFile.getAbsolutePath());
         // Get Jar file
-        File jarFileDir = new File(getClass().getProtectionDomain().getCodeSource().getLocation().toURI().getPath()).getParentFile();
+        File jarFileDir =
+                new File(
+                                getClass()
+                                        .getProtectionDomain()
+                                        .getCodeSource()
+                                        .getLocation()
+                                        .toURI()
+                                        .getPath())
+                        .getParentFile();
         File directory = new File(jarFileDir.getAbsolutePath() + "/KaupapaImages");
 
         // Check if directory exists, if not then get create it
         if (!directory.exists() || !directory.isDirectory()) {
             Path newDirPath = Paths.get(jarFileDir.getAbsolutePath() + "/KaupapaImages");
-            try {Files.createDirectories(newDirPath);}
-            catch (IOException e) { logger.error(e);}
+            try {
+                Files.createDirectories(newDirPath);
+            } catch (IOException e) {
+                logger.error(e);
+            }
         }
 
         // Copy the file to the new directory
         File targetFile = new File(directory, imgfile.getName());
-        try { Files.copy(imgfile.toPath(), targetFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);}
-        catch (java.io.IOException e) {logger.error(e);}
+        try {
+            Files.copy(
+                    imgfile.toPath(),
+                    targetFile.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } catch (java.io.IOException e) {
+            logger.error(e);
+        }
 
         // Store the new filepath
         try {
@@ -117,7 +135,9 @@ public class AddCulturalContentController {
             URI uri = new URI(url);
             URL contenturl = uri.toURL();
             return true;
-        } catch (java.net.MalformedURLException | java.net.URISyntaxException | java.lang.IllegalArgumentException e) {
+        } catch (java.net.MalformedURLException
+                | java.net.URISyntaxException
+                | java.lang.IllegalArgumentException e) {
             return false;
         }
     }
@@ -160,15 +180,19 @@ public class AddCulturalContentController {
                 errorLabel.setVisible(false);
                 Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
                 if (filePath != null) {
-                    createCulturalContent(infoTextBox.getText(), urlTextField.getText(), filePath, stage);
+                    createCulturalContent(
+                            infoTextBox.getText(), urlTextField.getText(), filePath, stage);
                 } else {
-                    createCulturalContent(infoTextBox.getText(), urlTextField.getText(),getClass().getResource("/assets/Icon.png").toString(), stage);
+                    createCulturalContent(
+                            infoTextBox.getText(),
+                            urlTextField.getText(),
+                            getClass().getResource("/assets/Icon.png").toString(),
+                            stage);
                 }
             } else {
                 errorLabel.setVisible(true);
                 errorLabel.setText("ERROR! Invalid URL");
             }
         }
-
     }
 }
