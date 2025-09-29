@@ -4,16 +4,23 @@ import data.*;
 import data.model.MapPoint;
 import java.net.URI;
 import java.net.URL;
+import java.io.File;
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
 
 /** The controller for the add cultural content screen */
 public class AddCulturalContentController {
@@ -23,17 +30,20 @@ public class AddCulturalContentController {
     MapPoint mapPoint;
     Dao dao;
     DetailedViewController detailedViewController;
+    Stage stage;
 
     @FXML TextField urlTextField;
     @FXML TextArea infoTextBox;
     @FXML Label infoErrorLabel;
     @FXML Label urlErrorLabel;
     @FXML Label imageErrorLabel;
+    @FXML String filePath = null;
 
     public AddCulturalContentController(MapPoint mapPoint, Dao dao) {
         this.dao = dao;
         this.mapPoint = mapPoint;
     }
+
 
     @FXML
     public void initialize() {
@@ -55,14 +65,79 @@ public class AddCulturalContentController {
                         });
     }
 
+    /**
+     * Method which is called to set up the file chooser when adding Kaupapa Maori,
+     * allowing users to select image files
+     * @return a File object of an image that the user has selected
+     */
+    public File chooseFile() {
+        // Set up the file chooser
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Open Resource File");
+        // fileChooser.setInitialDirectory(new File("C:\\"));
+        File initialDir = new File(System.getProperty("user.home"));
+        if (initialDir.exists() && initialDir.isDirectory()) {
+            fileChooser.setInitialDirectory(initialDir);
+        }
+        fileChooser
+                .getExtensionFilters()
+                .addAll(
+                        new FileChooser.ExtensionFilter("JPG Image", "*.jpg"),
+                        new FileChooser.ExtensionFilter("PNG Image", "*.png"),
+                        new FileChooser.ExtensionFilter("JPEG Image", "*jpeg"));
+
+        // Return the file
+        return fileChooser.showOpenDialog((Stage) infoErrorLabel.getScene().getWindow());
+    }
+
+    /**
+     * Handles adding an image to cultural content by saving it in a dedicated Repository relative to the jar file
+     * @throws URISyntaxException - Thrown when trying to get the directory path of the jar file
+     */
     @FXML
-    private void handleAddImage() {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Add Image feature Error");
-        alert.setHeaderText(null);
-        alert.setContentText(
-                "Add Image feature not implemented yet. To be implemented in deliverable 3!");
-        alert.showAndWait();
+    void handleAddImage() throws URISyntaxException {
+
+        File selectedFile = chooseFile();
+        File imgfile = new File(selectedFile.getAbsolutePath());
+        // Get Jar file
+        File jarFileDir =
+                new File(
+                                getClass()
+                                        .getProtectionDomain()
+                                        .getCodeSource()
+                                        .getLocation()
+                                        .toURI()
+                                        .getPath())
+                        .getParentFile();
+        File directory = new File(jarFileDir.getAbsolutePath() + "/KaupapaImages");
+
+        // Check if directory exists, if not then create it
+        if (!directory.exists() || !directory.isDirectory()) {
+            Path newDirPath = Paths.get(jarFileDir.getAbsolutePath() + "/KaupapaImages");
+            try {
+                Files.createDirectories(newDirPath);
+            } catch (IOException e) {
+                logger.error(e);
+            }
+        }
+
+        // Copy the file to the new directory
+        File targetFile = new File(directory, imgfile.getName());
+        try {
+            Files.copy(
+                    imgfile.toPath(),
+                    targetFile.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } catch (java.io.IOException e) {
+            logger.error(e);
+        }
+
+        // Store the new filepath
+        try {
+            filePath = targetFile.toURI().toURL().toExternalForm();
+        } catch (java.net.MalformedURLException e) {
+            logger.error(e);
+        }
     }
 
     protected void setDetailedViewController(DetailedViewController detailedViewController) {
@@ -144,21 +219,31 @@ public class AddCulturalContentController {
             urlErrorLabel.setVisible(false);
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             if (urlTextField.getText().isEmpty()) {
-                createCulturalContent(
-                        infoTextBox.getText(),
-                        null,
-                        getClass().getResource("/assets/Icon.png").toString(),
-                        stage);
+                if (filePath != null) {
+                    createCulturalContent(
+                            infoTextBox.getText(), null, filePath, stage);
+                } else {
+                    createCulturalContent(
+                            infoTextBox.getText(),
+                            null,
+                            getClass().getResource("/assets/Icon.png").toString(),
+                            stage);
+                }
             } else {
-                createCulturalContent(
-                        infoTextBox.getText(),
-                        urlTextField.getText(),
-                        getClass().getResource("/assets/Icon.png").toString(),
-                        stage);
+                if (filePath != null) {
+                    createCulturalContent(
+                            infoTextBox.getText(), urlTextField.getText(), filePath, stage);
+                } else {
+                    createCulturalContent(
+                            infoTextBox.getText(),
+                            urlTextField.getText(),
+                            getClass().getResource("/assets/Icon.png").toString(),
+                            stage);}
             }
         } else {
             urlErrorLabel.setVisible(true);
             urlErrorLabel.setText("ERROR! Invalid URL");
         }
+
     }
 }

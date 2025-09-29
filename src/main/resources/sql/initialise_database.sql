@@ -1,4 +1,4 @@
-DROP TABLE IF EXISTS cultural_content;
+
 CREATE TABLE IF NOT EXISTS trips
 (
     trip_id       INTEGER PRIMARY KEY AUTOINCREMENT,
