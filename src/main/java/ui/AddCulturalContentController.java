@@ -47,8 +47,9 @@ public class AddCulturalContentController {
     }
 
     /**
-     * Method which is called to set up the file chooser when adding Kaupapa Maori
-     * @return a File object that the user has selected
+     * Method which is called to set up the file chooser when adding Kaupapa Maori,
+     * allowing users to select image files
+     * @return a File object of an image that the user has selected
      */
     public File chooseFile() {
         // Set up the file chooser
@@ -66,13 +67,13 @@ public class AddCulturalContentController {
                         new FileChooser.ExtensionFilter("PNG Image", "*.png"),
                         new FileChooser.ExtensionFilter("JPEG Image", "*jpeg"));
 
-        // Show dialogue
+        // Return the file
         return fileChooser.showOpenDialog((Stage) errorLabel.getScene().getWindow());
     }
 
     /**
      * Handles adding an image to cultural content by saving it in a dedicated Repository relative to the jar file
-     * @throws URISyntaxException - Thrown when we try to get the directory of the jar file
+     * @throws URISyntaxException - Thrown when trying to get the directory path of the jar file
      */
     @FXML
     void handleAddImage() throws URISyntaxException {
@@ -91,7 +92,7 @@ public class AddCulturalContentController {
                         .getParentFile();
         File directory = new File(jarFileDir.getAbsolutePath() + "/KaupapaImages");
 
-        // Check if directory exists, if not then get create it
+        // Check if directory exists, if not then create it
         if (!directory.exists() || !directory.isDirectory()) {
             Path newDirPath = Paths.get(jarFileDir.getAbsolutePath() + "/KaupapaImages");
             try {
