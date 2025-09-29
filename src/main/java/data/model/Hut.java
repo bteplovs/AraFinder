@@ -39,17 +39,14 @@ public class Hut extends MapPoint {
 
     @Override
     public String toString() {
-        return "Hut{"
-                + "name="
-                + getName()
-                + ", bookable="
-                + bookable
-                + ", facilities="
-                + facilities
-                + ", description='"
-                + description
-                + '\''
-                + '}';
+        // spotless:off
+        return "Hut{" +
+                "name=" + getName() +
+                ", bookable=" + bookable +
+                ", facilities=" + facilities +
+                ", description='" + description + '\'' +
+                '}';
+        //spotless:on
     }
 
     @Override

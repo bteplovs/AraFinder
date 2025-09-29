@@ -60,24 +60,17 @@ public class Campsite extends MapPoint {
 
     @Override
     public String toString() {
-        return "Campsite{"
-                + "name="
-                + getName()
-                + ", bookable="
-                + bookable
-                + ", facilities="
-                + facilities
-                + ", category='"
-                + category
-                + '\''
-                + ", activities="
-                + activities
-                + ", accessibleVehicles="
-                + accessibleVehicles
-                + ", description='"
-                + description
-                + '\''
-                + '}';
+        // spotless:off
+        return "Campsite{" +
+                "name=" + getName() +
+                ", bookable=" + bookable +
+                ", facilities=" + facilities +
+                ", category='" + category + '\'' +
+                ", activities=" + activities +
+                ", accessibleVehicles=" + accessibleVehicles +
+                ", description='" + description + '\'' +
+                '}';
+        //spotless:on
     }
 
     @Override
