@@ -1,6 +1,10 @@
 package ui;
 
 import data.model.Trip;
+import java.io.IOException;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
@@ -13,11 +17,6 @@ import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ui.components.TripCardController;
-
-import java.io.IOException;
-import java.util.Comparator;
-import java.util.List;
-import java.util.stream.Collectors;
 
 /** The controller for the my trips screen, where all trips are listed */
 public class TripsController extends ScreenController {
@@ -36,7 +35,7 @@ public class TripsController extends ScreenController {
     private final String DATE_NEWEST = "Date (Newest First)";
     private final String DATE_OLDEST = "Date (Oldest First)";
 
-
+    // spotless:off
     @FXML
     public void initialize() {
         filterTripsChoiceBox.setItems(
@@ -64,8 +63,8 @@ public class TripsController extends ScreenController {
         myTripsCardContainer.getChildren().addListener((ListChangeListener<Node>) change -> hideNoTripsLabel());
 
         loadTripCards(getDao().getTrips());
-
     }
+    // spotless:on
 
     /**
      * Loads trip cards into myTripsCardContainer scroll pane
@@ -92,6 +91,7 @@ public class TripsController extends ScreenController {
         }
     }
 
+    // spotless:off
     /**
      * Applies the search and sorting filters on the list of list cards.
      * A filtered list is constructed using the textField, if no search
@@ -115,6 +115,7 @@ public class TripsController extends ScreenController {
         }
         loadTripCards(filteredTrips);
     }
+    // spotless:on
 
     public void hideNoTripsLabel() {
         noTripsLabel.setVisible(getDao().getTrips().isEmpty());
@@ -134,5 +135,4 @@ public class TripsController extends ScreenController {
     public Screen getScreenId() {
         return Screen.TRIPS;
     }
-
 }
