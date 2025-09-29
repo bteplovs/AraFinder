@@ -36,7 +36,7 @@ public abstract class FilterBuilder<T extends MapPoint> {
      * @return The built specification.
      */
     public SqlSpecification<T> build() {
-        SqlSpecification<T> spec = Specifications.alwaysTrue();
+        SqlSpecification<T> spec = SqlSpecification.empty();
         if (textQuery != null && !textQuery.isEmpty())
             spec = spec.and(Specifications.name(textQuery));
         if (regionsAnyOf != null) spec = spec.and(Specifications.region(regionsAnyOf));

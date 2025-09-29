@@ -19,11 +19,6 @@ import java.util.Set;
  */
 public class Specifications {
 
-    /** @return A SQL Specification that returns true for all queries */
-    public static <T> SqlSpecification<T> alwaysTrue() {
-        return _t -> SqlCondition.TRUE;
-    }
-
     /** @return a SQL Specification for filtering cultural content at the specified point */
     public static SqlSpecification<CulturalContent> culturalContentOf(MapPoint point) {
         Map<String, Object> param = Map.of("objectId", point.getObjectId());

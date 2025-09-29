@@ -10,18 +10,18 @@ class SqlSpecificationTest {
 
     @Test
     void andTrivial() {
-        var a = Specifications.alwaysTrue();
-        var b = Specifications.alwaysTrue();
+        var a = SqlSpecification.empty();
+        var b = SqlSpecification.empty();
         var expected = new SqlCondition("TRUE AND TRUE", Map.of());
         assertEquals(expected, a.and(b).toSql("n/a"));
     }
 
     @Test
     void andNested() {
-        var a = Specifications.alwaysTrue();
-        var b = Specifications.alwaysTrue();
-        var c = Specifications.alwaysTrue();
-        var d = Specifications.alwaysTrue();
+        var a = SqlSpecification.empty();
+        var b = SqlSpecification.empty();
+        var c = SqlSpecification.empty();
+        var d = SqlSpecification.empty();
         var expected = new SqlCondition("TRUE AND TRUE AND TRUE AND TRUE", Map.of());
         assertEquals(expected, a.and(b).and(c).and(d).toSql("n/a"));
     }
