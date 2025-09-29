@@ -2,11 +2,11 @@ package ui;
 
 import data.*;
 import data.model.MapPoint;
-import java.net.URI;
-import java.net.URL;
 import java.io.File;
 import java.io.IOException;
+import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -20,7 +20,6 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
 
 /** The controller for the add cultural content screen */
 public class AddCulturalContentController {
@@ -43,7 +42,6 @@ public class AddCulturalContentController {
         this.dao = dao;
         this.mapPoint = mapPoint;
     }
-
 
     @FXML
     public void initialize() {
@@ -84,10 +82,40 @@ public class AddCulturalContentController {
                 .addAll(
                         new FileChooser.ExtensionFilter("JPG Image", "*.jpg"),
                         new FileChooser.ExtensionFilter("PNG Image", "*.png"),
-                        new FileChooser.ExtensionFilter("JPEG Image", "*jpeg"));
+                        new FileChooser.ExtensionFilter("JPEG Image", "*.jpeg"));
 
         // Return the file
         return fileChooser.showOpenDialog((Stage) infoErrorLabel.getScene().getWindow());
+    }
+
+    /**
+     * Gets the directory of the images which will be relative to the jar file (In the same parent directory).
+     * @param dirName - The names of the folder to store all images in
+     * @return - The directory that images are stored in
+     * @throws URISyntaxException thrown when converting a file path location to URL fails
+     */
+    private File getTargetDir(String dirName) throws URISyntaxException {
+        File jarFileDir =
+                new File(
+                                getClass()
+                                        .getProtectionDomain()
+                                        .getCodeSource()
+                                        .getLocation()
+                                        .toURI()
+                                        .getPath())
+                        .getParentFile();
+        File directory = new File(jarFileDir.getAbsolutePath() + dirName);
+
+        // Check if directory exists, if not then create it
+        if (!directory.exists() || !directory.isDirectory()) {
+            Path newDirPath = Paths.get(jarFileDir.getAbsolutePath() + dirName);
+            try {
+                Files.createDirectories(newDirPath);
+            } catch (IOException e) {
+                logger.error(e);
+            }
+        }
+        return directory;
     }
 
     /**
@@ -98,34 +126,22 @@ public class AddCulturalContentController {
     void handleAddImage() throws URISyntaxException {
 
         File selectedFile = chooseFile();
-        File imgfile = new File(selectedFile.getAbsolutePath());
-        // Get Jar file
-        File jarFileDir =
-                new File(
-                                getClass()
-                                        .getProtectionDomain()
-                                        .getCodeSource()
-                                        .getLocation()
-                                        .toURI()
-                                        .getPath())
-                        .getParentFile();
-        File directory = new File(jarFileDir.getAbsolutePath() + "/KaupapaImages");
 
-        // Check if directory exists, if not then create it
-        if (!directory.exists() || !directory.isDirectory()) {
-            Path newDirPath = Paths.get(jarFileDir.getAbsolutePath() + "/KaupapaImages");
-            try {
-                Files.createDirectories(newDirPath);
-            } catch (IOException e) {
-                logger.error(e);
-            }
+        File imgFile = null;
+        if (selectedFile != null) {
+            imgFile = new File(selectedFile.getAbsolutePath());
+        } else {
+            return;
         }
 
+        // Get Jarfile directory
+        File directory = getTargetDir("/KaupapaImages");
+
         // Copy the file to the new directory
-        File targetFile = new File(directory, imgfile.getName());
+        File targetFile = new File(directory, imgFile.getName());
         try {
             Files.copy(
-                    imgfile.toPath(),
+                    imgFile.toPath(),
                     targetFile.toPath(),
                     java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         } catch (java.io.IOException e) {
@@ -146,8 +162,8 @@ public class AddCulturalContentController {
 
     /**
      * Information is validated to for emptiness
-     * @param textArea
-     * @return
+     * @param textArea - The box where information is entered
+     * @return - a boolean verifying if information is entered or not
      */
     private boolean validateInfo(TextArea textArea) {
         boolean validInfo = true;
@@ -201,6 +217,16 @@ public class AddCulturalContentController {
     }
 
     /**
+     * A method that handles the creation of cultural content with the optional fields of Image and URL
+     * @param url - url for extra information
+     * @param img - Image the user has chosen
+     * @param stage - stage of the window
+     */
+    private void handleOptionalFields(String url, String img, Stage stage) {
+        createCulturalContent(infoTextBox.getText(), url, img, stage);
+    }
+
+    /**
      *  Handles the event that add cultural content button is clicked. If the info box or url textfield is empty or the
      *  url is invalid or the number of words is greater than 200, an error label is displayed with specific messages
      *  for each error. Otherwise, new cultural content is created.
@@ -215,35 +241,26 @@ public class AddCulturalContentController {
         } else if (infoTextBox.getText().split("\\s+").length > 200) {
             infoErrorLabel.setVisible(true);
             infoErrorLabel.setText("Max word limit of 200 exceeded!");
-        } else if (validateURL(urlTextField.getText()) || urlTextField.getText().isEmpty()) {
+        } else if (validateURL(urlTextField.getText())) {
             urlErrorLabel.setVisible(false);
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            if (urlTextField.getText().isEmpty()) {
-                if (filePath != null) {
-                    createCulturalContent(
-                            infoTextBox.getText(), null, filePath, stage);
-                } else {
-                    createCulturalContent(
-                            infoTextBox.getText(),
-                            null,
-                            getClass().getResource("/assets/Icon.png").toString(),
-                            stage);
-                }
+
+            if (urlTextField.getText().isEmpty() & filePath == null) {
+                handleOptionalFields(
+                        null, getClass().getResource("/assets/Icon.png").toString(), stage);
+            } else if (urlTextField.getText().isEmpty() & filePath != null) {
+                handleOptionalFields(null, filePath, stage);
+            } else if (!urlTextField.getText().isEmpty() & filePath == null) {
+                handleOptionalFields(
+                        urlTextField.getText(),
+                        getClass().getResource("/assets/Icon.png").toString(),
+                        stage);
             } else {
-                if (filePath != null) {
-                    createCulturalContent(
-                            infoTextBox.getText(), urlTextField.getText(), filePath, stage);
-                } else {
-                    createCulturalContent(
-                            infoTextBox.getText(),
-                            urlTextField.getText(),
-                            getClass().getResource("/assets/Icon.png").toString(),
-                            stage);}
+                handleOptionalFields(urlTextField.getText(), filePath, stage);
             }
         } else {
             urlErrorLabel.setVisible(true);
             urlErrorLabel.setText("ERROR! Invalid URL");
         }
-
     }
 }
