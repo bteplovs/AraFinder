@@ -1,8 +1,10 @@
 package ui;
 
 import com.sun.javafx.webkit.WebConsoleListener;
+import data.model.Campsite;
 import data.model.Hut;
 import data.model.MapPoint;
+import data.model.WalkingRoute;
 import java.util.logging.Logger;
 import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
@@ -63,10 +65,20 @@ public class MapController extends ScreenController {
 
         getDao().getHuts(null).forEach(this::addPoint);
         getDao().getCampsites(null).forEach(this::addPoint);
+        getDao().getWalkingRoutes(null).forEach(this::addPoint);
     }
 
     private <T extends MapPoint> void addPoint(T point) {
-        String type = point instanceof Hut ? "HUT" : "CAMPSITE";
+        String type =
+                switch (point) {
+                    case Hut hut -> "HUT";
+                    case Campsite campsite -> "CAMPSITE";
+                    case WalkingRoute walkingRoute -> "WALKING_ROUTE"; // your route type
+
+                    case null, default ->
+                            throw new IllegalArgumentException(
+                                    "Unknown point type: " + point.getClass().getName());
+                };
         javaScriptConnector.call(
                 "addMarker",
                 1,
@@ -74,7 +86,9 @@ public class MapController extends ScreenController {
                 point.getName(),
                 point.getLocation().getLatitude(),
                 point.getLocation().getLongitude(),
-                point.getMapIcon());
+                point.getMapIcon(),
+                point.getRegion(),
+                point.getThumbnail());
     }
 
     @Override
