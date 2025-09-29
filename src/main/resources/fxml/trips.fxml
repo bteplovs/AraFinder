@@ -3,6 +3,7 @@
 <?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
 <GridPane minHeight="400.0" minWidth="600.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.TripsController">
     <columnConstraints>
@@ -16,9 +17,9 @@
             <children>
                 <HBox maxWidth="1.7976931348623157E308" prefHeight="20.0">
                     <children>
-                        <TextField fx:id="filterTripsTextField" maxHeight="1.7976931348623157E308" maxWidth="400.0" minWidth="100.0" promptText="Search" HBox.hgrow="ALWAYS" />
-                        <Pane prefHeight="25.0" prefWidth="134.0" HBox.hgrow="ALWAYS" />
-                        <ChoiceBox fx:id="filterTripsChoiceBox" maxHeight="1.7976931348623157E308" prefHeight="25.0" prefWidth="142.0">
+                        <TextField fx:id="filterTripsTextField" minWidth="100.0" promptText="Search" HBox.hgrow="ALWAYS" />
+                        <Pane HBox.hgrow="ALWAYS" />
+                        <ChoiceBox fx:id="filterTripsChoiceBox">
                      <HBox.margin>
                         <Insets />
                      </HBox.margin></ChoiceBox>
@@ -39,5 +40,9 @@
                 </ScrollPane>
             </children>
         </VBox>
+      <Label fx:id="noTripsLabel" alignment="CENTER" contentDisplay="CENTER" text="Nothing to show - Create a trip to get started" textFill="#00000080" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
+         <font>
+            <Font size="14.0" />
+         </font></Label>
     </children>
 </GridPane>

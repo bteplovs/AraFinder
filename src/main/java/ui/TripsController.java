@@ -2,9 +2,12 @@ package ui;
 
 import data.model.Trip;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
@@ -24,6 +27,7 @@ public class TripsController extends ScreenController {
     @FXML private VBox myTripsCardContainer;
     @FXML private TextField filterTripsTextField;
     @FXML private ChoiceBox<String> filterTripsChoiceBox;
+    @FXML private Label noTripsLabel;
 
     // Constants
     private final String NONE = "None";
@@ -55,6 +59,9 @@ public class TripsController extends ScreenController {
         filterTripsChoiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             applySearchAndFilter();
         });
+
+        // Listener for empty trip page
+        myTripsCardContainer.getChildren().addListener((ListChangeListener<Node>) change -> hideNoTripsLabel());
 
         loadTripCards(getDao().getTrips());
 
@@ -107,6 +114,10 @@ public class TripsController extends ScreenController {
             case DATE_OLDEST -> filteredTrips.sort(Comparator.comparing(Trip::getStartDate));
         }
         loadTripCards(filteredTrips);
+    }
+
+    public void hideNoTripsLabel() {
+        noTripsLabel.setVisible(getDao().getTrips().isEmpty());
     }
 
     @Override
