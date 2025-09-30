@@ -2,6 +2,10 @@ package ui;
 
 import data.model.MapPoint;
 import data.model.Trip;
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -12,11 +16,6 @@ import javafx.scene.control.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.controlsfx.control.CheckListView;
-
-import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
 
 /** The controller for the trip planner screen for creating or editing a trip */
 public class TripPlannerController extends ScreenController {
@@ -66,20 +65,29 @@ public class TripPlannerController extends ScreenController {
         validName(tripNameTxtField);
         validDates(startDatePicker, endDatePicker);
 
-        tripNameTxtField.textProperty().addListener((obs, oldVal, newVal) -> {
-            validName(tripNameTxtField);
-            updateSaveButtonState();
-        });
+        tripNameTxtField
+                .textProperty()
+                .addListener(
+                        (obs, oldVal, newVal) -> {
+                            validName(tripNameTxtField);
+                            updateSaveButtonState();
+                        });
 
-        startDatePicker.valueProperty().addListener((obs, oldVal, newVal) -> {
-            validDates(startDatePicker, endDatePicker);
-            updateSaveButtonState();
-        });
+        startDatePicker
+                .valueProperty()
+                .addListener(
+                        (obs, oldVal, newVal) -> {
+                            validDates(startDatePicker, endDatePicker);
+                            updateSaveButtonState();
+                        });
 
-        endDatePicker.valueProperty().addListener((obs, oldVal, newVal) -> {
-            validDates(startDatePicker, endDatePicker);
-            updateSaveButtonState();
-        });
+        endDatePicker
+                .valueProperty()
+                .addListener(
+                        (obs, oldVal, newVal) -> {
+                            validDates(startDatePicker, endDatePicker);
+                            updateSaveButtonState();
+                        });
 
         disableButtonIfNoSelection(removeGearButton, gearListView);
         activateButtonIfText(addGearTxtField, addGearButton);
@@ -90,36 +98,46 @@ public class TripPlannerController extends ScreenController {
 
             bindFormChangedDetection();
 
-            resetFormButton.setOnAction(e -> {
-                loadTripIntoForm(editedTrip);
-                formChanged.set(false);
-            });
+            resetFormButton.setOnAction(
+                    e -> {
+                        loadTripIntoForm(editedTrip);
+                        formChanged.set(false);
+                    });
         } else {
             resetFormButton.setDisable(true);
         }
 
-        gearListView.prefHeightProperty().bind(
-                Bindings.size(gearListView.getItems())
-                        .multiply(gearListView.getFixedCellSize())
-                        .add(2)
-        );
+        gearListView
+                .prefHeightProperty()
+                .bind(
+                        Bindings.size(gearListView.getItems())
+                                .multiply(gearListView.getFixedCellSize())
+                                .add(2));
     }
 
     /**
      * Attaches listeners to all user-editable fields in the trip form to detect changes
      */
     private void bindFormChangedDetection() {
-        ChangeListener<Object> recheckListener = (obs, oldVal, newVal) -> formChanged.set(isFormChanged());
+        ChangeListener<Object> recheckListener =
+                (obs, oldVal, newVal) -> formChanged.set(isFormChanged());
 
         tripNameTxtField.textProperty().addListener(recheckListener);
         startDatePicker.valueProperty().addListener(recheckListener);
         endDatePicker.valueProperty().addListener(recheckListener);
         notesTextArea.textProperty().addListener(recheckListener);
 
-        gearListView.getItems().addListener((ListChangeListener<String>) c -> formChanged.set(isFormChanged()));
-        gearListView.getCheckModel().getCheckedIndices().addListener((ListChangeListener<Integer>) c -> {
-            formChanged.set(isFormChanged());
-        });
+        gearListView
+                .getItems()
+                .addListener((ListChangeListener<String>) c -> formChanged.set(isFormChanged()));
+        gearListView
+                .getCheckModel()
+                .getCheckedIndices()
+                .addListener(
+                        (ListChangeListener<Integer>)
+                                c -> {
+                                    formChanged.set(isFormChanged());
+                                });
     }
 
     /**
@@ -171,7 +189,8 @@ public class TripPlannerController extends ScreenController {
      * @param checkListView An FXML checkListView
      */
     private void disableButtonIfNoSelection(Button button, CheckListView<?> checkListView) {
-        button.disableProperty().bind(checkListView.getSelectionModel().selectedItemProperty().isNull());
+        button.disableProperty()
+                .bind(checkListView.getSelectionModel().selectedItemProperty().isNull());
     }
 
     /**
@@ -181,9 +200,10 @@ public class TripPlannerController extends ScreenController {
      * @param textField An FXML textField holding a gear item
      */
     private void activateButtonIfText(TextField textField, Button button) {
-        textField.textProperty().addListener((obs, oldText, newText) ->
-                button.setDisable(newText.trim().isEmpty())
-        );
+        textField
+                .textProperty()
+                .addListener(
+                        (obs, oldText, newText) -> button.setDisable(newText.trim().isEmpty()));
     }
 
     /**
@@ -260,7 +280,9 @@ public class TripPlannerController extends ScreenController {
 
     @FXML
     private void handleButtonSave() {
-        if (!isFormValid()) { return; }
+        if (!isFormValid()) {
+            return;
+        }
 
         String tripName = tripNameTxtField.getText().trim();
         LocalDate startDate = startDatePicker.getValue();
@@ -276,10 +298,7 @@ public class TripPlannerController extends ScreenController {
             editedTrip.setGear(gearList);
             getDao().saveTrip(editedTrip);
         } else {
-            Trip trip = getDao().saveNewTrip(tripName,
-                    startDate,
-                    endDate,
-                    selectedMapRoute);
+            Trip trip = getDao().saveNewTrip(tripName, startDate, endDate, selectedMapRoute);
             trip.setNotes(description);
             trip.setGear(gearList);
             getDao().saveTrip(trip);
@@ -340,13 +359,14 @@ public class TripPlannerController extends ScreenController {
      */
     private void fillGearTable(CheckListView<String> checkListView, Map<String, Boolean> gearList) {
         checkListView.getItems().setAll(gearList.keySet());
-        gearList.forEach((item, checked) -> {
-            if (checked) {
-                checkListView.getCheckModel().check(item);
-            } else {
-                checkListView.getCheckModel().clearCheck(item);
-            }
-        });
+        gearList.forEach(
+                (item, checked) -> {
+                    if (checked) {
+                        checkListView.getCheckModel().check(item);
+                    } else {
+                        checkListView.getCheckModel().clearCheck(item);
+                    }
+                });
     }
 
     /**
