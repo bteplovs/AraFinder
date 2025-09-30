@@ -40,6 +40,8 @@ public class TripPlannerController extends ScreenController {
     @FXML private Button resetFormButton;
     @FXML private TextField tripNameTxtField;
     @FXML private TextField addGearTxtField;
+    @FXML private Label tripNameErrorLabel;
+    @FXML private Label dateErrorLabel;
 
     public TripPlannerController(MapPoint mapRoute) {
         this.selectedMapRoute = mapRoute;
@@ -201,9 +203,13 @@ public class TripPlannerController extends ScreenController {
     private boolean validName(TextField textField) {
         if (textField.getText().trim().isEmpty()) {
             textField.setStyle("-fx-text-box-border: red;");
+            tripNameErrorLabel.setText("Name cannot be empty");
+            tripNameErrorLabel.setStyle("-fx-text-fill: red;");
             return false;
         } else {
             textField.setStyle("-fx-text-box-border: green;");
+            tripNameErrorLabel.setText("Valid name");
+            tripNameErrorLabel.setStyle("-fx-text-fill: green;");
             return true;
         }
     }
@@ -225,9 +231,13 @@ public class TripPlannerController extends ScreenController {
         if (isValid) {
             startDatePicker.getEditor().setStyle("-fx-border-color: green;");
             endDatePicker.getEditor().setStyle("-fx-border-color: green;");
+            dateErrorLabel.setText("Valid dates");
+            dateErrorLabel.setStyle("-fx-text-fill: green;");
         } else {
             startDatePicker.getEditor().setStyle("-fx-border-color: red;");
             endDatePicker.getEditor().setStyle("-fx-border-color: red;");
+            dateErrorLabel.setText("Invalid dates");
+            dateErrorLabel.setStyle("-fx-text-fill: red;");
         }
 
         return isValid;
