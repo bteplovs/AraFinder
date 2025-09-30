@@ -67,7 +67,7 @@
                               <Font name="System Bold" size="14.0" />
                            </font>
                         </Label>
-                        <Label text="List of gear you’re &#10;taking with you on&#10;your trip &#10;" textFill="#00000080" wrapText="true" />
+                        <Label text="Gear you’re &#10;taking on&#10;your trip &#10;&#10;" textFill="#00000080" wrapText="true" />
                      </children>
                   </VBox>
                   <VBox prefHeight="70.0" prefWidth="120.0" GridPane.halignment="RIGHT">
@@ -93,10 +93,7 @@
                         <Label text="From" underline="true">
                            <HBox.margin>
                               <Insets top="3.0" />
-                           </HBox.margin>
-                           <font>
-                              <Font name="System Bold" size="13.0" />
-                           </font></Label>
+                           </HBox.margin></Label>
                         <VBox prefWidth="176.0">
                            <children>
                               <DatePicker fx:id="startDatePicker" editable="false" promptText="Start date" />
@@ -110,10 +107,7 @@
                         <Label text="to" underline="true">
                            <HBox.margin>
                               <Insets top="3.0" />
-                           </HBox.margin>
-                           <font>
-                              <Font name="System Bold" size="13.0" />
-                           </font></Label>
+                           </HBox.margin></Label>
                         <DatePicker fx:id="endDatePicker" editable="false" promptText="End date" />
                      </children>
                      <GridPane.margin>
