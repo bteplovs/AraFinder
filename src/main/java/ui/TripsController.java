@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
+import javafx.animation.PauseTransition;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
@@ -14,6 +15,7 @@ import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ui.components.TripCardController;
@@ -27,6 +29,7 @@ public class TripsController extends ScreenController {
     @FXML private TextField filterTripsTextField;
     @FXML private ChoiceBox<String> filterTripsChoiceBox;
     @FXML private Label noTripsLabel;
+    @FXML private Label noResultsLabel;
 
     // Constants
     private final String NONE = "None";
@@ -34,6 +37,10 @@ public class TripsController extends ScreenController {
     private final String NAME_ZA = "Name (Z-A)";
     private final String DATE_NEWEST = "Date (Newest First)";
     private final String DATE_OLDEST = "Date (Oldest First)";
+
+    private final double DEBOUNCE_SECONDS = 0.3;
+    private final PauseTransition debounceTimer =
+            new PauseTransition(Duration.seconds(DEBOUNCE_SECONDS));
 
     // spotless:off
     @FXML
@@ -49,14 +56,14 @@ public class TripsController extends ScreenController {
         );
         filterTripsChoiceBox.getSelectionModel().selectFirst();
 
-        // Listener for searching
-        filterTripsTextField.textProperty().addListener((observable, oldValue, newValue) -> {
-            applySearchAndFilter();
+        filterTripsTextField.textProperty().addListener((obs, oldVal, newVal) -> {
+            debounceTimer.setOnFinished(e -> applySearchAndFilter());
+            debounceTimer.playFromStart();
         });
 
-        // Listener for sorting
-        filterTripsChoiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-            applySearchAndFilter();
+        filterTripsChoiceBox.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+            debounceTimer.setOnFinished(e -> applySearchAndFilter());
+            debounceTimer.playFromStart();
         });
 
         // Listener for empty trip page
@@ -113,6 +120,16 @@ public class TripsController extends ScreenController {
             case DATE_NEWEST -> filteredTrips.sort(Comparator.comparing(Trip::getStartDate).reversed());
             case DATE_OLDEST -> filteredTrips.sort(Comparator.comparing(Trip::getStartDate));
         }
+
+        if (allTrips.isEmpty()) {
+            return;
+        } else if (filteredTrips.isEmpty()) {
+            noResultsLabel.setText("No trips found");
+            noResultsLabel.setVisible(true);
+        } else {
+            noResultsLabel.setVisible(false);
+        }
+
         loadTripCards(filteredTrips);
     }
     // spotless:on

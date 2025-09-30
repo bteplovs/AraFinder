@@ -44,5 +44,10 @@
          <font>
             <Font size="14.0" />
          </font></Label>
+      <Label fx:id="noResultsLabel" textFill="#00000080" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
+         <font>
+            <Font size="14.0" />
+         </font>
+      </Label>
     </children>
 </GridPane>
