@@ -88,6 +88,19 @@
                         <Insets left="5.0" />
                      </GridPane.margin>
                   </Label>
+                  <VBox GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.hgrow="NEVER" GridPane.rowIndex="1" GridPane.valignment="TOP" GridPane.vgrow="NEVER">
+                     <GridPane.margin>
+                        <Insets left="5.0" />
+                     </GridPane.margin>
+                     <children>
+                        <TextField fx:id="tripNameTxtField" maxWidth="1.7976931348623157E308" promptText="Trip name" />
+                        <Label fx:id="tripNameErrorLabel">
+                           <VBox.margin>
+                              <Insets top="5.0" />
+                           </VBox.margin>
+                        </Label>
+                     </children>
+                  </VBox>
                   <HBox maxWidth="450.0" spacing="10.0" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.hgrow="NEVER" GridPane.rowIndex="2" GridPane.valignment="TOP" GridPane.vgrow="NEVER">
                      <children>
                         <Label text="From" underline="true">
@@ -114,19 +127,6 @@
                         <Insets left="5.0" />
                      </GridPane.margin>
                   </HBox>
-                  <VBox GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.hgrow="NEVER" GridPane.rowIndex="1" GridPane.valignment="TOP" GridPane.vgrow="NEVER">
-                     <GridPane.margin>
-                        <Insets left="5.0" />
-                     </GridPane.margin>
-                     <children>
-                        <TextField fx:id="tripNameTxtField" maxWidth="1.7976931348623157E308" promptText="Trip name" />
-                        <Label fx:id="tripNameErrorLabel">
-                           <VBox.margin>
-                              <Insets top="5.0" />
-                           </VBox.margin>
-                        </Label>
-                     </children>
-                  </VBox>
                   <TextArea fx:id="notesTextArea" minHeight="100.0" prefHeight="100.0" promptText="Write Notes" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.hgrow="NEVER" GridPane.rowIndex="3" GridPane.valignment="TOP" GridPane.vgrow="NEVER">
                      <GridPane.margin>
                         <Insets bottom="10.0" left="5.0" />
