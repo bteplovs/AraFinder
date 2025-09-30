@@ -57,7 +57,7 @@
                               <Font name="System Bold" size="14.0" />
                            </font>
                         </Label>
-                        <Label prefHeight="34.0" prefWidth="70.0" text="Notes about &#10;your trip&#10;&#10;&#10;" textFill="#00000080" wrapText="true" />
+                        <Label prefHeight="34.0" prefWidth="70.0" text="Notes about &#10;your trip&#10;&#10;&#10;" textFill="#00000080" />
                      </children>
                   </VBox>
                   <VBox prefHeight="70.0" prefWidth="120.0" GridPane.halignment="RIGHT" GridPane.rowIndex="4">
