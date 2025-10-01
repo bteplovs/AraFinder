@@ -5,14 +5,14 @@ import java.util.Map;
 
 public class Trip {
     private int id;
-    MapPoint destination;
+    WalkingRoute destination;
     private String tripName;
     private LocalDate startDate;
     private LocalDate endDate;
     private String notes;
     private Map<String, Boolean> gear;
 
-    public Trip(int id, String tripName, LocalDate startDate, LocalDate endDate, String notes, Map<String, Boolean> gear, MapPoint destination) {
+    public Trip(int id, String tripName, LocalDate startDate, LocalDate endDate, String notes, Map<String, Boolean> gear, WalkingRoute destination) {
         this.id = id;
         this.tripName = tripName;
         this.startDate = startDate;
@@ -28,7 +28,7 @@ public class Trip {
     public LocalDate getEndDate() { return endDate; }
     public String getNotes() { return notes; }
     public Map<String, Boolean> getGear() { return gear;}
-    public MapPoint getDestination() { return destination; }
+    public WalkingRoute getDestination() { return destination; }
 
     public void setId(int id) { this.id = id; }
     public void setTripName(String tripName) { this.tripName = tripName; }

@@ -4,12 +4,15 @@ import data.dao.builder.TripBuilder;
 import data.filter.SqlSpecification;
 import data.model.MapPoint;
 import data.model.Trip;
+import data.model.WalkingRoute;
 import data.repository.DatabaseManager;
 import data.repository.TripResultSetHandler;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 import service.JsonConverter;
@@ -34,7 +37,15 @@ public class TripDao implements SqlDao<Trip, TripBuilder> {
 
     @Override
     public List<Trip> getAll() {
-        return List.of();
+        return database
+                .querySql(
+                        // language=SQLite
+                        """
+                        SELECT t.*, r.*, r.name AS route_name
+                        FROM trips t JOIN walking_routes r ON t.walking_route = r.route_id
+                        """,
+                        Map.of(),
+                        new TripResultSetHandler());
     }
 
     @Override
@@ -42,7 +53,11 @@ public class TripDao implements SqlDao<Trip, TripBuilder> {
         return database
                 .querySql(
                         // language=SQLite
-                        "SELECT * FROM trips WHERE trip_id = :id",
+                        """
+                        SELECT t.*, r.*, r.name AS route_name
+                        FROM trips t JOIN walking_routes r ON t.walking_route = r.route_id
+                        WHERE trip_id = :id
+                        """,
                         Map.of("id", id),
                         new TripResultSetHandler())
                 .stream()
@@ -66,12 +81,22 @@ public class TripDao implements SqlDao<Trip, TripBuilder> {
     }
 
     @Override
-    public void delete(List<Trip> list) {}
+    public void delete(List<Trip> list) {
+        database.runBatchedSql(
+                """
+                    DELETE FROM trips WHERE trip_id = :id
+                    """,
+                list.stream()
+                        .map(Trip::getId)
+                        .map(id -> Map.of("id", (Object) id))
+                        .collect(Collectors.toList())
+        );
+    }
 
     protected class Builder extends BaseBuilder<Trip> implements TripBuilder {
 
         @Nullable private Integer id;
-        @Nullable private MapPoint destination;
+        @Nullable private WalkingRoute destination;
         @Nullable private String tripName;
         @Nullable private LocalDate startDate;
         @Nullable private LocalDate endDate;
@@ -121,7 +146,7 @@ public class TripDao implements SqlDao<Trip, TripBuilder> {
         }
 
         @Override
-        public TripBuilder destination(MapPoint destination) {
+        public TripBuilder destination(WalkingRoute destination) {
             this.destination = destination;
             return this;
         }
@@ -155,7 +180,7 @@ public class TripDao implements SqlDao<Trip, TripBuilder> {
             params.put("notes", notes);
             params.put("start_date", startDate);
             params.put("end_date", endDate);
-            params.put("walking_route", destination);
+            params.put("walking_route", destination.getObjectId());
 
             int id = database.insertAndGetId(sql, params);
 

@@ -25,9 +25,9 @@ public class TripResultSetHandler implements ResultSetHandler<Trip> {
             URL thumbnail = resultSet.getString("thumbnail") != null ? new URL(resultSet.getString("thumbnail")) : null;
 
             Difficulty difficulty = Difficulty.valueOf(resultSet.getString("difficulty"));
-            WalkingRoute.RouteType routeType = WalkingRoute.RouteType.valueOf(resultSet.getString("routeType").toUpperCase());
+            String routeString = resultSet.getString("routeType");
+            WalkingRoute.RouteType routeType = routeString == null ? null : WalkingRoute.RouteType.valueOf(routeString.toUpperCase());
             int length = (int) resultSet.getInt("length");
-
 
             WalkingRoute destination = new WalkingRoute(
                     resultSet.getInt("route_id"),

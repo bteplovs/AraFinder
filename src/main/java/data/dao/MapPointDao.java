@@ -133,6 +133,8 @@ public abstract class MapPointDao<T extends MapPoint, B extends MapPointBuilder<
         protected Map<String, @Nullable Object> getCommonParams() {
             if (location == null)
                 throw new IllegalStateException("Cannot build MapPoint without location");
+            if (region == null)
+                throw new IllegalStateException("Cannot build MapPoint without region");
 
             Map<String, @Nullable Object> params = new HashMap<>();
 

@@ -165,6 +165,8 @@ public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteBuild
                 throw new IllegalArgumentException("Cannot build walkingroute without minTime!");
             if (maxTime == null)
                 throw new IllegalArgumentException("Cannot build walkingroute without maxTime!");
+            if (difficulty == null)
+                throw new IllegalArgumentException("Cannot build walkingroute without difficulty!");
 
             Map<String, @Nullable Object> p = getCommonParams();
 

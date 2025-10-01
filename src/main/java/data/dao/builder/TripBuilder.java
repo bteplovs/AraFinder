@@ -2,6 +2,8 @@ package data.dao.builder;
 
 import data.model.MapPoint;
 import data.model.Trip;
+import data.model.WalkingRoute;
+
 import java.time.LocalDate;
 import java.util.Map;
 
@@ -17,5 +19,5 @@ public interface TripBuilder extends Builder<Trip> {
 
     TripBuilder gear(Map<String, Boolean> gear);
 
-    TripBuilder destination(MapPoint destination);
+    TripBuilder destination(WalkingRoute destination);
 }

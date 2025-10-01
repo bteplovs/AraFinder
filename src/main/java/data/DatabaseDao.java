@@ -202,7 +202,7 @@ public class DatabaseDao implements Dao {
     @Override
     public Trip saveNewTrip(String tripName, LocalDate startDate, LocalDate endDate, MapPoint destination) {
         return trips.create()
-                .destination(destination)
+                .destination((WalkingRoute) destination)
                 .tripName(tripName)
                 .startDate(startDate)
                 .endDate(endDate)

@@ -191,7 +191,7 @@ public class SimpleDao implements Dao {
                         endDate,
                         "",
                         new HashMap<>(),
-                        destination);
+                        (WalkingRoute) destination);
         this.trips.add(trip);
         return trip;
     }
