@@ -81,7 +81,7 @@ public class MapController extends ScreenController {
                 };
         javaScriptConnector.call(
                 "addMarker",
-                1,
+                point.getObjectId(),
                 type,
                 point.getName(),
                 point.getLocation().getLatitude(),

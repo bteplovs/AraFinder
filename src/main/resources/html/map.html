@@ -46,11 +46,11 @@
     let map;
     var javaScriptBridge; // must be declared as var (will not be correctly assigned in java with let keyword)
     let markers;
+    let geoJson;
 
     let jsConnector = {
         initMap: initMap,
         addMarker: addMarker
-
     }
 
     function initMap() {
@@ -72,6 +72,8 @@
         });
         map.addLayer(markers);
 
+        geoJson = L.geoJson();
+        map.addLayer(geoJson);
 
         map.on("click", onMapClicked)
     }
@@ -112,12 +114,30 @@
 
 
         marker.on('mouseover', function (e) {
-            this.openPopup();
+            if (type == "WALKING_ROUTE") {
+                renderGeoJson(javaScriptBridge.getWalkingRouteGeoJson(id))
+            }
         });
+
+        marker.on('mouseout', function (e) {
+            if (type == "WALKING_ROUTE"){
+                clearGeoJson();
+            }
+        })
+
+
 
         markers.addLayer(marker);
     }
 
+    function renderGeoJson(geoJsonFeatureString) {
+       var geoJsonFeature = JSON.parse(geoJsonFeatureString)
+       geoJson.addData(geoJsonFeature);
+    }
+
+    function  clearGeoJson(){
+        geoJson.clearLayers();
+    }
 </script>
 </body>
 </html>
