@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
-import javafx.animation.PauseTransition;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
@@ -15,10 +14,10 @@ import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
-import javafx.util.Duration;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ui.components.TripCardController;
+import ui.utils.DebounceChangeListener;
 
 /** The controller for the my trips screen, where all trips are listed */
 public class TripsController extends ScreenController {
@@ -38,10 +37,6 @@ public class TripsController extends ScreenController {
     private final String DATE_NEWEST = "Date (Newest First)";
     private final String DATE_OLDEST = "Date (Oldest First)";
 
-    private final double DEBOUNCE_SECONDS = 0.3;
-    private final PauseTransition debounceTimer =
-            new PauseTransition(Duration.seconds(DEBOUNCE_SECONDS));
-
     // spotless:off
     @FXML
     public void initialize() {
@@ -56,14 +51,15 @@ public class TripsController extends ScreenController {
         );
         filterTripsChoiceBox.getSelectionModel().selectFirst();
 
-        filterTripsTextField.textProperty().addListener((obs, oldVal, newVal) -> {
-            debounceTimer.setOnFinished(e -> applySearchAndFilter());
-            debounceTimer.playFromStart();
+        filterTripsTextField.textProperty().addListener(new DebounceChangeListener<String>() {
+            @Override
+            public void onChanged(String value) {
+                    applySearchAndFilter();
+                }
         });
 
         filterTripsChoiceBox.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
-            debounceTimer.setOnFinished(e -> applySearchAndFilter());
-            debounceTimer.playFromStart();
+             applySearchAndFilter();
         });
 
         // Listener for empty trip page
