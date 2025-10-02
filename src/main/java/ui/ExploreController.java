@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
-import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
@@ -19,7 +18,6 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
-import javafx.util.Duration;
 import javafx.util.StringConverter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -39,11 +37,13 @@ public class ExploreController extends ScreenController {
 
     private final FilterParametersBuilder filterParametersBuilder = new FilterParametersBuilder();
     // Todo: these shouldn't be hardcoded in D3
+    // spotless:off
     private final List<Difficulty> difficulties = List.of(Difficulty.values());
     private final List<String> facilities = List.of("BBQ", "Boat launching", "Cookers/electric stove", "Cooking", "Dump station", "Fire pit/place for campfires (except in fire bans)", "Heating", "Jetty", "Lighting", "Mattresses", "Non-powered/tent sites", "Phone", "Powered sites", "Shelter for cooking", "Shop", "Shower - cold", "Shower - hot", "Toilets", "Toilets - flush", "Toilets - non-flush", "Water from stream", "Water from tap - not treated", "Water from tap - treated", "Water supply", "Wheelchair accessible", "Wheelchair accessible with assistance", "boil before use", "suitable for drinking");
     private final List<String> regions = List.of("manawatu-whanganui", "nelson-tasman", "marlborough", "canterbury", "hawkes-bay", "northland", "otago", "west-coast", "taranaki", "east-coast", "bay-of-plenty", "wairarapa", "auckland", "southland", "central-north-island", "wellington-kapiti", "waikato", "coromandel", "fiordland", "chatham-islands"); // TODO: shouldn't be hard coded
     private final List<String> accessByValues = List.of("Campervan", "Car", "Caravan", "Boat", "Foot", "4WD", "Mountain bike");
     private final List<String> activities = List.of("Boating", "Walking and tramping", "Swimming", "Fishing", "Mountain biking", "Picnicking", "Kayaking and canoeing", "Horse riding", "Four wheel driving", "Hunting", "Bird and wildlife watching", "Diving and snorkelling", "Skiing and ski touring", "Rafting", "Caving", "Climbing", "Scenic driving", "Camping");
+    //spotless:on
 
     private View selectedView = View.WALKING_ROUTE;
 
