@@ -41,32 +41,33 @@ public class WeatherService {
             List<WeatherForecast> forecasts = parseApiResponse(response);
             List<DailyWeatherSummary> summary = forecastAnalyser.summaryDaily(forecasts);
 
-            LocalDateTime sunrise = (response.city != null) ? toNZDateTime(response.city.sunrise) : null;
-            LocalDateTime sunset = (response.city != null) ? toNZDateTime(response.city.sunset) : null;
-
+            LocalDateTime sunrise =
+                    (response.city != null) ? toNZDateTime(response.city.sunrise) : null;
+            LocalDateTime sunset =
+                    (response.city != null) ? toNZDateTime(response.city.sunset) : null;
 
             // Rebuild summaries with sunrise/sunset attached
             return summary.stream()
-                    .map(s -> new DailyWeatherSummary.Builder()
-                            .date(s.getDate())
-                            .minTemp(s.getMinTemp())
-                            .maxTemp(s.getMaxTemp())
-                            .totalRain(s.getTotalRain())
-                            .totalSnow(s.getTotalSnow())
-                            .averageHumidity(s.getAverageHumidity())
-                            .averagePressure(s.getAveragePressure())
-                            .dominantCondition(s.getDominantCondition())
-                            .dominantIcon(s.getDominantIcon())
-                            .averageWindSpeed(s.getAverageWindSpeed())
-                            .averageWindDirection(s.getAverageWindDirection())
-                            .intervals(s.getIntervals())
-                            .visibility(s.getVisibility())
-                            .sunrise(sunrise)
-                            .sunset(sunset)
-                            .build()
-                    )
+                    .map(
+                            s ->
+                                    new DailyWeatherSummary.Builder()
+                                            .date(s.getDate())
+                                            .minTemp(s.getMinTemp())
+                                            .maxTemp(s.getMaxTemp())
+                                            .totalRain(s.getTotalRain())
+                                            .totalSnow(s.getTotalSnow())
+                                            .averageHumidity(s.getAverageHumidity())
+                                            .averagePressure(s.getAveragePressure())
+                                            .dominantCondition(s.getDominantCondition())
+                                            .dominantIcon(s.getDominantIcon())
+                                            .averageWindSpeed(s.getAverageWindSpeed())
+                                            .averageWindDirection(s.getAverageWindDirection())
+                                            .intervals(s.getIntervals())
+                                            .visibility(s.getVisibility())
+                                            .sunrise(sunrise)
+                                            .sunset(sunset)
+                                            .build())
                     .toList();
-
 
         } catch (Exception e) {
             logger.error("Failed to fetch or parse weather data for location = {}", point, e);
@@ -134,7 +135,9 @@ public class WeatherService {
      */
     private LocalDateTime toNZDateTime(long epochSeconds) {
         return (epochSeconds > 0)
-                ? Instant.ofEpochSecond(epochSeconds).atZone(ZoneId.of("Pacific/Auckland")).toLocalDateTime()
+                ? Instant.ofEpochSecond(epochSeconds)
+                        .atZone(ZoneId.of("Pacific/Auckland"))
+                        .toLocalDateTime()
                 : null;
     }
 }

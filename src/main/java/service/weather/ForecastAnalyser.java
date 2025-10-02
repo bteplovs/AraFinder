@@ -1,9 +1,6 @@
 package service.weather;
 
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -21,7 +18,6 @@ public class ForecastAnalyser {
      * @return a list of {@link DailyWeatherSummary} objects, sorted by date.
      */
     public List<DailyWeatherSummary> summaryDaily(List<WeatherForecast> forecasts) {
-
 
         // Group to date
         Map<LocalDate, List<WeatherForecast>> forecastsByDate =

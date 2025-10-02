@@ -57,21 +57,80 @@ public class DailyWeatherSummary {
         private LocalDateTime sunrise;
         private LocalDateTime sunset;
 
-        public Builder date(LocalDate date) { this.date = date; return this; }
-        public Builder minTemp(double minTemp) { this.minTemp = minTemp; return this; }
-        public Builder maxTemp(double maxTemp) { this.maxTemp = maxTemp; return this; }
-        public Builder totalRain(double totalRain) { this.totalRain = totalRain; return this; }
-        public Builder totalSnow(double totalSnow) { this.totalSnow = totalSnow; return this; }
-        public Builder averageHumidity(double averageHumidity) { this.averageHumidity = averageHumidity; return this; }
-        public Builder averagePressure(double averagePressure) { this.averagePressure = averagePressure; return this; }
-        public Builder dominantCondition(String dominantCondition) { this.dominantCondition = dominantCondition; return this; }
-        public Builder dominantIcon(String dominantIcon) { this.dominantIcon = dominantIcon; return this; }
-        public Builder averageWindSpeed(double averageWindSpeed) { this.averageWindSpeed = averageWindSpeed; return this; }
-        public Builder averageWindDirection(int averageWindDirection) { this.averageWindDirection = averageWindDirection; return this; }
-        public Builder intervals(List<WeatherForecast> intervals) { this.intervals = intervals; return this; }
-        public Builder visibility(double visibility) { this.visibility = visibility; return this; }
-        public Builder sunrise(LocalDateTime sunrise) { this.sunrise = sunrise; return this; }
-        public Builder sunset(LocalDateTime sunset) { this.sunset = sunset; return this; }
+        public Builder date(LocalDate date) {
+            this.date = date;
+            return this;
+        }
+
+        public Builder minTemp(double minTemp) {
+            this.minTemp = minTemp;
+            return this;
+        }
+
+        public Builder maxTemp(double maxTemp) {
+            this.maxTemp = maxTemp;
+            return this;
+        }
+
+        public Builder totalRain(double totalRain) {
+            this.totalRain = totalRain;
+            return this;
+        }
+
+        public Builder totalSnow(double totalSnow) {
+            this.totalSnow = totalSnow;
+            return this;
+        }
+
+        public Builder averageHumidity(double averageHumidity) {
+            this.averageHumidity = averageHumidity;
+            return this;
+        }
+
+        public Builder averagePressure(double averagePressure) {
+            this.averagePressure = averagePressure;
+            return this;
+        }
+
+        public Builder dominantCondition(String dominantCondition) {
+            this.dominantCondition = dominantCondition;
+            return this;
+        }
+
+        public Builder dominantIcon(String dominantIcon) {
+            this.dominantIcon = dominantIcon;
+            return this;
+        }
+
+        public Builder averageWindSpeed(double averageWindSpeed) {
+            this.averageWindSpeed = averageWindSpeed;
+            return this;
+        }
+
+        public Builder averageWindDirection(int averageWindDirection) {
+            this.averageWindDirection = averageWindDirection;
+            return this;
+        }
+
+        public Builder intervals(List<WeatherForecast> intervals) {
+            this.intervals = intervals;
+            return this;
+        }
+
+        public Builder visibility(double visibility) {
+            this.visibility = visibility;
+            return this;
+        }
+
+        public Builder sunrise(LocalDateTime sunrise) {
+            this.sunrise = sunrise;
+            return this;
+        }
+
+        public Builder sunset(LocalDateTime sunset) {
+            this.sunset = sunset;
+            return this;
+        }
 
         public DailyWeatherSummary build() {
             return new DailyWeatherSummary(this);
@@ -126,11 +185,17 @@ public class DailyWeatherSummary {
         return intervals;
     }
 
-    public double getVisibility() { return visibility; }
+    public double getVisibility() {
+        return visibility;
+    }
 
-    public LocalDateTime getSunrise() { return sunrise; }
+    public LocalDateTime getSunrise() {
+        return sunrise;
+    }
 
-    public LocalDateTime getSunset() { return sunset; }
+    public LocalDateTime getSunset() {
+        return sunset;
+    }
 
     @Override
     public String toString() {
