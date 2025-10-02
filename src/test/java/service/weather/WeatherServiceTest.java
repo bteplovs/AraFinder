@@ -1,24 +1,21 @@
 package service.weather;
 
-import com.google.gson.Gson;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.Mockito.when;
 
+import com.google.gson.Gson;
 import data.model.Point;
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.io.IOException;
-import java.net.URISyntaxException;
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyDouble;
-import static org.mockito.Mockito.when;
-
 
 @ExtendWith(MockitoExtension.class)
 public class WeatherServiceTest {
@@ -100,15 +97,12 @@ public class WeatherServiceTest {
         """;
     }
 
-
     private final Gson gson = new Gson();
 
-    @Mock
-    private OpenWeatherMapClient mockClient;
+    @Mock private OpenWeatherMapClient mockClient;
 
     private WeatherService weatherService;
     private Point testPoint;
-
 
     @BeforeEach
     void setUp() throws URISyntaxException, IOException, InterruptedException {
@@ -124,36 +118,34 @@ public class WeatherServiceTest {
         WeatherDTO mockWeatherDTO = gson.fromJson(validJSONResponse(), WeatherDTO.class);
         when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockWeatherDTO);
 
-        List<WeatherForecast> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
+        List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
 
         assertThat(forecasts).hasSize(5);
 
-
-        WeatherForecast firstDay = forecasts.get(0);
+        DailyWeatherSummary firstDay = forecasts.get(0);
         assertThat(firstDay.getDate()).isEqualTo(LocalDate.of(2025, 9, 13));
-        assertThat(firstDay.getTemp()).isEqualTo(4.2);
-        assertThat(firstDay.getFeelsLike()).isEqualTo(1.1);
-        assertThat(firstDay.getTempMin()).isEqualTo(3.9);
-        assertThat(firstDay.getTempMax()).isEqualTo(5.0);
-        assertThat(firstDay.getPressure()).isEqualTo(1020);
-        assertThat(firstDay.getCondition()).isEqualTo("light snow");
-        assertThat(firstDay.getCloudCover()).isEqualTo(100);
-        assertThat(firstDay.getPrecipitationAmount()).isEqualTo(0.0); // Rain was null
-        assertThat(firstDay.getSnowAmount()).isEqualTo(0.5);
+        assertThat(firstDay.getDate()).isEqualTo(LocalDate.of(2025, 9, 13));
+        assertThat(firstDay.getMinTemp()).isEqualTo(3.9);
+        assertThat(firstDay.getMaxTemp()).isEqualTo(5.0);
+        assertThat(firstDay.getAveragePressure()).isEqualTo(1020);
+        assertThat(firstDay.getDominantCondition()).isEqualTo("light snow");
+        assertThat(firstDay.getTotalSnow()).isEqualTo(0.5);
+        assertThat(firstDay.getTotalRain()).isEqualTo(0.0);
 
-        WeatherForecast secondDay = forecasts.get(1);
+        DailyWeatherSummary secondDay = forecasts.get(1);
         assertThat(secondDay.getDate()).isEqualTo(LocalDate.of(2025, 9, 14));
-        assertThat(secondDay.getTemp()).isEqualTo(8.5);
-        assertThat(secondDay.getCondition()).isEqualTo("scattered clouds");
-        assertThat(secondDay.getCloudCover()).isEqualTo(40);
-        assertThat(secondDay.getSnowAmount()).isEqualTo(0.0); // Snow was null
+        assertThat(secondDay.getMaxTemp()).isEqualTo(9.0);
+        assertThat(secondDay.getMinTemp()).isEqualTo(7.0);
+        assertThat(secondDay.getDominantCondition()).isEqualTo("scattered clouds");
+        assertThat(secondDay.getTotalSnow()).isEqualTo(0.0); // Snow was null
     }
 
     @Test
-    @DisplayName("Converts wind speed from m/s to km/h and maps POP to percent")
-    void convertsWindSpeedAndPop() throws Exception {
+    @DisplayName("Converts wind speed from m/s to km/h")
+    void convertsWindSpeed() throws Exception {
         // language=json
-        String json = """
+        String json =
+                """
                 {
                     "cod": "200",
                     "list": [
@@ -171,30 +163,28 @@ public class WeatherServiceTest {
         WeatherDTO mockWeatherDTO = gson.fromJson(json, WeatherDTO.class);
         when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockWeatherDTO);
 
-        List<WeatherForecast> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
+        List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
 
         assertThat(forecasts).hasSize(1);
-        WeatherForecast firstDay = forecasts.get(0);
+        DailyWeatherSummary firstDay = forecasts.get(0);
 
-        assertThat(firstDay.getWindSpeed()).isEqualTo(7.2);
-        assertThat(firstDay.getWindDirection()).isEqualTo(90);
-        assertThat(firstDay.getPrecipitationChance()).isEqualTo(75.0);
-        assertThat(firstDay.getCondition()).isEqualTo("breeze");
-
+        assertThat(firstDay.getAverageWindSpeed()).isEqualTo(7.2);
+        assertThat(firstDay.getAveragePressure()).isEqualTo(1012);
+        assertThat(firstDay.getDominantCondition()).isEqualTo("breeze");
     }
-
 
     @Test
     void whenListIsNullReturnsEmptyList() throws Exception {
 
-        List<WeatherForecast> forecasts = weatherService.getFiveDayThreeHourForecast(null);
+        List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(null);
         assertThat(forecasts).isEmpty();
     }
 
     @Test
     void skipMainObjectMissingEntries() throws Exception {
         // language=json
-        String json = """
+        String json =
+                """
         {
             "cod": "200",
             "list": [
@@ -212,11 +202,9 @@ public class WeatherServiceTest {
         """;
         WeatherDTO mockDto = gson.fromJson(json, WeatherDTO.class);
         when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockDto);
-        List<WeatherForecast> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
+        List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
 
         assertThat(forecasts).hasSize(1);
-        assertThat(forecasts.get(0).getCondition()).isEqualTo("b");
+        assertThat(forecasts.get(0).getDominantCondition()).isEqualTo("b");
     }
 }
-
-
