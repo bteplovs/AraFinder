@@ -32,12 +32,7 @@ abstract class DaoTest {
 
     protected abstract Dao getEmptyDao();
 
-    protected static final MapPoint fakePoint = new MapPoint(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null,"") {
-        @Override
-        public String getMapIcon() {
-            return "";
-        }
-    };
+    protected static final MapPoint fakePoint = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null,"", null, 1200, null, 20, 50, WalkingRoute.RouteType.LOOP);
 
     @Test
     void tripIdsAreUnique() {
