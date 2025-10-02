@@ -28,13 +28,46 @@ public class WeatherService {
      * Gets the five-day weather forecast for a location (Point)
      *
      * @param point the point to get weather data for
-     * @return A list of {@link WeatherForecast} objects, one per day. If Api call fails, falls back to empty list
+     * @return A list of {@link DailyWeatherSummary} objects, one per day. If Api call fails, falls back to empty list
      */
-    public List<WeatherForecast> getFiveDayThreeHourForecast(Point point) {
+    public List<DailyWeatherSummary> getFiveDayThreeHourForecast(Point point) {
         try {
             WeatherDTO response =
                     weatherClient.fetchForecastData(point.getLatitude(), point.getLongitude());
-            return parseApiResponse(response);
+
+            ForecastAnalyser forecastAnalyser = new ForecastAnalyser();
+
+            // Use analyser for core aggregation
+            List<WeatherForecast> forecasts = parseApiResponse(response);
+            List<DailyWeatherSummary> summary = forecastAnalyser.summaryDaily(forecasts);
+
+            LocalDateTime sunrise = (response.city != null) ? toNZDateTime(response.city.sunrise) : null;
+            LocalDateTime sunset = (response.city != null) ? toNZDateTime(response.city.sunset) : null;
+
+
+            // Rebuild summaries with sunrise/sunset attached
+            return summary.stream()
+                    .map(s -> new DailyWeatherSummary.Builder()
+                            .date(s.getDate())
+                            .minTemp(s.getMinTemp())
+                            .maxTemp(s.getMaxTemp())
+                            .totalRain(s.getTotalRain())
+                            .totalSnow(s.getTotalSnow())
+                            .averageHumidity(s.getAverageHumidity())
+                            .averagePressure(s.getAveragePressure())
+                            .dominantCondition(s.getDominantCondition())
+                            .dominantIcon(s.getDominantIcon())
+                            .averageWindSpeed(s.getAverageWindSpeed())
+                            .averageWindDirection(s.getAverageWindDirection())
+                            .intervals(s.getIntervals())
+                            .visibility(s.getVisibility())
+                            .sunrise(sunrise)
+                            .sunset(sunset)
+                            .build()
+                    )
+                    .toList();
+
+
         } catch (Exception e) {
             logger.error("Failed to fetch or parse weather data for location = {}", point, e);
             return Collections.emptyList();
@@ -92,5 +125,16 @@ public class WeatherService {
                                     data.visibility);
                         })
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * Converts epochSeconds to NZ Date Time
+     * @param epochSeconds the epochSeconds passed
+     * @return NZ Date Time
+     */
+    private LocalDateTime toNZDateTime(long epochSeconds) {
+        return (epochSeconds > 0)
+                ? Instant.ofEpochSecond(epochSeconds).atZone(ZoneId.of("Pacific/Auckland")).toLocalDateTime()
+                : null;
     }
 }

@@ -1,6 +1,9 @@
 package service.weather;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -18,6 +21,7 @@ public class ForecastAnalyser {
      * @return a list of {@link DailyWeatherSummary} objects, sorted by date.
      */
     public List<DailyWeatherSummary> summaryDaily(List<WeatherForecast> forecasts) {
+
 
         // Group to date
         Map<LocalDate, List<WeatherForecast>> forecastsByDate =
@@ -66,6 +70,12 @@ public class ForecastAnalyser {
                                             .average()
                                             .orElse(0);
 
+                            double avgVisibility =
+                                    dailyIntervals.stream()
+                                            .mapToInt(WeatherForecast::getVisibility)
+                                            .average()
+                                            .orElse(0);
+
                             // Find the primary "condition" for the day - at the moment based off of
                             // frequency
                             Map.Entry<String, Long> dominantCondition =
@@ -76,19 +86,21 @@ public class ForecastAnalyser {
                                     findMostFrequent(
                                             dailyIntervals, WeatherForecast::getWindDirection);
                             // Create summary object for a day
-                            return new DailyWeatherSummary(
-                                    date,
-                                    minTemp,
-                                    maxTemp,
-                                    totalRain,
-                                    totalSnow,
-                                    avgHumidity,
-                                    avgPressure,
-                                    dominantCondition.getKey(),
-                                    dominantIcon.getKey(),
-                                    avgWindSpeed,
-                                    dominantWindDir.getKey(),
-                                    dailyIntervals);
+                            return new DailyWeatherSummary.Builder()
+                                    .date(date)
+                                    .minTemp(minTemp)
+                                    .maxTemp(maxTemp)
+                                    .totalRain(totalRain)
+                                    .totalSnow(totalSnow)
+                                    .averageHumidity(avgHumidity)
+                                    .averagePressure(avgPressure)
+                                    .dominantCondition(dominantCondition.getKey())
+                                    .dominantIcon(dominantIcon.getKey())
+                                    .averageWindSpeed(avgWindSpeed)
+                                    .averageWindDirection(dominantWindDir.getKey())
+                                    .intervals(dailyIntervals)
+                                    .visibility(avgVisibility)
+                                    .build();
                         })
                 .collect(Collectors.toList());
     }

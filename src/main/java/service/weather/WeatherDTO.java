@@ -13,6 +13,7 @@ import java.util.List;
 public class WeatherDTO {
 
     public List<WeatherData> list;
+    public City city;
 
     public static class WeatherData {
         @SerializedName("dt")
@@ -27,8 +28,7 @@ public class WeatherDTO {
         public Wind wind;
         public Rain rain;
         public Snow snow;
-        public Sys sys;         //TODO: implement sys (sunset and rise data)
-
+        public Sys sys;
     }
 
     public static class Main {
@@ -71,5 +71,10 @@ public class WeatherDTO {
 
     public static class Sys {
         public String pod;      //TODO: implement part of day
+    }
+
+    public static class City {
+        public long sunrise;
+        public long sunset;
     }
 }

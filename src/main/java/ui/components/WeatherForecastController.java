@@ -63,8 +63,7 @@ public class WeatherForecastController {
 
                     @Override
                     protected List<DailyWeatherSummary> call() {
-                        var threeHourIntervals = service.getFiveDayThreeHourForecast(point);
-                        return forecastAnalyser.summaryDaily(threeHourIntervals);
+                        return service.getFiveDayThreeHourForecast(point);
                     }
                 };
 
@@ -82,7 +81,9 @@ public class WeatherForecastController {
                     daysListView.setDisable(false);
                 });
 
-        new Thread(fetchTask).start();
+        Thread thread = new Thread(fetchTask);
+        thread.setDaemon(true);
+        thread.start();
     }
 
     /**

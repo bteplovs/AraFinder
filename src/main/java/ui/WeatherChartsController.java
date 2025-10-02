@@ -2,19 +2,48 @@ package ui;
 
 import static service.weather.WeatherUtils.formatDayName;
 
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import javafx.fxml.FXML;
+import javafx.scene.Group;
 import javafx.scene.chart.AreaChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.*;
+import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Arc;
+import javafx.scene.shape.ArcType;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.StrokeLineCap;
 import service.weather.DailyWeatherSummary;
 import service.weather.WeatherForecast;
+import service.weather.WeatherService;
 
 public class WeatherChartsController extends ScreenController {
+
+
+    @FXML private Label summaryWind;
+    @FXML private Label summarySunrise;
+    @FXML private Label summarySunset;
+
+    @FXML private ProgressBar humidityBar;
+    @FXML private Label summaryHumidity;
+
+    @FXML private Label summaryVisibility;
+
+    @FXML private StackPane sunGauge;
+
+
+    @FXML private Label summaryTemp;
+    @FXML private Label summaryPressure;
 
     @FXML private Label dateLabel;
     @FXML private AreaChart<Number, Number> weatherChart;
@@ -23,10 +52,18 @@ public class WeatherChartsController extends ScreenController {
     @FXML private Button prevDayButton;
     @FXML private Button nextDayButton;
     @FXML private ComboBox<String> chartTypeComboBox;
+
     private DailyWeatherSummary currentSummary;
     private int currentIndex;
     private final List<DailyWeatherSummary> allSummaries;
-    private Map<String, Runnable> chartActions;
+
+    private Arc backgroundArc;
+    private Arc progressArc;
+    private Circle sunDot;
+    private double gaugeRadius = 80;
+
+    private Map<String, XYChart.Series<Number, Number>> seriesMap = new LinkedHashMap<>();
+    private final Map<String, Function<WeatherForecast, Number>> extractors = new HashMap<>();
 
     public WeatherChartsController(
             DailyWeatherSummary selectedSummary, List<DailyWeatherSummary> allSummaries) {
@@ -38,23 +75,28 @@ public class WeatherChartsController extends ScreenController {
     @FXML
     public void initialize() {
 
-        chartActions = new HashMap<>();
-        chartActions.put("Temperature", this::showTemperatureChart);
-        chartActions.put("Wind", this::showWindChart);
-        chartActions.put("Rain", this::showRainChart);
+        extractors.put("Temperature", WeatherForecast::getTemp);
+        extractors.put("Wind Speed", WeatherForecast::getWindSpeed);
+        extractors.put("Humidity", WeatherForecast::getHumidity);
+        extractors.put("Pressure", wf -> (double) wf.getPressure());
+        extractors.put("Rain", WeatherForecast::getPrecipitationAmount);
+        extractors.put("Snow", WeatherForecast::getSnowAmount);
 
-        chartTypeComboBox.getItems().addAll("Temperature", "Wind", "Rain");
+
+        for (String name : extractors.keySet()) {
+            XYChart.Series<Number, Number> series = new XYChart.Series<>();
+            series.setName(name);
+            seriesMap.put(name, series);
+        }
+
+        chartTypeComboBox.getItems().addAll(seriesMap.keySet());
         chartTypeComboBox.getSelectionModel().selectFirst();
 
-        chartTypeComboBox
-                .getSelectionModel()
-                .selectedItemProperty()
-                .addListener(
-                        (observable, oldValue, newValue) -> {
-                            if (newValue != null) {
-                                chartActions.get(newValue).run();
-                            }
-                        });
+        chartTypeComboBox.valueProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null) {
+                showSeries(newValue);
+            }
+        });
 
         xAxis.setAutoRanging(false);
         xAxis.setLowerBound(0);
@@ -62,7 +104,60 @@ public class WeatherChartsController extends ScreenController {
         xAxis.setTickUnit(6);
         xAxis.setMinorTickCount(2);
 
+        initSunGauge();
+
         displayCurrentDay();
+
+
+
+
+    }
+
+    private void initSunGauge() {
+        backgroundArc = new Arc(0, 0, gaugeRadius, gaugeRadius, 180, -180); // top half
+        backgroundArc.setType(ArcType.OPEN);
+        backgroundArc.setStroke(Color.web("#D3D3D3"));
+        backgroundArc.setStrokeWidth(12);
+        backgroundArc.setStrokeLineCap(StrokeLineCap.ROUND);
+        backgroundArc.setFill(null);
+
+        progressArc = new Arc(0, 0, gaugeRadius, gaugeRadius, 180, 0);       // will sweep CCW
+        progressArc.setType(ArcType.OPEN);
+        progressArc.setStroke(Color.ORANGE);
+        progressArc.setStrokeWidth(12);
+        progressArc.setStrokeLineCap(StrokeLineCap.ROUND);
+        progressArc.setFill(null);
+
+        sunDot = new Circle(6, Color.ORANGE);
+        sunDot.setStroke(Color.web("#E07B00"));
+        sunDot.setStrokeWidth(1.5);
+
+        // draw background first, then progress, then dot
+        sunGauge.getChildren().setAll(new Group(backgroundArc, progressArc, sunDot));
+
+    }
+
+    private void updateSunGauge(LocalDateTime sunrise, LocalDateTime sunset, LocalDateTime now) {
+        if (progressArc == null) return;
+
+        double total = Math.max(1, Duration.between(sunrise, sunset).toMinutes());
+        double current = Duration.between(sunrise, now).toMinutes();
+        double frac = Math.max(0, Math.min(1, current / total)); // 0..1
+
+        // sweep along the top: start at 180° and go counter-clockwise
+        progressArc.setStartAngle(180);
+        progressArc.setLength(-180 * frac); // negative = CCW over the top
+
+        // move sun dot to arc end
+        double angleDeg = 180 - 180 * frac;                 // 180° (left) → 0° (right)
+        double theta = Math.toRadians(angleDeg);
+        double x = gaugeRadius * Math.cos(theta);
+        double y = -gaugeRadius * Math.sin(theta);          // negative y = up
+        sunDot.setTranslateX(x);
+        sunDot.setTranslateY(y);
+
+
+
     }
 
     private void displayCurrentDay() {
@@ -72,8 +167,33 @@ public class WeatherChartsController extends ScreenController {
 
         String selectedChart = chartTypeComboBox.getValue();
         if (selectedChart != null) {
-            chartActions.get(selectedChart).run();
+            showSeries(selectedChart);
         }
+
+        summaryTemp.setText(
+                String.format("%.1f° / %.1f°", currentSummary.getMaxTemp(), currentSummary.getMinTemp()));
+        summaryWind.setText(
+                String.format("%.1f km/h", currentSummary.getAverageWindSpeed()));
+        summaryHumidity.setText(
+                String.format("%.0f%%", currentSummary.getAverageHumidity()));
+        summaryPressure.setText(
+                String.format("%d hPa", (int) currentSummary.getAveragePressure()));
+
+
+
+        summaryWind.setText(String.format("%.1f km/h %s", currentSummary.getAverageWindSpeed(), currentSummary.getAverageWindDirection()));
+        summarySunrise.setText(currentSummary.getSunrise().toString());
+        summarySunset.setText(currentSummary.getSunset().toString());
+
+        updateSunGauge(currentSummary.getSunrise(),
+                currentSummary.getSunset(),
+                LocalDateTime.now());
+
+
+        humidityBar.setProgress(currentSummary.getAverageHumidity() / 100.0);
+        summaryHumidity.setText(currentSummary.getAverageHumidity() + "%");
+
+        summaryVisibility.setText(currentSummary.getVisibility() + " km");
 
         prevDayButton.setDisable(currentIndex == 0);
         nextDayButton.setDisable(currentIndex == allSummaries.size() - 1);
@@ -95,51 +215,43 @@ public class WeatherChartsController extends ScreenController {
         }
     }
 
-    // TODO: add more parameters for graphs
-    @FXML
-    void showTemperatureChart() {
-        updateChart("Temperature", "Temperature (C*)", WeatherForecast::getTemp);
-    }
+    /**
+     * shows the series
+     * @param name of the series
+     */
+    private void showSeries(String name) {
 
-    @FXML
-    void showWindChart() {
-        updateChart("Wind Speed", "Wind Speed (km/h)", WeatherForecast::getWindSpeed);
-    }
-
-    @FXML
-    void showRainChart() {
-        updateChart("Rain fall", "Rain for 3h (mm)", WeatherForecast::getPrecipitationAmount);
-    }
-
-    private void updateChart(
-            String titleName, String yAxisLabel, Function<WeatherForecast, Number> function) {
-        weatherChart.getData().clear();
-        yAxis.setLabel(yAxisLabel);
-
-        XYChart.Series<Number, Number> series = new XYChart.Series<>();
-        series.setName(titleName);
-
-        List<WeatherForecast> intervals = currentSummary.getIntervals();
-
-        if (intervals != null && !intervals.isEmpty()) {
-
-            WeatherForecast first = intervals.getFirst();
-            Number startVal = function.apply(first);
-            series.getData().add(new XYChart.Data<>(0, startVal));
-
-            for (WeatherForecast interval : intervals) {
-                int hr = interval.getDateTime().getHour();
-                Number val = function.apply(interval);
-                series.getData().add(new XYChart.Data<>(hr, val));
-            }
-
-            WeatherForecast last = intervals.getLast();
-            Number endVal = function.apply(last);
-            series.getData().add(new XYChart.Data<>(24, endVal));
+        XYChart.Series<Number, Number> series = seriesMap.get(name);
+        if (series == null) {
+            return;
         }
 
-        weatherChart.getData().add(series);
+        weatherChart.getData().setAll(series);
+
+        updateSeries(series, extractors.get(name));
+
+        yAxis.setLabel(name);
     }
+
+    /**
+     * Updates the y values for current day in a given series
+     * @param series the series
+     * @param extractor the extractor function
+     */
+    private void updateSeries(XYChart.Series<Number, Number> series,
+                              Function<WeatherForecast, Number> extractor) {
+        List<WeatherForecast> intervals = currentSummary.getIntervals();
+        if (intervals == null || intervals.isEmpty()) return;
+
+
+        series.getData().clear();
+
+        for (WeatherForecast interval : intervals) {
+            int hr = interval.getDateTime().getHour();
+            series.getData().add(new XYChart.Data<>(hr, extractor.apply(interval)));
+        }
+    }
+
 
     @Override
     public String getFxmlFile() {
