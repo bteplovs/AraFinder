@@ -115,8 +115,8 @@ public class WeatherServiceTest {
     @DisplayName("Should return a valid 5 day forecast on successful API call")
     void getFiveDayThreeHourForecast() throws Exception {
         // configure mock client to return a successful response
-        ThreeHourIntervalWeatherDTO mockThreeHourIntervalWeatherDTO = gson.fromJson(validJSONResponse(), ThreeHourIntervalWeatherDTO.class);
-        when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockThreeHourIntervalWeatherDTO);
+        ThreeHourIntervalDTO mockThreeHourIntervalDTO = gson.fromJson(validJSONResponse(), ThreeHourIntervalDTO.class);
+        when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockThreeHourIntervalDTO);
 
         List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
 
@@ -160,8 +160,8 @@ public class WeatherServiceTest {
                 ]
                 }
                 """;
-        ThreeHourIntervalWeatherDTO mockThreeHourIntervalWeatherDTO = gson.fromJson(json, ThreeHourIntervalWeatherDTO.class);
-        when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockThreeHourIntervalWeatherDTO);
+        ThreeHourIntervalDTO mockThreeHourIntervalDTO = gson.fromJson(json, ThreeHourIntervalDTO.class);
+        when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockThreeHourIntervalDTO);
 
         List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
 
@@ -200,7 +200,7 @@ public class WeatherServiceTest {
             ]
         }
         """;
-        ThreeHourIntervalWeatherDTO mockDto = gson.fromJson(json, ThreeHourIntervalWeatherDTO.class);
+        ThreeHourIntervalDTO mockDto = gson.fromJson(json, ThreeHourIntervalDTO.class);
         when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockDto);
         List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
 

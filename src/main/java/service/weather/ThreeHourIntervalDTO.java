@@ -9,7 +9,7 @@ import java.util.List;
  * This class and its nested static classes map to the structure of the JSON
  * @see <a href="https://openweathermap.org/forecast5">OpenWeatherMap 5-Day Forecast API Documentation</a>
  */
-public class ThreeHourIntervalWeatherDTO {
+public class ThreeHourIntervalDTO {
 
     public List<WeatherData> list;
     public City city;

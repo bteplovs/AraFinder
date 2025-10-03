@@ -9,7 +9,7 @@ import java.util.List;
  * This class and its nested static classes map to the structure of the JSON
  * @see <a> https://openweathermap.org/history </a>
  */
-public class OneHourIntervalWeatherDTO {
+public class OneHourIntervalDTO {
 
     public String cod;
     public int message;
