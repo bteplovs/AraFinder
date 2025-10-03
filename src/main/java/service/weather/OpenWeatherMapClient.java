@@ -39,13 +39,13 @@ public class OpenWeatherMapClient {
      *
      * @param latitude the latitude of the request
      * @param longitude the longitude of the request
-     * @return A {@link WeatherDTO}
+     * @return A {@link ThreeHourIntervalWeatherDTO}
      * @throws URISyntaxException       if the API url is malformed
      * @throws IOException              if an I/O error occurs during the request, or if server returns none 200 SC
      * @throws InterruptedException     if the API is not configured
-     * @throws JsonSyntaxException      if the API response body cannot be parsed into WeatherDTO Object
+     * @throws JsonSyntaxException      if the API response body cannot be parsed into ThreeHourIntervalWeatherDTO Object
      */
-    public WeatherDTO fetchForecastData(double latitude, double longitude) throws URISyntaxException, IOException, InterruptedException {
+    public ThreeHourIntervalWeatherDTO fetchForecastData(double latitude, double longitude) throws URISyntaxException, IOException, InterruptedException {
 
         if (API_KEY == null || API_KEY.trim().isEmpty()) {
             throw new IllegalStateException("Weather API Key not found.");
@@ -65,7 +65,7 @@ public class OpenWeatherMapClient {
             throw new IOException("Unexpected response code: " + response.statusCode());
         }
         try {
-            return gson.fromJson(response.body(), WeatherDTO.class);
+            return gson.fromJson(response.body(), ThreeHourIntervalWeatherDTO.class);
         } catch (JsonSyntaxException e) {
             throw new JsonSyntaxException("Failed to parse weather API response", e);
         }

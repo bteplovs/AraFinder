@@ -32,7 +32,7 @@ public class WeatherService {
      */
     public List<DailyWeatherSummary> getFiveDayThreeHourForecast(Point point) {
         try {
-            WeatherDTO response =
+            ThreeHourIntervalWeatherDTO response =
                     weatherClient.fetchForecastData(point.getLatitude(), point.getLongitude());
 
             ForecastAnalyser forecastAnalyser = new ForecastAnalyser();
@@ -76,12 +76,12 @@ public class WeatherService {
     }
 
     /**
-     * Parses the raw {@link WeatherDTO} from the API and transforms into list of {@link WeatherForecast} objects
+     * Parses the raw {@link ThreeHourIntervalWeatherDTO} from the API and transforms into list of {@link WeatherForecast} objects
      *
-     * @param response the raw {@link WeatherDTO} object deserialized from the APIs JSON response
+     * @param response the raw {@link ThreeHourIntervalWeatherDTO} object deserialized from the APIs JSON response
      * @return A sorted list of {@link WeatherForecast} objects for the next five days
      */
-    private List<WeatherForecast> parseApiResponse(WeatherDTO response) {
+    private List<WeatherForecast> parseApiResponse(ThreeHourIntervalWeatherDTO response) {
 
         if (response == null || response.list == null || response.list.isEmpty()) {
             logger.warn("Empty or invalid API response received");
@@ -98,7 +98,7 @@ public class WeatherService {
                                         && !data.weather.isEmpty())
                 .map(
                         data -> {
-                            WeatherDTO.Weather weatherData = data.weather.getFirst();
+                            ThreeHourIntervalWeatherDTO.Weather weatherData = data.weather.getFirst();
                             double rainAmount = (data.rain != null) ? data.rain.threeHour : 0.0;
                             double snowAmount = (data.snow != null) ? data.snow.threeHour : 0.0;
 
