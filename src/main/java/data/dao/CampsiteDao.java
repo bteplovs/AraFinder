@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 import org.sql2o.ResultSetHandler;
@@ -183,10 +184,10 @@ public class CampsiteDao extends MapPointDao<Campsite, CampsiteBuilder> {
                     thumbnail,
                     region,
                     bookable,
-                    facilities,
+                    facilities == null ? Set.of() : facilities,
                     category,
-                    activities,
-                    accessibleVehicles);
+                    activities == null ? Set.of() : activities,
+                    accessibleVehicles == null ? Set.of() : accessibleVehicles);
         }
     }
 }
