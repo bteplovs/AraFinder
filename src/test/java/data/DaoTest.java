@@ -1,5 +1,7 @@
 package data;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import data.model.Campsite;
 import data.model.CulturalContent;
 import data.model.Difficulty;
@@ -11,8 +13,6 @@ import data.model.Trip;
 import data.model.WalkingRoute;
 import filter.FilterParameters;
 import filter.FilterParametersBuilder;
-import org.junit.jupiter.api.Test;
-
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.time.Instant;
@@ -24,37 +24,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
-
-/**
- * <H2>WARNING: Some fields are unique, so when adding tests be careful to make sure you aren't duplicating these</H2>
- * For reference purposes these are the unique fields at time of writing:
- * campsites
- *     id
- *     name
- *     webpage
- *     position
- * huts
- *     id
- *     name
- *     webpage
- *     long, lat
- * walking routes
- *     id
- *     webpage
- *     name, region
- */
+// spotless:off
+@SuppressWarnings("deprecation") // this is a test for a deprecated class, of course it will use deprecated methods...
 abstract class DaoTest {
 
     protected abstract Dao getEmptyDao();
 
-    protected static final MapPoint fakePoint = new MapPoint(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null,"") {
-        @Override
-        public String getMapIcon() {
-            return "";
-        }
-    };
+    protected static final MapPoint fakePoint = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null,"", null, 1200, null, 20, 50, WalkingRoute.RouteType.LOOP);
 
     @Test
     void tripIdsAreUnique() {
@@ -222,9 +200,12 @@ abstract class DaoTest {
 
         List<WalkingRoute> results = simpleDao.getWalkingRoutes(null);
 
-        for (var walkingRoute : expected) {
-            assertTrue(results.contains(walkingRoute), () -> walkingRoute.getName() + " not in results list: " + results);
-        }
+        // unroll loop for easier debugging
+        assertTrue(results.contains(expected[0]), () -> expected[0].getName() + " not in results list: " + results);
+        assertTrue(results.contains(expected[1]), () -> expected[1].getName() + " not in results list: " + results);
+        assertTrue(results.contains(expected[2]), () -> expected[2].getName() + " not in results list: " + results);
+        assertTrue(results.contains(expected[3]), () -> expected[3].getName() + " not in results list: " + results);
+        assertTrue(results.contains(expected[4]), () -> expected[4].getName() + " not in results list: " + results);
     }
 
     @Test
@@ -461,3 +442,4 @@ abstract class DaoTest {
         assertTrue(results.contains(sites[0]), () -> sites[0].getName() + " not in results list: " + results);
     }
 }
+// spotless:on
