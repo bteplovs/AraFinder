@@ -1,11 +1,13 @@
 package ui;
 
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
-import javafx.scene.shape.Line;
+import javafx.scene.layout.Pane;
+import javafx.scene.shape.Rectangle;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -14,43 +16,24 @@ public class WelcomeController extends ScreenController {
 
     private static final Logger logger = LogManager.getLogger(WelcomeController.class);
 
-
-    @FXML
-    private Label araFinderText;
-    @FXML
-    private Button continueButton;
-    @FXML
-    private ImageView hikingImageView;
-    @FXML
-    private ImageView iconImageView;
-    @FXML
-    private GridPane welcomeGridPane;
-    @FXML
-    private Line navigationBorder;
+    @FXML GridPane welcomeGridPane;
+    @FXML Pane landingImagePane;
 
     @FXML
     private void initialize() {
 
+        // rounded corners
+        Rectangle roundedRectangle = new Rectangle();
+        roundedRectangle.setArcHeight(20);
+        roundedRectangle.setArcWidth(20);
 
-        hikingImageView.setPreserveRatio(true);
-        hikingImageView.fitWidthProperty().bind(welcomeGridPane.widthProperty().multiply(0.7));
-        hikingImageView.fitHeightProperty().bind(welcomeGridPane.heightProperty().multiply(1));
+        roundedRectangle.widthProperty().bind(landingImagePane.widthProperty());
+        roundedRectangle.heightProperty().bind(landingImagePane.heightProperty());
 
+        landingImagePane.setClip(roundedRectangle);
 
-        iconImageView.setPreserveRatio(true);
-        iconImageView.fitWidthProperty().bind(welcomeGridPane.widthProperty().multiply(0.25));
-        iconImageView.fitHeightProperty().bind(welcomeGridPane.heightProperty().multiply(0.4));
-
-        continueButton.prefWidthProperty().bind(welcomeGridPane.widthProperty().multiply(0.18));
-        continueButton.prefHeightProperty().bind(welcomeGridPane.heightProperty().multiply(0.1));
-
-        araFinderText.scaleXProperty().bind(welcomeGridPane.widthProperty().divide(600));
-        araFinderText.scaleYProperty().bind(welcomeGridPane.heightProperty().divide(300));
-
-        navigationBorder.scaleYProperty().bind(welcomeGridPane.heightProperty());
-
-        // Additional colors - #34b8fa #e8f6fc
-        welcomeGridPane.setStyle("-fx-background-color: #d9f2fc;");
+        // Had problems with window not resizing on load I think it was because of the logic above
+        Platform.runLater(() -> welcomeGridPane.requestLayout());
 
     }
 

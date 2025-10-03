@@ -35,9 +35,10 @@ public class App extends Application {
         root.getChildren().addAll(navigationManager);
 
         Scene scene = new Scene(root);
+        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/style/style.css")).toExternalForm());
+
         primaryStage.setScene(scene);
         primaryStage.setResizable(true);
-
 
         // set window size
         primaryStage.setWidth(1200.0);

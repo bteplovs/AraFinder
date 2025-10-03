@@ -1,0 +1,75 @@
+.root {
+    /* Background */
+    -primary-background-color: white;
+    -secondary-backround-color: #f9fafb;
+
+    /* Text colors */
+    -primary-text-color: black;
+    -secondary-text-color: #666666;
+    -light-text-color: white;
+
+    /* UI colors */
+    -primary-color: green;
+    -secondary-color: #1a73e8;
+    -border-color: #CECECE;
+
+    -error-color: red;
+    -success-color: green;
+
+    /* universal styles */
+    -fx-background-color: -primary-background-color;
+    -fx-font-size: 14px;
+}
+
+
+
+/* General classes for basic javafx components */
+.button {
+    -fx-background-color: -primary-color;
+    -fx-text-fill: -light-text-color;
+    -fx-padding: 8px 16px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 2, 0, 0, 1);
+}
+
+.button.secondary {
+    -fx-background-color: -primary-background-color;
+    -fx-text-fill: -primary-text-color;
+    -fx-border-color: -border-color;
+}
+
+.button.secondary:hover {
+    -fx-background-color: -secondary-backround-color;
+}
+
+/* Label- Has three sub flavors
+    - heading
+    - name (for AraFinder brand consistency)
+    - error (for error messages)
+*/
+.label {
+   -fx-font-size: 16px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -primary-text-color;
+}
+
+.label.heading {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -primary-text-color;
+}
+
+.label.name {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -primary-text-color;
+}
+
+.label.error {
+    -fx-text-fill: -error-color;
+}
+.label.success {
+    -fx-text-fill: -success-color;
+}
