@@ -27,6 +27,9 @@ import service.weather.DailyWeatherSummary;
 import service.weather.WeatherForecast;
 import service.weather.WeatherUtils;
 
+/**
+ * Controller for Weather Charts
+ */
 public class WeatherChartsController extends ScreenController {
 
     @FXML private Label summaryWind;
@@ -105,18 +108,13 @@ public class WeatherChartsController extends ScreenController {
 
         weatherChart.setAnimated(false);
 
-        summaryWind.setMinWidth(Region.USE_PREF_SIZE);
-        summaryTemp.setMinWidth(Region.USE_PREF_SIZE);
-        summaryPressure.setMinWidth(Region.USE_PREF_SIZE);
-        summaryHumidity.setMinWidth(Region.USE_PREF_SIZE);
-        summaryVisibility.setMinWidth(Region.USE_PREF_SIZE);
-        summarySunrise.setMinWidth(Region.USE_PREF_SIZE);
-        summarySunset.setMinWidth(Region.USE_PREF_SIZE);
-
         initSunGauge();
         displayCurrentDay();
     }
 
+    /**
+     * Initialises an Arc to represent progress throughout the day, works by laying a progress arc over a background one
+     */
     private void initSunGauge() {
         backgroundArc = new Arc(0, 0, gaugeRadius, gaugeRadius, 180, -180); // top half
         backgroundArc.setType(ArcType.OPEN);
@@ -140,6 +138,13 @@ public class WeatherChartsController extends ScreenController {
         sunGauge.getChildren().setAll(new Group(backgroundArc, progressArc, sunDot));
     }
 
+
+    /**
+     * Updates the sun gauge on the sunrise, sunset graph
+     * @param sunrise the time of the sunrise
+     * @param sunset the time of the sunset
+     * @param now the current time
+     */
     private void updateSunGauge(LocalDateTime sunrise, LocalDateTime sunset, LocalDateTime now) {
         if (progressArc == null) return;
 
@@ -160,6 +165,9 @@ public class WeatherChartsController extends ScreenController {
         sunDot.setTranslateY(y);
     }
 
+    /**
+     * Displays the current day chart and the parameters on the summary cards
+     */
     private void displayCurrentDay() {
 
         currentSummary = allSummaries.get(currentIndex);
@@ -175,16 +183,13 @@ public class WeatherChartsController extends ScreenController {
                 String.format(
                         "%.1f° / %.1f°", currentSummary.getMinTemp(), currentSummary.getMaxTemp()));
         summaryWind.setText(String.format("%.1f km/h", currentSummary.getAverageWindSpeed()));
-
         summaryHumidity.setText(String.format("%.0f%%", currentSummary.getAverageHumidity()));
         summaryPressure.setText(String.format("%d hPa", (int) currentSummary.getAveragePressure()));
-
         summaryWind.setText(
                 String.format(
                         "%.1f km/h %s",
                         currentSummary.getAverageWindSpeed(),
                         WeatherUtils.formatWindDir(currentSummary.getAverageWindDirection())));
-
         summarySunrise.setText(currentSummary.getSunrise().format(TIME_FORMATTER).toLowerCase());
         summarySunset.setText(currentSummary.getSunset().format(TIME_FORMATTER).toLowerCase());
 
@@ -219,7 +224,7 @@ public class WeatherChartsController extends ScreenController {
     }
 
     /**
-     * shows the series
+     * Shows the series
      * @param name of the series
      */
     private void showSeries(String name) {

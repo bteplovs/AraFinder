@@ -4,7 +4,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * Represents a single interval of data
+ * Represent a single three-hour interval forecast returned by the OpenWeatherMap API.
+ * <p>
+ * This is the lowest level weather unit and contains the unprocessed values directly from the API
+ * <p>
+ * Multiple {@link WeatherForecast} instances are aggregated by {@link ForecastAnalyser} into a {@link DailyWeatherSummary}
  */
 public class WeatherForecast {
 

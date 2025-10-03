@@ -4,6 +4,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Represents an aggregated Weather Summary for a single day
+ *
+ * This is produced by {@link ForecastAnalyser} or {@link WeatherService} by grouping multiple three-hour {@link WeatherForecast}
+ * intervals into a single per-day summary. The purpose of this is for summarising daily weather data for user readability.
+ * It provides both statistical aggregates (min/max/average) and categorical summaries (dominant condition.)
+ */
 public class DailyWeatherSummary {
 
     private final LocalDate date;
@@ -140,59 +147,45 @@ public class DailyWeatherSummary {
     public LocalDate getDate() {
         return date;
     }
-
     public double getMinTemp() {
         return minTemp;
     }
-
     public double getMaxTemp() {
         return maxTemp;
     }
-
     public double getTotalRain() {
         return totalRain;
     }
-
     public double getTotalSnow() {
         return totalSnow;
-    } // TODO: intended for use in dev 3
-
+    }
     public double getAverageHumidity() {
         return averageHumidity;
     }
-
     public double getAveragePressure() {
         return averagePressure;
     }
-
     public String getDominantCondition() {
         return dominantCondition;
     }
-
     public String getDominantIcon() {
         return dominantIcon;
     }
-
     public double getAverageWindSpeed() {
         return averageWindSpeed;
     }
-
     public int getAverageWindDirection() {
         return averageWindDirection;
     }
-
     public List<WeatherForecast> getIntervals() {
         return intervals;
     }
-
     public double getVisibility() {
         return visibility;
     }
-
     public LocalDateTime getSunrise() {
         return sunrise;
     }
-
     public LocalDateTime getSunset() {
         return sunset;
     }
