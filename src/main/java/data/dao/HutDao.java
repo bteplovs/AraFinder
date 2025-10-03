@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import org.sql2o.ResultSetHandler;
 import service.JsonConverter;
 
-/** A Dap for CRUD operations on {@link Hut}s in a database. */
+/** A Dao for CRUD operations on {@link Hut}s in a database. */
 @NotNullByDefault
 public class HutDao extends MapPointDao<Hut, HutBuilder> {
     public HutDao(DatabaseManager database) {

@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import org.sql2o.ResultSetHandler;
 import service.JsonConverter;
 
-/** A Dap for CRUD operations on {@link Campsite}s in a database. */
+/** A Dao for CRUD operations on {@link Campsite}s in a database. */
 @NotNullByDefault
 public class CampsiteDao extends MapPointDao<Campsite, CampsiteBuilder> {
 

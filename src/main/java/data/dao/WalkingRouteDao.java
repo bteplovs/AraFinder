@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 import org.sql2o.ResultSetHandler;
 
-/** A Dap for CRUD operations on walking routes in a database. */
+/** A Dao for CRUD operations on walking routes in a database. */
 @NotNullByDefault
 public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteBuilder> {
 

@@ -15,7 +15,7 @@ import java.util.Map;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
-/** A Dap for CRUD operations on {@link CulturalContent} in a database. */
+/** A Dao for CRUD operations on {@link CulturalContent} in a database. */
 @NotNullByDefault
 public class CulturalContentDao implements SqlDao<CulturalContent, CulturalContentBuilder> {
 
