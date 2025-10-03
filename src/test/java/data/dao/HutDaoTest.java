@@ -79,6 +79,8 @@ public class HutDaoTest extends SqlDaoTest<Hut, HutBuilder, HutDao> {
                 .withName("Space man")
                 .build();
 
+        assertEquals(n, dao.getById(original.getObjectId()));
+
         assertEquals(Set.of(), n.getFacilities());
         assertEquals("mars", n.getRegion());
         assertEquals(maraePoint, n.getLocation());

@@ -9,19 +9,11 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.time.Month;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class TripDaoTest extends SqlDaoTest<Trip, TripBuilder, TripDao> {
-
-    // way to prefill a mappoint
-    // way to clear all tables
-    // way to fill non-unique bits with filler values
-    // way to fill unique bits with generated values from 'seed'?
 
     WalkingRoute testPointA;
     WalkingRoute testPointB;
@@ -102,7 +94,7 @@ public class TripDaoTest extends SqlDaoTest<Trip, TripBuilder, TripDao> {
                 .gear(Map.of("Mask", true))
                 .build();
 
-        dao.update(trip)
+        Trip n = dao.update(trip)
                 .tripName("Disappointing trip")
                 .notes("It was kinda bad")
                 .startDate(LocalDate.of(2021, Month.FEBRUARY.getValue(), 6))
@@ -110,7 +102,9 @@ public class TripDaoTest extends SqlDaoTest<Trip, TripBuilder, TripDao> {
                 .destination(testPointA)
                 .build();
 
+
         Trip updatedTrip = dao.getById(trip.getId());
+        assertEquals(n, updatedTrip);
 
         assertNotNull(updatedTrip);
 
