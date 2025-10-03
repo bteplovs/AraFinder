@@ -1,6 +1,5 @@
 package ui;
 
-import static org.apache.commons.lang3.math.NumberUtils.toInt;
 import static service.weather.WeatherUtils.formatDayName;
 
 import java.time.Duration;
@@ -26,7 +25,6 @@ import javafx.scene.shape.Circle;
 import javafx.scene.shape.StrokeLineCap;
 import service.weather.DailyWeatherSummary;
 import service.weather.WeatherForecast;
-import service.weather.WeatherService;
 import service.weather.WeatherUtils;
 
 public class WeatherChartsController extends ScreenController {
@@ -115,8 +113,6 @@ public class WeatherChartsController extends ScreenController {
         summarySunrise.setMinWidth(Region.USE_PREF_SIZE);
         summarySunset.setMinWidth(Region.USE_PREF_SIZE);
 
-
-
         initSunGauge();
         displayCurrentDay();
     }
@@ -189,7 +185,6 @@ public class WeatherChartsController extends ScreenController {
                         currentSummary.getAverageWindSpeed(),
                         WeatherUtils.formatWindDir(currentSummary.getAverageWindDirection())));
 
-
         summarySunrise.setText(currentSummary.getSunrise().format(TIME_FORMATTER).toLowerCase());
         summarySunset.setText(currentSummary.getSunset().format(TIME_FORMATTER).toLowerCase());
 
@@ -197,10 +192,11 @@ public class WeatherChartsController extends ScreenController {
                 currentSummary.getSunrise(), currentSummary.getSunset(), LocalDateTime.now());
 
         humidityBar.setProgress(currentSummary.getAverageHumidity() / 100.0);
-        summaryHumidity.setText(String.format("%d%%", Math.round(currentSummary.getAverageHumidity())));
+        summaryHumidity.setText(
+                String.format("%d%%", Math.round(currentSummary.getAverageHumidity())));
 
-
-        summaryVisibility.setText(String.format("%d km", Math.round(currentSummary.getVisibility() / 1000.0)));
+        summaryVisibility.setText(
+                String.format("%d km", Math.round(currentSummary.getVisibility() / 1000.0)));
 
         prevDayButton.setDisable(currentIndex == 0);
         nextDayButton.setDisable(currentIndex == allSummaries.size() - 1);
@@ -247,7 +243,6 @@ public class WeatherChartsController extends ScreenController {
         } else {
             yAxis.setAutoRanging(true);
         }
-
     }
 
     /**
@@ -255,7 +250,8 @@ public class WeatherChartsController extends ScreenController {
      * @param series the series
      * @param extractor the extractor function
      */
-    private void updateSeries(XYChart.Series<Number, Number> series, Function<WeatherForecast, Number> extractor) {
+    private void updateSeries(
+            XYChart.Series<Number, Number> series, Function<WeatherForecast, Number> extractor) {
 
         List<WeatherForecast> intervals = currentSummary.getIntervals();
 
@@ -274,8 +270,6 @@ public class WeatherChartsController extends ScreenController {
             Number firstValue = series.getData().get(0).getYValue();
             Number lastValue = series.getData().get(series.getData().size() - 1).getYValue();
 
-
-
             if (series.getData().get(0).getXValue().intValue() != 0) {
                 series.getData().add(0, new XYChart.Data<>(0, firstValue));
             }
@@ -285,7 +279,6 @@ public class WeatherChartsController extends ScreenController {
             }
         }
     }
-
 
     @Override
     public String getFxmlFile() {

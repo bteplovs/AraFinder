@@ -1,3 +1,4 @@
+// spotless:off
 package service.weather;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -62,3 +63,4 @@ class WeatherServiceLiveTest {
                                 f.getDominantCondition()));
     }
 }
+// spotless:on
