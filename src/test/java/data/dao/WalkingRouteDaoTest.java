@@ -1,21 +1,19 @@
 package data.dao;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import data.dao.builder.MapPointBuilder;
 import data.dao.builder.WalkingRouteBuilder;
-import data.filter.FilterBuilder;
 import data.filter.WalkingRouteFilterBuilder;
 import data.model.Difficulty;
 import data.model.Point;
 import data.model.WalkingRoute;
 import data.repository.DatabaseManager;
-
-import java.util.EnumSet;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 @SuppressWarnings("NullableProblems")
-public class WalkingRouteDaoTest extends MapPointDaoTest<WalkingRoute, WalkingRouteBuilder, WalkingRouteDao> {
+public class WalkingRouteDaoTest
+        extends MapPointDaoTest<WalkingRoute, WalkingRouteBuilder, WalkingRouteDao> {
     @Override
     protected WalkingRouteFilterBuilder newFilterBuilder() {
         return new WalkingRouteFilterBuilder();
@@ -106,43 +104,88 @@ public class WalkingRouteDaoTest extends MapPointDaoTest<WalkingRoute, WalkingRo
     @Override
     protected List<FilterTest<WalkingRoute>> getFilters() {
         List<FilterTest<WalkingRoute>> base = super.getFilters();
-        base.addAll(List.<FilterTest<WalkingRoute>>of(
-                new FilterTest<>("difficulty", newFilterBuilder().difficultiesAnyOf(List.of(Difficulty.EXPERT)), filterA),
-                new FilterTest<>("difficulty2", newFilterBuilder().difficultiesAnyOf(List.of(Difficulty.EASY)), filterB, filterC),
-                new FilterTest<>("minLength", newFilterBuilder().minDistance(3000d), filterA, filterB),
-                new FilterTest<>("maxLength", newFilterBuilder().maxDistance(4000d), filterB, filterC),
-                new FilterTest<>("middleLength", newFilterBuilder().minDistance(700d).maxDistance(1000d), filterC),
-                new FilterTest<>("exactLength", newFilterBuilder().minDistance(80_000d).maxDistance(80_000d), filterA),
-                new FilterTest<>("diffAndMin", newFilterBuilder().minDistance(1000d).difficultiesAnyOf(List.of(Difficulty.EASY, Difficulty.INTERMEDIATE)), filterB),
-                new FilterTest<>("diffAndMax", newFilterBuilder().maxDistance(1000d).difficultiesAnyOf(List.of(Difficulty.EASY)), filterC),
-                new FilterTest<>("diffAndName", newFilterBuilder().difficultiesAnyOf(List.of(Difficulty.EASY)).textQuery("marae"), filterB),
-                new FilterTest<>("regionMinMax", newFilterBuilder().minDistance(1000d).maxDistance(100_000d).regionsAnyOf(List.of("pacific ocean")), filterA)
-        ));
+        base.addAll(
+                List.<FilterTest<WalkingRoute>>of(
+                        new FilterTest<>(
+                                "difficulty",
+                                newFilterBuilder().difficultiesAnyOf(List.of(Difficulty.EXPERT)),
+                                filterA),
+                        new FilterTest<>(
+                                "difficulty2",
+                                newFilterBuilder().difficultiesAnyOf(List.of(Difficulty.EASY)),
+                                filterB,
+                                filterC),
+                        new FilterTest<>(
+                                "minLength",
+                                newFilterBuilder().minDistance(3000d),
+                                filterA,
+                                filterB),
+                        new FilterTest<>(
+                                "maxLength",
+                                newFilterBuilder().maxDistance(4000d),
+                                filterB,
+                                filterC),
+                        new FilterTest<>(
+                                "middleLength",
+                                newFilterBuilder().minDistance(700d).maxDistance(1000d),
+                                filterC),
+                        new FilterTest<>(
+                                "exactLength",
+                                newFilterBuilder().minDistance(80_000d).maxDistance(80_000d),
+                                filterA),
+                        new FilterTest<>(
+                                "diffAndMin",
+                                newFilterBuilder()
+                                        .minDistance(1000d)
+                                        .difficultiesAnyOf(
+                                                List.of(Difficulty.EASY, Difficulty.INTERMEDIATE)),
+                                filterB),
+                        new FilterTest<>(
+                                "diffAndMax",
+                                newFilterBuilder()
+                                        .maxDistance(1000d)
+                                        .difficultiesAnyOf(List.of(Difficulty.EASY)),
+                                filterC),
+                        new FilterTest<>(
+                                "diffAndName",
+                                newFilterBuilder()
+                                        .difficultiesAnyOf(List.of(Difficulty.EASY))
+                                        .textQuery("marae"),
+                                filterB),
+                        new FilterTest<>(
+                                "regionMinMax",
+                                newFilterBuilder()
+                                        .minDistance(1000d)
+                                        .maxDistance(100_000d)
+                                        .regionsAnyOf(List.of("pacific ocean")),
+                                filterA)));
         return base;
     }
 
     @Override
     void update() {
-        WalkingRoute original = dao.create()
-                .length(500)
-                .routeType(WalkingRoute.RouteType.LOOP)
-                .minTime(50)
-                .maxTime(70)
-                .difficulty(Difficulty.EASY)
-                .withRegion("canterbury")
-                .withLocation(maraePoint)
-                .withName("Awesome Circuit")
-                .withDescription("Loop de loop de loop de loop de loop")
-                .build();
+        WalkingRoute original =
+                dao.create()
+                        .length(500)
+                        .routeType(WalkingRoute.RouteType.LOOP)
+                        .minTime(50)
+                        .maxTime(70)
+                        .difficulty(Difficulty.EASY)
+                        .withRegion("canterbury")
+                        .withLocation(maraePoint)
+                        .withName("Awesome Circuit")
+                        .withDescription("Loop de loop de loop de loop de loop")
+                        .build();
 
-        WalkingRoute n = dao.update(original)
-                .length(600)
-                .maxTime(75)
-                .difficulty(Difficulty.INTERMEDIATE)
-                .withName("Less Awesome Circiut")
-                .withRegion("dunedin")
-                .withWebpage("https://lite.duckduckgo.com/lynx%20browser")
-                .build();
+        WalkingRoute n =
+                dao.update(original)
+                        .length(600)
+                        .maxTime(75)
+                        .difficulty(Difficulty.INTERMEDIATE)
+                        .withName("Less Awesome Circiut")
+                        .withRegion("dunedin")
+                        .withWebpage("https://lite.duckduckgo.com/lynx%20browser")
+                        .build();
 
         assertEquals(n, dao.getById(original.getObjectId()));
 

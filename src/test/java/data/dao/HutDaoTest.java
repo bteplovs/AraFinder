@@ -1,16 +1,15 @@
 package data.dao;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import data.dao.builder.HutBuilder;
 import data.dao.builder.MapPointBuilder;
 import data.filter.HutFilterBuilder;
 import data.model.Hut;
 import data.model.Point;
 import data.repository.DatabaseManager;
-
 import java.util.List;
 import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 @SuppressWarnings("NullableProblems")
 public class HutDaoTest extends MapPointDaoTest<Hut, HutBuilder, HutDao> {
@@ -41,7 +40,8 @@ public class HutDaoTest extends MapPointDaoTest<Hut, HutBuilder, HutDao> {
                 .withLocation(maraePoint)
                 .withWebpage("https://web.site")
                 .withName("Te Tiriti O Waitangi Marae")
-                .withDescription("While its not bookable, turning up unannounced might not be a good idea")
+                .withDescription(
+                        "While its not bookable, turning up unannounced might not be a good idea")
                 .withRegion("Waitangi")
                 .build();
     }
@@ -70,9 +70,7 @@ public class HutDaoTest extends MapPointDaoTest<Hut, HutBuilder, HutDao> {
 
     @Override
     protected MapPointBuilder<Hut> beginFilterC() {
-        return dao.create()
-                .withBookable(false)
-                .withFacilities(Set.of("pool"));
+        return dao.create().withBookable(false).withFacilities(Set.of("pool"));
     }
 
     @Override
@@ -83,32 +81,46 @@ public class HutDaoTest extends MapPointDaoTest<Hut, HutBuilder, HutDao> {
     @Override
     protected List<FilterTest<Hut>> getFilters() {
         List<FilterTest<Hut>> parent = super.getFilters();
-        parent.addAll(List.of(
-                new FilterTest<>("facilities", newFilterBuilder().facilitiesAnyOf(List.of("bbq")), filterA),
-                new FilterTest<>("multipleFacilities", newFilterBuilder().facilitiesAnyOf(List.of("pool", "fireplace")), filterA, filterC),
-                new FilterTest<>("facilitiesAndName", newFilterBuilder().facilitiesAnyOf(List.of("pool", "fireplace")).textQuery("ment"), filterA)
-        ));
+        parent.addAll(
+                List.of(
+                        new FilterTest<>(
+                                "facilities",
+                                newFilterBuilder().facilitiesAnyOf(List.of("bbq")),
+                                filterA),
+                        new FilterTest<>(
+                                "multipleFacilities",
+                                newFilterBuilder().facilitiesAnyOf(List.of("pool", "fireplace")),
+                                filterA,
+                                filterC),
+                        new FilterTest<>(
+                                "facilitiesAndName",
+                                newFilterBuilder()
+                                        .facilitiesAnyOf(List.of("pool", "fireplace"))
+                                        .textQuery("ment"),
+                                filterA)));
 
         return parent;
     }
 
     @Override
     void update() {
-        Hut original = dao.create()
-                .withFacilities(Set.of("bbq", "fireplace"))
-                .withBookable(true)
-                .withLocation(dissaPOINTment)
-                .withRegion("pacific ocean")
-                .withName("Hut of Disappointment")
-                .withWebpage("https://website.co.nz")
-                .build();
+        Hut original =
+                dao.create()
+                        .withFacilities(Set.of("bbq", "fireplace"))
+                        .withBookable(true)
+                        .withLocation(dissaPOINTment)
+                        .withRegion("pacific ocean")
+                        .withName("Hut of Disappointment")
+                        .withWebpage("https://website.co.nz")
+                        .build();
 
-        Hut n = dao.update(original)
-                .withFacilities(Set.of())
-                .withRegion("mars")
-                .withLocation(maraePoint)
-                .withName("Space man")
-                .build();
+        Hut n =
+                dao.update(original)
+                        .withFacilities(Set.of())
+                        .withRegion("mars")
+                        .withLocation(maraePoint)
+                        .withName("Space man")
+                        .build();
 
         assertEquals(n, dao.getById(original.getObjectId()));
 

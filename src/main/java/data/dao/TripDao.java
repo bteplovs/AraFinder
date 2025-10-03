@@ -2,7 +2,6 @@ package data.dao;
 
 import data.dao.builder.TripBuilder;
 import data.filter.SqlSpecification;
-import data.model.MapPoint;
 import data.model.Trip;
 import data.model.WalkingRoute;
 import data.repository.DatabaseManager;
@@ -12,7 +11,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 import service.JsonConverter;
@@ -37,15 +35,14 @@ public class TripDao implements SqlDao<Trip, TripBuilder> {
 
     @Override
     public List<Trip> getAll() {
-        return database
-                .querySql(
-                        // language=SQLite
-                        """
+        return database.querySql(
+                // language=SQLite
+                """
                         SELECT t.*, r.*, r.name AS route_name
                         FROM trips t JOIN walking_routes r ON t.walking_route = r.route_id
                         """,
-                        Map.of(),
-                        new TripResultSetHandler());
+                Map.of(),
+                new TripResultSetHandler());
     }
 
     @Override
@@ -89,8 +86,7 @@ public class TripDao implements SqlDao<Trip, TripBuilder> {
                 list.stream()
                         .map(Trip::getId)
                         .map(id -> Map.of("id", (Object) id))
-                        .collect(Collectors.toList())
-        );
+                        .collect(Collectors.toList()));
     }
 
     protected class Builder extends BaseBuilder<Trip> implements TripBuilder {

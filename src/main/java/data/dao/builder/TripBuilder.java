@@ -1,9 +1,7 @@
 package data.dao.builder;
 
-import data.model.MapPoint;
 import data.model.Trip;
 import data.model.WalkingRoute;
-
 import java.time.LocalDate;
 import java.util.Map;
 

@@ -8,7 +8,6 @@ import java.net.URL;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 import org.sql2o.ResultSetHandler;
@@ -150,6 +149,5 @@ public abstract class MapPointDao<T extends MapPoint, B extends MapPointBuilder<
 
             return params;
         }
-
     }
 }

@@ -1,37 +1,38 @@
 package data.dao;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
 import data.dao.builder.Builder;
 import data.model.Point;
 import data.repository.DatabaseManager;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInfo;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.api.io.TempDir;
 
 @SuppressWarnings("NullableProblems")
 public abstract class SqlDaoTest<T, B extends Builder<T>, S extends SqlDao<T, B>> {
 
-    @TempDir
-    static Path tempDir;
+    @TempDir static Path tempDir;
     protected final Point dissaPOINTment = new Point(-50.60362522772499, 165.9869932060928);
     protected final Point maraePoint = new Point(-35.2747458877657, 174.079156585252);
 
     protected S dao;
 
-
     @BeforeEach
     public void setup(TestInfo testInfo) {
-        String name = (getClass().getName() + '_' + testInfo.getDisplayName()).replaceAll("[^_\\-.$a-zA-Z0-9]+", "_");
-        DatabaseManager database = new DatabaseManager("jdbc:sqlite:" + tempDir.resolve("database_dao_test_" + name + ".db"));
+        String name =
+                (getClass().getName() + '_' + testInfo.getDisplayName())
+                        .replaceAll("[^_\\-.$a-zA-Z0-9]+", "_");
+        DatabaseManager database =
+                new DatabaseManager(
+                        "jdbc:sqlite:" + tempDir.resolve("database_dao_test_" + name + ".db"));
         dao = makeDao(database);
         fillDatabase(database);
     }
@@ -65,14 +66,14 @@ public abstract class SqlDaoTest<T, B extends Builder<T>, S extends SqlDao<T, B>
 
     protected abstract int getId(T t);
 
-
     @Test
     final void getAll() {
-        List<T> objs = IntStream.range(0, 25)
-                .sequential() // createObjectI has side effects so it must be not parallel
-                .mapToObj(this::createObjectI)
-                .sorted(Comparator.comparingInt(this::getId))
-                .toList();
+        List<T> objs =
+                IntStream.range(0, 25)
+                        .sequential() // createObjectI has side effects so it must be not parallel
+                        .mapToObj(this::createObjectI)
+                        .sorted(Comparator.comparingInt(this::getId))
+                        .toList();
 
         List<T> result = new ArrayList<>(dao.getAll());
         result.sort(Comparator.comparingInt(this::getId));
@@ -84,11 +85,12 @@ public abstract class SqlDaoTest<T, B extends Builder<T>, S extends SqlDao<T, B>
 
     @Test
     final void deleteAll() {
-        List<T> objs = IntStream.range(0, 25)
-                .sequential() // createObjectI has side effects so it must be not parallel
-                .mapToObj(this::createObjectI)
-                .sorted(Comparator.comparingInt(this::getId))
-                .toList();
+        List<T> objs =
+                IntStream.range(0, 25)
+                        .sequential() // createObjectI has side effects so it must be not parallel
+                        .mapToObj(this::createObjectI)
+                        .sorted(Comparator.comparingInt(this::getId))
+                        .toList();
 
         dao.delete(objs);
         assertEquals(List.of(), dao.getAll());

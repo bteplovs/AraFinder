@@ -1,17 +1,16 @@
 package data.dao;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import data.dao.builder.TripBuilder;
 import data.model.Difficulty;
 import data.model.Trip;
 import data.model.WalkingRoute;
 import data.repository.DatabaseManager;
-import org.junit.jupiter.api.Test;
-
 import java.time.LocalDate;
 import java.time.Month;
 import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 public class TripDaoTest extends SqlDaoTest<Trip, TripBuilder, TripDao> {
 
@@ -61,47 +60,50 @@ public class TripDaoTest extends SqlDaoTest<Trip, TripBuilder, TripDao> {
     @Override
     protected void fillDatabase(DatabaseManager database) {
         WalkingRouteDao wd = new WalkingRouteDao(database);
-        testPointA = wd.create()
-                .length(1000)
-                .minTime(20)
-                .maxTime(40)
-                .difficulty(Difficulty.EASY)
-                .withName("Te Tiriti O Waitangi Marae Circuit")
-                .withRegion("Waitangi")
-                .withLocation(maraePoint)
-                .withDescription("Ka pai")
-                .build();
-        testPointB = wd.create()
-                .length(4000)
-                .difficulty(Difficulty.EXPERT)
-                .minTime(720)
-                .maxTime(1440)
-                .withName("Disappointment Island Trek")
-                .withRegion("Pacific Ocean")
-                .withDescription(":(")
-                .withLocation(dissaPOINTment)
-                .build();
+        testPointA =
+                wd.create()
+                        .length(1000)
+                        .minTime(20)
+                        .maxTime(40)
+                        .difficulty(Difficulty.EASY)
+                        .withName("Te Tiriti O Waitangi Marae Circuit")
+                        .withRegion("Waitangi")
+                        .withLocation(maraePoint)
+                        .withDescription("Ka pai")
+                        .build();
+        testPointB =
+                wd.create()
+                        .length(4000)
+                        .difficulty(Difficulty.EXPERT)
+                        .minTime(720)
+                        .maxTime(1440)
+                        .withName("Disappointment Island Trek")
+                        .withRegion("Pacific Ocean")
+                        .withDescription(":(")
+                        .withLocation(dissaPOINTment)
+                        .build();
     }
 
     @Test
     @Override
     void update() {
-        Trip trip = dao.create()
-                .tripName("A disappointing trip")
-                .destination(testPointB)
-                .startDate(LocalDate.of(2021, Month.MARCH.getValue(), 26))
-                .endDate(LocalDate.of(2021, Month.MAY.getValue(), 27))
-                .gear(Map.of("Mask", true))
-                .build();
+        Trip trip =
+                dao.create()
+                        .tripName("A disappointing trip")
+                        .destination(testPointB)
+                        .startDate(LocalDate.of(2021, Month.MARCH.getValue(), 26))
+                        .endDate(LocalDate.of(2021, Month.MAY.getValue(), 27))
+                        .gear(Map.of("Mask", true))
+                        .build();
 
-        Trip n = dao.update(trip)
-                .tripName("Disappointing trip")
-                .notes("It was kinda bad")
-                .startDate(LocalDate.of(2021, Month.FEBRUARY.getValue(), 6))
-                .gear(Map.of("Water", true))
-                .destination(testPointA)
-                .build();
-
+        Trip n =
+                dao.update(trip)
+                        .tripName("Disappointing trip")
+                        .notes("It was kinda bad")
+                        .startDate(LocalDate.of(2021, Month.FEBRUARY.getValue(), 6))
+                        .gear(Map.of("Water", true))
+                        .destination(testPointA)
+                        .build();
 
         Trip updatedTrip = dao.getById(trip.getId());
         assertEquals(n, updatedTrip);

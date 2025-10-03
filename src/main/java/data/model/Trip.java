@@ -12,7 +12,14 @@ public class Trip {
     private String notes;
     private Map<String, Boolean> gear;
 
-    public Trip(int id, String tripName, LocalDate startDate, LocalDate endDate, String notes, Map<String, Boolean> gear, WalkingRoute destination) {
+    public Trip(
+            int id,
+            String tripName,
+            LocalDate startDate,
+            LocalDate endDate,
+            String notes,
+            Map<String, Boolean> gear,
+            WalkingRoute destination) {
         this.id = id;
         this.tripName = tripName;
         this.startDate = startDate;
@@ -22,25 +29,62 @@ public class Trip {
         this.destination = destination;
     }
 
-    public int getId() { return id; }
-    public String getTripName() { return tripName; }
-    public LocalDate getStartDate() { return startDate; }
-    public LocalDate getEndDate() { return endDate; }
-    public String getNotes() { return notes; }
-    public Map<String, Boolean> getGear() { return gear;}
-    public WalkingRoute getDestination() { return destination; }
+    public int getId() {
+        return id;
+    }
 
-    public void setId(int id) { this.id = id; }
-    public void setTripName(String tripName) { this.tripName = tripName; }
-    public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
-    public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
-    public void setNotes(String notes) { this.notes = notes; }
-    public void setGear(Map<String, Boolean> gear) { this.gear = gear;}
+    public String getTripName() {
+        return tripName;
+    }
+
+    public LocalDate getStartDate() {
+        return startDate;
+    }
+
+    public LocalDate getEndDate() {
+        return endDate;
+    }
+
+    public String getNotes() {
+        return notes;
+    }
+
+    public Map<String, Boolean> getGear() {
+        return gear;
+    }
+
+    public WalkingRoute getDestination() {
+        return destination;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public void setTripName(String tripName) {
+        this.tripName = tripName;
+    }
+
+    public void setEndDate(LocalDate endDate) {
+        this.endDate = endDate;
+    }
+
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
+    }
+
+    public void setNotes(String notes) {
+        this.notes = notes;
+    }
+
+    public void setGear(Map<String, Boolean> gear) {
+        this.gear = gear;
+    }
 
     @Override
     public String toString() {
-        return String.format("Trip{id=%d, name='%s', start=%s, end=%s}",
-                id, tripName, startDate, endDate);
+        return String.format(
+                "Trip{id=%d, name='%s', start=%s, end=%s}", id, tripName, startDate, endDate);
     }
 
     @Override
