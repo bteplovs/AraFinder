@@ -55,6 +55,7 @@
             </yAxis>
         </AreaChart>
 
+
         <!-- Summary dashboard -->
         <GridPane hgap="20" vgap="20" alignment="CENTER" style="-fx-padding: 20;">
             <columnConstraints>
@@ -63,15 +64,23 @@
                 <ColumnConstraints percentWidth="33"/>
             </columnConstraints>
 
+            <!-- Summary text -->
+            <Label fx:id="summaryLabel"
+                   GridPane.rowIndex="0" GridPane.columnIndex="0"
+                   style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #333;"
+                   alignment="CENTER_LEFT"
+                   VBox.vgrow="NEVER"
+            />
+
             <!-- Wind -->
-            <VBox GridPane.rowIndex="0" GridPane.columnIndex="0" alignment="CENTER"
+            <VBox GridPane.rowIndex="1" GridPane.columnIndex="0" alignment="CENTER"
                   style="-fx-background-color: #ffffff; -fx-background-radius: 12; -fx-padding: 16;">
                 <Label text="Wind Status" style="-fx-font-weight: bold;"/>
                 <Label fx:id="summaryWind" text="7.7 km/h WSW" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
             </VBox>
 
             <!-- Sunrise/Sunset -->
-            <VBox GridPane.rowIndex="0" GridPane.columnIndex="1" alignment="CENTER"
+            <VBox GridPane.rowIndex="1" GridPane.columnIndex="1" alignment="CENTER"
                   style="-fx-background-color: #ffffff; -fx-background-radius: 12; -fx-padding: 16;">
                 <Label text="Sunrise, Sunset" style="-fx-font-weight: bold;"/>
                 <StackPane fx:id="sunGauge" prefWidth="180" prefHeight="100"/>
@@ -83,37 +92,36 @@
 
 
             <!-- Humidity -->
-            <VBox GridPane.rowIndex="1" GridPane.columnIndex="1" alignment="CENTER"
+            <VBox GridPane.rowIndex="2" GridPane.columnIndex="1" alignment="CENTER"
                   style="-fx-background-color: #ffffff; -fx-background-radius: 12; -fx-padding: 16;">
                 <Label text="Humidity" style="-fx-font-weight: bold;"/>
                 <ProgressBar fx:id="humidityBar" prefWidth="120" progress="0.63" style="-fx-accent: #4a90e2;"/>
-                <Label fx:id="summaryHumidity" text="63%" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+                <Label fx:id="summaryHumidity"
+                       text="63%"
+                       style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 0 6 0 0;"/>
+
             </VBox>
 
             <!-- Visibility -->
-            <VBox GridPane.rowIndex="1" GridPane.columnIndex="0" alignment="CENTER"
+            <VBox GridPane.rowIndex="2" GridPane.columnIndex="0" alignment="CENTER"
                   style="-fx-background-color: #ffffff; -fx-background-radius: 12; -fx-padding: 16;">
                 <Label text="Visibility" style="-fx-font-weight: bold;"/>
                 <Label fx:id="summaryVisibility" text="12 km" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
             </VBox>
 
             <!-- Temperature -->
-            <VBox GridPane.rowIndex="0" GridPane.columnIndex="2" alignment="CENTER"
+            <VBox GridPane.rowIndex="1" GridPane.columnIndex="2" alignment="CENTER"
                   style="-fx-background-color: #ffffff; -fx-background-radius: 12; -fx-padding: 16;">
                 <Label text="Temperature" style="-fx-font-weight: bold;"/>
                 <Label fx:id="summaryTemp" text="21° / 14°" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
             </VBox>
 
             <!-- Pressure -->
-            <VBox GridPane.rowIndex="1" GridPane.columnIndex="2" alignment="CENTER"
+            <VBox GridPane.rowIndex="2" GridPane.columnIndex="2" alignment="CENTER"
                   style="-fx-background-color: #ffffff; -fx-background-radius: 12; -fx-padding: 16;">
                 <Label text="Pressure" style="-fx-font-weight: bold;"/>
                 <Label fx:id="summaryPressure" text="1012 hPa" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
             </VBox>
-
-
-
         </GridPane>
-
     </children>
 </VBox>
