@@ -1,15 +1,19 @@
 package data.dao;
 
 import data.dao.builder.CampsiteBuilder;
+import data.dao.builder.MapPointBuilder;
+import data.filter.CampsiteFilterBuilder;
 import data.model.Campsite;
 import data.model.Point;
 import data.repository.DatabaseManager;
 
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class CampsiteDaoTest extends SqlDaoTest<Campsite, CampsiteBuilder, CampsiteDao> {
+@SuppressWarnings("NullableProblems")
+public class CampsiteDaoTest extends MapPointDaoTest<Campsite, CampsiteBuilder, CampsiteDao> {
     @Override
     protected void fillDatabase(DatabaseManager database) {}
 
@@ -55,11 +59,6 @@ public class CampsiteDaoTest extends SqlDaoTest<Campsite, CampsiteBuilder, Camps
     }
 
     @Override
-    protected int getId(Campsite campsite) {
-        return campsite.getObjectId();
-    }
-
-    @Override
     void update() {
         Campsite original = dao.create()
                 .withBookable(false)
@@ -90,5 +89,55 @@ public class CampsiteDaoTest extends SqlDaoTest<Campsite, CampsiteBuilder, Camps
         assertEquals("Kaiteriteri", n.getRegion());
         assertEquals("Yayy!", n.getDescription());
         assertEquals(maraePoint, n.getLocation());
+    }
+
+    @Override
+    protected MapPointBuilder<Campsite> beginFilterA() {
+        return dao.create()
+                .withBookable(false)
+                .withAccessibleVehicles(Set.of("horse"))
+                .withActivities(Set.of("sandcastles"))
+                .withCategory("beach")
+                .withFacilities(Set.of("toilets - flush", "showers", "horse showers"));
+    }
+
+    @Override
+    protected MapPointBuilder<Campsite> beginFilterB() {
+        return dao.create()
+                .withBookable(true)
+                .withActivities(Set.of("snorkelling", "sandcastles"))
+                .withFacilities(Set.of("toilets - flush", "showers"));
+    }
+
+    @Override
+    protected MapPointBuilder<Campsite> beginFilterC() {
+        return dao.create()
+                .withBookable(true)
+                .withAccessibleVehicles(Set.of("horse", "4wd"))
+                .withActivities(Set.of("snorkelling"))
+                .withFacilities(Set.of("showers"));
+    }
+
+    @Override
+    protected CampsiteFilterBuilder newFilterBuilder() {
+        return new CampsiteFilterBuilder();
+    }
+
+    @Override
+    protected List<FilterTest<Campsite>> getFilters() {
+        List<FilterTest<Campsite>> base = super.getFilters();
+        base.addAll(List.of(
+                new FilterTest<>("accessibleVehicles", newFilterBuilder().accessByAnyOf(List.of("horse")), filterA, filterC),
+                new FilterTest<>("accessibleVehicles2", newFilterBuilder().accessByAnyOf(List.of("horse", "4wd")), filterA, filterC),
+                new FilterTest<>("accessibleVehicles3", newFilterBuilder().accessByAnyOf(List.of("4wd")), filterC),
+                new FilterTest<>("activities", newFilterBuilder().activitiesAnyOf(List.of("snorkelling")), filterB, filterC),
+                new FilterTest<>("multipleActivities", newFilterBuilder().activitiesAnyOf(List.of("sandcastles", "snorkelling")), filterA, filterB, filterC),
+                new FilterTest<>("activitiesAndVehicles", newFilterBuilder().activitiesAnyOf(List.of("sandcastles")).accessByAnyOf(List.of("horse")), filterA),
+                new FilterTest<>("facilities", newFilterBuilder().facilitiesAnyOf(List.of("horse showers")), filterA),
+                new FilterTest<>("multipleFacilities", newFilterBuilder().facilitiesAnyOf(List.of("showers", "toilets - flush")), filterA, filterB, filterC),
+                new FilterTest<>("activitiesFacilitiesVehicles", newFilterBuilder().facilitiesAnyOf(List.of("showers")).accessByAnyOf(List.of("horse")).activitiesAnyOf(List.of("sandcastles")), filterA),
+                new FilterTest<>("regionAndVehicle", newFilterBuilder().accessByAnyOf(Set.of("horse")).textQuery("moon"), filterC)
+        ));
+        return base;
     }
 }

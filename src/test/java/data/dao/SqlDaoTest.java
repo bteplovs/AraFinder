@@ -29,7 +29,7 @@ public abstract class SqlDaoTest<T, B extends Builder<T>, S extends SqlDao<T, B>
 
 
     @BeforeEach
-    public final void setup(TestInfo testInfo) {
+    public void setup(TestInfo testInfo) {
         String name = (getClass().getName() + '_' + testInfo.getDisplayName()).replaceAll("[^_\\-.$a-zA-Z0-9]+", "_");
         DatabaseManager database = new DatabaseManager("jdbc:sqlite:" + tempDir.resolve("database_dao_test_" + name + ".db"));
         dao = makeDao(database);
@@ -57,7 +57,7 @@ public abstract class SqlDaoTest<T, B extends Builder<T>, S extends SqlDao<T, B>
     /** create an object for use in testing */
     protected abstract T createObjectA();
 
-    /** create an object for use in testing that is distinct from {@link SqlDaoTest#createObjectB()} */
+    /** create an object for use in testing that is distinct from {@link SqlDaoTest#createObjectA()} */
     protected abstract T createObjectB();
 
     /** create a distinct object for use in testing based on index i */

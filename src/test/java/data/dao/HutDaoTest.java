@@ -1,15 +1,19 @@
 package data.dao;
 
 import data.dao.builder.HutBuilder;
+import data.dao.builder.MapPointBuilder;
+import data.filter.HutFilterBuilder;
 import data.model.Hut;
 import data.model.Point;
 import data.repository.DatabaseManager;
 
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class HutDaoTest extends SqlDaoTest<Hut, HutBuilder, HutDao> {
+@SuppressWarnings("NullableProblems")
+public class HutDaoTest extends MapPointDaoTest<Hut, HutBuilder, HutDao> {
 
     @Override
     protected void fillDatabase(DatabaseManager database) {}
@@ -54,12 +58,39 @@ public class HutDaoTest extends SqlDaoTest<Hut, HutBuilder, HutDao> {
                 .build();
     }
 
-
     @Override
-    protected int getId(Hut hut) {
-        return hut.getObjectId();
+    protected MapPointBuilder<Hut> beginFilterA() {
+        return dao.create().withFacilities(Set.of("bbq", "fireplace")).withBookable(true);
     }
 
+    @Override
+    protected MapPointBuilder<Hut> beginFilterB() {
+        return dao.create().withBookable(false);
+    }
+
+    @Override
+    protected MapPointBuilder<Hut> beginFilterC() {
+        return dao.create()
+                .withBookable(false)
+                .withFacilities(Set.of("pool"));
+    }
+
+    @Override
+    protected HutFilterBuilder newFilterBuilder() {
+        return new HutFilterBuilder();
+    }
+
+    @Override
+    protected List<FilterTest<Hut>> getFilters() {
+        List<FilterTest<Hut>> parent = super.getFilters();
+        parent.addAll(List.of(
+                new FilterTest<>("facilities", newFilterBuilder().facilitiesAnyOf(List.of("bbq")), filterA),
+                new FilterTest<>("multipleFacilities", newFilterBuilder().facilitiesAnyOf(List.of("pool", "fireplace")), filterA, filterC),
+                new FilterTest<>("facilitiesAndName", newFilterBuilder().facilitiesAnyOf(List.of("pool", "fireplace")).textQuery("ment"), filterA)
+        ));
+
+        return parent;
+    }
 
     @Override
     void update() {
