@@ -2,9 +2,6 @@ package ui;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Rectangle;
@@ -34,7 +31,6 @@ public class WelcomeController extends ScreenController {
 
         // Had problems with window not resizing on load I think it was because of the logic above
         Platform.runLater(() -> welcomeGridPane.requestLayout());
-
     }
 
     @FXML

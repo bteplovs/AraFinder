@@ -6,6 +6,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
@@ -15,24 +16,23 @@
 
 <GridPane fx:id="welcomeGridPane" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="400.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.WelcomeController">
   <columnConstraints>
-    <ColumnConstraints hgrow="SOMETIMES" maxWidth="400.0" percentWidth="30.0" />
-    <ColumnConstraints hgrow="SOMETIMES" maxWidth="1.7976931348623157E308" percentWidth="70.0" />
+    <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" percentWidth="35.0" />
+    <ColumnConstraints hgrow="SOMETIMES" maxWidth="1.7976931348623157E308" percentWidth="65.0" />
   </columnConstraints>
   <rowConstraints>
       <RowConstraints maxHeight="1.7976931348623157E308" vgrow="SOMETIMES" />
   </rowConstraints>
    <children>
-      <Pane fx:id="landingImagePane" style="-fx-background-image: url('/assets/landingPageImage.jpg'); -fx-background-size: cover; -fx-background-position: right center;" GridPane.columnIndex="1" GridPane.rowSpan="2147483647">
-         <GridPane.margin>
-            <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
-         </GridPane.margin>
-        
-      </Pane>
-      <VBox alignment="TOP_CENTER" spacing="10.0" GridPane.halignment="CENTER" GridPane.rowSpan="2147483647">
+      <AnchorPane GridPane.columnIndex="1">
+         <children>
+             <Pane fx:id="landingImagePane" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" style="-fx-background-image: url('/assets/landingPageImage.jpg'); -fx-background-size: cover; -fx-background-position: center right;" AnchorPane.bottomAnchor="15.0" AnchorPane.leftAnchor="15.0" AnchorPane.rightAnchor="15.0" AnchorPane.topAnchor="15.0" />
+         </children>
+      </AnchorPane>
+      <VBox alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="10.0" GridPane.halignment="CENTER" GridPane.rowSpan="2147483647">
          <children>
             <HBox alignment="CENTER_LEFT">
                <children>
-                  <ImageView fx:id="iconImageView" fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true">
+                  <ImageView fx:id="iconImageView" fitHeight="75.0" fitWidth="75.0" pickOnBounds="true" preserveRatio="true">
                      <image>
                         <Image url="@../assets/Icon.png" />
                      </image>
