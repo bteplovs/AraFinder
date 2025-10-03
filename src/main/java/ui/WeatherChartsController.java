@@ -16,7 +16,6 @@ import javafx.scene.chart.AreaChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.*;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Arc;
@@ -137,7 +136,6 @@ public class WeatherChartsController extends ScreenController {
         // draw background first, then progress, then dot
         sunGauge.getChildren().setAll(new Group(backgroundArc, progressArc, sunDot));
     }
-
 
     /**
      * Updates the sun gauge on the sunrise, sunset graph

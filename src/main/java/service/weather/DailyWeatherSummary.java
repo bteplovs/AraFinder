@@ -147,45 +147,59 @@ public class DailyWeatherSummary {
     public LocalDate getDate() {
         return date;
     }
+
     public double getMinTemp() {
         return minTemp;
     }
+
     public double getMaxTemp() {
         return maxTemp;
     }
+
     public double getTotalRain() {
         return totalRain;
     }
+
     public double getTotalSnow() {
         return totalSnow;
     }
+
     public double getAverageHumidity() {
         return averageHumidity;
     }
+
     public double getAveragePressure() {
         return averagePressure;
     }
+
     public String getDominantCondition() {
         return dominantCondition;
     }
+
     public String getDominantIcon() {
         return dominantIcon;
     }
+
     public double getAverageWindSpeed() {
         return averageWindSpeed;
     }
+
     public int getAverageWindDirection() {
         return averageWindDirection;
     }
+
     public List<WeatherForecast> getIntervals() {
         return intervals;
     }
+
     public double getVisibility() {
         return visibility;
     }
+
     public LocalDateTime getSunrise() {
         return sunrise;
     }
+
     public LocalDateTime getSunset() {
         return sunset;
     }
