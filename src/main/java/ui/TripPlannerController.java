@@ -254,9 +254,23 @@ public class TripPlannerController extends ScreenController {
             dateErrorLabel.setText("Valid dates");
             dateErrorLabel.setStyle("-fx-text-fill: green;");
         } else {
-            startDatePicker.getEditor().setStyle("-fx-border-color: red;");
-            endDatePicker.getEditor().setStyle("-fx-border-color: red;");
-            dateErrorLabel.setText("Invalid dates");
+            if (start == null && end == null) {
+                dateErrorLabel.setText("Both dates are required");
+                startDatePicker.getEditor().setStyle("-fx-border-color: red;");
+                endDatePicker.getEditor().setStyle("-fx-border-color: red;");
+            } else if (start == null) {
+                dateErrorLabel.setText("Start date cannot be empty");
+                startDatePicker.getEditor().setStyle("-fx-border-color: red;");
+                endDatePicker.getEditor().setStyle("-fx-border-color: green;");
+            } else if (end == null) {
+                dateErrorLabel.setText("End date cannot be empty");
+                startDatePicker.getEditor().setStyle("-fx-border-color: green;");
+                endDatePicker.getEditor().setStyle("-fx-border-color: red;");
+            } else if (end.isBefore(start)) {
+                dateErrorLabel.setText("End date before start date");
+                startDatePicker.getEditor().setStyle("-fx-border-color: red;");
+                endDatePicker.getEditor().setStyle("-fx-border-color: red;");
+            }
             dateErrorLabel.setStyle("-fx-text-fill: red;");
         }
 

@@ -110,7 +110,7 @@
                         <VBox prefWidth="176.0">
                            <children>
                               <DatePicker fx:id="startDatePicker" editable="false" promptText="Start date" />
-                              <Label fx:id="dateErrorLabel">
+                              <Label fx:id="dateErrorLabel" prefHeight="17.0" prefWidth="256.0" wrapText="true">
                                  <VBox.margin>
                                     <Insets top="5.0" />
                                  </VBox.margin>
