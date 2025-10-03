@@ -133,19 +133,15 @@ jacoco {
     toolVersion = '0.8.9'
 }
 
-
 jacocoTestReport {
-    executionData fileTree(project.rootDir) {
-        include '**/*.exec'
-    }
+    dependsOn test
     reports {
-        html.destination file("${buildDir}/reports/tests/coverage/")
+        xml.required = false
+        csv.required = false
+        html.outputLocation = layout.buildDirectory.dir('reports/jacoco')
     }
 }
 
-tasks.named('jacocoTestReport') {
-    dependsOn(tasks.named('startScripts'))
-}
 
 spotless {
     // Only complain about files that you have changed.

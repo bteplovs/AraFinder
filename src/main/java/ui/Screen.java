@@ -13,4 +13,5 @@ public enum Screen {
     MAP,
     UPLOAD,
     LICENSES,
+    WEATHER_CHART,
 }
