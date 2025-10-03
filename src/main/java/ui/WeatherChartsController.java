@@ -232,7 +232,7 @@ public class WeatherChartsController extends ScreenController {
             return;
         }
 
-        weatherChart.getData().setAll(series);
+        weatherChart.getData().setAll(List.of(series));
 
         updateSeries(series, extractors.get(name));
 
