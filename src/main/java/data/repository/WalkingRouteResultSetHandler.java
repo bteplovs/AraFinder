@@ -18,7 +18,8 @@ public class WalkingRouteResultSetHandler implements ResultSetHandler<WalkingRou
         String route = resultSet.getString("route");
 
         Difficulty difficulty = Difficulty.valueOf(resultSet.getString("difficulty"));
-        WalkingRoute.RouteType type = WalkingRoute.RouteType.valueOf(resultSet.getString("routeType"));
+        String routeTypeString = resultSet.getString("routeType");
+        WalkingRoute.RouteType type = routeTypeString == null ? null : WalkingRoute.RouteType.valueOf(routeTypeString);
 
         try {
             return new WalkingRoute(

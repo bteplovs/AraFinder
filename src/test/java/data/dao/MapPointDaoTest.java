@@ -54,7 +54,7 @@ public abstract class MapPointDaoTest<T extends MapPoint, B extends MapPointBuil
         ));
     }
 
-    @Test
+    @Test // this is effectively ~30 different tests, but writing it like this makes it a lot easier to write these tests
     void runFilterTests() {
         filterA = beginFilterA()
                 .withLocation(dissaPOINTment)
