@@ -1,4 +1,4 @@
-package service.weather;
+package service.weather.DTO;
 
 import com.google.gson.annotations.SerializedName;
 import java.util.List;

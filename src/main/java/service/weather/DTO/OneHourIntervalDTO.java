@@ -1,4 +1,4 @@
-package service.weather;
+package service.weather.DTO;
 
 import com.google.gson.annotations.SerializedName;
 import java.util.List;
@@ -29,11 +29,11 @@ public class OneHourIntervalDTO {
 
     public static class Main {
         public double temp;
-        public double feels_like;
-        public double pressure;
+        public double feelsLike;
+        public int pressure;
         public double humidity;
-        public double temp_min;
-        public double temp_max;
+        public double tempMin;
+        public double tempMax;
     }
 
     public static class Wind {

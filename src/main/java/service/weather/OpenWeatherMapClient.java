@@ -2,6 +2,9 @@ package service.weather;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
+import service.weather.DTO.OneHourIntervalDTO;
+import service.weather.DTO.ThreeHourIntervalDTO;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -85,31 +88,19 @@ public class OpenWeatherMapClient {
      * @throws JsonSyntaxException      if the API response body cannot be parsed into OneHourIntervalDTO Object
      */
     public OneHourIntervalDTO fetchHistoryData(
-            double longitude, double latitude)
+            double longitude, double latitude, Instant startUtc)
             throws URISyntaxException, IOException, InterruptedException {
 
         if (API_KEY == null || API_KEY.trim().isEmpty()) {
             throw new IllegalStateException("Weather API Key not found.");
         }
 
-        var NZ = java.time.ZoneId.of("Pacific/Auckland");
-        var localEnd = java.time.ZonedDateTime.now(NZ).withMinute(0).withSecond(0).withNano(0);
-        var endUtc = localEnd.toInstant();
-        var startUtc = localEnd.minusHours(168).toInstant();
         long startSec = startUtc.getEpochSecond();
 
-        String url =
-                "https://history.openweathermap.org/data/2.5/history/city"
-                        + "?lat="
-                        + latitude
-                        + "&lon="
-                        + longitude
-                        + "&type=hour"
-                        + "&start="
-                        + startSec
-                        + "&cnt=168"
-                        + "&appid="
-                        + API_KEY;
+        String url = String.format(
+                "https://history.openweathermap.org/data/2.5/history/city" +
+                        "?lat=%.6f&lon=%.6f&type=hour&start=%d&cnt=168&units=metric&appid=%s",
+                latitude, longitude, startSec, API_KEY);
 
         HttpRequest request =
                 (HttpRequest.newBuilder()

@@ -2,10 +2,13 @@ package service.weather;
 
 import data.model.Point;
 import java.time.*;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import service.weather.DTO.OneHourIntervalDTO;
+import service.weather.DTO.ThreeHourIntervalDTO;
 
 /**
  * Service class acts as a coordinator for fetching the data from {@link OpenWeatherMapClient} and processing it.
@@ -28,7 +31,7 @@ public class WeatherService {
      * Gets the five-day weather forecast for a location (Point)
      *
      * @param point the point to get weather data for
-     * @return A list of {@link DailyWeatherSummary} objects, one per day. If Api call fails, falls back to empty list
+     * @return A list of {@link DailyWeatherSummary} objects, one per day. If API call fails, falls back to empty list
      */
     public List<DailyWeatherSummary> getFiveDayThreeHourForecast(Point point) {
         try {
@@ -38,7 +41,7 @@ public class WeatherService {
             ForecastAnalyser forecastAnalyser = new ForecastAnalyser();
 
             // Use analyser for core aggregation
-            List<WeatherForecast> forecasts = parseApiResponse(response);
+            List<WeatherForecast> forecasts = parseThreeHourApiResponse(response);
             List<DailyWeatherSummary> summary = forecastAnalyser.summaryDaily(forecasts);
 
             LocalDateTime sunrise =
@@ -76,12 +79,32 @@ public class WeatherService {
     }
 
     /**
+     * Gets the five-day weather forecast for a location (Point)
+     *
+     * @param point the point to get weather data for
+     * @param clock for ensuring correect steps
+     * @return A list of {@link WeatherForecast} objects, one per hour
+     */
+    public List<WeatherForecast> getPastWeekHourlySteps(Point point, Clock clock) {
+        try {
+            Instant endUtc = Instant.now(clock).truncatedTo(ChronoUnit.HOURS);
+            Instant startUtc = endUtc.minus(Duration.ofHours(168));
+
+            OneHourIntervalDTO response = weatherClient.fetchHistoryData(point.getLatitude(), point.getLongitude(), startUtc);
+            return parseHourlyApiResponse(response);
+        } catch (Exception e) {
+            logger.error("Failed to fetch or parse weather data for location = {}", point, e);
+            return Collections.emptyList();
+        }
+    }
+
+    /**
      * Parses the raw {@link ThreeHourIntervalDTO} from the API and transforms into list of {@link WeatherForecast} objects
      *
      * @param response the raw {@link ThreeHourIntervalDTO} object deserialized from the APIs JSON response
      * @return A sorted list of {@link WeatherForecast} objects for the next five days
      */
-    private List<WeatherForecast> parseApiResponse(ThreeHourIntervalDTO response) {
+    private List<WeatherForecast> parseThreeHourApiResponse(ThreeHourIntervalDTO response) {
 
         if (response == null || response.list == null || response.list.isEmpty()) {
             logger.warn("Empty or invalid API response received");
@@ -120,6 +143,61 @@ public class WeatherService {
                                     weatherData.description,
                                     weatherData.icon,
                                     data.pop * 100,
+                                    rainAmount,
+                                    snowAmount,
+                                    data.clouds.all,
+                                    data.visibility);
+                        })
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Parses the raw {@link OneHourIntervalDTO} from the API and transforms into list of {@link WeatherForecast} objects
+     *
+     * @param response the raw {@link OneHourIntervalDTO object deserialized from the APIs JSON response
+     * @return A sorted list of {@link WeatherForecast} objects for the 168 steps
+     */
+
+    private List<WeatherForecast> parseHourlyApiResponse(OneHourIntervalDTO response) {
+
+        if (response == null || response.list == null || response.list.isEmpty()) {
+            logger.warn("Empty or invalid API response received");
+            return Collections.emptyList();
+        }
+
+        return response.list.stream()
+                .filter(
+                        data ->
+                                data.main != null
+                                        && data.wind != null
+                                        && data.clouds != null
+                                        && data.weather != null
+                                        && !data.weather.isEmpty())
+                .sorted(Comparator.comparingLong(d -> d.dt))
+                .map(
+                        data -> {
+                            OneHourIntervalDTO.Weather weatherData = data.weather.getFirst();
+                            double rainAmount = (data.rain != null) ? data.rain.oneHour : 0.0;
+                            double snowAmount = (data.snow != null) ? data.snow.oneHour : 0.0;
+
+                            ZoneId nzZone = ZoneId.of("Pacific/Auckland");
+                            LocalDateTime dateTime =
+                                    Instant.ofEpochSecond(data.dt).atZone(nzZone).toLocalDateTime();
+
+                            return new WeatherForecast(
+                                    dateTime.toLocalDate(),
+                                    dateTime,
+                                    data.main.temp,
+                                    data.main.tempMin,
+                                    data.main.tempMax,
+                                    data.main.feelsLike,
+                                    data.main.humidity,
+                                    data.main.pressure,
+                                    data.wind.speed * 3.6,
+                                    data.wind.deg,
+                                    weatherData.description,
+                                    weatherData.icon,
+                                    0.0,        // no POP in history
                                     rainAmount,
                                     snowAmount,
                                     data.clouds.all,

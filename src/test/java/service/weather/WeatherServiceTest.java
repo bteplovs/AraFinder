@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import service.weather.DTO.ThreeHourIntervalDTO;
 
 @ExtendWith(MockitoExtension.class)
 public class WeatherServiceTest {
