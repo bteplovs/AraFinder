@@ -13,6 +13,7 @@ import java.nio.file.Paths;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -36,7 +37,9 @@ public class AddCulturalContentController {
     @FXML Label infoErrorLabel;
     @FXML Label urlErrorLabel;
     @FXML Label imageErrorLabel;
+    @FXML Button addKaupapaButton;
     @FXML String filePath = null;
+    @FXML Label wordCounterLabel;
 
     public AddCulturalContentController(MapPoint mapPoint, Dao dao) {
         this.dao = dao;
@@ -47,6 +50,7 @@ public class AddCulturalContentController {
     public void initialize() {
         urlErrorLabel.setVisible(false);
         imageErrorLabel.setVisible(false);
+        addKaupapaButton.setDisable(true);
 
         infoTextBox
                 .textProperty()
@@ -167,12 +171,27 @@ public class AddCulturalContentController {
      */
     private boolean validateInfo(TextArea textArea) {
         boolean validInfo = true;
+
+        int wordCount = infoTextBox.getText().split("\\s+").length;
+        wordCounterLabel.setText(wordCount + "/200 words");
+
         if (textArea.getText().trim().isEmpty()) {
             textArea.setStyle("-fx-text-box-border: red");
+            infoErrorLabel.setText("ERROR! Text Information is empty!");
             infoErrorLabel.setVisible(true);
+            addKaupapaButton.setDisable(true);
+            validInfo = false;
+        } else if (wordCount > 200) {
+            textArea.setStyle("-fx-text-box-border: red");
+            wordCounterLabel.setStyle("-fx-text-fill: red");
+            infoErrorLabel.setVisible(true);
+            infoErrorLabel.setText("Max word limit of 200 exceeded!");
+            addKaupapaButton.setDisable(true);
             validInfo = false;
         } else {
             textArea.setStyle("-fx-text-box-border: green");
+            wordCounterLabel.setStyle("-fx-text-fill: black");
+            addKaupapaButton.setDisable(false);
             infoErrorLabel.setVisible(false);
         }
         return validInfo;
@@ -192,15 +211,18 @@ public class AddCulturalContentController {
             }
             urlTextField.setStyle("-fx-text-box-border: green");
             urlErrorLabel.setVisible(false);
+            addKaupapaButton.setDisable(false);
             return true;
         } catch (java.net.MalformedURLException
                 | java.net.URISyntaxException
                 | java.lang.IllegalArgumentException e) {
             urlTextField.setStyle("-fx-text-box-border: red");
             urlErrorLabel.setVisible(true);
+            addKaupapaButton.setDisable(true);
             return false;
         }
     }
+
 
     /**
      * Creates a new cultural content object and stores it in the dao before closing the current window
@@ -237,14 +259,10 @@ public class AddCulturalContentController {
     @FXML
     private void handleAddCulturalContent(ActionEvent event) {
         if (!validateInfo(infoTextBox)) {
-            infoErrorLabel.setText("ERROR! Text Information is empty!");
-        } else if (infoTextBox.getText().split("\\s+").length > 200) {
             infoErrorLabel.setVisible(true);
-            infoErrorLabel.setText("Max word limit of 200 exceeded!");
         } else if (validateURL(urlTextField.getText())) {
             urlErrorLabel.setVisible(false);
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-
             if (urlTextField.getText().isEmpty() & filePath == null) {
                 handleOptionalFields(
                         null, getClass().getResource("/assets/Icon.png").toString(), stage);
