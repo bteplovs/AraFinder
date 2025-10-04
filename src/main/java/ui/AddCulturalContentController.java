@@ -34,7 +34,7 @@ public class AddCulturalContentController {
     @FXML TextField urlTextField;
     @FXML TextArea infoTextBox;
     @FXML Label errorLabel;
-    @FXML String filePath = null;
+    String filePath = null;
 
     public AddCulturalContentController(MapPoint mapPoint, Dao dao) {
         this.dao = dao;
@@ -63,9 +63,7 @@ public class AddCulturalContentController {
         fileChooser
                 .getExtensionFilters()
                 .addAll(
-                        new FileChooser.ExtensionFilter("JPG Image", "*.jpg"),
-                        new FileChooser.ExtensionFilter("PNG Image", "*.png"),
-                        new FileChooser.ExtensionFilter("JPEG Image", "*jpeg"));
+                        new FileChooser.ExtensionFilter("Image files", "*.jpg", "*.png", "*.jpeg"));
 
         // Return the file
         return fileChooser.showOpenDialog((Stage) errorLabel.getScene().getWindow());
@@ -74,6 +72,8 @@ public class AddCulturalContentController {
     /**
      * Handles adding an image to cultural content by saving it in a dedicated Repository relative to the jar file
      * @throws URISyntaxException - Thrown when trying to get the directory path of the jar file
+     *
+     * Some code used from stack overflow - <a href="https://stackoverflow.com/questions/320542/how-to-get-the-path-of-a-running-jar-file#comment12681848_6849255">...</a>
      */
     @FXML
     void handleAddImage() throws URISyntaxException {
