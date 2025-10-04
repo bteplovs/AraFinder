@@ -58,8 +58,7 @@ public class AddCulturalContentController {
         }
         fileChooser
                 .getExtensionFilters()
-                .addAll(
-                        new FileChooser.ExtensionFilter("Image files", "*.jpg", "*.png", "*.jpeg"));
+                .addAll(new FileChooser.ExtensionFilter("Image files", "*.jpg", "*.png", "*.jpeg"));
 
         // Return the file
         return fileChooser.showOpenDialog((Stage) errorLabel.getScene().getWindow());
