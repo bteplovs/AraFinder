@@ -55,6 +55,7 @@ public class OneHourIntervalDTO {
     public static class Rain {
         @SerializedName("1h")
         public Double oneHour;
+
         @SerializedName("3h")
         public Double threeHour;
     }
@@ -62,6 +63,7 @@ public class OneHourIntervalDTO {
     public static class Snow {
         @SerializedName("1h")
         public Double oneHour;
+
         @SerializedName("3h")
         public Double threeHour;
     }

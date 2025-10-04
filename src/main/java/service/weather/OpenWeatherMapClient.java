@@ -1,9 +1,7 @@
 package service.weather;
 
-
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -17,7 +15,6 @@ import java.time.Instant;
  * Responsible for all communication with the OpenWeatherMap API.
  * This class handles the building of HTTP requests, sending them, and deserializing the JSON responses
  */
-
 public class OpenWeatherMapClient {
 
     private static final String API_KEY = System.getenv("API_KEY");
@@ -46,19 +43,23 @@ public class OpenWeatherMapClient {
      * @throws InterruptedException     if the API is not configured
      * @throws JsonSyntaxException      if the API response body cannot be parsed into ThreeHourIntervalDTO Object
      */
-    public ThreeHourIntervalDTO fetchForecastData(double latitude, double longitude) throws URISyntaxException, IOException, InterruptedException {
+    public ThreeHourIntervalDTO fetchForecastData(double latitude, double longitude)
+            throws URISyntaxException, IOException, InterruptedException {
 
         if (API_KEY == null || API_KEY.trim().isEmpty()) {
             throw new IllegalStateException("Weather API Key not found.");
         }
-        String url = String.format("%s?lat=%.6f&lon=%.6f&appid=%s&units=metric",
-                API_URL, latitude, longitude, API_KEY);
+        String url =
+                String.format(
+                        "%s?lat=%.6f&lon=%.6f&appid=%s&units=metric",
+                        API_URL, latitude, longitude, API_KEY);
 
-        HttpRequest request = (HttpRequest.newBuilder()
-                .uri(new URI(url))
-                .timeout(Duration.ofSeconds(10))
-                .GET()
-                .build());
+        HttpRequest request =
+                (HttpRequest.newBuilder()
+                        .uri(new URI(url))
+                        .timeout(Duration.ofSeconds(10))
+                        .GET()
+                        .build());
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
@@ -83,27 +84,39 @@ public class OpenWeatherMapClient {
      * @throws InterruptedException     if the API is not configured
      * @throws JsonSyntaxException      if the API response body cannot be parsed into OneHourIntervalDTO Object
      */
-    public OneHourIntervalDTO fetchForecastData(double longitude, double latitude, Instant start, Instant end) throws URISyntaxException, IOException, InterruptedException {
+    public OneHourIntervalDTO fetchHistoryData(
+            double longitude, double latitude)
+            throws URISyntaxException, IOException, InterruptedException {
 
         if (API_KEY == null || API_KEY.trim().isEmpty()) {
             throw new IllegalStateException("Weather API Key not found.");
         }
 
-        if (!end.isAfter(start)) {
-            throw new IllegalArgumentException("End must be after start");
-        }
+        var NZ = java.time.ZoneId.of("Pacific/Auckland");
+        var localEnd = java.time.ZonedDateTime.now(NZ).withMinute(0).withSecond(0).withNano(0);
+        var endUtc = localEnd.toInstant();
+        var startUtc = localEnd.minusHours(168).toInstant();
+        long startSec = startUtc.getEpochSecond();
 
-        long startEpochSecond = start.getEpochSecond(), endEpochSecond = end.getEpochSecond();
+        String url =
+                "https://history.openweathermap.org/data/2.5/history/city"
+                        + "?lat="
+                        + latitude
+                        + "&lon="
+                        + longitude
+                        + "&type=hour"
+                        + "&start="
+                        + startSec
+                        + "&cnt=168"
+                        + "&appid="
+                        + API_KEY;
 
-        String url = "https://history.openweathermap.org/data/2.5/history/city"
-                + "?lat=" + latitude + "&lon=" + longitude + "&type=hour"
-                + "&start=" + startEpochSecond + "&end=" + endEpochSecond + "&appid=" + API_KEY;
-
-        HttpRequest request = (HttpRequest.newBuilder()
-                .uri(new URI(url))
-                .timeout(Duration.ofSeconds(10))
-                .GET()
-                .build());
+        HttpRequest request =
+                (HttpRequest.newBuilder()
+                        .uri(new URI(url))
+                        .timeout(Duration.ofSeconds(10))
+                        .GET()
+                        .build());
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
@@ -116,8 +129,4 @@ public class OpenWeatherMapClient {
             throw new JsonSyntaxException("Failed to parse weather API response", e);
         }
     }
-
-
-
-
 }
