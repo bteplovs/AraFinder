@@ -38,7 +38,7 @@ public class AddCulturalContentController {
     @FXML Label urlErrorLabel;
     @FXML Label imageErrorLabel;
     @FXML Button addKaupapaButton;
-    @FXML String filePath = null;
+    @FXML String filePath = getClass().getResource("/assets/Icon.png").toString();
     @FXML Label wordCounterLabel;
 
     public AddCulturalContentController(MapPoint mapPoint, Dao dao) {
@@ -237,9 +237,8 @@ public class AddCulturalContentController {
     }
 
     /**
-     *  Handles the event that add cultural content button is clicked. If the info box or url textfield is empty or the
-     *  url is invalid or the number of words is greater than 200, an error label is displayed with specific messages
-     *  for each error. Otherwise, new cultural content is created.
+     *  Handles the event that add cultural content button is clicked. Checks that the URL field and info field contains
+     *  valid input. If so, then calls createCulturalContent based on if URL is empty or not
      *
      * @param event allows the method to retrieve the stage of the current window which is used to pass to another method
      *
@@ -248,17 +247,10 @@ public class AddCulturalContentController {
     private void handleAddCulturalContent(ActionEvent event) {
         if (validateInfo(infoTextBox) && validateURL(urlTextField.getText())) {
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            if (urlTextField.getText().isEmpty() & filePath == null) {
+            if (urlTextField.getText().isEmpty()) {
                 createCulturalContent(
-                        null, getClass().getResource("/assets/Icon.png").toString(), stage);
-            } else if (urlTextField.getText().isEmpty() & filePath != null) {
-                createCulturalContent(null, filePath, stage);
-            } else if (!urlTextField.getText().isEmpty() & filePath == null) {
-                createCulturalContent(
-                        urlTextField.getText(),
-                        getClass().getResource("/assets/Icon.png").toString(),
-                        stage);
-            } else {
+                        null, filePath, stage);
+            } else if (!urlTextField.getText().isEmpty()) {
                 createCulturalContent(urlTextField.getText(), filePath, stage);
             }
         }
