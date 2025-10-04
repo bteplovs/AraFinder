@@ -14,9 +14,9 @@ public class OneHourIntervalDTO {
     public String cod;
     public int message;
 
-    public List<HourlyDatum> list;
+    public List<HourlyInterval> list;
 
-    public static class HourlyDatum {
+    public static class HourlyInterval {
         public long dt;
         public Main main;
         public List<Weather> weather;
@@ -29,11 +29,15 @@ public class OneHourIntervalDTO {
 
     public static class Main {
         public double temp;
+        @SerializedName("feels_like")
         public double feelsLike;
+        @SerializedName("temp_min")
+        public double tempMin;
+        @SerializedName("temp_max")
+        public double tempMax;
         public int pressure;
         public double humidity;
-        public double tempMin;
-        public double tempMax;
+
     }
 
     public static class Wind {

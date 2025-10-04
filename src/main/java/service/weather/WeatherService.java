@@ -82,7 +82,7 @@ public class WeatherService {
      * Gets the five-day weather forecast for a location (Point)
      *
      * @param point the point to get weather data for
-     * @param clock for ensuring correect steps
+     * @param clock for ensuring correct steps
      * @return A list of {@link WeatherForecast} objects, one per hour
      */
     public List<WeatherForecast> getPastWeekHourlySteps(Point point, Clock clock) {
@@ -91,7 +91,11 @@ public class WeatherService {
             Instant startUtc = endUtc.minus(Duration.ofHours(168));
 
             OneHourIntervalDTO response = weatherClient.fetchHistoryData(point.getLatitude(), point.getLongitude(), startUtc);
-            return parseHourlyApiResponse(response);
+
+            List<WeatherForecast> hourly = parseHourlyApiResponse(response);
+            assertContiguousSteps(hourly);
+
+            return hourly;
         } catch (Exception e) {
             logger.error("Failed to fetch or parse weather data for location = {}", point, e);
             return Collections.emptyList();
@@ -217,5 +221,23 @@ public class WeatherService {
                         .atZone(ZoneId.of("Pacific/Auckland"))
                         .toLocalDateTime()
                 : null;
+    }
+
+    /**
+     * For verifying correct length for model input
+     * @param list a list to test
+     */
+    private void assertContiguousSteps(List<WeatherForecast> list) {
+        if (list.size() != 168) {
+            throw new IllegalStateException("Expected 168 weather data but got " + list.size());
+        }
+        list.sort(Comparator.comparing(WeatherForecast::getDateTime));
+
+        for (int i = 1; i < list.size(); i++) {
+            long hr = Duration.between(list.get(i).getDateTime(), list.get(i - 1).getDateTime()).toHours();
+            if (hr != 1) {
+                throw new IllegalStateException("Gap at " + list.get(i - 1).getDateTime());
+            }
+        }
     }
 }
