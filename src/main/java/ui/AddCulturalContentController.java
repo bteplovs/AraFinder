@@ -209,9 +209,9 @@ public class AddCulturalContentController {
                 URI uri = new URI(url);
                 URL contenturl = uri.toURL();
             }
+            addKaupapaButton.setDisable(false);
             urlTextField.setStyle("-fx-text-box-border: green");
             urlErrorLabel.setVisible(false);
-            addKaupapaButton.setDisable(false);
             return true;
         } catch (java.net.MalformedURLException
                 | java.net.URISyntaxException
@@ -223,29 +223,17 @@ public class AddCulturalContentController {
         }
     }
 
-
     /**
      * Creates a new cultural content object and stores it in the dao before closing the current window
      *
-     * @param textInfo is the string of information that the user has entered
      * @param url is url the user has entered into the text field
      * @param img is the image that the user has selected or the default AraFinder Icon
      * @param stage is the stage of the window that will be closed.
      */
-    private void createCulturalContent(String textInfo, String url, String img, Stage stage) {
-        dao.saveNewCulturalContent(this.mapPoint, img, textInfo, url);
+    private void createCulturalContent(String url, String img, Stage stage) {
+        dao.saveNewCulturalContent(this.mapPoint, img, infoTextBox.getText(), url);
         detailedViewController.addCulturalContentCards();
         stage.close();
-    }
-
-    /**
-     * A method that handles the creation of cultural content with the optional fields of Image and URL
-     * @param url - url for extra information
-     * @param img - Image the user has chosen
-     * @param stage - stage of the window
-     */
-    private void handleOptionalFields(String url, String img, Stage stage) {
-        createCulturalContent(infoTextBox.getText(), url, img, stage);
     }
 
     /**
@@ -258,27 +246,21 @@ public class AddCulturalContentController {
      */
     @FXML
     private void handleAddCulturalContent(ActionEvent event) {
-        if (!validateInfo(infoTextBox)) {
-            infoErrorLabel.setVisible(true);
-        } else if (validateURL(urlTextField.getText())) {
-            urlErrorLabel.setVisible(false);
+        if (validateInfo(infoTextBox) && validateURL(urlTextField.getText())) {
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             if (urlTextField.getText().isEmpty() & filePath == null) {
-                handleOptionalFields(
+                createCulturalContent(
                         null, getClass().getResource("/assets/Icon.png").toString(), stage);
             } else if (urlTextField.getText().isEmpty() & filePath != null) {
-                handleOptionalFields(null, filePath, stage);
+                createCulturalContent(null, filePath, stage);
             } else if (!urlTextField.getText().isEmpty() & filePath == null) {
-                handleOptionalFields(
+                createCulturalContent(
                         urlTextField.getText(),
                         getClass().getResource("/assets/Icon.png").toString(),
                         stage);
             } else {
-                handleOptionalFields(urlTextField.getText(), filePath, stage);
+                createCulturalContent(urlTextField.getText(), filePath, stage);
             }
-        } else {
-            urlErrorLabel.setVisible(true);
-            urlErrorLabel.setText("ERROR! Invalid URL");
         }
     }
 }
