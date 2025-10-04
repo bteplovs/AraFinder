@@ -38,7 +38,7 @@ public class AddCulturalContentController {
     @FXML Label urlErrorLabel;
     @FXML Label imageErrorLabel;
     @FXML Button addKaupapaButton;
-    @FXML String filePath = getClass().getResource("/assets/Icon.png").toString();
+    String filePath = getClass().getResource("/assets/Icon.png").toString();
     @FXML Label wordCounterLabel;
 
     public AddCulturalContentController(MapPoint mapPoint, Dao dao) {
@@ -76,88 +76,30 @@ public class AddCulturalContentController {
         // Set up the file chooser
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Open Resource File");
-        // fileChooser.setInitialDirectory(new File("C:\\"));
         File initialDir = new File(System.getProperty("user.home"));
         if (initialDir.exists() && initialDir.isDirectory()) {
             fileChooser.setInitialDirectory(initialDir);
         }
         fileChooser
                 .getExtensionFilters()
-                .addAll(
-                        new FileChooser.ExtensionFilter("JPG Image", "*.jpg"),
-                        new FileChooser.ExtensionFilter("PNG Image", "*.png"),
-                        new FileChooser.ExtensionFilter("JPEG Image", "*.jpeg"));
+                .addAll(new FileChooser.ExtensionFilter("Image files", "*.jpg", "*.png", "*.jpeg"));
 
         // Return the file
         return fileChooser.showOpenDialog((Stage) infoErrorLabel.getScene().getWindow());
     }
 
     /**
-     * Gets the directory of the images which will be relative to the jar file (In the same parent directory).
-     * @param dirName - The names of the folder to store all images in
-     * @return - The directory that images are stored in
-     * @throws URISyntaxException thrown when converting a file path location to URL fails
-     */
-    private File getTargetDir(String dirName) throws URISyntaxException {
-        File jarFileDir =
-                new File(
-                                getClass()
-                                        .getProtectionDomain()
-                                        .getCodeSource()
-                                        .getLocation()
-                                        .toURI()
-                                        .getPath())
-                        .getParentFile();
-        File directory = new File(jarFileDir.getAbsolutePath() + dirName);
-
-        // Check if directory exists, if not then create it
-        if (!directory.exists() || !directory.isDirectory()) {
-            Path newDirPath = Paths.get(jarFileDir.getAbsolutePath() + dirName);
-            try {
-                Files.createDirectories(newDirPath);
-            } catch (IOException e) {
-                logger.error(e);
-            }
-        }
-        return directory;
-    }
-
-    /**
-     * Handles adding an image to cultural content by saving it in a dedicated Repository relative to the jar file
+     * Handles adding an image to Kaupapa Maori by saving it in a dedicated Repository
      * @throws URISyntaxException - Thrown when trying to get the directory path of the jar file
+     *
      */
     @FXML
     void handleAddImage() throws URISyntaxException {
 
         File selectedFile = chooseFile();
+        File imgfile = new File(selectedFile.getAbsolutePath());
 
-        File imgFile = null;
-        if (selectedFile != null) {
-            imgFile = new File(selectedFile.getAbsolutePath());
-        } else {
-            return;
-        }
-
-        // Get Jarfile directory
-        File directory = getTargetDir("/KaupapaImages");
-
-        // Copy the file to the new directory
-        File targetFile = new File(directory, imgFile.getName());
-        try {
-            Files.copy(
-                    imgFile.toPath(),
-                    targetFile.toPath(),
-                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        } catch (java.io.IOException e) {
-            logger.error(e);
-        }
-
-        // Store the new filepath
-        try {
-            filePath = targetFile.toURI().toURL().toExternalForm();
-        } catch (java.net.MalformedURLException e) {
-            logger.error(e);
-        }
+        filePath = new ImageFileHandler().storeImageFile(imgfile);
     }
 
     protected void setDetailedViewController(DetailedViewController detailedViewController) {
