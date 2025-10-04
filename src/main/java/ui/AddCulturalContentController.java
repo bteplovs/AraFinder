@@ -3,13 +3,9 @@ package ui;
 import data.*;
 import data.model.MapPoint;
 import java.io.File;
-import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -20,6 +16,7 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import ui.utils.ImageFileHandler;
 
 /** The controller for the add cultural content screen */
 public class AddCulturalContentController {
@@ -55,7 +52,6 @@ public class AddCulturalContentController {
         // Set up the file chooser
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Open Resource File");
-        // fileChooser.setInitialDirectory(new File("C:\\"));
         File initialDir = new File(System.getProperty("user.home"));
         if (initialDir.exists() && initialDir.isDirectory()) {
             fileChooser.setInitialDirectory(initialDir);
@@ -70,55 +66,17 @@ public class AddCulturalContentController {
     }
 
     /**
-     * Handles adding an image to cultural content by saving it in a dedicated Repository relative to the jar file
+     * Handles adding an image to Kaupapa Maori by saving it in a dedicated Repository
      * @throws URISyntaxException - Thrown when trying to get the directory path of the jar file
      *
-     * Some code used from stack overflow - <a href="https://stackoverflow.com/questions/320542/how-to-get-the-path-of-a-running-jar-file#comment12681848_6849255">...</a>
      */
     @FXML
     void handleAddImage() throws URISyntaxException {
 
         File selectedFile = chooseFile();
         File imgfile = new File(selectedFile.getAbsolutePath());
-        // Get Jar file
-        File jarFileDir =
-                new File(
-                                getClass()
-                                        .getProtectionDomain()
-                                        .getCodeSource()
-                                        .getLocation()
-                                        .toURI()
-                                        .getPath())
-                        .getParentFile();
-        File directory = new File(jarFileDir.getAbsolutePath() + "/KaupapaImages");
 
-        // Check if directory exists, if not then create it
-        if (!directory.exists() || !directory.isDirectory()) {
-            Path newDirPath = Paths.get(jarFileDir.getAbsolutePath() + "/KaupapaImages");
-            try {
-                Files.createDirectories(newDirPath);
-            } catch (IOException e) {
-                logger.error(e);
-            }
-        }
-
-        // Copy the file to the new directory
-        File targetFile = new File(directory, imgfile.getName());
-        try {
-            Files.copy(
-                    imgfile.toPath(),
-                    targetFile.toPath(),
-                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        } catch (java.io.IOException e) {
-            logger.error(e);
-        }
-
-        // Store the new filepath
-        try {
-            filePath = targetFile.toURI().toURL().toExternalForm();
-        } catch (java.net.MalformedURLException e) {
-            logger.error(e);
-        }
+        filePath = new ImageFileHandler().storeImageFile(imgfile);
     }
 
     void setDetailedViewController(DetailedViewController detailedViewController) {
