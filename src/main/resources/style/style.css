@@ -2,7 +2,8 @@
     /* Background */
     -primary-background-color: white;
     -secondary-background-color: #f9fafb;
-    -border-color: #CECECE;
+
+    -accent-background-color: #e0e0e0;
 
     -error-color: red;
     -success-color: green;
@@ -18,7 +19,6 @@
 
     -secondary-button: white;
     -secondary-accent-button: #f9fafb;
-
 
     /* universal styles */
     -fx-background-color: -primary-background-color;
@@ -80,4 +80,28 @@
 }
 .label.success {
     -fx-text-fill: -success-color;
+}
+
+/* nav style */
+.nav-wrapper {
+    -fx-border-width: 0 1 0 0;
+    -fx-border-color: -border-color;
+}
+
+.nav-main-button{
+    -fx-background-color: -primary-background-color !important;
+    -fx-border-radius: 0;
+    -fx-text-fill: -secondary-text-color;
+    -fx-effect: none;
+
+}
+.nav-main-button:hover{
+    -fx-background-color: -secondary-accent-button !important;
+}
+.nav-main-button:disabled,
+.nav-main-button:disabled:hover {
+    -fx-background-color: -primary-button !important;
+    -fx-text-fill: -primary-text-color;
+    -fx-cursor: default;
+    -fx-opacity: 1;
 }
