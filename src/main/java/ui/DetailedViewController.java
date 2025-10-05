@@ -23,6 +23,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import service.weather.DailyWeatherSummary;
 import ui.components.CulturalCardController;
 import ui.components.WeatherForecastController;
 
@@ -82,6 +83,18 @@ public class DetailedViewController extends ScreenController {
                     new FXMLLoader(getClass().getResource("/fxml/weatherForecast.fxml"));
             Node weatherView = loader.load();
             weatherForecastController = loader.getController();
+
+            weatherForecastController.setOnDayDoubleClicked(
+                    day -> {
+                        if (day != null && day.getIntervals() != null) {
+                            // spotless:off
+                            List<DailyWeatherSummary> allSummaries = weatherForecastController.getDailySummaries();
+                            getNavigationManager().setScreen(new WeatherChartsController(day, allSummaries));
+                            // spotless:on
+                        } else {
+                            logger.warn("No interval data to show for selected day");
+                        }
+                    });
             weatherContainerVBox.getChildren().add(weatherView);
         } catch (IOException e) {
             logger.error("Failed to display weather VBox", e);

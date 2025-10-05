@@ -7,12 +7,24 @@ import java.util.Set;
 public class Campsite extends MapPoint {
 
     private final boolean bookable;
-    private final Set<String> facilities; 
+    private final Set<String> facilities;
     private final String category;
-    private final Set<String> activities; 
+    private final Set<String> activities;
     private final Set<String> accessibleVehicles;
 
-    public Campsite(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String region, boolean bookable, Set<String> facilities, String category, Set<String> activities, Set<String> accessibleVehicles) {
+    public Campsite(
+            int objectId,
+            String name,
+            String description,
+            Point location,
+            String webpage,
+            URL thumbnail,
+            String region,
+            boolean bookable,
+            Set<String> facilities,
+            String category,
+            Set<String> activities,
+            Set<String> accessibleVehicles) {
         super(objectId, name, description, location, webpage, thumbnail, region);
         this.bookable = bookable;
         this.facilities = facilities;
@@ -43,11 +55,12 @@ public class Campsite extends MapPoint {
 
     @Override
     public String getMapIcon() {
-        throw new UnsupportedOperationException("Not supported yet.");
+        return "icon/campsite.png";
     }
 
     @Override
     public String toString() {
+        // spotless:off
         return "Campsite{" +
                 "name=" + getName() +
                 ", bookable=" + bookable +
@@ -57,16 +70,23 @@ public class Campsite extends MapPoint {
                 ", accessibleVehicles=" + accessibleVehicles +
                 ", description='" + description + '\'' +
                 '}';
+        //spotless:on
     }
 
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Campsite campsite)) return false;
-        return super.equals(campsite) && bookable == campsite.bookable && Objects.equals(facilities, campsite.facilities) && Objects.equals(category, campsite.category) && Objects.equals(activities, campsite.activities) && Objects.equals(accessibleVehicles, campsite.accessibleVehicles);
+        return super.equals(campsite)
+                && bookable == campsite.bookable
+                && Objects.equals(facilities, campsite.facilities)
+                && Objects.equals(category, campsite.category)
+                && Objects.equals(activities, campsite.activities)
+                && Objects.equals(accessibleVehicles, campsite.accessibleVehicles);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), bookable, facilities, category, activities, accessibleVehicles);
+        return Objects.hash(
+                super.hashCode(), bookable, facilities, category, activities, accessibleVehicles);
     }
 }
