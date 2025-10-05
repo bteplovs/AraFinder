@@ -2,9 +2,6 @@ package service;
 
 import data.model.Trip;
 import data.model.WalkingRoute;
-import org.openpdf.text.*;
-import org.openpdf.text.pdf.PdfWriter;
-
 import java.awt.Desktop;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -13,6 +10,8 @@ import java.net.URL;
 import java.util.Map;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.openpdf.text.*;
+import org.openpdf.text.pdf.PdfWriter;
 
 public class TripPdfExporter {
 
@@ -27,7 +26,6 @@ public class TripPdfExporter {
     private static final float LEADING_PARAGRAPH = 14f;
     private static final int ALIGN_LEFT = Element.ALIGN_LEFT;
     private static final int ALIGN_RIGHT = Element.ALIGN_RIGHT;
-
 
     public TripPdfExporter(Trip trip) {
         this.trip = trip;
@@ -44,7 +42,6 @@ public class TripPdfExporter {
         if (outputPath == null) {
             return; // user cancelled save
         }
-
 
         Document document = new Document();
         try {
@@ -69,7 +66,8 @@ public class TripPdfExporter {
             document.add(mapPointName);
 
             if (trip.getDestination().getDescription() != null) {
-                Paragraph mapPointDescription = new Paragraph(trip.getDestination().getDescription(), FONT_BODY);
+                Paragraph mapPointDescription =
+                        new Paragraph(trip.getDestination().getDescription(), FONT_BODY);
                 mapPointDescription.setAlignment(ALIGN_LEFT);
                 mapPointDescription.setLeading(LEADING_PARAGRAPH);
                 document.add(mapPointDescription);
@@ -78,19 +76,32 @@ public class TripPdfExporter {
 
             // If trip is a walking route then draw difficulty, completion time, and distance
             if (trip.getDestination() instanceof WalkingRoute walkingRoute) {
-                Paragraph mapPointDifficulty = new Paragraph("Difficulty: " + String.valueOf(walkingRoute.getDifficulty()), FONT_BODY);
+                Paragraph mapPointDifficulty =
+                        new Paragraph(
+                                "Difficulty: " + String.valueOf(walkingRoute.getDifficulty()),
+                                FONT_BODY);
                 mapPointDifficulty.setAlignment(ALIGN_LEFT);
                 mapPointDifficulty.setLeading(LEADING_PARAGRAPH);
                 document.add(mapPointDifficulty);
                 document.add(Chunk.NEWLINE);
 
-                Paragraph mapPointCompletionTime = new Paragraph("Completion Time: " + walkingRoute.getMinTime() + "–" +walkingRoute.getMaxTime() + "min", FONT_BODY);
+                Paragraph mapPointCompletionTime =
+                        new Paragraph(
+                                "Completion Time: "
+                                        + walkingRoute.getMinTime()
+                                        + "–"
+                                        + walkingRoute.getMaxTime()
+                                        + "min",
+                                FONT_BODY);
                 mapPointCompletionTime.setAlignment(ALIGN_LEFT);
                 mapPointCompletionTime.setLeading(LEADING_PARAGRAPH);
                 document.add(mapPointCompletionTime);
                 document.add(Chunk.NEWLINE);
 
-                Paragraph mapPointLength= new Paragraph("Distance: " + String.valueOf(walkingRoute.getLength()) + " meters", FONT_BODY);
+                Paragraph mapPointLength =
+                        new Paragraph(
+                                "Distance: " + String.valueOf(walkingRoute.getLength()) + " meters",
+                                FONT_BODY);
                 mapPointLength.setAlignment(ALIGN_LEFT);
                 mapPointLength.setLeading(LEADING_PARAGRAPH);
                 document.add(mapPointLength);
