@@ -1,9 +1,12 @@
 package service.weather;
 
+import ai.onnxruntime.OrtException;
 import data.model.Point;
 import java.time.*;
 import java.time.temporal.ChronoUnit;
-import java.util.*;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 import java.util.stream.Collectors;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -18,6 +21,7 @@ public class WeatherService {
 
     private static final Logger logger = LogManager.getLogger(WeatherService.class);
     private final OpenWeatherMapClient weatherClient;
+    private final AlpineModelService alpineModelService;
 
     /**
      * Constructs a new WeatherService
@@ -208,6 +212,13 @@ public class WeatherService {
                                     data.visibility);
                         })
                 .collect(Collectors.toList());
+    }
+
+
+
+    public float[] runModel(Point point, Clock clock) throws OrtException {
+        var hourly = getPastWeekHourlySteps(point, clock);
+        return alpineModelService.predict(hourly, point.getLatitude(), point.getLongitude(), 0.0); //TODO: elevation
     }
 
     /**
