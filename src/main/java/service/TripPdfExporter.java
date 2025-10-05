@@ -52,7 +52,7 @@ public class TripPdfExporter {
             document.open();
 
             // Get image
-            URL imageUrl = getClass().getResource("/assets/Icon.png");
+            URL imageUrl = getClass().getResource("/assets/Icon512x512.png");
             Image img = Image.getInstance(imageUrl);
             img.scaleToFit(75, 75);
             img.setAlignment(ALIGN_RIGHT);

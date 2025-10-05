@@ -72,7 +72,7 @@ public class App extends Application {
             Image icon =
                     new Image(
                             Objects.requireNonNull(
-                                    getClass().getResourceAsStream("/assets/Icon.png")));
+                                    getClass().getResourceAsStream("/assets/Icon512x512.png")));
             primaryStage.getIcons().add(icon);
         } catch (Exception e) {
             logger.warn("Failed to load icon", e);

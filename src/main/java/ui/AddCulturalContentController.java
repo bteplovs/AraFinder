@@ -107,7 +107,7 @@ public class AddCulturalContentController {
             if (validateURL(urlTextField.getText())) {
                 errorLabel.setVisible(false);
                 Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                createCulturalContent(infoTextBox.getText(), urlTextField.getText(),getClass().getResource("/assets/Icon.png").toString(), stage);
+                createCulturalContent(infoTextBox.getText(), urlTextField.getText(),getClass().getResource("/assets/Icon512x512.png").toString(), stage);
             } else {
                 errorLabel.setVisible(true);
                 errorLabel.setText("ERROR! Invalid URL");

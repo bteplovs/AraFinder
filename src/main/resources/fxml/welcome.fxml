@@ -14,7 +14,7 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<GridPane fx:id="welcomeGridPane" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="400.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.WelcomeController">
+<GridPane fx:id="welcomeGridPane" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="400.0" xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.WelcomeController">
   <columnConstraints>
     <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" percentWidth="35.0" />
     <ColumnConstraints hgrow="SOMETIMES" maxWidth="1.7976931348623157E308" percentWidth="65.0" />
@@ -30,14 +30,14 @@
       </AnchorPane>
       <VBox alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="10.0" GridPane.halignment="CENTER" GridPane.rowSpan="2147483647">
          <children>
-            <HBox alignment="CENTER_LEFT">
+            <HBox alignment="BASELINE_LEFT" spacing="10.0">
                <children>
-                  <ImageView fx:id="iconImageView" fitHeight="75.0" fitWidth="75.0" pickOnBounds="true" preserveRatio="true">
+                  <ImageView fx:id="iconImageView" fitWidth="75.0" pickOnBounds="true" preserveRatio="true">
                      <image>
                         <Image url="@../assets/Icon.png" />
                      </image>
                   </ImageView>
-                  <Label maxWidth="1.7976931348623157E308" styleClass="name" text="AraFinder" wrapText="true">
+                  <Label alignment="BOTTOM_LEFT" maxWidth="1.7976931348623157E308" styleClass="name" text="AraFinder" wrapText="true">
             </Label>
                </children>
             </HBox>

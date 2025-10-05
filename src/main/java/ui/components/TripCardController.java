@@ -207,7 +207,7 @@ public class TripCardController {
             Image image = new Image(thumbnailUrl.toExternalForm(), true);
             dataPointImage.setImage(image);
         } else {
-            Image defaultImage = new Image(getClass().getResource("/assets/Icon.png").toExternalForm());
+            Image defaultImage = new Image(getClass().getResource("/assets/Icon512x512.png").toExternalForm());
             dataPointImage.setImage(defaultImage);
         }
     }
