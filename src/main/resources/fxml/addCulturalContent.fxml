@@ -106,9 +106,9 @@
             <Font size="11.0" />
          </font>
       </Label>
-      <Label prefHeight="18.0" prefWidth="146.0" text="Add a JPG, PNG, JPEG file" wrapText="true" GridPane.rowIndex="4">
+      <Label prefHeight="37.0" prefWidth="142.0" text="Add a JPG, PNG, JPEG file (5MB Limit)" wrapText="true" GridPane.rowIndex="4">
          <GridPane.margin>
-            <Insets left="5.0" />
+            <Insets left="5.0" top="15.0" />
          </GridPane.margin>
          <font>
             <Font size="11.0" />

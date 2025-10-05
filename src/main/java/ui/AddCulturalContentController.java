@@ -3,13 +3,9 @@ package ui;
 import data.*;
 import data.model.MapPoint;
 import java.io.File;
-import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -21,6 +17,7 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import ui.utils.ImageFileHandler;
 
 /** The controller for the add cultural content screen */
 public class AddCulturalContentController {
@@ -30,7 +27,6 @@ public class AddCulturalContentController {
     MapPoint mapPoint;
     Dao dao;
     DetailedViewController detailedViewController;
-    Stage stage;
 
     @FXML TextField urlTextField;
     @FXML TextArea infoTextBox;
@@ -89,6 +85,26 @@ public class AddCulturalContentController {
     }
 
     /**
+     * Checks if a file is not too large (does not exceed 5MB)
+     * @param file - The File which length is checked
+     * @return - Boolean value of whether the file is of valid length (<5MB)
+     */
+    private Boolean validFileLength(File file)
+    {
+        long maxBytes = 5*1024*1024;
+        if (file.length() > maxBytes) {
+            imageErrorLabel.setVisible(true);
+            imageErrorLabel.setText("Image is too large (exceeds 5MB)");
+            addKaupapaButton.setDisable(true);
+            return false;
+        } else {
+            imageErrorLabel.setVisible(false);
+            addKaupapaButton.setDisable(false);
+            return true;
+        }
+    }
+
+    /**
      * Handles adding an image to Kaupapa Maori by saving it in a dedicated Repository
      * @throws URISyntaxException - Thrown when trying to get the directory path of the jar file
      *
@@ -97,6 +113,11 @@ public class AddCulturalContentController {
     void handleAddImage() throws URISyntaxException {
 
         File selectedFile = chooseFile();
+
+        if (!validFileLength(selectedFile)) {
+            return;
+        }
+
         File imgfile = new File(selectedFile.getAbsolutePath());
 
         filePath = new ImageFileHandler().storeImageFile(imgfile);

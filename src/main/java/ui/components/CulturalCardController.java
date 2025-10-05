@@ -52,7 +52,14 @@ public class CulturalCardController {
                         + "-fx-border-insets: 8;"
                         + "-fx-background-color: white;"
                         + "-fx-background-radius: 5");
-        Image image = new Image(culturalContent.getImage());
+        // If wrong file type masquerading as image added by accident, handle error appropriately
+        Image image = null;
+        try {
+            image = new Image(culturalContent.getImage());
+        } catch (Exception e) {
+            logger.warn("Could not load image from cultural content", e);
+            image = new Image(getClass().getResource("/assets/Icon.png").toString());
+        }
         imageView.setImage(image);
     }
 
