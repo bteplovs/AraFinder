@@ -2,6 +2,7 @@
     /* Background */
     -primary-background-color: white;
     -secondary-background-color: #f9fafb;
+    -border-color: #CECECE;
 
     -accent-background-color: #e0e0e0;
 
@@ -23,11 +24,15 @@
     /* universal styles */
     -fx-background-color: -primary-background-color;
     -fx-font-size: 14px;
+    -fx-font-family: 'DM Sans';
+    -fx-letter-spacing: 1px;
+    -fx-font-weight: 400;
 }
 
 
-
 /* General classes for basic javafx components */
+
+/* Button also see secondary for secondary button :) */
 .button {
     -fx-background-color: -primary-button;
     -fx-text-fill: -light-text-color;
@@ -52,56 +57,60 @@
     -fx-background-color: -secondary-accent-button;
 }
 
-/* Label- Has three sub flavors
+/* Label. sub styles:
     - heading
     - name (for AraFinder brand consistency)
     - error (for error messages)
+    - success (for success messages)
 */
 .label {
-   -fx-font-size: 16px;
-    -fx-font-weight: normal;
+    -fx-font-size: 16px;
     -fx-text-fill: -primary-text-color;
 }
 
 .label.heading {
-    -fx-font-size: 32px;
+    -fx-font-size: 48px;
     -fx-font-weight: bold;
     -fx-text-fill: -primary-text-color;
 }
 
 .label.name {
     -fx-font-size: 20px;
+    -fx-font-family: "DM Sans";
     -fx-font-weight: bold;
+
     -fx-text-fill: -primary-text-color;
 }
 
 .label.error {
     -fx-text-fill: -error-color;
 }
+
 .label.success {
     -fx-text-fill: -success-color;
 }
 
-/* nav style */
+/* nav styles */
 .nav-wrapper {
     -fx-border-width: 0 1 0 0;
     -fx-border-color: -border-color;
 }
 
-
-.nav-main-button{
+.nav-main-button {
     -fx-background-color: -primary-background-color !important;
     -fx-border-radius: 0;
     -fx-text-fill: -secondary-text-color;
     -fx-effect: none;
 }
 
-.nav-main-button .ikonli-font-icon{
+.nav-main-button .ikonli-font-icon {
     -fx-fill: -secondary-text-color;
 }
-.nav-main-button:hover{
+
+.nav-main-button:hover {
     -fx-background-color: -secondary-accent-button !important;
 }
+
 .nav-main-button:disabled,
 .nav-main-button:disabled:hover {
     -fx-background-color: -primary-button !important;
@@ -111,6 +120,6 @@
 }
 
 .nav-main-button:disabled .ikonli-font-icon,
-.nav-main-button:disabled:hover .ikonli-font-icon{
+.nav-main-button:disabled:hover .ikonli-font-icon {
     -fx-fill: -light-text-color;
 }

@@ -2,6 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.ColumnConstraints?>
@@ -12,62 +13,76 @@
 <?import javafx.scene.layout.VBox?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<?import javafx.scene.control.Label?>
-<GridPane hgap="10.0" minHeight="400.0" prefWidth="200.0" styleClass="nav-wrapper" vgap="10.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.SideNavController">
-      <columnConstraints>
-          <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-      </columnConstraints>
-      <rowConstraints>
-          <RowConstraints vgrow="NEVER" />
-          <RowConstraints vgrow="ALWAYS" />
-      <RowConstraints percentHeight="5.0" vgrow="NEVER" />
-      </rowConstraints>
-      <children>
-          <VBox prefWidth="100.0" spacing="5.0" GridPane.hgrow="ALWAYS" GridPane.rowIndex="1" GridPane.vgrow="ALWAYS">
-          <children>
-                  <Button fx:id="exploreNavButton" alignment="CENTER_LEFT" contentDisplay="LEFT" graphicTextGap="10" maxWidth="1.7976931348623157E308" styleClass="nav-main-button">
-                      Explore
-                          <graphic>
-                              <FontIcon iconLiteral="fas-search" iconSize="10" />
-                          </graphic>
-                        </Button>
-              <Button fx:id="mapNavButton" alignment="CENTER_LEFT" contentDisplay="LEFT" graphicTextGap="10" maxWidth="1.7976931348623157E308" styleClass="nav-main-button">
-                  Map
-                  <graphic>
-                      <FontIcon iconLiteral="fas-map" iconSize="10" />
-                  </graphic>
-              </Button>
-                  <Button fx:id="tripsNavButton" alignment="CENTER_LEFT" contentDisplay="LEFT" graphicTextGap="10" maxWidth="1.7976931348623157E308" styleClass="nav-main-button">
-                            Trips
-                      <graphic>
-                          <FontIcon iconLiteral="fas-route" iconSize="10" />
-                      </graphic>
-                  </Button>
-              </children>
-          </VBox>
-          <HBox alignment="BASELINE_LEFT" spacing="10.0" styleClass="nav-header">
-              <children>
-            <StackPane>
-               <children>
-                              <ImageView fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
-                                  <image>
-                                      <Image url="@../assets/Icon.png" />
-                                  </image>
-                              </ImageView>
-               </children>
-            </StackPane>
-                  <Label alignment="BOTTOM_LEFT" maxWidth="1.7976931348623157E308" styleClass="name" text="AraFinder" wrapText="true"/>
-              </children>
+<GridPane hgap="10.0" minHeight="400.0" prefWidth="200.0" styleClass="nav-wrapper" vgap="10.0"
+          xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1"
+          fx:controller="ui.SideNavController">
+    <columnConstraints>
+        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0"/>
+    </columnConstraints>
+    <rowConstraints>
+        <RowConstraints vgrow="NEVER"/>
+        <RowConstraints vgrow="ALWAYS"/>
+        <RowConstraints percentHeight="5.0" vgrow="NEVER"/>
+    </rowConstraints>
+    <children>
+        <VBox prefWidth="100.0" spacing="5.0" GridPane.hgrow="ALWAYS" GridPane.rowIndex="1" GridPane.vgrow="ALWAYS">
+            <children>
+                <Button fx:id="exploreNavButton" alignment="CENTER_LEFT" contentDisplay="LEFT" graphicTextGap="10"
+                        maxWidth="1.7976931348623157E308" styleClass="nav-main-button">
+                    Explore
+                    <graphic>
+                        <FontIcon iconLiteral="fas-search" iconSize="10"/>
+                    </graphic>
+                </Button>
+                <Button fx:id="mapNavButton" alignment="CENTER_LEFT" contentDisplay="LEFT" graphicTextGap="10"
+                        maxWidth="1.7976931348623157E308" styleClass="nav-main-button">
+                    Map
+                    <graphic>
+                        <FontIcon iconLiteral="fas-map" iconSize="10"/>
+                    </graphic>
+                </Button>
+                <Button fx:id="tripsNavButton" alignment="CENTER_LEFT" contentDisplay="LEFT" graphicTextGap="10"
+                        maxWidth="1.7976931348623157E308" styleClass="nav-main-button">
+                    Trips
+                    <graphic>
+                        <FontIcon iconLiteral="fas-route" iconSize="10"/>
+                    </graphic>
+                </Button>
+            </children>
+            <GridPane.margin>
+                <Insets/>
+            </GridPane.margin>
+            <padding>
+                <Insets top="15.0"/>
+            </padding>
+        </VBox>
+        <HBox alignment="BASELINE_LEFT" spacing="10.0" styleClass="nav-header">
+            <children>
+                <StackPane>
+                    <children>
+                        <ImageView fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../assets/Icon.png"/>
+                            </image>
+                        </ImageView>
+                    </children>
+                </StackPane>
+                <Label alignment="BOTTOM_LEFT" maxWidth="1.7976931348623157E308" styleClass="name" text="AraFinder"
+                       wrapText="true"/>
+            </children>
 
-          </HBox>
-          <Button alignment="CENTER_LEFT" contentDisplay="LEFT" graphicTextGap="10" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onExitButtonClicked" styleClass="nav-main-button" GridPane.halignment="CENTER" GridPane.hgrow="ALWAYS" GridPane.rowIndex="2" GridPane.valignment="CENTER">
-              Exit
-              <graphic>
-                  <FontIcon iconLiteral="fas-sign-out-alt" iconSize="10" />
-              </graphic>
-          </Button>
-      </children>
-      <padding>
-          <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
-      </padding>
-  </GridPane>
+        </HBox>
+        <Button alignment="CENTER_LEFT" contentDisplay="LEFT" graphicTextGap="10" maxHeight="1.7976931348623157E308"
+                maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onExitButtonClicked"
+                styleClass="nav-main-button" GridPane.halignment="CENTER" GridPane.hgrow="ALWAYS" GridPane.rowIndex="2"
+                GridPane.valignment="CENTER">
+            Exit
+            <graphic>
+                <FontIcon iconLiteral="fas-sign-out-alt" iconSize="10"/>
+            </graphic>
+        </Button>
+    </children>
+    <padding>
+        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0"/>
+    </padding>
+</GridPane>

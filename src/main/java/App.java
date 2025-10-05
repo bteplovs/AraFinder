@@ -9,6 +9,7 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import org.apache.logging.log4j.LogManager;
@@ -34,6 +35,7 @@ public class App extends Application {
         root.getChildren().addAll(navigationManager);
 
         Scene scene = new Scene(root);
+        loadFonts();
         scene.getStylesheets()
                 .add(
                         Objects.requireNonNull(getClass().getResource("/style/style.css"))
@@ -84,6 +86,15 @@ public class App extends Application {
         navigationManager.prefHeightProperty().bind(root.heightProperty());
 
         navigationManager.setScreen(new WelcomeController());
+    }
+
+    private void loadFonts() {
+        try {
+            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/DMSans-Regular.ttf"), 14);
+            Font.loadFonts(getClass().getResourceAsStream("/assets/fonts/DMSans-Bold.ttf"), 14);
+        } catch (Exception e) {
+            logger.warn("Failed to load font", e);
+        }
     }
 
     public static void main(String[] args) {
