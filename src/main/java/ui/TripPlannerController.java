@@ -267,7 +267,7 @@ public class TripPlannerController extends ScreenController {
                 startDatePicker.getEditor().setStyle("-fx-border-color: green;");
                 endDatePicker.getEditor().setStyle("-fx-border-color: red;");
             } else if (end.isBefore(start)) {
-                dateErrorLabel.setText("End date before start date");
+                dateErrorLabel.setText("End date cannot be before start date");
                 startDatePicker.getEditor().setStyle("-fx-border-color: red;");
                 endDatePicker.getEditor().setStyle("-fx-border-color: red;");
             }

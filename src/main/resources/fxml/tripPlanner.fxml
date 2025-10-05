@@ -101,27 +101,18 @@
                         </Label>
                      </children>
                   </VBox>
-                  <HBox maxWidth="450.0" spacing="10.0" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.hgrow="NEVER" GridPane.rowIndex="2" GridPane.valignment="TOP" GridPane.vgrow="NEVER">
+                  <HBox maxWidth="450.0" prefWidth="180.0" spacing="10.0" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.hgrow="NEVER" GridPane.rowIndex="2" GridPane.valignment="TOP" GridPane.vgrow="NEVER">
                      <children>
-                        <Label text="From" underline="true">
-                           <HBox.margin>
-                              <Insets top="3.0" />
-                           </HBox.margin></Label>
                         <VBox prefWidth="176.0">
                            <children>
                               <DatePicker fx:id="startDatePicker" editable="false" promptText="Start date" />
-                              <Label fx:id="dateErrorLabel" prefHeight="17.0" prefWidth="256.0" wrapText="true">
+                              <Label fx:id="dateErrorLabel" ellipsisString="" prefHeight="17.0" prefWidth="256.0" wrapText="true">
                                  <VBox.margin>
                                     <Insets top="5.0" />
                                  </VBox.margin>
                               </Label>
                            </children>
                         </VBox>
-                        <Label text="to" underline="true">
-                           <HBox.margin>
-                              <Insets top="3.0" />
-                           </HBox.margin></Label>
-                        <DatePicker fx:id="endDatePicker" editable="false" promptText="End date" />
                      </children>
                      <GridPane.margin>
                         <Insets left="5.0" />
