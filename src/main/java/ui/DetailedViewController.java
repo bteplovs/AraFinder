@@ -271,7 +271,7 @@ public class DetailedViewController extends ScreenController {
     }
 
     /**
-     * if no url is passed in (null value), then disable the go to Doc Page button
+     * if no url is passed in (null value), then disable the go to the Doc Page button
      */
     void alterButtons() {
         if (mapPoint.getWebpage() != null && validateURL(mapPoint.getWebpage())) {
@@ -299,7 +299,7 @@ public class DetailedViewController extends ScreenController {
                                     getClass().getResource("/fxml/culturalContentCards.fxml"));
                     GridPane culturalCard = fxmlLoader.load();
                     CulturalCardController controller = fxmlLoader.getController();
-                    controller.setCulturalContent(culturalContent);
+                    controller.setCardVariables(culturalContent, this, getDao(), mapPoint);
                     controller.setSceneDetails();
                     culturalContentContainer.getChildren().add(culturalCard);
                 } catch (IOException e) {

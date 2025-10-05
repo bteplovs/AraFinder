@@ -9,9 +9,10 @@
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<GridPane fx:id="culturalContentPane" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.components.CulturalCardController">
+<GridPane fx:id="culturalContentPane" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="134.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.components.CulturalCardController">
   <columnConstraints>
     <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" />
     <ColumnConstraints hgrow="SOMETIMES" maxWidth="1.7976931348623157E308" />
@@ -35,11 +36,28 @@
                   <Font name="SansSerif Regular" size="12.0" />
                </font>
             </Label>
-            <Button fx:id="moreInfoButton" mnemonicParsing="false" onAction="#onInfoButtonClicked" prefHeight="30.0" text="More Info" wrapText="true" HBox.hgrow="NEVER">
-               <font>
-                  <Font size="11.0" />
-               </font>
-            </Button>
+            <VBox HBox.hgrow="NEVER">
+               <children>
+                  <Button fx:id="handleEditContent" mnemonicParsing="false" prefHeight="25.0" prefWidth="80.0" text="Edit">
+                     <font>
+                        <Font size="11.0" />
+                     </font>
+                  </Button>
+                  <Button fx:id="handleDeleteContent" mnemonicParsing="false" prefHeight="25.0" prefWidth="80.0" text="Delete">
+                     <font>
+                        <Font size="11.0" />
+                     </font>
+                     <VBox.margin>
+                        <Insets bottom="5.0" top="5.0" />
+                     </VBox.margin>
+                  </Button>
+                  <Button fx:id="moreInfoButton" mnemonicParsing="false" onAction="#onInfoButtonClicked" prefHeight="25.0" prefWidth="80.0" text="More Info" wrapText="true">
+                     <font>
+                        <Font size="11.0" />
+                     </font>
+                  </Button>
+               </children>
+            </VBox>
          </children>
          <padding>
             <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />

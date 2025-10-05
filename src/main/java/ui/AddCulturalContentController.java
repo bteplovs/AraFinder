@@ -78,7 +78,7 @@ public class AddCulturalContentController {
         filePath = new FileHandler().storeFile(imgfile, "/KaupapaImages");
     }
 
-    void setDetailedViewController(DetailedViewController detailedViewController) {
+    public void setDetailedViewController(DetailedViewController detailedViewController) {
         this.detailedViewController = detailedViewController;
     }
 
