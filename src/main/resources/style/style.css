@@ -32,6 +32,11 @@
 
 /* General classes for basic javafx components */
 
+/* scroll pane- fixes weird background color issue */
+.scroll-pane .viewport {
+    -fx-background-color: -primary-background-color;
+}
+
 /* Button also see secondary for secondary button :) */
 .button {
     -fx-background-color: -primary-button;
@@ -113,6 +118,20 @@
     -fx-padding: 0 10px 0 0;
     -fx-max-width: Infinity;
 }
+
+/* text fields */
+.text-field {
+    -fx-background-color: -secondary-button;
+    -fx-text-fill: -primary-text-color;
+    -fx-border-color: -border-color;
+    -fx-padding: 8px 16px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 2, 0, 0, 1);
+}
+
+
 
 /* nav styles */
 .nav-wrapper {
