@@ -27,8 +27,7 @@ public class TripsController extends ScreenController {
     @FXML private VBox myTripsCardContainer;
     @FXML private TextField filterTripsTextField;
     @FXML private ChoiceBox<String> filterTripsChoiceBox;
-    @FXML private Label noTripsLabel;
-    @FXML private Label noResultsLabel;
+    @FXML private Label userNotifLabel;
 
     // Constants
     private final String NONE = "None";
@@ -63,9 +62,13 @@ public class TripsController extends ScreenController {
         });
 
         // Listener for empty trip page
-        myTripsCardContainer.getChildren().addListener((ListChangeListener<Node>) change -> hideNoTripsLabel());
+        myTripsCardContainer.getChildren().addListener((ListChangeListener<Node>) change -> {
+            toggleEmptyLabel();
+        });
 
-        loadTripCards(getDao().getTrips());
+        List<Trip> trips = getDao().getTrips();
+        loadTripCards(trips);
+        toggleEmptyLabel();
     }
     // spotless:on
 
@@ -118,20 +121,25 @@ public class TripsController extends ScreenController {
         }
 
         if (allTrips.isEmpty()) {
+            toggleEmptyLabel();
             return;
         } else if (filteredTrips.isEmpty()) {
-            noResultsLabel.setText("No trips found");
-            noResultsLabel.setVisible(true);
+            userNotifLabel.setText("No trips found");
+            userNotifLabel.setVisible(true);
         } else {
-            noResultsLabel.setVisible(false);
+            userNotifLabel.setVisible(false);
         }
 
         loadTripCards(filteredTrips);
     }
     // spotless:on
 
-    public void hideNoTripsLabel() {
-        noTripsLabel.setVisible(getDao().getTrips().isEmpty());
+    private void toggleEmptyLabel() {
+        List<Trip> allTrips = getDao().getTrips();
+        if (allTrips.isEmpty()) {
+            userNotifLabel.setText("Nothing to show — Create a trip to get started");
+            userNotifLabel.setVisible(true);
+        }
     }
 
     @Override

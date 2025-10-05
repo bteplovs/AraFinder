@@ -40,11 +40,7 @@
                 </ScrollPane>
             </children>
         </VBox>
-      <Label fx:id="noTripsLabel" alignment="CENTER" contentDisplay="CENTER" text="Nothing to show - Create a trip to get started" textFill="#00000080" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
-         <font>
-            <Font size="14.0" />
-         </font></Label>
-      <Label fx:id="noResultsLabel" textFill="#00000080" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
+      <Label fx:id="userNotifLabel" textFill="#00000080" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
          <font>
             <Font size="14.0" />
          </font>
