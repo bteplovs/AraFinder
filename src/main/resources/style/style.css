@@ -81,10 +81,3 @@
 .label.success {
     -fx-text-fill: -success-color;
 }
-
-
-.date-picker-popup .button {
-    -fx-background-color: #4CAF50; /* Green background */
-    -fx-text-fill: white; /* White text/arrow color */
-    -fx-font-size: 14px;
-}
