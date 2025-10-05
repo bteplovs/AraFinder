@@ -134,8 +134,8 @@ public class AddCulturalContentController {
     private boolean validateInfo(TextArea textArea) {
         boolean validInfo = true;
 
-        int wordCount = infoTextBox.getText().split("\\s+").length;
-        wordCounterLabel.setText(wordCount + "/200 words");
+        int charCount = infoTextBox.getText().length();
+        wordCounterLabel.setText(charCount + "/200 Characters");
 
         if (textArea.getText().trim().isEmpty()) {
             textArea.setStyle("-fx-text-box-border: red");
@@ -143,11 +143,11 @@ public class AddCulturalContentController {
             infoErrorLabel.setVisible(true);
             addKaupapaButton.setDisable(true);
             validInfo = false;
-        } else if (wordCount > 200) {
+        } else if (charCount > 200) {
             textArea.setStyle("-fx-text-box-border: red");
             wordCounterLabel.setStyle("-fx-text-fill: red");
             infoErrorLabel.setVisible(true);
-            infoErrorLabel.setText("Max word limit of 200 exceeded!");
+            infoErrorLabel.setText("Max Character limit of 200 exceeded!");
             addKaupapaButton.setDisable(true);
             validInfo = false;
         } else {

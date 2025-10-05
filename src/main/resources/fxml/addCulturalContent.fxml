@@ -40,7 +40,7 @@
             <Font name="System Bold" size="15.0" />
          </font>
       </Label>
-      <TextArea fx:id="infoTextBox" prefHeight="142.0" prefWidth="383.0" promptText="Enter Info" style="-fx-text-box-border: red;" GridPane.columnIndex="1" GridPane.hgrow="SOMETIMES" GridPane.rowIndex="1" GridPane.vgrow="SOMETIMES">
+      <TextArea fx:id="infoTextBox" prefHeight="142.0" prefWidth="383.0" promptText="Enter Info" style="-fx-text-box-border: red;" wrapText="true" GridPane.columnIndex="1" GridPane.hgrow="SOMETIMES" GridPane.rowIndex="1" GridPane.vgrow="SOMETIMES">
          <GridPane.margin>
             <Insets bottom="30.0" right="10.0" />
          </GridPane.margin>
@@ -75,7 +75,7 @@
             <Font size="10.0" />
          </font>
       </Button>
-      <Label fx:id="wordCounterLabel" text="0/200 Words" GridPane.rowIndex="1">
+      <Label fx:id="wordCounterLabel" prefHeight="16.0" prefWidth="113.0" text="0/200 Characters" GridPane.rowIndex="1">
          <GridPane.margin>
             <Insets bottom="110.0" left="5.0" />
          </GridPane.margin>
