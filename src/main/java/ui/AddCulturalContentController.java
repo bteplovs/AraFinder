@@ -89,9 +89,8 @@ public class AddCulturalContentController {
      * @param file - The File which length is checked
      * @return - Boolean value of whether the file is of valid length (<5MB)
      */
-    private Boolean validFileLength(File file)
-    {
-        long maxBytes = 5*1024*1024;
+    private Boolean validFileLength(File file) {
+        long maxBytes = 5 * 1024 * 1024;
         if (file.length() > maxBytes) {
             imageErrorLabel.setVisible(true);
             imageErrorLabel.setText("Image is too large (exceeds 5MB)");
@@ -211,8 +210,7 @@ public class AddCulturalContentController {
         if (validateInfo(infoTextBox) && validateURL(urlTextField.getText())) {
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             if (urlTextField.getText().isEmpty()) {
-                createCulturalContent(
-                        null, filePath, stage);
+                createCulturalContent(null, filePath, stage);
             } else if (!urlTextField.getText().isEmpty()) {
                 createCulturalContent(urlTextField.getText(), filePath, stage);
             }
