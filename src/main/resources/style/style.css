@@ -88,12 +88,16 @@
     -fx-border-color: -border-color;
 }
 
+
 .nav-main-button{
     -fx-background-color: -primary-background-color !important;
     -fx-border-radius: 0;
     -fx-text-fill: -secondary-text-color;
     -fx-effect: none;
+}
 
+.nav-main-button .ikonli-font-icon{
+    -fx-fill: -secondary-text-color;
 }
 .nav-main-button:hover{
     -fx-background-color: -secondary-accent-button !important;
@@ -101,7 +105,12 @@
 .nav-main-button:disabled,
 .nav-main-button:disabled:hover {
     -fx-background-color: -primary-button !important;
-    -fx-text-fill: -primary-text-color;
+    -fx-text-fill: -light-text-color;
     -fx-cursor: default;
     -fx-opacity: 1;
+}
+
+.nav-main-button:disabled .ikonli-font-icon,
+.nav-main-button:disabled:hover .ikonli-font-icon{
+    -fx-fill: -light-text-color;
 }

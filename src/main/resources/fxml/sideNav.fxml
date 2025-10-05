@@ -12,6 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
+<?import javafx.scene.control.Label?>
 <GridPane hgap="10.0" minHeight="400.0" prefWidth="200.0" styleClass="nav-wrapper" vgap="10.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.SideNavController">
       <columnConstraints>
           <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
@@ -55,7 +56,9 @@
                               </ImageView>
                </children>
             </StackPane>
+                  <Label alignment="BOTTOM_LEFT" maxWidth="1.7976931348623157E308" styleClass="name" text="AraFinder" wrapText="true"/>
               </children>
+
           </HBox>
           <Button alignment="CENTER_LEFT" contentDisplay="LEFT" graphicTextGap="10" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onExitButtonClicked" styleClass="nav-main-button" GridPane.halignment="CENTER" GridPane.hgrow="ALWAYS" GridPane.rowIndex="2" GridPane.valignment="CENTER">
               Exit
