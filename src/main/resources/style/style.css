@@ -37,8 +37,8 @@
     -fx-background-color: -primary-button;
     -fx-text-fill: -light-text-color;
     -fx-padding: 8px 16px;
-    -fx-background-radius: 8px;
-    -fx-border-radius: 8px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
     -fx-cursor: hand;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 2, 0, 0, 1);
 }
@@ -88,6 +88,30 @@
 
 .label.success {
     -fx-text-fill: -success-color;
+}
+
+/* Choice box*/
+.choice-box {
+    -fx-background-color: -secondary-button;
+    -fx-text-fill: -primary-text-color;
+    -fx-border-color: -border-color;
+    -fx-padding: 8px 16px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 2, 0, 0, 1);
+}
+
+.choice-box:hover,
+.choice-box:focused {
+    -fx-background-color: -secondary-accent-button;
+}
+
+.choice-box .label {
+    -fx-text-fill: -primary-text-color;
+    -fx-font-size: 14px;
+    -fx-padding: 0 10px 0 0;
+    -fx-max-width: Infinity;
 }
 
 /* nav styles */
