@@ -16,7 +16,7 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import ui.utils.ImageFileHandler;
+import ui.utils.FileHandler;
 
 /** The controller for the add cultural content screen */
 public class AddCulturalContentController {
@@ -75,7 +75,7 @@ public class AddCulturalContentController {
         File selectedFile = chooseFile();
         File imgfile = new File(selectedFile.getAbsolutePath());
 
-        filePath = new ImageFileHandler().storeImageFile(imgfile);
+        filePath = new FileHandler().storeFile(imgfile, "/KaupapaImages");
     }
 
     void setDetailedViewController(DetailedViewController detailedViewController) {
