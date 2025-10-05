@@ -47,6 +47,15 @@ public class FeatureStandardizer {
         return new FeatureStandardizer(mean, standard);
     }
 
+    public double meanOf(String col) {
+        return req(mean, col);
+    }
+
+    public double stdOf(String col) {
+        double s = standard.get(col);
+        return s == 0.0 ? 1.0 : s;
+    }
+
     public float z(String col, Double v) {
         double mu = req(mean, col), sd = req(standard, col);
         double x = (v == null ? mu : v);
