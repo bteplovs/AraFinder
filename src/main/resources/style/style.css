@@ -1,7 +1,11 @@
 .root {
     /* Background */
     -primary-background-color: white;
-    -secondary-backround-color: #f9fafb;
+    -secondary-background-color: #f9fafb;
+    -border-color: #CECECE;
+
+    -error-color: red;
+    -success-color: green;
 
     /* Text colors */
     -primary-text-color: black;
@@ -9,12 +13,12 @@
     -light-text-color: white;
 
     /* UI colors */
-    -primary-color: green;
-    -secondary-color: #1a73e8;
-    -border-color: #CECECE;
+    -primary-button: green;
+    -primary-accent-button: #006600;
 
-    -error-color: red;
-    -success-color: green;
+    -secondary-button: white;
+    -secondary-accent-button: #f9fafb;
+
 
     /* universal styles */
     -fx-background-color: -primary-background-color;
@@ -25,7 +29,7 @@
 
 /* General classes for basic javafx components */
 .button {
-    -fx-background-color: -primary-color;
+    -fx-background-color: -primary-button;
     -fx-text-fill: -light-text-color;
     -fx-padding: 8px 16px;
     -fx-background-radius: 8px;
@@ -34,14 +38,18 @@
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 2, 0, 0, 1);
 }
 
+.button:hover {
+    -fx-background-color: -primary-accent-button;
+}
+
 .button.secondary {
-    -fx-background-color: -primary-background-color;
+    -fx-background-color: -secondary-button;
     -fx-text-fill: -primary-text-color;
     -fx-border-color: -border-color;
 }
 
 .button.secondary:hover {
-    -fx-background-color: -secondary-backround-color;
+    -fx-background-color: -secondary-accent-button;
 }
 
 /* Label- Has three sub flavors
@@ -72,4 +80,11 @@
 }
 .label.success {
     -fx-text-fill: -success-color;
+}
+
+
+.date-picker-popup .button {
+    -fx-background-color: #4CAF50; /* Green background */
+    -fx-text-fill: white; /* White text/arrow color */
+    -fx-font-size: 14px;
 }
