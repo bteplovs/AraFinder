@@ -82,9 +82,7 @@ dependencies {
     implementation("com.github.librepdf:openpdf:3.0.0")
 
     // For more UI components
-    dependencies {
-        implementation 'com.dlsc.gemsfx:gemsfx:3.5.12'
-    }
+    implementation 'com.dlsc.gemsfx:gemsfx:3.5.12'
 
 }
 
