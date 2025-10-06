@@ -36,6 +36,7 @@ public class Trip {
     public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
     public void setNotes(String notes) { this.notes = notes; }
     public void setGear(Map<String, Boolean> gear) { this.gear = gear;}
+    public void setDestination(MapPoint destination) { this.destination = destination; }
 
     @Override
     public String toString() {

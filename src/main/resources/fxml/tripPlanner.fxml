@@ -153,6 +153,10 @@
                                     </VBox.margin></CheckListView>
                             </children>
                         </VBox>
+                  <SearchableComboBox fx:id="trackSelectComboBox" maxHeight="31.0" maxWidth="250.0" promptText="Change selected track" GridPane.columnIndex="1" GridPane.halignment="RIGHT" GridPane.valignment="TOP">
+                     <GridPane.margin>
+                        <Insets bottom="10.0" right="10.0" />
+                     </GridPane.margin></SearchableComboBox>
                     </children>
                     <padding>
                         <Insets left="5.0" right="5.0" top="5.0" />

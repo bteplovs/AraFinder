@@ -6,6 +6,8 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+
+import data.model.WalkingRoute;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -13,9 +15,11 @@ import javafx.beans.value.ChangeListener;
 import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.util.StringConverter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.controlsfx.control.CheckListView;
+import org.controlsfx.control.SearchableComboBox;
 
 /** The controller for the trip planner screen for creating or editing a trip */
 public class TripPlannerController extends ScreenController {
@@ -41,6 +45,7 @@ public class TripPlannerController extends ScreenController {
     @FXML private TextField addGearTxtField;
     @FXML private Label tripNameErrorLabel;
     @FXML private Label dateErrorLabel;
+    @FXML private SearchableComboBox<MapPoint> trackSelectComboBox;
 
     public TripPlannerController(MapPoint mapRoute) {
         this.selectedMapRoute = mapRoute;
@@ -57,7 +62,23 @@ public class TripPlannerController extends ScreenController {
             loadTripIntoForm(editedTrip);
         } else {
             pointNameLabel.setText(String.valueOf(selectedMapRoute.getName()));
+            trackSelectComboBox.setValue(selectedMapRoute);
         }
+
+        // Populating searchable combobox with map points
+        trackSelectComboBox.getItems().setAll(getDao().getWalkingRoutes(null));
+        trackSelectComboBox.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(MapPoint point) {
+                return point.getName();
+            }
+
+            @Override
+            public MapPoint fromString(String name) {
+                return (MapPoint) trackSelectComboBox.getItems().stream()
+                        .filter(p -> p.getName().equalsIgnoreCase(name));
+            }
+        });
 
         addGearButton.setDisable(true);
         saveTripButton.setDisable(true);
@@ -65,26 +86,17 @@ public class TripPlannerController extends ScreenController {
         validName(tripNameTxtField);
         validDates(startDatePicker, endDatePicker);
 
-        tripNameTxtField
-                .textProperty()
-                .addListener(
-                        (obs, oldVal, newVal) -> {
+        tripNameTxtField.textProperty().addListener((obs, oldVal, newVal) -> {
                             validName(tripNameTxtField);
                             updateSaveButtonState();
                         });
 
-        startDatePicker
-                .valueProperty()
-                .addListener(
-                        (obs, oldVal, newVal) -> {
+        startDatePicker.valueProperty().addListener((obs, oldVal, newVal) -> {
                             validDates(startDatePicker, endDatePicker);
                             updateSaveButtonState();
                         });
 
-        endDatePicker
-                .valueProperty()
-                .addListener(
-                        (obs, oldVal, newVal) -> {
+        endDatePicker.valueProperty().addListener((obs, oldVal, newVal) -> {
                             validDates(startDatePicker, endDatePicker);
                             updateSaveButtonState();
                         });
@@ -107,12 +119,22 @@ public class TripPlannerController extends ScreenController {
             resetFormButton.setDisable(true);
         }
 
-        gearListView
-                .prefHeightProperty()
-                .bind(
-                        Bindings.size(gearListView.getItems())
+        gearListView.prefHeightProperty().bind(Bindings.size(gearListView.getItems())
                                 .multiply(gearListView.getFixedCellSize())
                                 .add(2));
+
+        trackSelectComboBox.getSelectionModel().selectedItemProperty().addListener((obs, oldPoint, newPoint) -> {
+            if (newPoint == null) return;
+
+            if (editMode) {
+                editedTrip.setDestination(newPoint);
+                formChanged.set(true);
+            } else {
+                selectedMapRoute = newPoint;
+            }
+            pointNameLabel.setText(newPoint.getName());
+        });
+
     }
 
     /**
@@ -122,6 +144,7 @@ public class TripPlannerController extends ScreenController {
         ChangeListener<Object> recheckListener =
                 (obs, oldVal, newVal) -> formChanged.set(isFormChanged());
 
+        pointNameLabel.textProperty().addListener(recheckListener);
         tripNameTxtField.textProperty().addListener(recheckListener);
         startDatePicker.valueProperty().addListener(recheckListener);
         endDatePicker.valueProperty().addListener(recheckListener);
@@ -146,6 +169,10 @@ public class TripPlannerController extends ScreenController {
      * @return Boolean, True if a field of the form has been changed from the original trip, false otherwise
      */
     private boolean isFormChanged() {
+        if (!pointNameLabel.getText().trim().equals(editedTrip.getDestination().getName())) {
+            return true;
+        }
+
         if (!tripNameTxtField.getText().trim().equals(editedTrip.getTripName())) {
             return true;
         }
@@ -178,6 +205,7 @@ public class TripPlannerController extends ScreenController {
         endDatePicker.setValue(trip.getEndDate());
         notesTextArea.setText(trip.getNotes());
 
+        trackSelectComboBox.setValue(trip.getDestination());
         Map<String, Boolean> gear = trip.getGear();
         fillGearTable(gearListView, gear);
     }
@@ -310,6 +338,7 @@ public class TripPlannerController extends ScreenController {
             editedTrip.setEndDate(endDate);
             editedTrip.setNotes(description);
             editedTrip.setGear(gearList);
+            editedTrip.setDestination(selectedMapRoute);
             getDao().saveTrip(editedTrip);
         } else {
             Trip trip = getDao().saveNewTrip(tripName, startDate, endDate, selectedMapRoute);
@@ -405,12 +434,9 @@ public class TripPlannerController extends ScreenController {
         tripNameTxtField.clear();
         startDatePicker.setValue(null);
         endDatePicker.setValue(null);
-
         notesTextArea.clear();
         addGearTxtField.clear();
-
         gearListView.getItems().clear();
-
         notesTextArea.clear();
         saveTripButton.setDisable(true);
         addGearButton.setDisable(true);
