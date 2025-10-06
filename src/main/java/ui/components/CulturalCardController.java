@@ -4,16 +4,11 @@ import data.Dao;
 import data.model.CulturalContent;
 import data.model.MapPoint;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
-import javafx.stage.Stage;
-import org.apache.commons.lang3.NotImplementedException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ui.AddCulturalContentController;
@@ -67,24 +62,18 @@ public class CulturalCardController {
     }
 
     @FXML
-    private void handleDeleteContent() {
-        throw new NotImplementedException();
+    void handleDeleteContent() {
+        dao.deleteCulturalContent(culturalContent);
+        detailedViewController.addCulturalContentCards();
     }
 
     @FXML
-    private void handleEditContent() throws IOException {
+    void handleEditContent() throws IOException {
         AddCulturalContentController controller =
                 new AddCulturalContentController(point, dao);
-        FXMLLoader fxmlLoader =
-                new FXMLLoader(getClass().getResource("/fxml/addCulturalContent.fxml"));
-        fxmlLoader.setController(controller);
-        controller.setDetailedViewController(detailedViewController);
-        Parent root = fxmlLoader.load();
-        Scene scene = new Scene(root);
-        Stage stage = new Stage();
-        stage.setTitle("Add Cultural Content");
-        stage.setScene(scene);
-        stage.show();
+        detailedViewController.setupAddCulturalContentScene(controller, true, culturalContent);
+
+
     }
 
 

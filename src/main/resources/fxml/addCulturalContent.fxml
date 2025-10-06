@@ -66,7 +66,7 @@
          </font>
       </Label>
       <Button mnemonicParsing="false" onAction="#handleAddImage" prefHeight="38.0" prefWidth="147.0" text=" Add Image (PNG JPG)" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-      <Button mnemonicParsing="false" onAction="#handleAddCulturalContent" prefHeight="35.0" prefWidth="126.0" text="Add Kaupapa Maori" wrapText="true" GridPane.rowIndex="4" GridPane.valignment="BOTTOM">
+      <Button fx:id="addButton" mnemonicParsing="false" onAction="#handleAddCulturalContent" prefHeight="35.0" prefWidth="126.0" text="Add Kaupapa Maori" wrapText="true" GridPane.rowIndex="4" GridPane.valignment="BOTTOM">
          <GridPane.margin>
             <Insets bottom="5.0" left="5.0" />
          </GridPane.margin>

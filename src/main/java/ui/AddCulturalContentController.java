@@ -1,6 +1,7 @@
 package ui;
 
 import data.*;
+import data.model.CulturalContent;
 import data.model.MapPoint;
 import java.io.File;
 import java.net.URI;
@@ -9,6 +10,7 @@ import java.net.URL;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -26,21 +28,34 @@ public class AddCulturalContentController {
     MapPoint mapPoint;
     Dao dao;
     DetailedViewController detailedViewController;
-    Stage stage;
+    Boolean editMode = false;
+    CulturalContent editedCulturalContent;
 
     @FXML TextField urlTextField;
     @FXML TextArea infoTextBox;
     @FXML Label errorLabel;
+    @FXML Button addButton;
     String filePath = null;
 
     public AddCulturalContentController(MapPoint mapPoint, Dao dao) {
         this.dao = dao;
         this.mapPoint = mapPoint;
+
     }
 
     @FXML
     public void initialize() {
         errorLabel.setVisible(false);
+    }
+
+    public void configureEditMode(CulturalContent culturalContent) {
+        infoTextBox.setText(culturalContent.getInfo());
+        urlTextField.setText(culturalContent.getUrl());
+        filePath = culturalContent.getImage();
+        addButton.setText("Save Kaupapa Maori");
+        this.editMode = true;
+        this.editedCulturalContent = culturalContent;
+
     }
 
     /**
@@ -101,7 +116,8 @@ public class AddCulturalContentController {
     }
 
     /**
-     * Creates a new cultural content object and stores it in the dao before closing the current window
+     * Creates a new cultural content object and stores it in the dao before closing the current window if not in edit mode
+     * If in edit mode, reset the attributes of the cultural content and then call a method to update its instance in the database
      *
      * @param textInfo is the string of information that the user has entered
      * @param url is url the user has entered into the text field
@@ -109,7 +125,15 @@ public class AddCulturalContentController {
      * @param stage is the stage of the window that will be closed.
      */
     void createCulturalContent(String textInfo, String url, String img, Stage stage) {
-        dao.saveNewCulturalContent(this.mapPoint, img, textInfo, url);
+
+        if (editMode) {
+            editedCulturalContent.setImage(img);
+            editedCulturalContent.setInfo(textInfo);
+            editedCulturalContent.setUrl(url);
+            dao.saveCulturalContent(mapPoint, editedCulturalContent);
+        } else {
+            dao.saveNewCulturalContent(this.mapPoint, img, textInfo, url);
+        }
         detailedViewController.addCulturalContentCards();
         stage.close();
     }

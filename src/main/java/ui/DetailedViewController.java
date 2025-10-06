@@ -287,7 +287,7 @@ public class DetailedViewController extends ScreenController {
      * Gets the list of cultural content for the corresponding route from the simpleDao class. If not null, it loops
      * through each Culture Content object and creates a new card which is placed in a Vbox in the more details screen.
      */
-    void addCulturalContentCards() {
+    public void addCulturalContentCards() {
         culturalContentContainer.getChildren().clear();
         List<CulturalContent> culturalContents = getDao().getCulturalContent(this.mapPoint);
 
@@ -320,7 +320,7 @@ public class DetailedViewController extends ScreenController {
      * @param controller is a new instance of the AddCulturalContentController with appropriate parameters passed in.
      * @throws IOException when the fxml is corrupted or the FXML
      */
-    void setupAddCulturalContentScene(AddCulturalContentController controller) throws IOException {
+    public void setupAddCulturalContentScene(AddCulturalContentController controller, Boolean editMode, CulturalContent content) throws IOException {
         FXMLLoader fxmlLoader =
                 new FXMLLoader(getClass().getResource("/fxml/addCulturalContent.fxml"));
         fxmlLoader.setController(controller);
@@ -330,7 +330,13 @@ public class DetailedViewController extends ScreenController {
         Stage stage = new Stage();
         stage.setTitle("Add Cultural Content");
         stage.setScene(scene);
+
+        if (editMode && content != null) {
+            controller.configureEditMode(content);
+        }
+
         stage.show();
+
     }
 
     /**
@@ -385,7 +391,7 @@ public class DetailedViewController extends ScreenController {
     void handleAddCulturalContent() throws IOException {
         AddCulturalContentController controller =
                 new AddCulturalContentController(mapPoint, getDao());
-        setupAddCulturalContentScene(controller);
+        setupAddCulturalContentScene(controller, false, null);
     }
 
     @FXML
