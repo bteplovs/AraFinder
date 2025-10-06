@@ -73,6 +73,7 @@ CREATE TABLE IF NOT EXISTS walking_routes
     description TEXT,
     longitude   REAL         NOT NULL,
     latitude    REAL         NOT NULL,
+    elevation   REAL         NOT NULL,
     route       TEXT,
     difficulty  VARCHAR(64)  NOT NULL,
     region      VARCHAR(128) NOT NULL,
