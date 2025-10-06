@@ -13,7 +13,6 @@ import java.time.Duration;
 
 public class OpenTopoClient {
 
-    private static final String OPEN_TOPO_API_KEY = System.getenv("OPEN_TOPO_API_KEY");
     private static final String API_URL = "https://api.opentopodata.org/v1/nzdem8m";
 
     private final HttpClient client;
@@ -29,7 +28,8 @@ public class OpenTopoClient {
     }
 
     /**
-     * Executes an HTTP GET  request to Open Topo to fetch the elevation at a point
+     * Executes an HTTP GET request to Open Topo to fetch the elevation at a point - note that unlike OWM APIs this is a
+     * public one and therefore does not require an API key.
      * @param latitude the latitude of the request
      * @param longitude the longitude of the request
      * @return a {@link ElevationDTO}
@@ -39,10 +39,6 @@ public class OpenTopoClient {
      * @throws JsonSyntaxException          if the API response body cannot be parsed into ThreeHourIntervalDTO Object
      */
     public ElevationDTO fetchElevation(double latitude, double longitude) throws IOException, URISyntaxException, InterruptedException {
-
-        if (OPEN_TOPO_API_KEY == null || OPEN_TOPO_API_KEY.isEmpty()) {
-            throw new IllegalStateException("OPEN_TOPO_API_KEY not found");
-        }
 
         String url = String.format("%s?locations=%.6f,%.6f", API_URL, latitude, longitude);
 
