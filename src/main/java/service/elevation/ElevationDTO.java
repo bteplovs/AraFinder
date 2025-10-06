@@ -1,4 +1,4 @@
-package service.Elevation;
+package service.elevation;
 
 import com.google.gson.annotations.SerializedName;
 
