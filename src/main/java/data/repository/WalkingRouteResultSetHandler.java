@@ -13,7 +13,7 @@ public class WalkingRouteResultSetHandler implements ResultSetHandler<WalkingRou
     @Override
     public WalkingRoute handle(ResultSet resultSet) throws SQLException {
 
-        Point point = new Point(resultSet.getDouble("longitude"), resultSet.getDouble("latitude"));
+        Point point = new Point(resultSet.getDouble("longitude"), resultSet.getDouble("latitude"), resultSet.getDouble("elevation"));
         String route = resultSet.getString("route");
 
         Difficulty difficulty = Difficulty.valueOf(resultSet.getString("difficulty"));
