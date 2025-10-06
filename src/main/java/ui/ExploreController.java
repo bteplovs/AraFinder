@@ -329,7 +329,7 @@ public class ExploreController extends ScreenController {
 
         CheckListView<T> checkListView = new CheckListView<>(FXCollections.observableList(items));
 
-        PopOver popOver = PopOverBuilder.create().withTitle("Access Filter").withWidth(200).withHeight(300).withContent(checkListView).withActionButton("Apply", event -> {
+        PopOver popOver = PopOverBuilder.create().withTitle("Access Filter").withWidth(250).withHeight(300).withContent(checkListView).withActionButton("Apply", event -> {
             List<T> checkedItems = checkListView.getCheckModel().getCheckedItems();
             logger.info("{}: {}", title, checkedItems);
             if (checkedItems.equals(items)) {

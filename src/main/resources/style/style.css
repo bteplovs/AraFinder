@@ -137,7 +137,7 @@
 
 /* popover */
 
-.popover-footer  > .button {
+.popover-footer > .button {
     -fx-background-color: -secondary-button;
     -fx-text-fill: -primary-text-color;
     -fx-border-color: -border-color;
@@ -150,18 +150,20 @@
     -fx-border-color: -border-color;
     -fx-border-width: 1;
 }
+
 .table-view:focused {
     -fx-border-color: -border-color;
 }
-.table-view .scroll-bar {
-     -fx-background-color: transparent;
-     -fx-padding: 0;
- }
 
 .table-row-cell {
     -fx-background-color: transparent;
     -fx-text-fill: black !important;
 }
+
+.table-row-cell:hover {
+    -fx-cursor: hand;
+}
+
 .table-row-cell:selected {
     -fx-background-color: -secondary-background-color;
 }
@@ -172,9 +174,48 @@
     -fx-text-fill: -primary-text-color;
 }
 
-.column-header {
+/* table header*/
+.table-view .column-header-background {
+    -fx-background-radius: 10px 10px 0 0;
+    -fx-border-width: 0;
+    -fx-background-color: -secondary-background-color;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: -border-color;
+    -fx-border-width: 0 1px 1px 0;
+}
+
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-border-color: -border-color;
+}
+
+/* scroll bar */
+.scroll-bar {
     -fx-background-color: transparent;
 }
+
+.scroll-bar:horizontal .thumb,
+.scroll-bar:vertical .thumb {
+    -fx-background-color: -secondary-background-color;
+    -fx-background-radius: 10px;
+}
+
+/* checkbox */
+.check-box {
+    -fx-background-color: transparent;
+}
+
+.check-box .box {
+    -fx-background-color: transparent;
+    -fx-border-color: -border-color;
+    -fx-border-radius: 5px;
+    -fx-border-width: 1px;
+}
+
 
 /* nav styles */
 .nav-wrapper {
@@ -208,4 +249,25 @@
 .nav-main-button:disabled .ikonli-font-icon,
 .nav-main-button:disabled:hover .ikonli-font-icon {
     -fx-fill: -light-text-color;
+}
+
+/* explore page styles */
+.popover-content-box .list-view {
+    -fx-border-color: transparent;
+    -fx-background-color: transparent;
+
+}
+
+.popover-content-box .list-view .list-cell{
+    -fx-background-color: transparent;
+}
+.popover-content-box .list-view .list-cell:selected {
+    -fx-text-fill: -primary-text-color;
+}
+
+.popover-content-box .list-view .list-cell {
+    -fx-wrap-text: true;
+    -fx-text-overrun: clip;
+    -fx-alignment: top-left;
+    -fx-pref-width: 0px;
 }

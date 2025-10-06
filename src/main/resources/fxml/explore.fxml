@@ -118,11 +118,7 @@
                                                 </VBox>
             <HBox alignment="BOTTOM_RIGHT">
                <children>
-                  <Text fx:id="rowsLoadedText" strokeType="OUTSIDE" strokeWidth="0.0" text="_ rows loaded">
-                     <font>
-                        <Font size="10.0" />
-                     </font>
-                  </Text>
+                  <Text fx:id="rowsLoadedText" strokeType="OUTSIDE" text="_ rows loaded"/>
                </children>
             </HBox>
          </children>
