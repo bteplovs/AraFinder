@@ -272,24 +272,6 @@ public class ExploreController extends ScreenController {
         dataTableView = table;
     }
 
-    /** parses a distance string into metres, for sorting */
-    private static int distanceToMetres(String s) {
-        s = s.replace(",", "").trim();
-        if (s.endsWith("km"))
-            return (int) (1000 * Double.parseDouble(s.substring(0, s.length() - 2)));
-        if (s.endsWith("m")) return Integer.parseInt(s.substring(0, s.length() - 1));
-        return Integer.parseInt(s); // assume its metres
-    }
-
-    /** parses a time string into minutes, for sorting */
-    private static int timeToMinutes(String s) {
-        s = s.split(" ")[0]; // only take the first one, if its formatted like '12h to 14h'. If its
-        // not, this does nothing.
-        if (s.endsWith("h")) return 60 * Integer.parseInt(s.substring(0, s.length() - 1));
-        if (s.endsWith("m")) return Integer.parseInt(s.substring(0, s.length() - 1));
-        return Integer.parseInt(s); // assume its in minutes
-    }
-
     private void updateFilters() {
         for (Button button : filterMap.values()) {
             button.setDisable(true);
