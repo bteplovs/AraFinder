@@ -33,9 +33,9 @@ public class AddCulturalContentController {
     @FXML Label infoErrorLabel;
     @FXML Label urlErrorLabel;
     @FXML Label imageErrorLabel;
-    @FXML Button addKaupapaButton;
-    String filePath = getClass().getResource("/assets/Icon.png").toString();
+    @FXML Button addCulturalContentButton;
     @FXML Label wordCounterLabel;
+    String filePath = getClass().getResource("/assets/Icon.png").toString();
 
     public AddCulturalContentController(MapPoint mapPoint, Dao dao) {
         this.dao = dao;
@@ -46,7 +46,7 @@ public class AddCulturalContentController {
     public void initialize() {
         urlErrorLabel.setVisible(false);
         imageErrorLabel.setVisible(false);
-        addKaupapaButton.setDisable(true);
+        addCulturalContentButton.setDisable(true);
 
         infoTextBox
                 .textProperty()
@@ -85,20 +85,22 @@ public class AddCulturalContentController {
     }
 
     /**
-     * Checks if a file is not too large (does not exceed 5MB)
+     * Checks if a file is not too large (does not exceed 5MB).
+     * Also handles the error messages related to file length.
+     *
      * @param file - The File which length is checked
-     * @return - Boolean value of whether the file is of valid length (<5MB)
+     * @return - boolean value of whether the file is of valid length (<5MB)
      */
-    private Boolean validFileLength(File file) {
+    private boolean validFileLength(File file) {
         long maxBytes = 5 * 1024 * 1024;
         if (file.length() > maxBytes) {
             imageErrorLabel.setVisible(true);
             imageErrorLabel.setText("Image is too large (exceeds 5MB)");
-            addKaupapaButton.setDisable(true);
+            addCulturalContentButton.setDisable(true);
             return false;
         } else {
             imageErrorLabel.setVisible(false);
-            addKaupapaButton.setDisable(false);
+            addCulturalContentButton.setDisable(false);
             return true;
         }
     }
@@ -139,39 +141,40 @@ public class AddCulturalContentController {
 
         if (textArea.getText().trim().isEmpty()) {
             textArea.setStyle("-fx-text-box-border: red");
-            infoErrorLabel.setText("ERROR! Text Information is empty!");
+            infoErrorLabel.setText("Text Information is empty!");
             infoErrorLabel.setVisible(true);
-            addKaupapaButton.setDisable(true);
+            addCulturalContentButton.setDisable(true);
             validInfo = false;
         } else if (charCount > 200) {
             textArea.setStyle("-fx-text-box-border: red");
             wordCounterLabel.setStyle("-fx-text-fill: red");
             infoErrorLabel.setVisible(true);
             infoErrorLabel.setText("Max Character limit of 200 exceeded!");
-            addKaupapaButton.setDisable(true);
+            addCulturalContentButton.setDisable(true);
             validInfo = false;
         } else {
             textArea.setStyle("-fx-text-box-border: green");
             wordCounterLabel.setStyle("-fx-text-fill: black");
-            addKaupapaButton.setDisable(false);
+            addCulturalContentButton.setDisable(false);
             infoErrorLabel.setVisible(false);
         }
         return validInfo;
     }
 
     /**
-     * Ensures the URL entered is a valid url that exists and not random string of characters
+     * Ensures the URL entered is a valid url that exists and not random string of characters.
+     * Handles all display of error message related to invalid URLs
      *
      * @param url is the url to check
      * @return a boolean value of true is the url is valid, false otherwise
      */
-    private Boolean validateURL(String url) {
+    private boolean validateURL(String url) {
         try {
             if (!url.trim().isEmpty()) {
                 URI uri = new URI(url);
                 URL contenturl = uri.toURL();
             }
-            addKaupapaButton.setDisable(false);
+            addCulturalContentButton.setDisable(false);
             urlTextField.setStyle("-fx-text-box-border: green");
             urlErrorLabel.setVisible(false);
             return true;
@@ -180,7 +183,7 @@ public class AddCulturalContentController {
                 | java.lang.IllegalArgumentException e) {
             urlTextField.setStyle("-fx-text-box-border: red");
             urlErrorLabel.setVisible(true);
-            addKaupapaButton.setDisable(true);
+            addCulturalContentButton.setDisable(true);
             return false;
         }
     }
@@ -211,7 +214,7 @@ public class AddCulturalContentController {
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             if (urlTextField.getText().isEmpty()) {
                 createCulturalContent(null, filePath, stage);
-            } else if (!urlTextField.getText().isEmpty()) {
+            } else {
                 createCulturalContent(urlTextField.getText(), filePath, stage);
             }
         }
