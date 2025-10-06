@@ -7,14 +7,13 @@ import com.google.gson.JsonObject;
 import com.google.gson.internal.Streams;
 import com.google.gson.stream.JsonWriter;
 import data.model.Point;
-import org.jetbrains.annotations.NotNullByDefault;
-import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.VisibleForTesting;
-
 import java.io.IOException;
 import java.io.StringWriter;
 import java.util.List;
 import java.util.Map;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.VisibleForTesting;
 
 /**
  * Converts some WKT to GEOJson
@@ -26,9 +25,10 @@ public class WKTToGeoJson {
     /** @return A GEOJson representation of a point. Not valid GEOJson on its own. */
     @VisibleForTesting
     static JsonElement writePoint(Point point) {
-        var array = new JsonArray(2);
+        var array = new JsonArray(3);
         array.add(point.longitude());
         array.add(point.latitude());
+        array.add(point.elevation());
         return array;
     }
 
