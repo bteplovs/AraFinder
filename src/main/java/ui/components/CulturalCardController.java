@@ -7,6 +7,7 @@ import data.model.MapPoint;
 import java.io.IOException;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -30,6 +31,9 @@ public class CulturalCardController {
     @FXML private GridPane culturalContentPane;
     @FXML private Label textWall;
     @FXML private ImageView imageView;
+    @FXML private Button moreInfoButton;
+
+    public CulturalCardController() {}
 
     @FXML
     void initialize() {
@@ -45,6 +49,9 @@ public class CulturalCardController {
         this.detailedViewController = detailedViewController;
         this.dao = dao;
         this.point = point;
+        if (culturalContent.getUrl() == null) {
+            moreInfoButton.setVisible(false);
+        }
     }
 
     /**
@@ -60,7 +67,14 @@ public class CulturalCardController {
                         + "-fx-border-insets: 8;"
                         + "-fx-background-color: white;"
                         + "-fx-background-radius: 5");
-        Image image = new Image(culturalContent.getImage());
+        // If wrong file type masquerading as image added by accident, handle error appropriately
+        Image image = null;
+        try {
+            image = new Image(culturalContent.getImage());
+        } catch (Exception e) {
+            logger.warn("Could not load image from cultural content", e);
+            image = new Image(getClass().getResource("/assets/Icon.png").toString());
+        }
         imageView.setImage(image);
     }
 
