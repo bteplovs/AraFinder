@@ -21,7 +21,7 @@ public class WeatherService {
 
     private static final Logger logger = LogManager.getLogger(WeatherService.class);
     private final OpenWeatherMapClient weatherClient;
-    private final AlpineModelService alpineModelService;
+    private AlpineModelService alpineModelService;
 
     /**
      * Constructs a new WeatherService
