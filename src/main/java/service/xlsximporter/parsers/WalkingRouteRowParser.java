@@ -31,8 +31,8 @@ public class WalkingRouteRowParser implements RowParser<WalkingRoute> {
     @Override
     public WalkingRoute parse(Row row, Map<String, Integer> headerMap) throws RowParseException {
 
-
-        int route_id = Double.valueOf(ParserUtils.getStringValue(row, headerMap, HEADER_ID)).intValue();
+        int route_id =
+                Double.valueOf(ParserUtils.getStringValue(row, headerMap, HEADER_ID)).intValue();
 
         String name = ParserUtils.getStringValue(row, headerMap, HEADER_NAME);
         String description = ParserUtils.getStringValue(row, headerMap, HEADER_DESCRIPTION);
