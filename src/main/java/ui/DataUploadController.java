@@ -128,7 +128,7 @@ public class DataUploadController extends ScreenController {
             List<? extends MapPoint> newData = processInputFile(file);
             if (newData != null && !newData.isEmpty()) {
                 data.addAll(newData);
-                logger.info("Successfully loaded " + newData.size() + " items");
+                logger.info("Successfully loaded {} items", newData.size());
                 setRowsFoundLabel(newData.size());
                 disableSelectDataButton();
                 disableDataUploadTypeChoiceBox();
@@ -178,15 +178,15 @@ public class DataUploadController extends ScreenController {
         if (dataUploadTypeChoiceBox.getValue() == DataUploadType.CAMPSITES) {
             List<Campsite> campsites = data.stream().filter(item -> item instanceof Campsite).map((item) -> (Campsite) item).collect(Collectors.toList());
             if (!campsites.isEmpty() && campsites.size() == data.size()) {
-                getDao().saveCampsites(campsites);
-                logger.info("Successfully saved " + campsites.size() + " items");
+                getNavigationManager().getCampsiteDao().createAll(campsites);
+                logger.info("Successfully saved {} campsites", campsites.size());
                 successPopup("Successfully saved " + campsites.size() + " campsites");
             }
         } else if (dataUploadTypeChoiceBox.getValue() == DataUploadType.HUT) {
             List<Hut> huts = data.stream().filter(item -> item instanceof Hut).map((item) -> (Hut) item).toList();
             if (!huts.isEmpty() && huts.size() == data.size()) {
-                getDao().saveHuts(huts);
-                logger.info("Successfully saved " + huts.size() + " items");
+                getNavigationManager().getHutDao().createAll(huts);
+                logger.info("Successfully saved {} huts", huts.size());
                 successPopup("Successfully saved " + huts.size() + " huts");
             }
         }
