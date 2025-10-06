@@ -56,10 +56,10 @@ public class CampsiteDao extends MapPointDao<Campsite, CampsiteBuilder> {
         String sql =
                 """
                     INSERT OR REPLACE INTO campsites (
-                        camp_id, name, description, latitude, longitude, webpage, thumbnail,
+                        camp_id, name, description, latitude, longitude, elevation, webpage, thumbnail,
                         place, region, bookable, facilities, category, activities, accessible_vehicles
                     ) VALUES (
-                        :objectId, :name, :description, :latitude, :longitude, :webpage, :thumbnail,
+                        :objectId, :name, :description, :latitude, :longitude, :elevation, :webpage, :thumbnail,
                         :place, :region, :bookable, :facilities, :category, :activities, :accessibleVehicles
                     )
                 """;
@@ -72,6 +72,7 @@ public class CampsiteDao extends MapPointDao<Campsite, CampsiteBuilder> {
             map.put("description", campsite.getDescription());
             map.put("latitude", campsite.getLocation().getLatitude());
             map.put("longitude", campsite.getLocation().getLongitude());
+            map.put("elevation", campsite.getLocation().getElevation());
             map.put("webpage", campsite.getWebpage());
             map.put("thumbnail", campsite.getThumbnail().toString());
             map.put("region", campsite.getRegion());
@@ -155,10 +156,10 @@ public class CampsiteDao extends MapPointDao<Campsite, CampsiteBuilder> {
             String sql =
                     """
                     INSERT OR REPLACE INTO campsites (
-                        camp_id, name, description, latitude, longitude, webpage, thumbnail,
+                        camp_id, name, description, latitude, longitude, elevation, webpage, thumbnail,
                         place, region, bookable, facilities, category, activities, accessible_vehicles
                     ) VALUES (
-                        :objectId, :name, :description, :latitude, :longitude, :webpage, :thumbnail,
+                        :objectId, :name, :description, :latitude, :longitude, :elevation, :webpage, :thumbnail,
                         :place, :region, :bookable, :facilities, :category, :activities, :accessibleVehicles
                     )
                 """;
