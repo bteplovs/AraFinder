@@ -251,6 +251,7 @@ public class PopOverBuilder implements Builder<PopOver> {
 
         VBox popOverContentVBox = new VBox();
 
+        popOverContentVBox.getStyleClass().add("popover-content-box");
         popOverContentVBox.setPrefWidth(width);
         popOverContentVBox.setPrefHeight(height);
         popOverContentVBox.setPadding(new Insets(10));
@@ -258,9 +259,11 @@ public class PopOverBuilder implements Builder<PopOver> {
 
         // Make header
         Node popOverHeader = makeHeader();
+        popOverHeader.getStyleClass().add("popover-header");
 
         // Footer
         Node popOverFooter = makeFooter(popOver);
+        popOverFooter.getStyleClass().add("popover-footer");
 
         popOverContentVBox.getChildren().addAll(popOverHeader, content, popOverFooter);
 

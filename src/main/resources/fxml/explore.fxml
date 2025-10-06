@@ -11,6 +11,7 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 <VBox minHeight="400.0" minWidth="400.0" spacing="10.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.ExploreController">
    <children>
       <HBox maxWidth="1.7976931348623157E308" prefHeight="20.0" spacing="5.0">
@@ -25,14 +26,88 @@
        <ScrollPane fitToHeight="true" fitToWidth="true" maxWidth="1.7976931348623157E308" nodeOrientation="LEFT_TO_RIGHT" pannable="true" prefHeight="45.0" style="-fx-border-width: 0 0 0 0; -fx-background-color: transparent; -fx-border-color: transparent;" vbarPolicy="NEVER">
          <content>
              <HBox maxWidth="1.7976931348623157E308" prefHeight="20.0" spacing="5.0">
-               <children>
-                  <Button fx:id="distanceFilterButton" minWidth="130.0" mnemonicParsing="false" prefHeight="20.0" text="Distance: 0–20+ km" />
-                  <Button fx:id="difficultyFilterButton" minWidth="110.0" mnemonicParsing="false" text="Difficulty: All" />
-                  <Button fx:id="regionFilterButton" layoutX="145.0" layoutY="10.0" minWidth="110.0" mnemonicParsing="false" text="Region: All" />
-                  <Button fx:id="facilitiesFilterButton" layoutX="260.0" layoutY="10.0" minWidth="110.0" mnemonicParsing="false" text="Facilities: All" />
-                  <Button fx:id="accessFilterButton" layoutX="375.0" layoutY="10.0" minWidth="110.0" mnemonicParsing="false" text="Access: All" />
-                  <Button fx:id="activitiesFilterButton" layoutX="490.0" layoutY="10.0" minWidth="110.0" mnemonicParsing="false" text="Activity: All" />
-               </children>
+                <children>
+                   <Button fx:id="distanceFilterButton"
+                           minWidth="130.0"
+                           mnemonicParsing="false"
+                           prefHeight="20.0"
+                           text="Distance: 0–20+ km"
+                           contentDisplay="RIGHT"
+                           graphicTextGap="10"
+                           styleClass="secondary">
+                      <graphic>
+                         <FontIcon iconLiteral="fas-caret-down" iconSize="14"/>
+                      </graphic>
+                   </Button>
+
+                   <Button fx:id="difficultyFilterButton"
+                           minWidth="110.0"
+                           mnemonicParsing="false"
+                           text="Difficulty: All"
+                           contentDisplay="RIGHT"
+                           graphicTextGap="10"
+                           styleClass="secondary">
+                      <graphic>
+                         <FontIcon iconLiteral="fas-caret-down" iconSize="14"/>
+                      </graphic>
+                   </Button>
+
+                   <Button fx:id="regionFilterButton"
+                           layoutX="145.0"
+                           layoutY="10.0"
+                           minWidth="110.0"
+                           mnemonicParsing="false"
+                           text="Region: All"
+                           contentDisplay="RIGHT"
+                           graphicTextGap="10"
+                           styleClass="secondary">
+                      <graphic>
+                         <FontIcon iconLiteral="fas-caret-down" iconSize="14"/>
+                      </graphic>
+                   </Button>
+
+                   <Button fx:id="facilitiesFilterButton"
+                           layoutX="260.0"
+                           layoutY="10.0"
+                           minWidth="110.0"
+                           mnemonicParsing="false"
+                           text="Facilities: All"
+                           contentDisplay="RIGHT"
+                           graphicTextGap="10"
+                           styleClass="secondary">
+                      <graphic>
+                         <FontIcon iconLiteral="fas-caret-down" iconSize="14"/>
+                      </graphic>
+                   </Button>
+
+                   <Button fx:id="accessFilterButton"
+                           layoutX="375.0"
+                           layoutY="10.0"
+                           minWidth="110.0"
+                           mnemonicParsing="false"
+                           text="Access: All"
+                           contentDisplay="RIGHT"
+                           graphicTextGap="10"
+                           styleClass="secondary">
+                      <graphic>
+                         <FontIcon iconLiteral="fas-caret-down" iconSize="14"/>
+                      </graphic>
+                   </Button>
+
+                   <Button fx:id="activitiesFilterButton"
+                           layoutX="490.0"
+                           layoutY="10.0"
+                           minWidth="110.0"
+                           mnemonicParsing="false"
+                           text="Activity: All"
+                           contentDisplay="RIGHT"
+                           graphicTextGap="10"
+                           styleClass="secondary">
+                      <graphic>
+                         <FontIcon iconLiteral="fas-caret-down" iconSize="14"/>
+                      </graphic>
+                   </Button>
+                </children>
             </HBox>
          </content>
       </ScrollPane>
