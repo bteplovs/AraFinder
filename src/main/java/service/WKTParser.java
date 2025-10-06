@@ -168,7 +168,14 @@ public class WKTParser {
                 throw new WKTParseException("!!whitespace!!");
             double r = parseNumber();
 
-            collected.add(new Point(l, r));
+            // optional third number,
+            skipWhitespace();
+            double z = 0.0;
+            if (hasNext() && (Character.isDigit(peek()) || peek() == '-' || peek() == '.')) {
+                z = parseNumber();
+            }
+
+            collected.add(new Point(l, r, z));
             skipWhitespace();
 
         } while (consumeIf(','));
@@ -257,7 +264,13 @@ public class WKTParser {
             throw new WKTParseException("!!whitespace!!");
         double r = parseNumber();
 
-        return new Point(l, r);
+        // optional elevation
+        skipWhitespace();
+        double z = 0.0;
+        if (hasNext() && (Character.isDigit(peek()) || peek() == '-' || peek() == '.')) {
+            z = parseNumber();
+        }
+        return new Point(l, r, z);
     }
     /**
      * Parses the first point from a MultiLinestring

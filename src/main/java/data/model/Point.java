@@ -1,6 +1,7 @@
 package data.model;
 
-public record Point(double longitude, double latitude) {
+public record Point(double longitude, double latitude, double elevation) {
+
     public double getLongitude() {
         return longitude();
     }
@@ -8,4 +9,6 @@ public record Point(double longitude, double latitude) {
     public double getLatitude() {
         return latitude();
     }
+
+    public double getElevation() { return elevation(); }
 }
