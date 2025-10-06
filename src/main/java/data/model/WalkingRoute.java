@@ -6,7 +6,11 @@ import java.util.Objects;
 public class WalkingRoute extends MapRoute {
 
     public enum RouteType {
-        ONE_WAY, RETURN, LOOP, EITHER, UNKNOWN
+        ONE_WAY,
+        RETURN,
+        LOOP,
+        EITHER,
+        UNKNOWN
     }
 
     private final Difficulty difficulty;
@@ -14,7 +18,20 @@ public class WalkingRoute extends MapRoute {
     private final int maxTime;
     private final RouteType routeType;
 
-    public WalkingRoute(int objectId, String name, String description, Point location, String webpage, URL thumbnail, String region, String route, int length, Difficulty difficulty, int minTime, int maxTime, RouteType routeType) {
+    public WalkingRoute(
+            int objectId,
+            String name,
+            String description,
+            Point location,
+            String webpage,
+            URL thumbnail,
+            String region,
+            String route,
+            int length,
+            Difficulty difficulty,
+            int minTime,
+            int maxTime,
+            RouteType routeType) {
         super(objectId, name, description, location, webpage, thumbnail, region, route, length);
         this.difficulty = difficulty;
         this.minTime = minTime;
@@ -22,12 +39,13 @@ public class WalkingRoute extends MapRoute {
         this.routeType = routeType;
     }
 
-
     public Difficulty getDifficulty() {
         return difficulty;
     }
 
-    public int getMinTime() { return minTime; }
+    public int getMinTime() {
+        return minTime;
+    }
 
     public int getMaxTime() {
         return maxTime;
@@ -38,25 +56,38 @@ public class WalkingRoute extends MapRoute {
     }
 
     public String getMapIcon() {
-        throw new UnsupportedOperationException("Not supported yet.");
+        return "icon/walking_route.png";
     }
 
     @Override
     public String toString() {
-        return "WalkingRoute{" +
-                "name=" + getName() +
-                ", difficulty=" + difficulty +
-                ", minTime=" + minTime +
-                ", maxTime=" + maxTime +
-                ", routeType=" + routeType +
-                ", description='" + description + '\'' +
-                '}';
+        // Spotless:off
+        return "WalkingRoute{"
+                + "name="
+                + getName()
+                + ", difficulty="
+                + difficulty
+                + ", minTime="
+                + minTime
+                + ", maxTime="
+                + maxTime
+                + ", routeType="
+                + routeType
+                + ", description='"
+                + description
+                + '\''
+                + '}';
+        // Spotless:on
     }
 
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof WalkingRoute oRoute)) return false;
-        return super.equals(oRoute) && minTime == oRoute.minTime && maxTime == oRoute.maxTime && difficulty == oRoute.difficulty && routeType == oRoute.routeType;
+        return super.equals(oRoute)
+                && minTime == oRoute.minTime
+                && maxTime == oRoute.maxTime
+                && difficulty == oRoute.difficulty
+                && routeType == oRoute.routeType;
     }
 
     @Override
