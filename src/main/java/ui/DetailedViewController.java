@@ -31,6 +31,7 @@ import ui.components.WeatherForecastController;
 public class DetailedViewController extends ScreenController {
 
     private static final Logger logger = LogManager.getLogger(DetailedViewController.class);
+    public Button createNewTripButton;
 
     MapPoint mapPoint;
     ObservableList<Node> children;
@@ -75,6 +76,11 @@ public class DetailedViewController extends ScreenController {
         addCulturalContentCards();
         integrateWeatherView();
         weatherForecastController.loadWeatherData(mapPoint.getLocation());
+
+        if (!(mapPoint instanceof WalkingRoute)) {
+            createNewTripButton.setDisable(true);
+            createNewTripButton.setVisible(false);
+        }
     }
 
     private void integrateWeatherView() {
@@ -389,8 +395,10 @@ public class DetailedViewController extends ScreenController {
     }
 
     @FXML
-    void handleCreateNewTrip() throws IOException {
-        getNavigationManager().setScreen(new TripPlannerController(this.mapPoint));
+    void handleCreateNewTrip()
+            throws IOException { // this cast is safe as the button that calls this is disabled
+        // when this is not a walking route page
+        getNavigationManager().setScreen(new TripPlannerController((WalkingRoute) this.mapPoint));
     }
 
     /**
