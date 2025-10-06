@@ -33,7 +33,6 @@ public class PopOverBuilder implements Builder<PopOver> {
     private double arrowIndent = 0; // We want it to grow by default
     private boolean isDetachable = false; // We want it to grow by default
 
-
     /**
      * Sets the title text for the PopOver header.
      *
@@ -77,7 +76,8 @@ public class PopOverBuilder implements Builder<PopOver> {
      * @param actionEvent      the event handler to execute when the button is clicked
      * @return this builder instance for method chaining
      */
-    public PopOverBuilder withActionButton(String actionButtonText, EventHandler<ActionEvent> actionEvent) {
+    public PopOverBuilder withActionButton(
+            String actionButtonText, EventHandler<ActionEvent> actionEvent) {
         this.actionButtonText = actionButtonText;
         this.actionEvent = actionEvent;
         return this;
@@ -100,7 +100,7 @@ public class PopOverBuilder implements Builder<PopOver> {
      * @param width the preferred width in pixels; use -1 for auto-sizing
      * @return this builder instance for method chaining
      */
-    public PopOverBuilder withWidth(double width){
+    public PopOverBuilder withWidth(double width) {
         this.width = width;
         return this;
     }
@@ -126,7 +126,6 @@ public class PopOverBuilder implements Builder<PopOver> {
         this.arrowSize = arrowSize;
         return this;
     }
-
 
     /**
      * Sets the arrow indent of the PopOver
@@ -198,28 +197,27 @@ public class PopOverBuilder implements Builder<PopOver> {
         HBox popOverFooter = new HBox();
 
         Button popOverFooterCancelButton = new Button("Cancel");
-        popOverFooterCancelButton.setOnAction(event -> {
-            popOver.hide();
-        });
+        popOverFooterCancelButton.setOnAction(
+                event -> {
+                    popOver.hide();
+                });
 
         popOverFooter.getChildren().add(popOverFooterCancelButton);
-
 
         if (actionButtonText != null && !actionButtonText.isEmpty() && actionEvent != null) {
             // spacer
             Pane popOverFooterSpacer = new Pane();
             HBox.setHgrow(popOverFooterSpacer, Priority.ALWAYS);
 
-
             Button popOverFooterActionButton = new Button(actionButtonText);
-            popOverFooterActionButton.setOnAction(event -> {
-                actionEvent.handle(event);
-                popOver.hide();
-            });
+            popOverFooterActionButton.setOnAction(
+                    event -> {
+                        actionEvent.handle(event);
+                        popOver.hide();
+                    });
 
             popOverFooter.getChildren().addAll(popOverFooterSpacer, popOverFooterActionButton);
         }
-
 
         popOverFooter.setAlignment(Pos.BOTTOM_CENTER);
         VBox.setVgrow(popOverFooter, Priority.ALWAYS);
