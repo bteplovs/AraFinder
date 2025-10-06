@@ -320,7 +320,9 @@ public class DetailedViewController extends ScreenController {
      * @param controller is a new instance of the AddCulturalContentController with appropriate parameters passed in.
      * @throws IOException when the fxml is corrupted or the FXML
      */
-    public void setupAddCulturalContentScene(AddCulturalContentController controller, Boolean editMode, CulturalContent content) throws IOException {
+    public void setupAddCulturalContentScene(
+            AddCulturalContentController controller, Boolean editMode, CulturalContent content)
+            throws IOException {
         FXMLLoader fxmlLoader =
                 new FXMLLoader(getClass().getResource("/fxml/addCulturalContent.fxml"));
         fxmlLoader.setController(controller);
@@ -336,7 +338,6 @@ public class DetailedViewController extends ScreenController {
         }
 
         stage.show();
-
     }
 
     /**

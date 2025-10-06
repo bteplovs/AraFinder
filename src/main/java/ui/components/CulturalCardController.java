@@ -3,6 +3,7 @@ package ui.components;
 import data.Dao;
 import data.model.CulturalContent;
 import data.model.MapPoint;
+import java.io.IOException;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -13,8 +14,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ui.AddCulturalContentController;
 import ui.DetailedViewController;
-
-import java.io.IOException;
 
 /** The controller for each card of cultural content shown in the detailed view screen */
 public class CulturalCardController {
@@ -30,13 +29,16 @@ public class CulturalCardController {
     @FXML private Label textWall;
     @FXML private ImageView imageView;
 
-
     @FXML
     void initialize() {
         culturalContentPane.setAlignment(Pos.CENTER);
     }
 
-    public void setCardVariables(CulturalContent culturalContent, DetailedViewController detailedViewController, Dao dao, MapPoint point) {
+    public void setCardVariables(
+            CulturalContent culturalContent,
+            DetailedViewController detailedViewController,
+            Dao dao,
+            MapPoint point) {
         this.culturalContent = culturalContent;
         this.detailedViewController = detailedViewController;
         this.dao = dao;
@@ -48,17 +50,16 @@ public class CulturalCardController {
      */
     public void setSceneDetails() {
         textWall.setText(culturalContent.getInfo());
-        culturalContentPane.setStyle("-fx-border-color: #808080; " +
-                "-fx-border-width: 0.5; " +
-                "-fx-border-style: solid; " +
-                "-fx-border-radius: 5; " +
-                "-fx-border-insets: 8;" +
-                "-fx-background-color: white;" +
-                "-fx-background-radius: 5"
-        );
+        culturalContentPane.setStyle(
+                "-fx-border-color: #808080; "
+                        + "-fx-border-width: 0.5; "
+                        + "-fx-border-style: solid; "
+                        + "-fx-border-radius: 5; "
+                        + "-fx-border-insets: 8;"
+                        + "-fx-background-color: white;"
+                        + "-fx-background-radius: 5");
         Image image = new Image(culturalContent.getImage());
         imageView.setImage(image);
-
     }
 
     @FXML
@@ -69,13 +70,9 @@ public class CulturalCardController {
 
     @FXML
     void handleEditContent() throws IOException {
-        AddCulturalContentController controller =
-                new AddCulturalContentController(point, dao);
+        AddCulturalContentController controller = new AddCulturalContentController(point, dao);
         detailedViewController.setupAddCulturalContentScene(controller, true, culturalContent);
-
-
     }
-
 
     /**
      * Handles the event that the info button is clicked. Gets the operating system (windows, linux, mac) and based
@@ -95,16 +92,26 @@ public class CulturalCardController {
             rt.exec("open " + culturalContent.getUrl());
         } else if (os.contains("nux") || os.contains("lin")) {
             Runtime rt = Runtime.getRuntime();
-            String[] browsers = { "google-chrome", "firefox", "mozilla", "epiphany", "konqueror",
-                    "netscape", "opera", "links", "lynx" };
+            String[] browsers = {
+                "google-chrome",
+                "firefox",
+                "mozilla",
+                "epiphany",
+                "konqueror",
+                "netscape",
+                "opera",
+                "links",
+                "lynx"
+            };
             StringBuilder cmd = new StringBuilder();
             for (int i = 0; i < browsers.length; i++)
-                if(i == 0)
-                    cmd.append(String.format(    "%s \"%s\"", browsers[i], culturalContent.getUrl()));
+                if (i == 0)
+                    cmd.append(String.format("%s \"%s\"", browsers[i], culturalContent.getUrl()));
                 else
-                    cmd.append(String.format(" || %s \"%s\"", browsers[i], culturalContent.getUrl()));
+                    cmd.append(
+                            String.format(" || %s \"%s\"", browsers[i], culturalContent.getUrl()));
             // If the first didn't work, try the next browser and so on
-            rt.exec(new String[] { "sh", "-c", cmd.toString() });
+            rt.exec(new String[] {"sh", "-c", cmd.toString()});
         }
     }
 }

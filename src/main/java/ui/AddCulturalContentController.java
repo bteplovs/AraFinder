@@ -40,7 +40,6 @@ public class AddCulturalContentController {
     public AddCulturalContentController(MapPoint mapPoint, Dao dao) {
         this.dao = dao;
         this.mapPoint = mapPoint;
-
     }
 
     @FXML
@@ -55,7 +54,6 @@ public class AddCulturalContentController {
         addButton.setText("Save Kaupapa Maori");
         this.editMode = true;
         this.editedCulturalContent = culturalContent;
-
     }
 
     /**
