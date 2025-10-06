@@ -1,11 +1,10 @@
 package service.elevation;
 
 import data.model.Point;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-
 import java.io.IOException;
 import java.net.URISyntaxException;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ElevationService {
 
@@ -20,10 +19,12 @@ public class ElevationService {
         this.openTopoClient = openTopoClient;
     }
 
-    public double getElevation(Point point) throws IOException, URISyntaxException, InterruptedException {
+    public double getElevation(Point point)
+            throws IOException, URISyntaxException, InterruptedException {
 
         try {
-            ElevationDTO response = openTopoClient.fetchElevation(point.latitude(), point.longitude());
+            ElevationDTO response =
+                    openTopoClient.fetchElevation(point.latitude(), point.longitude());
 
             ElevationDTO.Result result = response.results.getFirst();
             return result.elevation;
@@ -32,6 +33,4 @@ public class ElevationService {
             return Double.NaN;
         }
     }
-
-
 }

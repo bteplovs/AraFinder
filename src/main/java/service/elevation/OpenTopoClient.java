@@ -2,7 +2,6 @@ package service.elevation;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -38,7 +37,8 @@ public class OpenTopoClient {
      * @throws InterruptedException         if the API is not configured
      * @throws JsonSyntaxException          if the API response body cannot be parsed into ThreeHourIntervalDTO Object
      */
-    public ElevationDTO fetchElevation(double latitude, double longitude) throws IOException, URISyntaxException, InterruptedException {
+    public ElevationDTO fetchElevation(double latitude, double longitude)
+            throws IOException, URISyntaxException, InterruptedException {
 
         String url = String.format("%s?locations=%.6f,%.6f", API_URL, latitude, longitude);
 

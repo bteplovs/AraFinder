@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import service.elevation.ElevationDTO;
 
 @Tag("live")
 public class OpenTopoClientLiveTest {
