@@ -290,7 +290,10 @@ public class DetailedViewController extends ScreenController {
      */
     void addCulturalContentCards() {
         culturalContentContainer.getChildren().clear();
-        List<CulturalContent> culturalContents = getNavigationManager().getCulturalContentDao().get(Specifications.culturalContentOf(this.mapPoint));
+        List<CulturalContent> culturalContents =
+                getNavigationManager()
+                        .getCulturalContentDao()
+                        .get(Specifications.culturalContentOf(this.mapPoint));
 
         if (!culturalContents.isEmpty()) {
             for (CulturalContent culturalContent : culturalContents) {
@@ -385,7 +388,8 @@ public class DetailedViewController extends ScreenController {
     @FXML
     void handleAddCulturalContent() throws IOException {
         AddCulturalContentController controller =
-                new AddCulturalContentController(mapPoint, getNavigationManager().getCulturalContentDao());
+                new AddCulturalContentController(
+                        mapPoint, getNavigationManager().getCulturalContentDao());
         setupAddCulturalContentScene(controller);
     }
 

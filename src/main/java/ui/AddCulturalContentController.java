@@ -1,6 +1,5 @@
 package ui;
 
-import data.*;
 import data.dao.SqlDao;
 import data.dao.builder.CulturalContentBuilder;
 import data.model.CulturalContent;
@@ -37,7 +36,8 @@ public class AddCulturalContentController {
     @FXML Label errorLabel;
     String filePath = null;
 
-    public AddCulturalContentController(MapPoint mapPoint, SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao) {
+    public AddCulturalContentController(
+            MapPoint mapPoint, SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao) {
         this.dao = dao;
         this.mapPoint = mapPoint;
     }
@@ -113,12 +113,7 @@ public class AddCulturalContentController {
      * @param stage is the stage of the window that will be closed.
      */
     void createCulturalContent(String textInfo, String url, String img, Stage stage) {
-        dao.create()
-                .point(this.mapPoint)
-                .image(img)
-                .info(textInfo)
-                .url(url)
-                .build();
+        dao.create().point(this.mapPoint).image(img).info(textInfo).url(url).build();
         detailedViewController.addCulturalContentCards();
         stage.close();
     }
