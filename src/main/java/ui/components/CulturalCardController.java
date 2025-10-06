@@ -1,6 +1,7 @@
 package ui.components;
 
-import data.Dao;
+import data.dao.SqlDao;
+import data.dao.builder.CulturalContentBuilder;
 import data.model.CulturalContent;
 import data.model.MapPoint;
 import java.io.IOException;
@@ -12,6 +13,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.jetbrains.annotations.NotNull;
 import ui.AddCulturalContentController;
 import ui.DetailedViewController;
 
@@ -22,7 +24,7 @@ public class CulturalCardController {
 
     CulturalContent culturalContent;
     DetailedViewController detailedViewController;
-    Dao dao;
+    SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao;
     MapPoint point;
 
     @FXML private GridPane culturalContentPane;
@@ -37,7 +39,7 @@ public class CulturalCardController {
     public void setCardVariables(
             CulturalContent culturalContent,
             DetailedViewController detailedViewController,
-            Dao dao,
+            SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao,
             MapPoint point) {
         this.culturalContent = culturalContent;
         this.detailedViewController = detailedViewController;
@@ -64,7 +66,7 @@ public class CulturalCardController {
 
     @FXML
     void handleDeleteContent() {
-        dao.deleteCulturalContent(culturalContent);
+        dao.delete(culturalContent);
         detailedViewController.addCulturalContentCards();
     }
 

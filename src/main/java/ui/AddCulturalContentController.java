@@ -1,9 +1,8 @@
 package ui;
 
 import data.dao.SqlDao;
+import data.dao.builder.*;
 import data.dao.builder.CulturalContentBuilder;
-import data.model.CulturalContent;
-import data.*;
 import data.model.CulturalContent;
 import data.model.MapPoint;
 import java.io.File;
@@ -128,16 +127,9 @@ public class AddCulturalContentController {
      * @param stage is the stage of the window that will be closed.
      */
     void createCulturalContent(String textInfo, String url, String img, Stage stage) {
-        dao.create().point(this.mapPoint).image(img).info(textInfo).url(url).build();
-
-        if (editMode) {
-            editedCulturalContent.setImage(img);
-            editedCulturalContent.setInfo(textInfo);
-            editedCulturalContent.setUrl(url);
-            dao.create().point(this.mapPoint).image(img).info(textInfo).url(url).build();
-        } else {
-            dao.create().point(this.mapPoint).image(img).info(textInfo).url(url).build();
-        }
+        CulturalContentBuilder builder =
+                editMode ? dao.update(editedCulturalContent) : dao.create();
+        builder.image(img).info(textInfo).url(url).point(mapPoint).build();
         detailedViewController.addCulturalContentCards();
         stage.close();
     }

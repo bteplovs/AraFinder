@@ -303,7 +303,11 @@ public class DetailedViewController extends ScreenController {
                                     getClass().getResource("/fxml/culturalContentCards.fxml"));
                     GridPane culturalCard = fxmlLoader.load();
                     CulturalCardController controller = fxmlLoader.getController();
-                    controller.setCardVariables(culturalContent, this, getDao(), mapPoint);
+                    controller.setCardVariables(
+                            culturalContent,
+                            this,
+                            getNavigationManager().getCulturalContentDao(),
+                            mapPoint);
                     controller.setSceneDetails();
                     culturalContentContainer.getChildren().add(culturalCard);
                 } catch (IOException e) {
