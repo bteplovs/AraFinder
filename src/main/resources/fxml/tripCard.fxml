@@ -30,7 +30,7 @@
                   <Insets />
                </GridPane.margin>
                <image>
-                  <Image url="@../assets/Icon.png" />
+                  <Image url="@../assets/Icon512x512.png" />
                </image>
             </ImageView>
             <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1">
