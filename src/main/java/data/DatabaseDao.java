@@ -85,9 +85,7 @@ public class DatabaseDao implements Dao {
 
     @Override
     public void saveHuts(List<Hut> huts) {
-        for (Hut hut : huts) {
-            this.huts.update(hut).build();
-        }
+        this.huts.createAll(huts);
     }
 
     @Override
@@ -113,9 +111,7 @@ public class DatabaseDao implements Dao {
 
     @Override
     public void saveCampsites(List<Campsite> campsites) {
-        for (Campsite campsite : campsites) {
-            this.campsites.update(campsite).build();
-        }
+        this.campsites.createAll(campsites);
     }
 
     @Override
@@ -139,9 +135,7 @@ public class DatabaseDao implements Dao {
 
     @Override
     public void saveWalkingRoutes(List<WalkingRoute> walkingRoutes) {
-        for (WalkingRoute walkingRoute : walkingRoutes) {
-            this.walkingRoutes.update(walkingRoute).build();
-        }
+        this.walkingRoutes.createAll(walkingRoutes);
     }
 
     @Override
