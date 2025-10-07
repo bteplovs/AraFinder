@@ -14,15 +14,13 @@ import service.weather.onnx.OnnxRunner;
  * normalisation. It converts raw hourly historical weather data into a standardized tensor format and produces model
  * predictions as flattened float arrays
  */
-
 public final class AlpineModelService implements AutoCloseable {
 
     private final OnnxRunner onnxRunner;
     private final FeatureStandardizer standardizer;
 
-
     /**
-     * Constructs a {@code AlpineModelService} with a specified {@code OnnxRunnner} and {@code FeatureStandardizer} instance
+     * Constructs a {@code AlpineModelService} with a specified {@code OnnxRunner} and {@code FeatureStandardizer} instance
      * @param onnxRunner the OnnxRunner instance
      * @param standardizer the FeatureStandardizer instance
      */

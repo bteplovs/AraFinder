@@ -4,6 +4,9 @@ package service.weather;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import data.model.Point;
+
+import java.time.Duration;
+import java.util.Comparator;
 import java.util.List;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Tag;
@@ -13,9 +16,9 @@ import org.junit.jupiter.api.Test;
 class WeatherServiceLiveTest {
 
     @Test
-    void callsOpenWeatherAndMapsReasonably() {
+    void callsOpenWeatherAndMapsReasonablyForecast() {
         // Skip if no key set
-        String key = System.getenv("OPENWEATHER_API_KEY");
+        String key = System.getenv("API_KEY");
         if (key == null || key.isBlank()) {
             key = System.getenv("API_KEY");
         }
@@ -61,6 +64,43 @@ class WeatherServiceLiveTest {
                                 f.getMinTemp(),
                                 f.getMaxTemp(),
                                 f.getDominantCondition()));
+    }
+
+    @Test
+    void callsOpenWeatherAndMapsReasonablyHistorical() {
+        String key = System.getenv("OPENWEATHER_API_KEY");
+        if (key == null || key.isBlank()) {
+            key = System.getenv("API_KEY");
+        }
+
+        WeatherService service = new WeatherService(new OpenWeatherMapClient());
+
+        Point chch = new Point(172.6363, -43.5321);
+
+        List<WeatherForecast> hours = service.getPastWeekHourlySteps(chch, java.time.Clock.systemUTC());
+
+        assertThat(hours).isNotEmpty();
+        assertThat(hours.size()).as("must be exactly 168 hourly steps").isEqualTo(168);
+
+        hours.sort(Comparator.comparing(WeatherForecast::getDateTime));
+
+        for (int i = 1; i < hours.size(); i++) {
+            long dh = Duration.between(hours.get(i).getDate(), hours.get(i - 1).getDate()).toHours();
+            assertThat(dh).as("gap at index " + i).isEqualTo(1L);
+        }
+
+        WeatherForecast hr0 = hours.getFirst();
+        assertThat(hr0.getTemp()).isBetween(-30.0, 50.0);
+        assertThat(hr0.getHumidity()).isBetween(0.0, 100.0);
+        assertThat(hr0.getWindSpeed()).isGreaterThanOrEqualTo(0.0);
+
+
+        System.out.printf("Fetched %d hourly records. First=%s, Last=%s%n",
+                hours.size(), hours.getFirst().getDateTime(), hours.getLast().getDateTime());
+        hours.stream().limit(5).forEach(w ->
+                System.out.printf("%s  T=%.1f°C  RH=%.0f%%  P=%dhPa  wind=%.1f km/h%n",
+                        w.getDateTime(), w.getTemp(), w.getHumidity(), w.getPressure(), w.getWindSpeed()));
+
     }
 }
 // spotless:on

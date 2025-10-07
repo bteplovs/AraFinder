@@ -55,10 +55,10 @@ public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteBuild
         String sql =
                 """
                     INSERT OR REPLACE INTO walking_routes (
-                        route_id, name, description, latitude,longitude, route, webpage, thumbnail,
+                        route_id, name, description, latitude, longitude, elevation, route, webpage, thumbnail,
                         region,difficulty, minTime, maxTime, length, routeType
                     ) VALUES (
-                        :objectId, :name, :description, :latitude, :longitude, :route, :webpage, :thumbnail,
+                        :objectId, :name, :description, :latitude, :longitude, :elevation, :route, :webpage, :thumbnail,
                         :region, :difficulty, :minTime, :maxTime, :length, :routeType
                     )
                 """;
@@ -72,6 +72,7 @@ public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteBuild
                                     map.put("description", walkingRoute.getDescription());
                                     map.put("latitude", walkingRoute.getLocation().getLatitude());
                                     map.put("longitude", walkingRoute.getLocation().getLongitude());
+                                    map.put("elevation", walkingRoute.getLocation().getElevation());
                                     map.put("route", walkingRoute.getRoute());
                                     map.put("webpage", walkingRoute.getWebpage());
                                     map.put("thumbnail", walkingRoute.getThumbnail().toString());
@@ -181,10 +182,10 @@ public class WalkingRouteDao extends MapPointDao<WalkingRoute, WalkingRouteBuild
             String sql =
                     """
                     INSERT OR REPLACE INTO walking_routes (
-                        route_id, name, description, latitude,longitude, route, webpage, thumbnail,
+                        route_id, name, description, latitude, longitude, elevation, route, webpage, thumbnail,
                         region,difficulty, minTime, maxTime, length, routeType
                     ) VALUES (
-                        :objectId, :name, :description, :latitude, :longitude, :route, :webpage, :thumbnail,
+                        :objectId, :name, :description, :latitude, :longitude, :elevation, :route, :webpage, :thumbnail,
                         :region, :difficulty, :minTime, :maxTime, :length, :routeType
                     )
                     """;

@@ -14,7 +14,6 @@ import java.util.Map;
  * <p>
  * Supports loading from JSON file or path and computing (z-score)
  */
-
 public class FeatureStandardizer {
 
     private final Map<String, Double> mean;
@@ -79,7 +78,6 @@ public class FeatureStandardizer {
         return new FeatureStandardizer(mean, standard);
     }
 
-
     /**
      * Returns the mean value for a specified feature column
      * @param col the column specified
@@ -106,7 +104,6 @@ public class FeatureStandardizer {
      * @param v the feature value (nullable)
      * @return the standardized z-score
      */
-
     public float z(String col, Double v) {
         double mu = req(mean, col), sd = req(standardDeviation, col);
         double x = (v == null ? mu : v);

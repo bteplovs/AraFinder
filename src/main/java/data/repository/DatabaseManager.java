@@ -1,13 +1,5 @@
 package data.repository;
 
-import net.sf.jsqlparser.JSQLParserException;
-import net.sf.jsqlparser.parser.CCJSqlParserUtil;
-import net.sf.jsqlparser.statement.Statement;
-import net.sf.jsqlparser.statement.Statements;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import org.sql2o.*;
-
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -16,11 +8,17 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import net.sf.jsqlparser.JSQLParserException;
+import net.sf.jsqlparser.parser.CCJSqlParserUtil;
+import net.sf.jsqlparser.statement.Statement;
+import net.sf.jsqlparser.statement.Statements;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.sql2o.*;
 
 public class DatabaseManager {
 
     private static final Logger logger = LogManager.getLogger(DatabaseManager.class);
-
 
     private final Sql2o sql2o;
 
@@ -45,20 +43,19 @@ public class DatabaseManager {
         return sql2o;
     }
 
-
     /**
      * Gets the database filepath
      *
      * @return path as a string
      */
     private static String getDatabasePath() {
-        String path = DatabaseManager.class.getProtectionDomain().getCodeSource().getLocation().getPath();
+        String path =
+                DatabaseManager.class.getProtectionDomain().getCodeSource().getLocation().getPath();
         path = URLDecoder.decode(path, StandardCharsets.UTF_8);
 
         File jarDir = new File(path);
         return "jdbc:sqlite:" + jarDir.getParentFile() + "/database.db";
     }
-
 
     /**
      * Executes an SQL statement.
@@ -96,7 +93,8 @@ public class DatabaseManager {
      * @throws IllegalArgumentException if the SQL string is null or empty
      * @throws Sql2oException           if a database access error occurs or the SQL statement is invalid
      */
-    public void runSql(String sql, Map<String, Object> parameters) throws Sql2oException, IllegalArgumentException {
+    public void runSql(String sql, Map<String, Object> parameters)
+            throws Sql2oException, IllegalArgumentException {
         if (sql == null || sql.trim().isEmpty()) {
             throw new IllegalArgumentException("SQL statement must not be null or empty");
         }
@@ -106,7 +104,8 @@ public class DatabaseManager {
             parameters.forEach(query::addParameter);
             query.executeUpdate();
         } catch (Sql2oException e) {
-            logger.error("Error executing parameterized SQL: {} with params: {}", sql, parameters, e);
+            logger.error(
+                    "Error executing parameterized SQL: {} with params: {}", sql, parameters, e);
             throw e;
         }
     }
@@ -120,7 +119,8 @@ public class DatabaseManager {
      * @throws Sql2oException           if a database access error occurs or the SQL statement is invalid
      * @throws IllegalArgumentException if the SQL statement is null or empty
      */
-    public void runBatchedSql(String sql, List<Map<String, Object>> batchParameters) throws Sql2oException, IllegalArgumentException {
+    public void runBatchedSql(String sql, List<Map<String, Object>> batchParameters)
+            throws Sql2oException, IllegalArgumentException {
         if (sql == null || sql.trim().isEmpty()) {
             throw new IllegalArgumentException("SQL statement must not be null or empty");
         }
@@ -148,7 +148,9 @@ public class DatabaseManager {
      * @throws Sql2oException           if a database access error occurs or the SQL statement is invalid
      * @throws IllegalArgumentException if the SQL string is null or empty
      */
-    public <T> List<T> querySql(String sql, Map<String, Object> parameters, ResultSetHandler<T> resultSetHandler) throws Sql2oException, IllegalArgumentException {
+    public <T> List<T> querySql(
+            String sql, Map<String, Object> parameters, ResultSetHandler<T> resultSetHandler)
+            throws Sql2oException, IllegalArgumentException {
         if (sql == null || sql.trim().isEmpty()) {
             throw new IllegalArgumentException("SQL statement must not be null or empty");
         }
@@ -160,7 +162,6 @@ public class DatabaseManager {
         }
     }
 
-
     /**
      * Executes sql statements from file.<br>
      * Statements are executed in order as a single transaction.
@@ -171,7 +172,9 @@ public class DatabaseManager {
      */
     public void runSqlFromFile(String filename) throws IOException, Sql2oException {
 
-        try (InputStream is = Objects.requireNonNull(getClass().getClassLoader().getResourceAsStream("sql/" + filename))) {
+        try (InputStream is =
+                Objects.requireNonNull(
+                        getClass().getClassLoader().getResourceAsStream("sql/" + filename))) {
 
             String sql = new String(is.readAllBytes(), StandardCharsets.UTF_8);
 

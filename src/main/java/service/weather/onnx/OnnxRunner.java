@@ -12,14 +12,12 @@ import java.util.Map;
  * <p>
  * This class initialises the runtime environment and loads the model from a class path
  */
-
 public class OnnxRunner implements AutoCloseable {
 
     private final OrtEnvironment env = OrtEnvironment.getEnvironment();
     private final OrtSession session;
     private final String inputName;
     private final String outputName;
-
 
     /**
      * Constructs a {@code Onnx Runner} by loading a ONNX model from the class path
