@@ -251,9 +251,8 @@ public class AddCulturalContentController {
      */
     private boolean validateURL(String url) {
         try {
-            if (!url.trim().isEmpty()) {
-                URI uri = new URI(url);
-                URL contenturl = uri.toURL();
+            if (url != null && !url.trim().isEmpty()) {
+                URL url1 = new URI(url).toURL();
             }
             addCulturalContentButton.setDisable(false);
             urlTextField.setStyle("-fx-text-box-border: green");
@@ -296,7 +295,7 @@ public class AddCulturalContentController {
     private void handleAddCulturalContent(ActionEvent event) {
         if (validateInfo(infoTextBox) && validateURL(urlTextField.getText())) {
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            if (urlTextField.getText().isEmpty()) {
+            if (urlTextField.getText() == null || urlTextField.getText().isEmpty()) {
                 createCulturalContent(null, filePath, stage);
             } else {
                 createCulturalContent(urlTextField.getText(), filePath, stage);
