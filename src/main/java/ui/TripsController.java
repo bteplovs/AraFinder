@@ -41,6 +41,9 @@ public class TripsController extends ScreenController {
     @FXML private Label userNotifLabel;
     @FXML private Button newTripButton;
 
+    PopOver addTripPopOver;
+    SearchableComboBox<WalkingRoute> searchableComboBox = new SearchableComboBox<>();
+
     // Constants
     private final String NONE = "None";
     private final String NAME_AZ = "Name (A-Z)";
@@ -85,7 +88,6 @@ public class TripsController extends ScreenController {
     // spotless:on
 
     @FXML private void handleAddTrip() {
-        SearchableComboBox<WalkingRoute> searchableComboBox = new SearchableComboBox<>();
         searchableComboBox.getItems().setAll(getDao().getWalkingRoutes(null));
         searchableComboBox.setPromptText("Select Walking Route");
         searchableComboBox.setMaxWidth(Double.MAX_VALUE);
@@ -116,23 +118,29 @@ public class TripsController extends ScreenController {
 
         searchableComboBox.setButtonCell(searchableComboBox.getCellFactory().call(null));
 
-        VBox popContent = new VBox(4, searchableComboBox);
+        createAddTripPopOver().show(newTripButton);
+    }
 
-        PopOver pop = new PopOverBuilder()
-                .withTitle("Create Trip")
-                .withContent(popContent)
-                .withArrowSize(5)
-                .withWidth(300)
-                .withDetachable(false)
-                .withArrowLocation(PopOver.ArrowLocation.TOP_RIGHT)
-                .withActionButton("Go", event -> {
-                    WalkingRoute selected = searchableComboBox.getValue();
-                    if (selected != null) {
-                        getNavigationManager().setScreen(new TripPlannerController(selected));
-                    }
-                })
-                .build();
-        pop.show(newTripButton);
+    private PopOver createAddTripPopOver() {
+        if (addTripPopOver == null) {
+            VBox content = new VBox(4, searchableComboBox);
+
+            addTripPopOver = new PopOverBuilder()
+                    .withTitle("Create Trip")
+                    .withContent(content)
+                    .withArrowSize(5)
+                    .withWidth(300)
+                    .withDetachable(false)
+                    .withArrowLocation(PopOver.ArrowLocation.TOP_RIGHT)
+                    .withActionButton("Go", e -> {
+                        WalkingRoute selected = searchableComboBox.getValue();
+                        if (selected != null) {
+                            getNavigationManager().setScreen(new TripPlannerController(selected));
+                        }
+                    })
+                    .build();
+        }
+        return addTripPopOver;
     }
 
     /**
