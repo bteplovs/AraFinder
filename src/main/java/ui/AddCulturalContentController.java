@@ -1,6 +1,8 @@
 package ui;
 
-import data.*;
+import data.dao.SqlDao;
+import data.dao.builder.CulturalContentBuilder;
+import data.model.CulturalContent;
 import data.model.MapPoint;
 import java.io.File;
 import java.net.URI;
@@ -16,6 +18,7 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.jetbrains.annotations.NotNull;
 import ui.utils.FileHandler;
 
 /** The controller for the add cultural content screen */
@@ -24,7 +27,7 @@ public class AddCulturalContentController {
     private static final Logger logger = LogManager.getLogger(AddCulturalContentController.class);
 
     MapPoint mapPoint;
-    Dao dao;
+    SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao;
     DetailedViewController detailedViewController;
     Stage stage;
 
@@ -33,7 +36,8 @@ public class AddCulturalContentController {
     @FXML Label errorLabel;
     String filePath = null;
 
-    public AddCulturalContentController(MapPoint mapPoint, Dao dao) {
+    public AddCulturalContentController(
+            MapPoint mapPoint, SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao) {
         this.dao = dao;
         this.mapPoint = mapPoint;
     }
@@ -109,7 +113,7 @@ public class AddCulturalContentController {
      * @param stage is the stage of the window that will be closed.
      */
     void createCulturalContent(String textInfo, String url, String img, Stage stage) {
-        dao.saveNewCulturalContent(this.mapPoint, img, textInfo, url);
+        dao.create().point(this.mapPoint).image(img).info(textInfo).url(url).build();
         detailedViewController.addCulturalContentCards();
         stage.close();
     }
