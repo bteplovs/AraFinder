@@ -45,7 +45,9 @@
 <script>
     let map;
     var javaScriptBridge; // must be declared as var (will not be correctly assigned in java with let keyword)
-    let markers;
+
+    /* marker variables */
+    let markerLayers;
 
     /* walking route variables */
     let walkingRoutes = new Map();
@@ -54,27 +56,35 @@
 
     let jsConnector = {
         initMap: initMap,
-        addMarker: addMarker
+        addMarker: addMarker,
+        clearLayers: clearLayers
     }
 
     function initMap() {
         let mapOptions = {
             center: [-43.5231413, 172.5799474],
-            zoom: 10
+            zoom: 10,
+            zoomControl: false
         }
         map = new L.map('map', mapOptions);
         new L.TileLayer('https://tile.csse.canterbury.ac.nz/hot/{z}/{x}/{y}.png', { // UCs tilemap server
         }).addTo(map)
 
-        markers = L.markerClusterGroup({
+        L.control.zoom({
+            position: 'bottomright'
+        }).addTo(map);
+
+
+        markerLayers = L.markerClusterGroup({
             spiderfyOnMaxZoom: true,
             showCoverageOnHover: true,
             zoomToBoundsOnClick: true,
             maxClusterRadius: 100,
             chunkedLoading: true
-
         });
-        map.addLayer(markers);
+
+        map.addLayer(markerLayers);
+
 
         geoJsonLayer = L.geoJson();
         map.addLayer(geoJsonLayer);
@@ -133,7 +143,11 @@
             });
         }
 
-        markers.addLayer(marker);
+        markerLayers.addLayer(marker);
+    }
+
+    function clearLayers() {
+       markerLayers.clearLayers();
     }
 
     function renderGeoJson(id) {

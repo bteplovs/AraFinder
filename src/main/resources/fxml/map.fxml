@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
-
-<?import javafx.scene.web.WebView?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.web.WebView?>
 
-<StackPane xmlns="http://javafx.com/javafx"
-           xmlns:fx="http://javafx.com/fxml"
-           fx:controller="ui.MapController">
+<StackPane xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.MapController">
     <WebView fx:id="webView"/>
+    <TextField maxHeight="40.0" maxWidth="400.0" minWidth="100.0" promptText="Search" StackPane.alignment="TOP_LEFT">
+
+
+      <StackPane.margin>
+         <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+      </StackPane.margin>
+    </TextField>
 </StackPane>
