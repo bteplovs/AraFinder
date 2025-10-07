@@ -155,6 +155,14 @@ public class WKTToGeoJsonTest {
         }
     }
 
+    @Test
+    void writePointWithoutElevation() {
+        // language=JSON
+        JsonElement expected = json("[-43.52243261041176, 172.5793912079952, 0.0]");
+        Point point = new Point(-43.52243261041176, 172.5793912079952);
+        assertEquals(expected, WKTToGeoJson.writePoint(point));
+    }
+
     @Nested
     class Complete {
         @Test
@@ -247,6 +255,41 @@ public class WKTToGeoJsonTest {
                             is(
                                     """
         {"geometry":{"coordinates":[[1.0,2.0,0.0],[3.0,4.0,0.0],[5.0,6.0,0.0],[7.0,8.0,0.0]],"type":"LineString"},"type":"Feature"}""")));
+        }
+
+        @Test
+        void convertMultiLineStringWithoutElevation() {
+            String wkt =
+                    "MULTILINESTRING ((1 2, 3 4, 5 6, 7 8), (3 4, 5 1), (5 6, -2 -4), (-7 -8, 0 0, 1 1))";
+            // language=JSON
+            String expected =
+                    """
+                    {
+                      "type": "Feature",
+                      "geometry": {
+                        "type": "MultiLineString",
+                        "coordinates": [
+                          [[1, 2, 0], [3, 4, 0], [5, 6, 0], [7, 8, 0]],
+                          [[3, 4, 0], [5, 1, 0]],
+                          [[5, 6, 0], [-2, -4, 0]],
+                          [[-7, -8, 0], [0, 0, 0], [1, 1, 0]]
+                        ]
+                      },
+                      "properties": {
+                        "something": "bar",
+                        "foo": "c0bf0b45-b0ff-4dd6-8380-b2b3c88cd8cd"
+                      }
+                    }
+                    """;
+            // compare parsed JSONs; order ignored
+            assertEquals(
+                    json(expected),
+                    json(
+                            WKTToGeoJson.convert(
+                                    wkt,
+                                    Map.of(
+                                            "something", "bar",
+                                            "foo", "c0bf0b45-b0ff-4dd6-8380-b2b3c88cd8cd"))));
         }
     }
 }

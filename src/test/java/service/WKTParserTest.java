@@ -3,9 +3,7 @@ package service;
 import static org.junit.jupiter.api.Assertions.*;
 import static service.WKTToGeoJsonTest.Helpers.*;
 
-import com.google.gson.JsonElement;
 import data.model.Point;
-import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Nested;
@@ -116,23 +114,6 @@ class WKTParserTest {
             assertEquals(172.5793912079952, line.getFirst().getFirst().latitude());
             assertEquals(0, line.getFirst().getFirst().elevation());
         }
-    }
-
-    @Test
-    void writePointWithoutElevation() {
-        // language=JSON
-        JsonElement expected = json("[-43.52243261041176, 172.5793912079952, 0.0]");
-        Point point = new Point(-43.52243261041176, 172.5793912079952);
-        assertEquals(expected, WKTToGeoJson.writePoint(point));
-    }
-
-    @Test
-    void writeLineWithoutElevation() {
-        // language=JSON
-        JsonElement expected =
-                json("[[1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12]]");
-        List<Point> line = line(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
-        assertEquals(expected, WKTToGeoJson.writeLine(line));
     }
 
     @Nested
