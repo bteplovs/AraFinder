@@ -6,14 +6,19 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ui.components.TripCardController;
+
+import ui.utils.DebounceChangeListener;
 
 /** The controller for the my trips screen, where all trips are listed */
 public class TripsController extends ScreenController {
@@ -23,6 +28,7 @@ public class TripsController extends ScreenController {
     @FXML private VBox myTripsCardContainer;
     @FXML private TextField filterTripsTextField;
     @FXML private ChoiceBox<String> filterTripsChoiceBox;
+    @FXML private Label userNotifLabel;
 
     // Constants
     private final String NONE = "None";
@@ -38,25 +44,35 @@ public class TripsController extends ScreenController {
                         List.of(NONE, NAME_AZ, NAME_ZA, DATE_NEWEST, DATE_OLDEST)));
         filterTripsChoiceBox.getSelectionModel().selectFirst();
 
-        // Listener for searching
+
         filterTripsTextField
                 .textProperty()
                 .addListener(
-                        (observable, oldValue, newValue) -> {
+                        new DebounceChangeListener<String>() {
+            @Override
+            public void onChanged(String value)  {
                             applySearchAndFilter();
-                        });
+                        }});
 
-        // Listener for sorting
+
         filterTripsChoiceBox
                 .getSelectionModel()
                 .selectedItemProperty()
                 .addListener(
-                        (observable, oldValue, newValue) -> {
+                        (obs, oldVal, newVal) -> {
                             applySearchAndFilter();
                         });
 
-        loadTripCards(getNavigationManager().getTripDao().getAll());
+        // Listener for empty trip page
+        myTripsCardContainer.getChildren().addListener((ListChangeListener<Node>) change -> {
+            toggleEmptyLabel();
+        });
+
+        List<Trip> trips = getNavigationManager().getTripDao().getAll();
+        loadTripCards(trips);
+        toggleEmptyLabel();
     }
+    // spotless:on
 
     /**
      * Loads trip cards into myTripsCardContainer scroll pane
@@ -83,6 +99,7 @@ public class TripsController extends ScreenController {
         }
     }
 
+    // spotless:off
     /**
      * Applies the search and sorting filters on the list of list cards.
      * A filtered list is constructed using the textField, if no search
@@ -94,29 +111,37 @@ public class TripsController extends ScreenController {
 
         List<Trip> allTrips = getNavigationManager().getTripDao().getAll();
 
-        List<Trip> filteredTrips =
-                allTrips.stream()
-                        .filter(
-                                trip ->
-                                        trip.getTripName() != null
-                                                && trip.getTripName()
-                                                        .toLowerCase()
-                                                        .contains(searchText))
-                        .collect(Collectors.toList());
+        List<Trip> filteredTrips = allTrips.stream()
+                .filter(trip -> trip.getTripName() != null && trip.getTripName().toLowerCase().contains(searchText))
+                .collect(Collectors.toList());
 
         switch (selectedFilter) {
-            case NAME_AZ ->
-                    filteredTrips.sort(
-                            Comparator.comparing(Trip::getTripName, String.CASE_INSENSITIVE_ORDER));
-            case NAME_ZA ->
-                    filteredTrips.sort(
-                            Comparator.comparing(Trip::getTripName, String.CASE_INSENSITIVE_ORDER)
-                                    .reversed());
-            case DATE_NEWEST ->
-                    filteredTrips.sort(Comparator.comparing(Trip::getStartDate).reversed());
+            case NAME_AZ -> filteredTrips.sort(Comparator.comparing(Trip::getTripName, String.CASE_INSENSITIVE_ORDER));
+            case NAME_ZA -> filteredTrips.sort(Comparator.comparing(Trip::getTripName, String.CASE_INSENSITIVE_ORDER).reversed());
+            case DATE_NEWEST -> filteredTrips.sort(Comparator.comparing(Trip::getStartDate).reversed());
             case DATE_OLDEST -> filteredTrips.sort(Comparator.comparing(Trip::getStartDate));
         }
+
+        if (allTrips.isEmpty()) {
+            toggleEmptyLabel();
+            return;
+        } else if (filteredTrips.isEmpty()) {
+            userNotifLabel.setText("No trips found");
+            userNotifLabel.setVisible(true);
+        } else {
+            userNotifLabel.setVisible(false);
+        }
+
         loadTripCards(filteredTrips);
+    }
+    // spotless:on
+
+    private void toggleEmptyLabel() {
+        List<Trip> allTrips = getDao().getTrips();
+        if (allTrips.isEmpty()) {
+            userNotifLabel.setText("Nothing to show — Create a trip to get started");
+            userNotifLabel.setVisible(true);
+        }
     }
 
     @Override
