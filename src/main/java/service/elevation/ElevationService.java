@@ -20,7 +20,6 @@ public class ElevationService {
         this.openTopoClient = openTopoClient;
     }
 
-
     /**
      * Fetches the elevation for a given latitude and longitude
      * @param point the point to call to
