@@ -18,10 +18,12 @@ import javafx.stage.FileChooser;
 import javafx.stage.Window;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.controlsfx.control.PopOver;
 import service.TripPdfExporter;
 import ui.DetailedViewController;
 import ui.NavigationManager;
 import ui.TripPlannerController;
+import ui.utils.PopOverBuilder;
 
 /** The controller for each trip card that shows on the trips screen */
 public class TripCardController {
@@ -40,6 +42,7 @@ public class TripCardController {
     @FXML private Label tripDurationLabel;
     @FXML private Label tripStatusLabel;
     @FXML private ImageView dataPointImage;
+    @FXML private Button cardActionButton;
 
     private VBox parentContainer;
     private VBox rootCard;
@@ -106,6 +109,37 @@ public class TripCardController {
         TripPdfExporter builder = new TripPdfExporter(trip);
         String outputPath = chooseOutputPath(window);
         builder.savePDF(outputPath);
+    }
+
+    @FXML
+    private void handleCardActions() {
+        Button editButton = new Button("Edit Trip");
+        Button deleteButton = new Button("Delete Trip");
+        Button exportButton = new Button("Export PDF");
+        Button viewButton = new Button("View Location");
+
+        editButton.setMaxWidth(Double.MAX_VALUE);
+        deleteButton.setMaxWidth(Double.MAX_VALUE);
+        exportButton.setMaxWidth(Double.MAX_VALUE);
+        viewButton.setMaxWidth(Double.MAX_VALUE);
+
+        editButton.setOnAction(e -> {handleEditTrip();});
+        deleteButton.setOnAction(e -> {handleDeleteTrip();});
+        exportButton.setOnAction(e -> {handleExportPDF();});
+        viewButton.setOnAction(e -> {handleLocationClicked();});
+
+        VBox popContent = new VBox(8, editButton, deleteButton, exportButton, viewButton);
+
+        PopOver pop = new PopOverBuilder()
+                .withTitle("Trip Actions")
+                .withContent(popContent)
+                .withArrowSize(5)
+                .withWidth(175)
+                .withDetachable(false)
+                .withArrowLocation(PopOver.ArrowLocation.TOP_RIGHT)
+                .build();
+
+        pop.show(cardActionButton);
     }
 
     /**

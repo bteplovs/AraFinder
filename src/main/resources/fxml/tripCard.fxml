@@ -1,23 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.ColumnConstraints?>
-<?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Pane?>
-<?import javafx.scene.layout.RowConstraints?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
-<VBox fx:id="rootVBox" fillWidth="true" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.components.TripCardController">
+<VBox fx:id="rootVBox" fillWidth="true" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.components.TripCardController">
    <children>
       <GridPane fx:id="tripCardGrid" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" onMouseEntered="#handleOnMouseEnteredCard" onMouseExited="#handleOnMouseExitedCard" prefHeight="200.0" style="-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);" VBox.vgrow="ALWAYS">
         <columnConstraints>
-            <ColumnConstraints hgrow="SOMETIMES" maxWidth="150.0" minWidth="150.0" percentWidth="25.0" prefWidth="150.0" />
+            <ColumnConstraints hgrow="SOMETIMES" minWidth="200.0" />
           <ColumnConstraints hgrow="SOMETIMES" maxWidth="439.0" minWidth="10.0" percentWidth="55.0" prefWidth="402.0" />
           <ColumnConstraints hgrow="SOMETIMES" maxWidth="295.0" minWidth="10.0" percentWidth="20.0" prefWidth="198.0" />
         </columnConstraints>
@@ -25,7 +18,7 @@
           <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
         </rowConstraints>
          <children>
-            <ImageView fx:id="dataPointImage" fitHeight="174.0" fitWidth="163.0" pickOnBounds="true" preserveRatio="true" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
+            <ImageView fx:id="dataPointImage" fitHeight="200.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
                <GridPane.margin>
                   <Insets />
                </GridPane.margin>
@@ -79,21 +72,11 @@
                   <Insets top="10.0" />
                </GridPane.margin>
             </VBox>
-            <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="2" GridPane.valignment="CENTER">
+            <VBox alignment="TOP_RIGHT" prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="2" GridPane.valignment="CENTER">
                <children>
-                  <Button fx:id="editTripButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleEditTrip" prefHeight="25.0" prefWidth="100.0" text="Edit">
+                  <Button fx:id="cardActionButton" alignment="CENTER" mnemonicParsing="false" onAction="#handleCardActions" prefHeight="25.0" prefWidth="42.0" text="⋮">
                      <VBox.margin>
-                        <Insets left="20.0" right="20.0" top="20.0" />
-                     </VBox.margin>
-                  </Button>
-                  <Button fx:id="exportPDFButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleExportPDF" prefHeight="25.0" prefWidth="100.0" text="Export (PDF)">
-                     <VBox.margin>
-                        <Insets bottom="25.0" left="20.0" right="20.0" top="20.0" />
-                     </VBox.margin>
-                  </Button>
-                  <Button fx:id="deleteTripButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleDeleteTrip" prefHeight="25.0" prefWidth="100.0" text="Delete">
-                     <VBox.margin>
-                        <Insets left="20.0" right="20.0" top="20.0" />
+                        <Insets right="25.0" top="20.0" />
                      </VBox.margin>
                   </Button>
                </children>
