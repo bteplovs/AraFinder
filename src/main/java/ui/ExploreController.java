@@ -7,10 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Consumer;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
@@ -29,8 +25,8 @@ import org.controlsfx.control.CheckListView;
 import org.controlsfx.control.PopOver;
 import org.controlsfx.control.RangeSlider;
 import org.jetbrains.annotations.NotNull;
-import ui.utils.ImmutableNoopObservableValue;
 import ui.utils.DebounceChangeListener;
+import ui.utils.ImmutableNoopObservableValue;
 import ui.utils.PopOverBuilder;
 
 /** The controller for the data explore screen */
@@ -360,10 +356,10 @@ public class ExploreController extends ScreenController {
                 .addListener(
                         new DebounceChangeListener<String>() {
                             @Override
-                            public void onChanged(String value)  {
-                            filterParametersBuilder.textQuery(value);
-                                        updateData();
-                                        }
+                            public void onChanged(String value) {
+                                filterParametersBuilder.textQuery(value);
+                                updateData();
+                            }
                         });
     }
 
