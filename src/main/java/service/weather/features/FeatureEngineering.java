@@ -233,7 +233,12 @@ public class FeatureEngineering {
     /**
      * Because Java is so awesome and doesn't have library similar to NumPy we require an sma function for creating the
      * derived simple moving average values
+     *
+     * @param x the column converted to SWM
+     * @param w the number of periods the SMA covers
+     * @return column converted to SMA of w periods
      */
+
     private static double[] sma(double[] x, int w) {
         int n = x.length;
         double[] y = new double[n];
@@ -249,6 +254,10 @@ public class FeatureEngineering {
     /**
      * Because again, Java is so awesome! and doesn't have library similar to NumPy we require an ewm function for creating the
      * derived Exponentially Weighted Mean values
+     *
+     * @param x the column converted to EWM
+     * @param alpha the alpha value
+     * @returns column converted to EWM
      */
     private static double[] ewm(double[] x, double alpha) {
         int n = x.length;
@@ -259,6 +268,13 @@ public class FeatureEngineering {
         return y;
     }
 
+    /**
+     * Converts a dew point value to celsius
+     * @param T the temperature
+     * @param RHpct relative humidity percentage
+     * @return a value converted to dew point
+     */
+
     private static double dewPointCelsius(double T, double RHpct) {
         double RH = max(1e-6, min(100.0, RHpct)) / 100.0;
         double a = 17.625, b = 243.04;
@@ -268,7 +284,6 @@ public class FeatureEngineering {
 
     /**
      * Used for clamping % based values within 100 - A validation function
-     *
      * @param v the variable to validate
      */
     private static double clamp100(double v) {
