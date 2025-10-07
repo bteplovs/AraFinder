@@ -3,6 +3,9 @@ package ui.utils;
 import javafx.scene.control.*;
 import java.time.LocalDate;
 
+/**
+ * Validates the required fields in the create trip form
+ */
 public class TripFormValidator {
 
     private final Label nameErrorLabel;
@@ -11,7 +14,7 @@ public class TripFormValidator {
         this.nameErrorLabel = nameErrorLabel;
     }
 
-    public boolean isFormValid(TextField nameField, LocalDate start, LocalDate end) {
+    public boolean isFormValid(TextField nameField) {
         return validateTripName(nameField);
     }
 

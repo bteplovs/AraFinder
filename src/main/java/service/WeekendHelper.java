@@ -3,6 +3,9 @@ package service;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 
+/**
+ * Calculates the next weekend based on the day passed into the class
+ */
 public class WeekendHelper {
 
     public static LocalDate getNextSaturday(LocalDate today) {

@@ -88,6 +88,10 @@ public class TripPlannerController extends ScreenController {
         );
     }
 
+    /**
+     * Initializes the DateRangePicker with preset options for the user
+     *
+     */
     private void initDateRangePicker() {
         DateRangeView view = dateRangePicker.getDateRangeView();
         view.getPresets().setAll(
@@ -99,6 +103,10 @@ public class TripPlannerController extends ScreenController {
                 )));
     }
 
+    /**
+     * Initializes listeners for validation and clearing to all user-editable fields in the trip form
+     *
+     */
     private void setupListeners() {
         // Validate trip name and date range
         tripNameTxtField.textProperty().addListener((obs, oldVal, newVal) -> {
@@ -123,6 +131,10 @@ public class TripPlannerController extends ScreenController {
         });
     }
 
+    /**
+     * Support function. Populates the SearchableComboBox with all walking route objects as strings
+     *
+     */
     private void populateRoutes() {
         trackSelectComboBox.getItems().setAll(getDao().getWalkingRoutes(null));
         trackSelectComboBox.setConverter(new StringConverter<>() {
@@ -135,6 +147,10 @@ public class TripPlannerController extends ScreenController {
         });
     }
 
+    /**
+     * Fills fields of the form depending on state of form
+     *
+     */
     private void loadFormData() {
         if (editMode && editedTrip != null) {
             fillFormFromTrip(editedTrip);
@@ -148,11 +164,7 @@ public class TripPlannerController extends ScreenController {
     }
 
     @FXML private void handleButtonSave() {
-        DateRange range = dateRangePicker.getValue();
-        LocalDate start = range.getStartDate();
-        LocalDate end = range.getEndDate();
-
-        if (!validator.isFormValid(tripNameTxtField, start, end)) return;
+        if (!validator.isFormValid(tripNameTxtField)) return;
 
         if (editMode) {
             updateTripFromForm(editedTrip);
@@ -166,7 +178,6 @@ public class TripPlannerController extends ScreenController {
 
     @FXML private void handleButtonClear() {
         clearForm();
-        //formChanged.set(false);
     }
 
     @FXML private void handleButtonReset() {
@@ -190,6 +201,11 @@ public class TripPlannerController extends ScreenController {
         formChanged.set(true);
     }
 
+    /**
+     * Builds a new trip object from the fields of the form
+     *
+     * @return A new trip
+     */
     private Trip buildTripFromForm() {
         DateRange range = dateRangePicker.getValue();
         return getNavigationManager().getTripDao().create()
@@ -202,6 +218,11 @@ public class TripPlannerController extends ScreenController {
                 .build();
     }
 
+    /**
+     * Updates an already existing trip from the fields of the form
+     *
+     * @param trip takes an already existing form
+     */
     private void updateTripFromForm(Trip trip) {
         DateRange range = dateRangePicker.getValue();
         editedTrip = getNavigationManager().getTripDao().update(trip)
@@ -214,6 +235,11 @@ public class TripPlannerController extends ScreenController {
                 .build();
     }
 
+    /**
+     * Fills the form from a trip passed into it
+     *
+     * @param trip An already existing trip
+     */
     private void fillFormFromTrip(Trip trip) {
         tripNameTxtField.setText(trip.getTripName());
         dateRangePicker.setValue(new DateRange("Trip Dates", trip.getStartDate(), trip.getEndDate()));
@@ -223,6 +249,9 @@ public class TripPlannerController extends ScreenController {
         saveTripButton.setText("Update");
     }
 
+    /**
+     * Clears all fields of the form
+     */
     private void clearForm() {
         tripNameTxtField.clear();
         dateRangePicker.setValue(new DateRange("Select trip dates", LocalDate.now(), LocalDate.now()));
@@ -232,11 +261,11 @@ public class TripPlannerController extends ScreenController {
         saveTripButton.setDisable(true);
     }
 
+    /**
+     * updates the save button between active/inactive depending on the filled in fields
+     */
     private void updateSaveButtonState() {
-        DateRange range = dateRangePicker.getValue();
-        LocalDate start = range != null ? range.getStartDate() : null;
-        LocalDate end = range != null ? range.getEndDate() : null;
-        saveTripButton.setDisable(!validator.isFormValid(tripNameTxtField, start, end));
+        saveTripButton.setDisable(!validator.isFormValid(tripNameTxtField));
     }
 
     private void successPopup(String tripName) {

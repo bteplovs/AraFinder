@@ -20,8 +20,6 @@ public class TripFormValidatorTest {
     TripFormValidator tripFormValidator = new TripFormValidator(nameErrorLabel);
 
     TextField nameField;
-    LocalDate start;
-    LocalDate end;
 
     @BeforeAll
     static void initToolkit() throws InterruptedException {
