@@ -69,7 +69,6 @@ public class TripCardController {
         clip.widthProperty().bind(imageParent.widthProperty());
         clip.heightProperty().bind(imageParent.heightProperty());
         imageParent.setClip(clip);
-
     }
 
     public void setNavigationManager(NavigationManager navigationManager) {
