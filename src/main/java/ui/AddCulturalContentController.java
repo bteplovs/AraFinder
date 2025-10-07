@@ -198,8 +198,8 @@ public class AddCulturalContentController {
      * @param img is the image that the user has selected or the default AraFinder Icon
      * @param stage is the stage of the window that will be closed.
      */
-    void createCulturalContent(String textInfo, String url, String img, Stage stage) {
-        dao.create().point(this.mapPoint).image(img).info(textInfo).url(url).build();
+    void createCulturalContent(String url, String img, Stage stage) {
+        dao.create().point(this.mapPoint).image(img).info(infoTextBox.getText()).url(url).build();
         detailedViewController.addCulturalContentCards();
         stage.close();
     }

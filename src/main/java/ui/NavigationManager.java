@@ -1,12 +1,12 @@
 package ui;
 
 import data.Dao;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 import data.dao.SqlDao;
 import data.dao.builder.*;
 import data.model.*;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -14,10 +14,6 @@ import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 
 public class NavigationManager extends BorderPane {
 
