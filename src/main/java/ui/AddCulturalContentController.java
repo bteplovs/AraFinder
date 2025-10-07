@@ -195,7 +195,7 @@ public class AddCulturalContentController {
         infoTextBox.clear();
         urlTextField.clear();
         filePath = getClass().getResource("/assets/Icon.png").toString();
-        contentChanged.set(false);
+        contentChanged.set(true);
     }
 
     /**
