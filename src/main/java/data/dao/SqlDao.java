@@ -40,8 +40,14 @@ public interface SqlDao<T, B extends Builder<T>> {
     B create();
 
     /**
-     * Creates all objects in the list. Behaviour is undefined if the objects have duplicate ids or other unique properties.
+     * Creates all objects in the list.
      * Used for batching a bunch of creations for performance.
+     * Objects with an id of -1 are assigned new ids by the database. Because of this, you should not use the list passed
+     * to this method after you call it as the ids may have changed.
+     * If any objects currently in the database have unique properties (id and typically location) that are identical to
+     * the saved ones, those are overwritten.
+     *
+     * @throws UnsupportedOperationException if this Dao type does not support mass creation.
      */
     void createAll(List<T> list);
 

@@ -1,5 +1,11 @@
 package ui;
 
+import data.model.*;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 import data.filter.CampsiteFilterBuilder;
 import data.filter.FilterBuilder;
 import data.filter.HutFilterBuilder;
@@ -9,11 +15,6 @@ import data.model.Difficulty;
 import data.model.Hut;
 import data.model.MapPoint;
 import data.model.WalkingRoute;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Consumer;
-import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
@@ -25,7 +26,6 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
-import javafx.util.Duration;
 import javafx.util.StringConverter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -33,6 +33,7 @@ import org.controlsfx.control.CheckListView;
 import org.controlsfx.control.PopOver;
 import org.controlsfx.control.RangeSlider;
 import org.jetbrains.annotations.NotNull;
+import ui.utils.DebounceChangeListener;
 import ui.utils.PopOverBuilder;
 
 /** The controller for the data explore screen */
@@ -41,7 +42,6 @@ public class ExploreController extends ScreenController {
     private static final Logger logger = LogManager.getLogger(ExploreController.class);
 
     private static final int MAX_DISTANCE_RANGE = 20;
-    private static final double DEBOUNCE_SECONDS = 0.3;
 
     private CampsiteFilterBuilder campsiteFilterBuilder = new CampsiteFilterBuilder();
     private HutFilterBuilder hutFilterBuilder = new HutFilterBuilder();
@@ -393,20 +393,15 @@ public class ExploreController extends ScreenController {
      * initialises the text filter box with debounce
      */
     private void initialiseTextFilter(FilterBuilder<?> filterBuilder) {
-        // Add debounce
-        PauseTransition pause = new PauseTransition(Duration.seconds(DEBOUNCE_SECONDS));
-
         textFilterTextField
                 .textProperty()
                 .addListener(
-                        (observable, oldValue, newValue) -> {
-                            filterBuilder.textQuery(newValue);
-                            pause.setOnFinished(
-                                    event -> {
+                        new DebounceChangeListener<String>() {
+                            @Override
+                            public void onChanged(String value)  {
+                            filterBuilder.textQuery(value);
                                         updateData();
-                                        logger.info("Text: " + newValue);
-                                    });
-                            pause.playFromStart();
+                                        }
                         });
     }
 
@@ -442,7 +437,9 @@ public class ExploreController extends ScreenController {
                                         onApply.accept(checkedItems);
                                         logger.info("{}: {}", title, checkedItems);
                                     }
-                                    updateButtonText(filterButton, title, items, checkListView);
+                                    updateButtonText(filterButton, title, items,
+                                                    checkListView
+                                                            );
                                     updateData();
                                 })
                         .build();
