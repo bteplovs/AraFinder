@@ -171,8 +171,7 @@ public class AddCulturalContentController {
     private boolean validateURL(String url) {
         try {
             if (!url.trim().isEmpty()) {
-                URI uri = new URI(url);
-                URL contenturl = uri.toURL();
+                URL url1 = new URI(url).toURL();
             }
             addCulturalContentButton.setDisable(false);
             urlTextField.setStyle("-fx-text-box-border: green");

@@ -1,6 +1,9 @@
 package ui;
 
 import data.Dao;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -8,10 +11,6 @@ import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 
 public class NavigationManager extends BorderPane {
 
@@ -34,7 +33,9 @@ public class NavigationManager extends BorderPane {
         this.dao = dao;
     }
 
-    public Dao getDao() { return dao; }
+    public Dao getDao() {
+        return dao;
+    }
 
     /**
      * Adds the navigation listener
@@ -56,9 +57,10 @@ public class NavigationManager extends BorderPane {
      * @param screenController the current screen that will be displayed in the center portion of the window
      */
     public void setScreen(ScreenController screenController) {
-        this.currentScreen=screenController;
+        this.currentScreen = screenController;
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
+            FXMLLoader loader =
+                    new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
 
             // set controller
             loader.setControllerFactory(param -> screenController);
@@ -75,7 +77,7 @@ public class NavigationManager extends BorderPane {
                 screenChangeListener.onScreenChanged();
             }
         } catch (Exception e) {
-            logger.error("Failed to load screen",e);
+            logger.error("Failed to load screen", e);
         }
     }
 
@@ -93,7 +95,7 @@ public class NavigationManager extends BorderPane {
                 this.setLeft(loadNav);
                 addScreenChangeListener(sideNavController);
             } catch (IOException e) {
-                logger.error("Failed to load sideNav",e);
+                logger.error("Failed to load sideNav", e);
             }
         } else {
             this.setLeft(null);
@@ -102,7 +104,8 @@ public class NavigationManager extends BorderPane {
 
     public void openPopupWindow(ScreenController screenController) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
+            FXMLLoader loader =
+                    new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
 
             // set controller
             loader.setControllerFactory(param -> screenController);
@@ -116,7 +119,7 @@ public class NavigationManager extends BorderPane {
             newStage.setTitle(screenController.getTitle());
             newStage.show();
         } catch (Exception e) {
-            logger.error("Failed to load screen",e);
+            logger.error("Failed to load screen", e);
         }
     }
 
