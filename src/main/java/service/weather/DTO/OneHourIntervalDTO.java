@@ -1,6 +1,8 @@
 package service.weather.DTO;
 
 import com.google.gson.annotations.SerializedName;
+import org.apache.commons.math3.geometry.euclidean.oned.Interval;
+
 import java.util.List;
 
 /**
@@ -12,7 +14,13 @@ import java.util.List;
 public class OneHourIntervalDTO {
 
     public String cod;
-    public int message;
+    public String message;
+    @SerializedName("city_id")
+    public long cityId;
+    @SerializedName("calctime")
+    public double calcTime;
+    @SerializedName("cnt")
+    public Integer count;
 
     public List<HourlyInterval> list;
 
@@ -24,7 +32,7 @@ public class OneHourIntervalDTO {
         public Clouds clouds;
         public Rain rain;
         public Snow snow;
-        public int visibility;
+        public Integer visibility;
     }
 
     public static class Main {
@@ -41,6 +49,12 @@ public class OneHourIntervalDTO {
 
         public int pressure;
         public double humidity;
+
+        @SerializedName("sea_level")
+        public Double seaLevel;
+
+        @SerializedName("grnd_level")
+        public Double groundLevel;
     }
 
     public static class Wind {
@@ -60,6 +74,7 @@ public class OneHourIntervalDTO {
     }
 
     public static class Rain {
+
         @SerializedName("1h")
         public Double oneHour;
 
@@ -73,10 +88,5 @@ public class OneHourIntervalDTO {
 
         @SerializedName("3h")
         public Double threeHour;
-    }
-
-    public static class Coord {
-        public double lat;
-        public double lon;
     }
 }
