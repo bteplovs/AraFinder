@@ -248,7 +248,7 @@ class WKTParserTest {
         void inconsistentWhitespace() {
             var line =
                     new WKTParser(
-                                    "MULTILINESTRING ((1 1 0), (0 0 0), (-1 -1 0, -2 2 0), EMPTY, (10000 40000 0))")
+                                    "MULTILINESTRING ((1         1 0         ), (0        0    0), (     -1 -1    0, -2 2    0), EMPTY, (10000    40000  0))")
                             .parse();
             assertEquals(5, line.size());
             assertArrayEquals(
