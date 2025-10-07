@@ -24,7 +24,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
-import org.apache.logging.log4j.LogManager;
 import org.controlsfx.control.CheckListView;
 import org.controlsfx.control.PopOver;
 import org.jetbrains.annotations.NotNull;
@@ -39,7 +38,8 @@ public class MapController extends ScreenController {
 
     private final CampsiteFilterBuilder campsiteFilterBuilder = new CampsiteFilterBuilder();
     private final HutFilterBuilder hutFilterBuilder = new HutFilterBuilder();
-    private final WalkingRouteFilterBuilder walkingRouteFilterBuilder = new WalkingRouteFilterBuilder();
+    private final WalkingRouteFilterBuilder walkingRouteFilterBuilder =
+            new WalkingRouteFilterBuilder();
 
     @FXML private WebView webView;
     @FXML private TextField searchTextField;
