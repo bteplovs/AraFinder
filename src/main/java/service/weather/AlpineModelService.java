@@ -7,16 +7,39 @@ import service.weather.features.FeatureOrder;
 import service.weather.features.FeatureStandardizer;
 import service.weather.onnx.OnnxRunner;
 
+/**
+ * Service class that coordinates feature processing and ONNX model inference for our alpine weather model
+ *<p>
+ * This class wraps an {@link OnnxRunner} for executing the model and {@link FeatureStandardizer} for applying feature
+ * normalisation. It converts raw hourly historical weather data into a standardized tensor format and produces model
+ * predictions as flattened float arrays
+ */
+
 public final class AlpineModelService implements AutoCloseable {
 
     private final OnnxRunner onnxRunner;
     private final FeatureStandardizer standardizer;
 
+
+    /**
+     * Constructs a {@code AlpineModelService} with a specified {@code OnnxRunnner} and {@code FeatureStandardizer} instance
+     * @param onnxRunner the OnnxRunner instance
+     * @param standardizer the FeatureStandardizer instance
+     */
     public AlpineModelService(OnnxRunner onnxRunner, FeatureStandardizer standardizer) {
         this.onnxRunner = onnxRunner;
         this.standardizer = standardizer;
     }
 
+    /**
+     * Generates model predictions for a given location based on the past week of weather data in hourly steps
+     * @param hourly list of {@link WeatherForecast} objects for the previous week of hourly steps (168)
+     * @param lat the latitude of the point
+     * @param lon the longitude of the point
+     * @param elevation the elevation of the point
+     * @return a flattened array of model outputs - for this case (48 x 8)
+     * @throws OrtException       if the model inference fails
+     */
     public float[] predict(List<WeatherForecast> hourly, double lat, double lon, double elevation)
             throws OrtException {
         float[] x = FeatureEngineering.buildNHFFlat(hourly, lat, lon, elevation, standardizer);
