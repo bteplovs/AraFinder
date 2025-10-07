@@ -125,21 +125,34 @@ public class TripCardController {
         exportButton.setMaxWidth(Double.MAX_VALUE);
         viewButton.setMaxWidth(Double.MAX_VALUE);
 
-        editButton.setOnAction(e -> {handleEditTrip();});
-        deleteButton.setOnAction(e -> {handleDeleteTrip();});
-        exportButton.setOnAction(e -> {handleExportPDF();});
-        viewButton.setOnAction(e -> {handleLocationClicked();});
+        editButton.setOnAction(
+                e -> {
+                    handleEditTrip();
+                });
+        deleteButton.setOnAction(
+                e -> {
+                    handleDeleteTrip();
+                });
+        exportButton.setOnAction(
+                e -> {
+                    handleExportPDF();
+                });
+        viewButton.setOnAction(
+                e -> {
+                    handleLocationClicked();
+                });
 
         VBox popContent = new VBox(4, editButton, viewButton, exportButton, deleteButton);
 
-        PopOver pop = new PopOverBuilder()
-                .withTitle("Trip Actions")
-                .withContent(popContent)
-                .withArrowSize(5)
-                .withWidth(175)
-                .withDetachable(false)
-                .withArrowLocation(PopOver.ArrowLocation.TOP_RIGHT)
-                .build();
+        PopOver pop =
+                new PopOverBuilder()
+                        .withTitle("Trip Actions")
+                        .withContent(popContent)
+                        .withArrowSize(5)
+                        .withWidth(175)
+                        .withDetachable(false)
+                        .withArrowLocation(PopOver.ArrowLocation.TOP_RIGHT)
+                        .build();
 
         pop.show(cardActionButton);
     }
@@ -214,8 +227,10 @@ public class TripCardController {
         this.parentContainer = parentContainer;
         this.rootCard = rootCard;
 
-        String longStart = trip.getStartDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM));
-        String longEnd = trip.getEndDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM));
+        String longStart =
+                trip.getStartDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM));
+        String longEnd =
+                trip.getEndDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM));
 
         tripNameLabel.setText(trip.getTripName());
         tripDateLabel.setText(longStart + " - " + longEnd);

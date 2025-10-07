@@ -1,17 +1,13 @@
 package ui;
 
-import data.model.MapPoint;
 import data.model.Trip;
+import data.model.WalkingRoute;
 import java.io.IOException;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
-
-import data.model.WalkingRoute;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
-import javafx.css.converter.StringConverter;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -19,8 +15,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -87,7 +81,8 @@ public class TripsController extends ScreenController {
     }
     // spotless:on
 
-    @FXML private void handleAddTrip() {
+    @FXML
+    private void handleAddTrip() {
         searchableComboBox.getItems().setAll(getDao().getWalkingRoutes(null));
         searchableComboBox.setPromptText("Select Walking Route");
         searchableComboBox.setMaxWidth(Double.MAX_VALUE);
@@ -95,26 +90,34 @@ public class TripsController extends ScreenController {
         searchableComboBox.setVisibleRowCount(5);
 
         // TODO: ABSTRACT OUT OF HERE!!!!!! AND MAKE MORE EFFECIENT!
-        searchableComboBox.setCellFactory(cb -> new javafx.scene.control.ListCell<WalkingRoute>() {
-            @Override
-            protected void updateItem(WalkingRoute route, boolean empty) {
-                super.updateItem(route, empty);
-                if (empty || route == null) {
-                    setText(null);
-                    setGraphic(null);
-                } else {
-                    // VBox name and details
-                    VBox vbox = new VBox(2);
-                    Label nameLabel = new Label(route.getName());
-                    nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 12px;");
-                    Label detailLabel = new Label(route.getRegion() + " - " + route.getDifficulty());
-                    detailLabel.setStyle("-fx-font-size: 10px; -fx-text-fill: gray;");
-                    vbox.getChildren().addAll(nameLabel, detailLabel);
-                    setGraphic(vbox);
-                    setText(null);
-                }
-            }
-        });
+        searchableComboBox.setCellFactory(
+                cb ->
+                        new javafx.scene.control.ListCell<WalkingRoute>() {
+                            @Override
+                            protected void updateItem(WalkingRoute route, boolean empty) {
+                                super.updateItem(route, empty);
+                                if (empty || route == null) {
+                                    setText(null);
+                                    setGraphic(null);
+                                } else {
+                                    // VBox name and details
+                                    VBox vbox = new VBox(2);
+                                    Label nameLabel = new Label(route.getName());
+                                    nameLabel.setStyle(
+                                            "-fx-font-weight: bold; -fx-font-size: 12px;");
+                                    Label detailLabel =
+                                            new Label(
+                                                    route.getRegion()
+                                                            + " - "
+                                                            + route.getDifficulty());
+                                    detailLabel.setStyle(
+                                            "-fx-font-size: 10px; -fx-text-fill: gray;");
+                                    vbox.getChildren().addAll(nameLabel, detailLabel);
+                                    setGraphic(vbox);
+                                    setText(null);
+                                }
+                            }
+                        });
 
         searchableComboBox.setButtonCell(searchableComboBox.getCellFactory().call(null));
 
@@ -125,20 +128,24 @@ public class TripsController extends ScreenController {
         if (addTripPopOver == null) {
             VBox content = new VBox(4, searchableComboBox);
 
-            addTripPopOver = new PopOverBuilder()
-                    .withTitle("Create Trip")
-                    .withContent(content)
-                    .withArrowSize(5)
-                    .withWidth(300)
-                    .withDetachable(false)
-                    .withArrowLocation(PopOver.ArrowLocation.TOP_RIGHT)
-                    .withActionButton("Go", e -> {
-                        WalkingRoute selected = searchableComboBox.getValue();
-                        if (selected != null) {
-                            getNavigationManager().setScreen(new TripPlannerController(selected));
-                        }
-                    })
-                    .build();
+            addTripPopOver =
+                    new PopOverBuilder()
+                            .withTitle("Create Trip")
+                            .withContent(content)
+                            .withArrowSize(5)
+                            .withWidth(300)
+                            .withDetachable(false)
+                            .withArrowLocation(PopOver.ArrowLocation.TOP_RIGHT)
+                            .withActionButton(
+                                    "Go",
+                                    e -> {
+                                        WalkingRoute selected = searchableComboBox.getValue();
+                                        if (selected != null) {
+                                            getNavigationManager()
+                                                    .setScreen(new TripPlannerController(selected));
+                                        }
+                                    })
+                            .build();
         }
         return addTripPopOver;
     }
