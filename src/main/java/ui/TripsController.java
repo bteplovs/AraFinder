@@ -87,6 +87,7 @@ public class TripsController extends ScreenController {
         searchableComboBox.setPromptText("Select Walking Route");
         searchableComboBox.setMaxWidth(Double.MAX_VALUE);
         searchableComboBox.setPrefHeight(20);
+        searchableComboBox.setPrefWidth(400);
         searchableComboBox.setVisibleRowCount(5);
 
         // TODO: ABSTRACT OUT OF HERE!!!!!! AND MAKE MORE EFFECIENT!
@@ -133,7 +134,7 @@ public class TripsController extends ScreenController {
                             .withTitle("Create Trip")
                             .withContent(content)
                             .withArrowSize(5)
-                            .withWidth(300)
+                            .withWidth(550)
                             .withDetachable(false)
                             .withArrowLocation(PopOver.ArrowLocation.TOP_RIGHT)
                             .withActionButton(

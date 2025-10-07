@@ -15,7 +15,9 @@ import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 import org.apache.logging.log4j.LogManager;
@@ -45,12 +47,29 @@ public class TripCardController {
     @FXML private Label tripStatusLabel;
     @FXML private ImageView dataPointImage;
     @FXML private Button cardActionButton;
+    @FXML private StackPane imageParent;
 
     private VBox parentContainer;
     private VBox rootCard;
 
     public void setDao(Dao dao) {
         this.dao = dao;
+    }
+
+    @FXML
+    private void initialize() {
+
+        // ROUNDED CORNERS ON PICTURES!
+        dataPointImage.setPreserveRatio(false);
+
+        Rectangle clip = new Rectangle();
+        clip.arcWidthProperty().set(10);
+        clip.arcHeightProperty().set(10);
+
+        clip.widthProperty().bind(imageParent.widthProperty());
+        clip.heightProperty().bind(imageParent.heightProperty());
+        imageParent.setClip(clip);
+
     }
 
     public void setNavigationManager(NavigationManager navigationManager) {
