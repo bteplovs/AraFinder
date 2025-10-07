@@ -23,6 +23,11 @@
                      <HBox.margin>
                         <Insets />
                      </HBox.margin></ChoiceBox>
+                  <Button fx:id="newTripButton" mnemonicParsing="false" onAction="#handleAddTrip" prefHeight="25.0" prefWidth="34.0" text="+">
+                     <HBox.margin>
+                        <Insets left="20.0" />
+                     </HBox.margin>
+                  </Button>
                     </children>
                <VBox.margin>
                   <Insets left="20.0" right="55.0" top="10.0" />

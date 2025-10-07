@@ -5,6 +5,8 @@ import data.model.Trip;
 import java.io.File;
 import java.net.URL;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import javafx.fxml.FXML;
@@ -128,7 +130,7 @@ public class TripCardController {
         exportButton.setOnAction(e -> {handleExportPDF();});
         viewButton.setOnAction(e -> {handleLocationClicked();});
 
-        VBox popContent = new VBox(8, editButton, deleteButton, exportButton, viewButton);
+        VBox popContent = new VBox(4, editButton, viewButton, exportButton, deleteButton);
 
         PopOver pop = new PopOverBuilder()
                 .withTitle("Trip Actions")
@@ -143,27 +145,6 @@ public class TripCardController {
     }
 
     /**
-     * Support function parses the start/end dates by separating the year-month-day
-     *
-     * @param date A LocalDate date
-     * @return An array of strings holding [year, month, day]
-     */
-    public String[] parseDate(LocalDate date) {
-        return date.toString().split("-");
-    }
-
-    /**
-     * Formats the start/end date
-     *
-     * @param startDate The trips start date
-     * @param endDate The trips end date
-     * @return The start/end dates as a string of the trip in the format "day/month - day/month"
-     */
-    public String formatDate(String[] startDate, String[] endDate) {
-        return startDate[2] + "/" + startDate[1] + "  -  " + endDate[2] + "/" + endDate[1];
-    }
-
-    /**
      * Formats the trips length in days label
      *
      * @param startDate The trips start date
@@ -171,8 +152,8 @@ public class TripCardController {
      * @return The length of the trip in days
      */
     public String formatDuration(LocalDate startDate, LocalDate endDate) {
-        String daysBetween = Long.toString(ChronoUnit.DAYS.between(startDate, endDate));
-        return daysBetween + " days";
+        long daysBetween = ChronoUnit.DAYS.between(startDate, endDate.plusDays(1));
+        return (daysBetween) + " days";
     }
 
     /**
@@ -233,11 +214,11 @@ public class TripCardController {
         this.parentContainer = parentContainer;
         this.rootCard = rootCard;
 
-        String[] listStartDate = parseDate(trip.getStartDate());
-        String[] listEndDate = parseDate(trip.getEndDate());
+        String longStart = trip.getStartDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM));
+        String longEnd = trip.getEndDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM));
 
         tripNameLabel.setText(trip.getTripName());
-        tripDateLabel.setText(formatDate(listStartDate, listEndDate));
+        tripDateLabel.setText(longStart + " - " + longEnd);
         tripDurationLabel.setText(formatDuration(trip.getStartDate(), trip.getEndDate()));
         tripStatusLabel.setText(formatStatus(trip.getStartDate(), trip.getEndDate()));
         dataPointLabel.setText(trip.getDestination().getName());
