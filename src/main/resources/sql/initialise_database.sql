@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS campsites
     description         TEXT,
     longitude           REAL         NOT NULL,
     latitude            REAL         NOT NULL,
+    elevation           REAL         NOT NULL,
     region              VARCHAR(128) NOT NULL,
     place               VARCHAR(128),
     bookable            INTEGER CHECK (bookable in (0, 1)),
@@ -47,7 +48,7 @@ CREATE TABLE IF NOT EXISTS campsites
     accessible_vehicles VARCHAR(64),
     webpage             VARCHAR(255),
     thumbnail           VARCHAR(225),
-    UNIQUE (longitude, latitude)
+    UNIQUE (longitude, latitude, elevation)
 );
 
 CREATE TABLE IF NOT EXISTS huts
@@ -57,13 +58,14 @@ CREATE TABLE IF NOT EXISTS huts
     description TEXT,
     longitude   REAL         NOT NULL,
     latitude    REAL         NOT NULL,
+    elevation   REAL         NOT NULL,
     region      VARCHAR(128) NOT NULL,
     place       VARCHAR(128),
     bookable    INTEGER CHECK (bookable in (0, 1)),
     facilities  VARCHAR(255),
     webpage     VARCHAR(255),
     thumbnail   VARCHAR(225),
-    UNIQUE (longitude, latitude)
+    UNIQUE (longitude, latitude, elevation)
 );
 
 CREATE TABLE IF NOT EXISTS walking_routes
@@ -73,6 +75,7 @@ CREATE TABLE IF NOT EXISTS walking_routes
     description TEXT,
     longitude   REAL         NOT NULL,
     latitude    REAL         NOT NULL,
+    elevation   REAL         NOT NULL,
     route       TEXT,
     difficulty  VARCHAR(64)  NOT NULL,
     region      VARCHAR(128) NOT NULL,
