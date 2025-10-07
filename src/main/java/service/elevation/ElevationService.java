@@ -14,12 +14,20 @@ public class ElevationService {
     /**
      * Constructs a new Elevation Service
      * @param openTopoClient The client used to fetch data from Open Topo NZ DEM 8m API
-     * @return result.elevation the elevation from the response OR if the response fails, then a Nan of type Double
      */
     public ElevationService(OpenTopoClient openTopoClient) {
         this.openTopoClient = openTopoClient;
     }
 
+
+    /**
+     * Fetches the elevation for a given latitude and longitude
+     * @param point the point to call to
+     * @return result.elevation the elevation of the point OR a NaN if the request fails
+     * @throws IOException
+     * @throws URISyntaxException
+     * @throws InterruptedException
+     */
     public double getElevation(Point point)
             throws IOException, URISyntaxException, InterruptedException {
 
