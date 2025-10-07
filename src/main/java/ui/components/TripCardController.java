@@ -1,10 +1,13 @@
 package ui.components;
 
-import data.Dao;
+import data.dao.SqlDao;
+import data.dao.builder.TripBuilder;
 import data.model.Trip;
 import java.io.File;
 import java.net.URL;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.time.temporal.ChronoUnit;
@@ -16,17 +19,22 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.controlsfx.control.PopOver;
+import org.jetbrains.annotations.NotNull;
+import org.controlsfx.control.PopOver;
 import service.TripPdfExporter;
 import ui.DetailedViewController;
 import ui.NavigationManager;
 import ui.TripPlannerController;
+import ui.utils.PopOverBuilder;
 import ui.utils.PopOverBuilder;
 
 /** The controller for each trip card that shows on the trips screen */
@@ -36,7 +44,7 @@ public class TripCardController {
 
     private Trip trip;
 
-    private Dao dao;
+    private SqlDao<Trip, @NotNull TripBuilder> dao;
     private NavigationManager navigationManager;
 
     @FXML private GridPane tripCardGrid;
@@ -52,7 +60,7 @@ public class TripCardController {
     private VBox parentContainer;
     private VBox rootCard;
 
-    public void setDao(Dao dao) {
+    public void setDao(SqlDao<Trip, @NotNull TripBuilder> dao) {
         this.dao = dao;
     }
 
@@ -88,8 +96,8 @@ public class TripCardController {
         alert.setContentText(
                 "Are you sure you want to delete this trip? This action cannot be undone.");
         Optional<ButtonType> result = alert.showAndWait();
-        if (result.get() == ButtonType.OK) {
-            dao.deleteTrip(trip);
+        if (result.orElse(null) == ButtonType.OK) {
+            dao.delete(trip);
             parentContainer.getChildren().remove(rootCard);
         }
     }
