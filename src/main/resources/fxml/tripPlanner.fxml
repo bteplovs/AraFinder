@@ -1,19 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.dlsc.gemsfx.daterange.*?>
 <?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 <?import org.controlsfx.control.*?>
 
-<?import com.dlsc.gemsfx.CalendarView?>
-<?import com.dlsc.gemsfx.CalendarPicker?>
-<?import com.dlsc.gemsfx.daterange.DateRangePicker?>
-<GridPane hgap="5.0" minHeight="400.0" minWidth="390.0"
-          xmlns="http://javafx.com/javafx/17.0.12"
-          xmlns:fx="http://javafx.com/fxml/1"
-          xmlns:gemsfx="http://dlsc.com/gemsfx"
-          fx:controller="ui.TripPlannerController">
+<GridPane hgap="5.0" minHeight="400.0" minWidth="390.0" xmlns:gemsfx="http://dlsc.com/gemsfx" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.TripPlannerController">
     <columnConstraints>
         <ColumnConstraints hgrow="SOMETIMES" percentWidth="80.0" />
         <ColumnConstraints hgrow="SOMETIMES" maxWidth="1.7976931348623157E308" minWidth="100.0" percentWidth="20.0" />
@@ -112,12 +106,7 @@
                             <children>
                                 <VBox prefHeight="70.0" prefWidth="450.0">
                                     <children>
-                                        <DateRangePicker fx:id="dateRangePicker"/>
-                                        <Label fx:id="dateErrorLabel" ellipsisString="" prefHeight="17.0" prefWidth="447.0" wrapText="true">
-                                            <VBox.margin>
-                                                <Insets top="5.0" />
-                                            </VBox.margin>
-                                        </Label>
+                                        <DateRangePicker fx:id="dateRangePicker" customRangeText="Start/End dates" />
                                     </children>
                                 </VBox>
                             </children>

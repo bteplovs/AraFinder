@@ -6,15 +6,13 @@ import java.time.LocalDate;
 public class TripFormValidator {
 
     private final Label nameErrorLabel;
-    private final Label dateErrorLabel;
 
-    public TripFormValidator(Label nameErrorLabel, Label dateErrorLabel) {
+    public TripFormValidator(Label nameErrorLabel) {
         this.nameErrorLabel = nameErrorLabel;
-        this.dateErrorLabel = dateErrorLabel;
     }
 
     public boolean isFormValid(TextField nameField, LocalDate start, LocalDate end) {
-        return validateTripName(nameField) && validateDates(start, end);
+        return validateTripName(nameField);
     }
 
     public boolean validateTripName(TextField nameField) {
@@ -24,17 +22,5 @@ public class TripFormValidator {
         nameErrorLabel.setText(valid ? "Valid name" : "Name cannot be empty");
         nameErrorLabel.setStyle("-fx-text-fill: " + (valid ? "green;" : "red;"));
         return valid;
-    }
-
-    public boolean validateDates(LocalDate start, LocalDate end) {
-        if (start == null || end == null || end.isBefore(start)) {
-            // potentially remove before with gemsfx datepicker
-            dateErrorLabel.setText("Invalid date range");
-            dateErrorLabel.setStyle("-fx-text-fill: red;");
-            return false;
-        }
-        dateErrorLabel.setText("Valid dates");
-        dateErrorLabel.setStyle("-fx-text-fill: green;");
-        return true;
     }
 }

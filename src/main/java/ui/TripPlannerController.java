@@ -2,6 +2,8 @@ package ui;
 
 import com.dlsc.gemsfx.daterange.DateRange;
 import com.dlsc.gemsfx.daterange.DateRangePicker;
+import com.dlsc.gemsfx.daterange.DateRangePreset;
+import com.dlsc.gemsfx.daterange.DateRangeView;
 import data.model.MapPoint;
 import data.model.Trip;
 import data.model.WalkingRoute;
@@ -16,6 +18,7 @@ import org.controlsfx.control.CheckListView;
 import org.controlsfx.control.SearchableComboBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import service.WeekendHelper;
 import ui.utils.TripFormValidator;
 import service.GearListHelper;
 
@@ -46,10 +49,10 @@ public class TripPlannerController extends ScreenController {
     @FXML private Button addGearButton;
     @FXML private Button removeGearButton;
     @FXML private Button resetFormButton;
+    @FXML private Button clearFieldsButton;
     @FXML private TextField tripNameTxtField;
     @FXML private TextField addGearTxtField;
     @FXML private Label tripNameErrorLabel;
-    @FXML private Label dateErrorLabel;
     @FXML private SearchableComboBox<MapPoint> trackSelectComboBox;
 
     public TripPlannerController(WalkingRoute route) {
@@ -63,13 +66,16 @@ public class TripPlannerController extends ScreenController {
     }
 
     @FXML private void initialize() {
-        validator = new TripFormValidator(tripNameErrorLabel, dateErrorLabel);
+        validator = new TripFormValidator(tripNameErrorLabel);
         gearHelper = new GearListHelper(gearListView);
 
         setupUIBindings();
         setupListeners();
         populateRoutes();
         loadFormData();
+        initDateRangePicker();
+
+        updateSaveButtonState();
     }
 
     private void setupUIBindings() {
@@ -82,13 +88,26 @@ public class TripPlannerController extends ScreenController {
         );
     }
 
+    private void initDateRangePicker() {
+        DateRangeView view = dateRangePicker.getDateRangeView();
+        view.getPresets().setAll(
+                new DateRangePreset("Today", () -> new DateRange("Today", LocalDate.now())),
+                new DateRangePreset("Tomorrow", () -> new DateRange("Tomorrow", LocalDate.now().plusDays(1))),
+                new DateRangePreset("Next Weekend", () -> new DateRange("Next Weekend",
+                        WeekendHelper.getNextSaturday(LocalDate.now()),
+                        WeekendHelper.getNextSunday(LocalDate.now())
+                )));
+    }
+
     private void setupListeners() {
         // Validate trip name and date range
         tripNameTxtField.textProperty().addListener((obs, oldVal, newVal) -> {
             validator.validateTripName(tripNameTxtField);
             updateSaveButtonState();
         });
+
         dateRangePicker.valueProperty().addListener((obs, oldVal, newVal) -> updateSaveButtonState());
+
         // Detect form changes
         formChanged.addListener((obs, oldVal, newVal) -> resetFormButton.setDisable(!newVal));
         tripNameTxtField.textProperty().addListener((obs, oldVal, newVal) -> formChanged.set(true));
@@ -123,18 +142,13 @@ public class TripPlannerController extends ScreenController {
         } else {
             pointNameLabel.setText(selectedRoute.getName());
             trackSelectComboBox.setValue(selectedRoute);
-            dateRangePicker.setValue(new DateRange("Today", LocalDate.now(), LocalDate.now()));
+            dateRangePicker.setValue(new DateRange("Select trip dates", LocalDate.now(), LocalDate.now()));
             resetFormButton.setDisable(true);
         }
     }
 
     @FXML private void handleButtonSave() {
         DateRange range = dateRangePicker.getValue();
-        if (range == null || range.getStartDate() == null || range.getEndDate() == null) {
-            dateErrorLabel.setText("Please select a valid date range");
-            return;
-        }
-
         LocalDate start = range.getStartDate();
         LocalDate end = range.getEndDate();
 
@@ -152,7 +166,7 @@ public class TripPlannerController extends ScreenController {
 
     @FXML private void handleButtonClear() {
         clearForm();
-        formChanged.set(false);
+        //formChanged.set(false);
     }
 
     @FXML private void handleButtonReset() {
@@ -211,7 +225,7 @@ public class TripPlannerController extends ScreenController {
 
     private void clearForm() {
         tripNameTxtField.clear();
-        dateRangePicker.setValue(new DateRange("Today", LocalDate.now(), LocalDate.now()));
+        dateRangePicker.setValue(new DateRange("Select trip dates", LocalDate.now(), LocalDate.now()));
         notesTextArea.clear();
         gearListView.getItems().clear();
         addGearTxtField.clear();
