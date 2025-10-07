@@ -26,6 +26,7 @@ import org.controlsfx.control.PopOver;
 import org.controlsfx.control.RangeSlider;
 import org.jetbrains.annotations.NotNull;
 import ui.utils.DebounceChangeListener;
+import ui.utils.ImmutableNoopObservableValue;
 import ui.utils.PopOverBuilder;
 
 /** The controller for the data explore screen */
@@ -39,18 +40,18 @@ public class ExploreController extends ScreenController {
     // Todo: these shouldn't be hardcoded in D3
     // spotless:off
     private final List<Difficulty> difficulties = List.of(Difficulty.values());
+    // spotless:off
     private final List<String> facilities = List.of("BBQ", "Boat launching", "Cookers/electric stove", "Cooking", "Dump station", "Fire pit/place for campfires (except in fire bans)", "Heating", "Jetty", "Lighting", "Mattresses", "Non-powered/tent sites", "Phone", "Powered sites", "Shelter for cooking", "Shop", "Shower - cold", "Shower - hot", "Toilets", "Toilets - flush", "Toilets - non-flush", "Water from stream", "Water from tap - not treated", "Water from tap - treated", "Water supply", "Wheelchair accessible", "Wheelchair accessible with assistance", "boil before use", "suitable for drinking");
     private final List<String> regions = List.of("manawatu-whanganui", "nelson-tasman", "marlborough", "canterbury", "hawkes-bay", "northland", "otago", "west-coast", "taranaki", "east-coast", "bay-of-plenty", "wairarapa", "auckland", "southland", "central-north-island", "wellington-kapiti", "waikato", "coromandel", "fiordland", "chatham-islands"); // TODO: shouldn't be hard coded
     private final List<String> accessByValues = List.of("Campervan", "Car", "Caravan", "Boat", "Foot", "4WD", "Mountain bike");
     private final List<String> activities = List.of("Boating", "Walking and tramping", "Swimming", "Fishing", "Mountain biking", "Picnicking", "Kayaking and canoeing", "Horse riding", "Four wheel driving", "Hunting", "Bird and wildlife watching", "Diving and snorkelling", "Skiing and ski touring", "Rafting", "Caving", "Climbing", "Scenic driving", "Camping");
-    //spotless:on
-
+    // spotless:on
     private View selectedView = View.WALKING_ROUTE;
 
     public enum View {
         CAMPSITE {
             @Override
-            public List<TableColumn<? extends MapPoint, String>> getCols() {
+            public List<TableColumn<? extends MapPoint, ?>> getCols() {
                 TableColumn<Campsite, String> nameCol = new TableColumn<>("Name");
                 nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
 
@@ -92,7 +93,7 @@ public class ExploreController extends ScreenController {
         },
         HUT {
             @Override
-            public List<TableColumn<? extends MapPoint, String>> getCols() {
+            public List<TableColumn<? extends MapPoint, ?>> getCols() {
                 TableColumn<Hut, String> nameCol = new TableColumn<>("Name");
                 nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
 
@@ -124,7 +125,7 @@ public class ExploreController extends ScreenController {
         },
         WALKING_ROUTE {
             @Override
-            public List<TableColumn<? extends MapPoint, String>> getCols() {
+            public List<TableColumn<? extends MapPoint, ?>> getCols() {
                 TableColumn<WalkingRoute, String> nameCol = new TableColumn<>("Name");
                 nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
 
@@ -134,15 +135,29 @@ public class ExploreController extends ScreenController {
                 TableColumn<WalkingRoute, String> difficultyCol = new TableColumn<>("Difficulty");
                 difficultyCol.setCellValueFactory(new PropertyValueFactory<>("difficulty"));
 
-                TableColumn<WalkingRoute, String> lengthCol = new TableColumn<>("Length");
+                record FormattedNumberEntry(String display, int value)
+                        implements ImmutableNoopObservableValue<FormattedNumberEntry>,
+                                Comparable<FormattedNumberEntry> {
+                    @Override
+                    public String toString() {
+                        return FormattedNumberEntry.this.display;
+                    }
+
+                    @Override
+                    public int compareTo(@NotNull FormattedNumberEntry other) {
+                        return Integer.compare(value, other.value);
+                    }
+                }
+                TableColumn<WalkingRoute, FormattedNumberEntry> lengthCol =
+                        new TableColumn<>("Length");
                 lengthCol.setCellValueFactory(
                         cellData -> {
                             WalkingRoute route = cellData.getValue();
-                            return new SimpleStringProperty(
-                                    String.format("%,dm", route.getLength()));
+                            return new FormattedNumberEntry(
+                                    String.format("%,dm", route.getLength()), route.getLength());
                         });
 
-                TableColumn<WalkingRoute, String> timeCol = new TableColumn<>("Time");
+                TableColumn<WalkingRoute, FormattedNumberEntry> timeCol = new TableColumn<>("Time");
                 timeCol.setCellValueFactory(
                         cellData -> {
                             WalkingRoute route = cellData.getValue();
@@ -150,10 +165,11 @@ public class ExploreController extends ScreenController {
                             int maxTime = route.getMaxTime();
 
                             if (minTime == maxTime) {
-                                return new SimpleStringProperty(formatMinutes(minTime));
+                                return new FormattedNumberEntry(formatMinutes(minTime), minTime);
                             } else {
-                                return new SimpleStringProperty(
-                                        formatMinutes(minTime) + " to " + formatMinutes(maxTime));
+                                return new FormattedNumberEntry(
+                                        formatMinutes(minTime) + " to " + formatMinutes(maxTime),
+                                        minTime);
                             }
                         });
 
@@ -171,7 +187,7 @@ public class ExploreController extends ScreenController {
             }
         };
 
-        public abstract List<TableColumn<? extends MapPoint, String>> getCols();
+        public abstract List<TableColumn<? extends MapPoint, ?>> getCols();
 
         public abstract List<String> visibleFilters();
     }
