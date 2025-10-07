@@ -1,7 +1,6 @@
 package service;
 
-import javafx.application.Platform;
-import javafx.scene.control.DatePicker;
+import javafx.embed.swing.JFXPanel;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import org.junit.jupiter.api.BeforeAll;
@@ -9,23 +8,17 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import ui.utils.TripFormValidator;
 
-import java.time.LocalDate;
-import java.util.concurrent.CountDownLatch;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 public class TripFormValidatorTest {
 
     Label nameErrorLabel = new Label();
     TripFormValidator tripFormValidator = new TripFormValidator(nameErrorLabel);
-
     TextField nameField;
 
     @BeforeAll
-    static void initToolkit() throws InterruptedException {
-        CountDownLatch latch = new CountDownLatch(1);
-        Platform.startup(latch::countDown);
-        latch.await();
+    static void initToolkit() {
+        new JFXPanel();
     }
 
     @Test

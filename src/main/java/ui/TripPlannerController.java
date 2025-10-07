@@ -97,7 +97,7 @@ public class TripPlannerController extends ScreenController {
         view.getPresets().setAll(
                 new DateRangePreset("Today", () -> new DateRange("Today", LocalDate.now())),
                 new DateRangePreset("Tomorrow", () -> new DateRange("Tomorrow", LocalDate.now().plusDays(1))),
-                new DateRangePreset("Next Weekend", () -> new DateRange("Next Weekend",
+                new DateRangePreset("Weekend", () -> new DateRange("Weekend",
                         WeekendHelper.getNextSaturday(LocalDate.now()),
                         WeekendHelper.getNextSunday(LocalDate.now())
                 )));
