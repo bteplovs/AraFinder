@@ -14,6 +14,7 @@ public class ElevationService {
     /**
      * Constructs a new Elevation Service
      * @param openTopoClient The client used to fetch data from Open Topo NZ DEM 8m API
+     * @return result.elevation the elevation from the response OR if the response fails, then a Nan of type Double
      */
     public ElevationService(OpenTopoClient openTopoClient) {
         this.openTopoClient = openTopoClient;
