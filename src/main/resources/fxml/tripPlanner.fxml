@@ -6,7 +6,14 @@
 <?import javafx.scene.text.*?>
 <?import org.controlsfx.control.*?>
 
-<GridPane hgap="5.0" minHeight="400.0" minWidth="390.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.TripPlannerController">
+<?import com.dlsc.gemsfx.CalendarView?>
+<?import com.dlsc.gemsfx.CalendarPicker?>
+<?import com.dlsc.gemsfx.daterange.DateRangePicker?>
+<GridPane hgap="5.0" minHeight="400.0" minWidth="390.0"
+          xmlns="http://javafx.com/javafx/17.0.12"
+          xmlns:fx="http://javafx.com/fxml/1"
+          xmlns:gemsfx="http://dlsc.com/gemsfx"
+          fx:controller="ui.TripPlannerController">
     <columnConstraints>
         <ColumnConstraints hgrow="SOMETIMES" percentWidth="80.0" />
         <ColumnConstraints hgrow="SOMETIMES" maxWidth="1.7976931348623157E308" minWidth="100.0" percentWidth="20.0" />
@@ -103,25 +110,16 @@
                         </VBox>
                         <HBox maxWidth="450.0" spacing="10.0" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.hgrow="NEVER" GridPane.rowIndex="2" GridPane.valignment="TOP" GridPane.vgrow="NEVER">
                             <children>
-                                <Label text="From" underline="true">
-                                    <HBox.margin>
-                                        <Insets top="3.0" />
-                                    </HBox.margin></Label>
-                                <VBox prefWidth="176.0">
+                                <VBox prefHeight="70.0" prefWidth="450.0">
                                     <children>
-                                        <DatePicker fx:id="startDatePicker" editable="false" promptText="Start date" />
-                                        <Label fx:id="dateErrorLabel" ellipsisString="" prefHeight="17.0" prefWidth="256.0" wrapText="true">
+                                        <DateRangePicker fx:id="dateRangePicker"/>
+                                        <Label fx:id="dateErrorLabel" ellipsisString="" prefHeight="17.0" prefWidth="447.0" wrapText="true">
                                             <VBox.margin>
                                                 <Insets top="5.0" />
                                             </VBox.margin>
                                         </Label>
                                     </children>
                                 </VBox>
-                                <Label text="to" underline="true">
-                                    <HBox.margin>
-                                        <Insets top="3.0" />
-                                    </HBox.margin></Label>
-                                <DatePicker fx:id="endDatePicker" editable="false" promptText="End date" />
                             </children>
                             <GridPane.margin>
                                 <Insets left="5.0" />
@@ -168,7 +166,7 @@
             <children>
                 <Label text="Actions" />
                 <Button fx:id="clearFieldsButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleButtonClear" prefHeight="25.0" text="Clear" />
-                <Button fx:id="resetFormButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="25.0" text="Reset" />
+                <Button fx:id="resetFormButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleButtonReset" prefHeight="25.0" text="Reset" />
                 <Button fx:id="saveTripButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleButtonSave" prefHeight="25.0" text="Save" />
             </children>
         </VBox>
