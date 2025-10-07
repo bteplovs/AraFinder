@@ -54,7 +54,7 @@ public class HutDao extends MapPointDao<Hut, HutBuilder> {
         // language=SQLite
         String sql =
                 """
-                    INSERT INTO huts (
+                    INSERT OR REPLACE INTO huts (
                         hut_id, name, description, latitude, longitude, webpage, thumbnail,
                         place, region, bookable, facilities
                     ) VALUES (

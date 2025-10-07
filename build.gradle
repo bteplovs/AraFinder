@@ -81,7 +81,12 @@ dependencies {
     // https://mvnrepository.com/artifact/com.github.librepdf/openpdf
     implementation("com.github.librepdf:openpdf:3.0.0")
 
+    // Icons
+    // https://mvnrepository.com/artifact/org.kordamp.ikonli/ikonli-javafx
+    implementation 'org.kordamp.ikonli:ikonli-javafx:12.2.0'
+    implementation 'org.kordamp.ikonli:ikonli-fontawesome5-pack:12.2.0'
 
+    // for model conversion
     implementation 'com.microsoft.onnxruntime:onnxruntime:1.23.0'
 }
 

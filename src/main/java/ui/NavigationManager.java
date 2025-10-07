@@ -1,6 +1,12 @@
 package ui;
 
 import data.Dao;
+import data.dao.SqlDao;
+import data.dao.builder.*;
+import data.model.*;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -9,16 +15,18 @@ import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-
 public class NavigationManager extends BorderPane {
 
     private static final Logger logger = LogManager.getLogger(NavigationManager.class);
 
     Stage stage;
-    Dao dao;
+    @Deprecated Dao dao;
+
+    SqlDao<Campsite, CampsiteBuilder> campsiteDao;
+    SqlDao<Hut, HutBuilder> hutDao;
+    SqlDao<WalkingRoute, WalkingRouteBuilder> walkingRouteDao;
+    SqlDao<Trip, TripBuilder> tripDao;
+    SqlDao<CulturalContent, CulturalContentBuilder> culturalContentDao;
 
     ScreenController currentScreen;
 
@@ -30,11 +38,56 @@ public class NavigationManager extends BorderPane {
         this.screenChangeListeners = new ArrayList<>();
     }
 
+    @Deprecated
     public void setDao(Dao dao) {
         this.dao = dao;
     }
 
-    public Dao getDao() { return dao; }
+    @Deprecated
+    public Dao getDao() {
+        return dao;
+    }
+
+    public SqlDao<Campsite, CampsiteBuilder> getCampsiteDao() {
+        return campsiteDao;
+    }
+
+    public SqlDao<Hut, HutBuilder> getHutDao() {
+        return hutDao;
+    }
+
+    public SqlDao<WalkingRoute, WalkingRouteBuilder> getWalkingRouteDao() {
+        return walkingRouteDao;
+    }
+
+    public SqlDao<Trip, TripBuilder> getTripDao() {
+        return tripDao;
+    }
+
+    public SqlDao<CulturalContent, CulturalContentBuilder> getCulturalContentDao() {
+        return culturalContentDao;
+    }
+
+    public void setCampsiteDao(SqlDao<Campsite, CampsiteBuilder> dao) {
+        campsiteDao = dao;
+        ;
+    }
+
+    public void setHutDao(SqlDao<Hut, HutBuilder> dao) {
+        hutDao = dao;
+    }
+
+    public void setWalkingRouteDao(SqlDao<WalkingRoute, WalkingRouteBuilder> dao) {
+        walkingRouteDao = dao;
+    }
+
+    public void setTripDao(SqlDao<Trip, TripBuilder> dao) {
+        tripDao = dao;
+    }
+
+    public void setCulturalContentDao(SqlDao<CulturalContent, CulturalContentBuilder> dao) {
+        culturalContentDao = dao;
+    }
 
     /**
      * Adds the navigation listener
@@ -56,9 +109,10 @@ public class NavigationManager extends BorderPane {
      * @param screenController the current screen that will be displayed in the center portion of the window
      */
     public void setScreen(ScreenController screenController) {
-        this.currentScreen=screenController;
+        this.currentScreen = screenController;
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
+            FXMLLoader loader =
+                    new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
 
             // set controller
             loader.setControllerFactory(param -> screenController);
@@ -75,7 +129,7 @@ public class NavigationManager extends BorderPane {
                 screenChangeListener.onScreenChanged();
             }
         } catch (Exception e) {
-            logger.error("Failed to load screen",e);
+            logger.error("Failed to load screen", e);
         }
     }
 
@@ -93,7 +147,7 @@ public class NavigationManager extends BorderPane {
                 this.setLeft(loadNav);
                 addScreenChangeListener(sideNavController);
             } catch (IOException e) {
-                logger.error("Failed to load sideNav",e);
+                logger.error("Failed to load sideNav", e);
             }
         } else {
             this.setLeft(null);
@@ -102,7 +156,8 @@ public class NavigationManager extends BorderPane {
 
     public void openPopupWindow(ScreenController screenController) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
+            FXMLLoader loader =
+                    new FXMLLoader(getClass().getResource(screenController.getFxmlFile()));
 
             // set controller
             loader.setControllerFactory(param -> screenController);
@@ -116,7 +171,7 @@ public class NavigationManager extends BorderPane {
             newStage.setTitle(screenController.getTitle());
             newStage.show();
         } catch (Exception e) {
-            logger.error("Failed to load screen",e);
+            logger.error("Failed to load screen", e);
         }
     }
 
