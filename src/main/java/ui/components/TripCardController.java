@@ -22,6 +22,7 @@ import service.TripPdfExporter;
 import ui.DetailedViewController;
 import ui.NavigationManager;
 import ui.TripPlannerController;
+import ui.utils.ExternalURIHandler;
 
 /** The controller for each trip card that shows on the trips screen */
 public class TripCardController {
@@ -105,7 +106,9 @@ public class TripCardController {
         Window window = parentContainer.getScene().getWindow();
         TripPdfExporter builder = new TripPdfExporter(trip);
         String outputPath = chooseOutputPath(window);
-        builder.savePDF(outputPath);
+        if (outputPath == null) return; // user cancelled save
+
+        if (builder.savePDF(outputPath)) ExternalURIHandler.openFile(outputPath);
     }
 
     /**
