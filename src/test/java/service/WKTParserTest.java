@@ -371,5 +371,21 @@ class WKTParserTest {
             assertEquals(3, point.getLatitude());
             assertEquals(0, point.getElevation());
         }
+
+        @Test
+        void lineStringSinglePointWithoutElevation() {
+            Point point = WKTParser.getFirstCoordinate("LINESTRING (1 2)");
+            assertEquals(1, point.longitude());
+            assertEquals(2, point.getLatitude());
+            assertEquals(0, point.getElevation());
+        }
+
+        @Test
+        void lineStringMultiplePointsWithoutElevation() {
+            Point point = WKTParser.getFirstCoordinate("LINESTRING (1 2, 3 4, 5 6)");
+            assertEquals(1, point.longitude());
+            assertEquals(2, point.getLatitude());
+            assertEquals(0, point.getElevation());
+        }
     }
 }
