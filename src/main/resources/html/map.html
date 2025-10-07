@@ -120,7 +120,7 @@
                 ${name ? `<h3 style="margin:0 0 5px 0;display: -webkit-box;     -webkit-line-clamp: 2; /* number of lines */     -webkit-box-orient: vertical;     overflow: hidden;     text-overflow: ellipsis;">${name}</h3>` : ''}
                 ${region ? `<p style="margin:0;">${region}</p>` : ''}
               </div>
-              <button style="align-self:flex-start;">More →</button>
+              <button style="align-self:flex-start;" onclick="navigate('${id}', '${type}')">More →</button>
             </div>
           </div>
         `);
@@ -148,6 +148,19 @@
 
     function clearMap() {
        markerLayers.clearLayers();
+    }
+
+    function navigate(id,type){
+        if (type === "WALKING_ROUTE"){
+            javaScriptBridge.navigateToWalkingRoute(id)
+        }
+        else if (type === "HUT") {
+            javaScriptBridge.navigateToHut(id)
+        }
+        else if (type === "CAMPSITE") {
+            javaScriptBridge.navigateToCampsite(id)
+        }
+        console.log(id,type)
     }
 
     function renderGeoJson(id) {

@@ -1,17 +1,21 @@
 package ui;
 
 import com.sun.javafx.webkit.WebConsoleListener;
+import data.filter.CampsiteFilterBuilder;
+import data.filter.HutFilterBuilder;
+import data.filter.WalkingRouteFilterBuilder;
 import data.model.Campsite;
 import data.model.Hut;
 import data.model.MapPoint;
 import data.model.WalkingRoute;
-import filter.FilterParameters;
-import filter.FilterParametersBuilder;
-import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
 import java.util.logging.Logger;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
+import javafx.collections.ObservableList;
 import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
 import javafx.geometry.Bounds;
@@ -20,8 +24,10 @@ import javafx.scene.control.TextField;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
+import org.apache.logging.log4j.LogManager;
 import org.controlsfx.control.CheckListView;
 import org.controlsfx.control.PopOver;
+import org.jetbrains.annotations.NotNull;
 import ui.utils.DebounceChangeListener;
 import ui.utils.JavaScriptBridge;
 import ui.utils.PopOverBuilder;
@@ -31,32 +37,34 @@ public class MapController extends ScreenController {
 
     private static final Logger logger = Logger.getLogger(MapController.class.getName());
 
-    private final FilterParametersBuilder filterParametersBuilder = new FilterParametersBuilder();
+    private final CampsiteFilterBuilder campsiteFilterBuilder = new CampsiteFilterBuilder();
+    private final HutFilterBuilder hutFilterBuilder = new HutFilterBuilder();
+    private final WalkingRouteFilterBuilder walkingRouteFilterBuilder = new WalkingRouteFilterBuilder();
 
     @FXML private WebView webView;
     @FXML private TextField searchTextField;
     @FXML private Button typeButton;
 
     private WebEngine webEngine;
-
     private JavaScriptBridge javaScriptBridge;
-
     private JSObject javaScriptConnector;
 
-    public enum Type {
-        HUT,
-        CAMPSITE,
-        WALKING_ROUTE,
-    }
+    // spotless:off
+    private final Map<String, Supplier<List<? extends MapPoint>>> pointFetchers = Map.of(
+            "Hut", () -> getNavigationManager().getHutDao().get(hutFilterBuilder.build()),
+            "Campsite", () -> getNavigationManager().getCampsiteDao().get(campsiteFilterBuilder.build()),
+            "Walks", () -> getNavigationManager().getWalkingRouteDao().get(walkingRouteFilterBuilder.build())
+    );
+    // spotless:on
 
-    List<Type> visibleTypes = Arrays.asList(Type.values());
+    ObservableList<String> visibleTypes = FXCollections.observableArrayList(pointFetchers.keySet());
 
     @FXML
     private void initialize() {
         webEngine = webView.getEngine();
         webEngine.setJavaScriptEnabled(true);
 
-        javaScriptBridge = new JavaScriptBridge(getDao());
+        javaScriptBridge = new JavaScriptBridge(getNavigationManager());
 
         webEngine.load(getClass().getClassLoader().getResource("html/map.html").toExternalForm());
 
@@ -82,7 +90,6 @@ public class MapController extends ScreenController {
 
                                 // initialize map
                                 initialiseMap();
-                                initialiseTypeList();
                             }
                         });
 
@@ -92,12 +99,23 @@ public class MapController extends ScreenController {
                         new DebounceChangeListener<String>() {
                             @Override
                             public void onChanged(String value) {
-
                                 clearMap();
-                                filterParametersBuilder.textQuery(value);
+                                campsiteFilterBuilder.textQuery(value);
+                                hutFilterBuilder.textQuery(value);
+                                walkingRouteFilterBuilder.textQuery(value);
                                 addPoints();
                             }
                         });
+
+        visibleTypes.addListener(
+                (ListChangeListener<String>)
+                        change -> {
+                            logger.info("changed type");
+                            clearMap();
+                            addPoints();
+                        });
+
+        initialiseTypeList();
     }
 
     private void initialiseMap() {
@@ -106,29 +124,18 @@ public class MapController extends ScreenController {
     }
 
     private void addPoints() {
-        FilterParameters fp = filterParametersBuilder.build();
-
-        if (visibleTypes.contains(Type.HUT)) {
-            getDao().getHuts(fp).forEach(this::addPoint);
-        }
-        if (visibleTypes.contains(Type.CAMPSITE)) {
-            getDao().getCampsites(fp).forEach(this::addPoint);
-        }
-        if (visibleTypes.contains(Type.WALKING_ROUTE)) {
-            getDao().getWalkingRoutes(fp).forEach(this::addPoint);
-        }
+        visibleTypes.forEach(type -> pointFetchers.get(type).get().forEach(this::addPoint));
     }
 
-    private <T extends MapPoint> void addPoint(T point) {
+    private <T extends MapPoint> void addPoint(@NotNull T point) {
         String type =
                 switch (point) {
-                    case Hut hut -> "HUT";
-                    case Campsite campsite -> "CAMPSITE";
-                    case WalkingRoute walkingRoute -> "WALKING_ROUTE"; // your route type
-
-                    case null, default ->
+                    case Hut _h -> "HUT";
+                    case Campsite _c -> "CAMPSITE";
+                    case WalkingRoute _r -> "WALKING_ROUTE";
+                    default ->
                             throw new IllegalArgumentException(
-                                    "Unknown point type: " + point.getClass().getName());
+                                    "Unknown point type: " + point.getName());
                 };
         javaScriptConnector.call(
                 "addMarker",
@@ -147,8 +154,8 @@ public class MapController extends ScreenController {
     }
 
     private void initialiseTypeList() {
-        CheckListView<Type> checkListView = new CheckListView<>();
-        checkListView.setItems(FXCollections.observableArrayList(Type.values()));
+        CheckListView<String> checkListView = new CheckListView<>();
+        checkListView.setItems(FXCollections.observableArrayList(pointFetchers.keySet()));
         checkListView.getCheckModel().checkAll();
 
         PopOver popOver =
@@ -159,11 +166,9 @@ public class MapController extends ScreenController {
                         .withContent(checkListView)
                         .withActionButton(
                                 "Apply",
-                                actionEvent -> {
-                                    visibleTypes = checkListView.getCheckModel().getCheckedItems();
-                                    clearMap();
-                                    addPoints();
-                                })
+                                e ->
+                                        visibleTypes.setAll(
+                                                checkListView.getCheckModel().getCheckedItems()))
                         .build();
 
         // spotless:off

@@ -18,7 +18,7 @@
             <Insets left="15.0" top="15.0" />
         </StackPane.margin>
 
-        <Button fx:id="typeButton" contentDisplay="RIGHT" graphicTextGap="10" mnemonicParsing="false" prefHeight="20.0" styleClass="secondary" text="Types: All">
+        <Button fx:id="typeButton" contentDisplay="RIGHT" graphicTextGap="10" mnemonicParsing="false" prefHeight="20.0" styleClass="secondary" text="Types">
             <graphic>
                 <FontIcon iconLiteral="fas-caret-down" iconSize="14"/>
             </graphic>
