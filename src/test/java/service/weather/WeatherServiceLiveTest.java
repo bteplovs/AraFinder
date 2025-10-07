@@ -23,7 +23,7 @@ class WeatherServiceLiveTest {
             key = System.getenv("API_KEY");
         }
         Assumptions.assumeTrue(
-                key != null && !key.isBlank(), "No OPENWEATHER_API_KEY; skipping live test");
+                key != null && !key.isBlank(), "No API_KEY; skipping live test");
 
         // Use the production constructor (reads env var)
         WeatherService svc = new WeatherService(new OpenWeatherMapClient());
@@ -46,7 +46,6 @@ class WeatherServiceLiveTest {
         var d0 = forecasts.getFirst();
         assertThat(d0.getMaxTemp()).isBetween(-30.0, 50.0);
         assertThat(d0.getAverageHumidity()).isBetween(0.0, 100.0);
-        // assertThat(d0.getPrecipitationChance()).isBetween(0.0, 100.0); //TODO: add this into dws
         assertThat(d0.getAverageWindSpeed()).isGreaterThanOrEqualTo(0.0);
 
         // Dates should be non-decreasing
@@ -68,10 +67,7 @@ class WeatherServiceLiveTest {
 
     @Test
     void callsOpenWeatherAndMapsReasonablyHistorical() {
-        String key = System.getenv("OPENWEATHER_API_KEY");
-        if (key == null || key.isBlank()) {
-            key = System.getenv("API_KEY");
-        }
+        String key = System.getenv("API_KEY");
 
         WeatherService service = new WeatherService(new OpenWeatherMapClient());
 

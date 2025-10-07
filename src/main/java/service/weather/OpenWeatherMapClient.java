@@ -19,7 +19,7 @@ import service.weather.DTO.ThreeHourIntervalDTO;
  */
 public class OpenWeatherMapClient {
 
-    private static final String OWM_API_KEY = System.getenv("OWM_API_KEY");
+    private static final String API_KEY = System.getenv("API_KEY");
     private static final String API_URL = "https://api.openweathermap.org/data/2.5/forecast";
 
     private final HttpClient client;
@@ -48,13 +48,13 @@ public class OpenWeatherMapClient {
     public ThreeHourIntervalDTO fetchForecastData(double latitude, double longitude)
             throws URISyntaxException, IOException, InterruptedException {
 
-        if (OWM_API_KEY == null || OWM_API_KEY.trim().isEmpty()) {
+        if (API_KEY == null || API_KEY.trim().isEmpty()) {
             throw new IllegalStateException("Weather API Key not found.");
         }
         String url =
                 String.format(
                         "%s?lat=%.6f&lon=%.6f&appid=%s&units=metric",
-                        API_URL, latitude, longitude, OWM_API_KEY);
+                        API_URL, latitude, longitude, API_KEY);
 
         HttpRequest request =
                 (HttpRequest.newBuilder()
@@ -89,7 +89,7 @@ public class OpenWeatherMapClient {
     public OneHourIntervalDTO fetchHistoryData(double longitude, double latitude, Instant startUtc)
             throws URISyntaxException, IOException, InterruptedException {
 
-        if (OWM_API_KEY == null || OWM_API_KEY.trim().isEmpty()) {
+        if (API_KEY == null || API_KEY.trim().isEmpty()) {
             throw new IllegalStateException("Weather API Key not found.");
         }
 
@@ -99,7 +99,7 @@ public class OpenWeatherMapClient {
                 String.format(
                         "https://history.openweathermap.org/data/2.5/history/city"
                                 + "?lat=%.6f&lon=%.6f&type=hour&start=%d&cnt=168&units=metric&appid=%s",
-                        latitude, longitude, startSec, OWM_API_KEY);
+                        latitude, longitude, startSec, API_KEY);
 
         HttpRequest request =
                 (HttpRequest.newBuilder()
