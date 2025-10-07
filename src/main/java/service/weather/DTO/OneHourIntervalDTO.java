@@ -29,15 +29,18 @@ public class OneHourIntervalDTO {
 
     public static class Main {
         public double temp;
+
         @SerializedName("feels_like")
         public double feelsLike;
+
         @SerializedName("temp_min")
         public double tempMin;
+
         @SerializedName("temp_max")
         public double tempMax;
+
         public int pressure;
         public double humidity;
-
     }
 
     public static class Wind {

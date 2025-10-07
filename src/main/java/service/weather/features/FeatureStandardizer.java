@@ -2,8 +2,6 @@ package service.weather.features;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import org.apache.poi.ss.formula.functions.Standardize;
-
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -42,8 +40,12 @@ public class FeatureStandardizer {
 
         Map<String, Double> mean = new HashMap<>(), standard = new HashMap<>();
 
-        json.getAsJsonObject("mean").entrySet().forEach(entry -> mean.put(entry.getKey(), entry.getValue().getAsDouble()));
-        json.getAsJsonObject("standard").entrySet().forEach(entry -> standard.put(entry.getKey(), entry.getValue().getAsDouble()));
+        json.getAsJsonObject("mean")
+                .entrySet()
+                .forEach(entry -> mean.put(entry.getKey(), entry.getValue().getAsDouble()));
+        json.getAsJsonObject("standard")
+                .entrySet()
+                .forEach(entry -> standard.put(entry.getKey(), entry.getValue().getAsDouble()));
         return new FeatureStandardizer(mean, standard);
     }
 

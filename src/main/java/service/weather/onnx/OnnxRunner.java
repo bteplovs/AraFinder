@@ -1,13 +1,11 @@
 package service.weather.onnx;
 
 import ai.onnxruntime.*;
-
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.util.Map;
-
 
 public class OnnxRunner implements AutoCloseable {
 
@@ -18,9 +16,10 @@ public class OnnxRunner implements AutoCloseable {
 
     public OnnxRunner() throws Exception {
 
-        try (InputStream in = Thread.currentThread()
-                .getContextClassLoader()
-                .getResourceAsStream("artifacts/alpine_weather.onnx")) {
+        try (InputStream in =
+                Thread.currentThread()
+                        .getContextClassLoader()
+                        .getResourceAsStream("artifacts/alpine_weather.onnx")) {
             if (in == null) {
                 throw new Exception("Model not found at artifacts/alpine_weather.onnx ");
             }
@@ -50,7 +49,7 @@ public class OnnxRunner implements AutoCloseable {
         // shape [1, seqLen, feat]
         float[][][] X = new float[1][seqLen][feat]; // all zeros
         try (OnnxTensor t = OnnxTensor.createTensor(env, X);
-             OrtSession.Result r = session.run(java.util.Map.of(inputName, t))) {
+                OrtSession.Result r = session.run(java.util.Map.of(inputName, t))) {
             return (float[][][]) r.get(0).getValue(); // expect [1,48,8]
         }
     }
@@ -68,7 +67,7 @@ public class OnnxRunner implements AutoCloseable {
         long[] shape = new long[] {n, seqLen, feat};
 
         try (OnnxTensor t = OnnxTensor.createTensor(env, fb, shape);
-            OrtSession.Result result = session.run(Map.of(inputName, t))) {
+                OrtSession.Result result = session.run(Map.of(inputName, t))) {
             Object out = result.get(0).getValue();
 
             if (out instanceof float[][] o2) {
@@ -81,7 +80,6 @@ public class OnnxRunner implements AutoCloseable {
                 return o1;
             }
             throw new IllegalStateException("Unexpected type: " + out.getClass());
-
         }
     }
 
@@ -95,9 +93,11 @@ public class OnnxRunner implements AutoCloseable {
             k += m;
         }
         return y;
-
     }
 
     @Override
-    public void close() throws OrtException { session.close(); env.close(); }
+    public void close() throws OrtException {
+        session.close();
+        env.close();
+    }
 }

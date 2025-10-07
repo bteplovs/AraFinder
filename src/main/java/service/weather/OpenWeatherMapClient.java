@@ -2,9 +2,6 @@ package service.weather;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
-import service.weather.DTO.OneHourIntervalDTO;
-import service.weather.DTO.ThreeHourIntervalDTO;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -13,6 +10,8 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Instant;
+import service.weather.DTO.OneHourIntervalDTO;
+import service.weather.DTO.ThreeHourIntervalDTO;
 
 /**
  * Responsible for all communication with the OpenWeatherMap API.
@@ -87,8 +86,7 @@ public class OpenWeatherMapClient {
      * @throws InterruptedException     if the API is not configured
      * @throws JsonSyntaxException      if the API response body cannot be parsed into OneHourIntervalDTO Object
      */
-    public OneHourIntervalDTO fetchHistoryData(
-            double longitude, double latitude, Instant startUtc)
+    public OneHourIntervalDTO fetchHistoryData(double longitude, double latitude, Instant startUtc)
             throws URISyntaxException, IOException, InterruptedException {
 
         if (OWM_API_KEY == null || OWM_API_KEY.trim().isEmpty()) {
@@ -97,10 +95,11 @@ public class OpenWeatherMapClient {
 
         long startSec = startUtc.getEpochSecond();
 
-        String url = String.format(
-                "https://history.openweathermap.org/data/2.5/history/city" +
-                        "?lat=%.6f&lon=%.6f&type=hour&start=%d&cnt=168&units=metric&appid=%s",
-                latitude, longitude, startSec, OWM_API_KEY);
+        String url =
+                String.format(
+                        "https://history.openweathermap.org/data/2.5/history/city"
+                                + "?lat=%.6f&lon=%.6f&type=hour&start=%d&cnt=168&units=metric&appid=%s",
+                        latitude, longitude, startSec, OWM_API_KEY);
 
         HttpRequest request =
                 (HttpRequest.newBuilder()

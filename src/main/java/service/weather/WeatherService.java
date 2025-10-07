@@ -94,7 +94,9 @@ public class WeatherService {
             Instant endUtc = Instant.now(clock).truncatedTo(ChronoUnit.HOURS);
             Instant startUtc = endUtc.minus(Duration.ofHours(168));
 
-            OneHourIntervalDTO response = weatherClient.fetchHistoryData(point.getLatitude(), point.getLongitude(), startUtc);
+            OneHourIntervalDTO response =
+                    weatherClient.fetchHistoryData(
+                            point.getLatitude(), point.getLongitude(), startUtc);
 
             List<WeatherForecast> hourly = parseHourlyApiResponse(response);
             assertContiguousSteps(hourly);
@@ -165,7 +167,6 @@ public class WeatherService {
      * @param response the raw {@link OneHourIntervalDTO object deserialized from the APIs JSON response
      * @return A sorted list of {@link WeatherForecast} objects for the 168 steps
      */
-
     private List<WeatherForecast> parseHourlyApiResponse(OneHourIntervalDTO response) {
 
         if (response == null || response.list == null || response.list.isEmpty()) {
@@ -205,7 +206,7 @@ public class WeatherService {
                                     data.wind.deg,
                                     weatherData.description,
                                     weatherData.icon,
-                                    0.0,        // no POP in history
+                                    0.0, // no POP in history
                                     rainAmount,
                                     snowAmount,
                                     data.clouds.all,
@@ -214,11 +215,10 @@ public class WeatherService {
                 .collect(Collectors.toList());
     }
 
-
-
     public float[] runModel(Point point, Clock clock) throws OrtException {
         var hourly = getPastWeekHourlySteps(point, clock);
-        return alpineModelService.predict(hourly, point.getLatitude(), point.getLongitude(), 0.0); //TODO: elevation
+        return alpineModelService.predict(
+                hourly, point.getLatitude(), point.getLongitude(), 0.0); // TODO: elevation
     }
 
     /**
@@ -245,7 +245,9 @@ public class WeatherService {
         list.sort(Comparator.comparing(WeatherForecast::getDateTime));
 
         for (int i = 1; i < list.size(); i++) {
-            long hr = Duration.between(list.get(i).getDateTime(), list.get(i - 1).getDateTime()).toHours();
+            long hr =
+                    Duration.between(list.get(i).getDateTime(), list.get(i - 1).getDateTime())
+                            .toHours();
             if (hr != 1) {
                 throw new IllegalStateException("Gap at " + list.get(i - 1).getDateTime());
             }
