@@ -7,15 +7,24 @@ import data.model.MapPoint;
 import data.model.WalkingRoute;
 import filter.FilterParameters;
 import filter.FilterParametersBuilder;
+import java.util.Arrays;
+import java.util.List;
 import java.util.logging.Logger;
+import javafx.application.Platform;
+import javafx.collections.FXCollections;
 import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
+import javafx.geometry.Bounds;
+import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
+import org.controlsfx.control.CheckListView;
+import org.controlsfx.control.PopOver;
 import ui.utils.DebounceChangeListener;
 import ui.utils.JavaScriptBridge;
+import ui.utils.PopOverBuilder;
 
 /** The controller for the map screen */
 public class MapController extends ScreenController {
@@ -26,12 +35,21 @@ public class MapController extends ScreenController {
 
     @FXML private WebView webView;
     @FXML private TextField searchTextField;
+    @FXML private Button typeButton;
 
     private WebEngine webEngine;
 
     private JavaScriptBridge javaScriptBridge;
 
     private JSObject javaScriptConnector;
+
+    public enum Type {
+        HUT,
+        CAMPSITE,
+        WALKING_ROUTE,
+    }
+
+    List<Type> visibleTypes = Arrays.asList(Type.values());
 
     @FXML
     private void initialize() {
@@ -63,7 +81,8 @@ public class MapController extends ScreenController {
                                         (JSObject) webEngine.executeScript("jsConnector");
 
                                 // initialize map
-                                initMap();
+                                initialiseMap();
+                                initialiseTypeList();
                             }
                         });
 
@@ -81,7 +100,7 @@ public class MapController extends ScreenController {
                         });
     }
 
-    private void initMap() {
+    private void initialiseMap() {
         javaScriptConnector.call("initMap");
         addPoints();
     }
@@ -89,9 +108,15 @@ public class MapController extends ScreenController {
     private void addPoints() {
         FilterParameters fp = filterParametersBuilder.build();
 
-        getDao().getHuts(fp).forEach(this::addPoint);
-        getDao().getCampsites(fp).forEach(this::addPoint);
-        getDao().getWalkingRoutes(fp).forEach(this::addPoint);
+        if (visibleTypes.contains(Type.HUT)) {
+            getDao().getHuts(fp).forEach(this::addPoint);
+        }
+        if (visibleTypes.contains(Type.CAMPSITE)) {
+            getDao().getCampsites(fp).forEach(this::addPoint);
+        }
+        if (visibleTypes.contains(Type.WALKING_ROUTE)) {
+            getDao().getWalkingRoutes(fp).forEach(this::addPoint);
+        }
     }
 
     private <T extends MapPoint> void addPoint(T point) {
@@ -119,6 +144,40 @@ public class MapController extends ScreenController {
 
     private void clearMap() {
         javaScriptConnector.call("clearMap");
+    }
+
+    private void initialiseTypeList() {
+        CheckListView<Type> checkListView = new CheckListView<>();
+        checkListView.setItems(FXCollections.observableArrayList(Type.values()));
+        checkListView.getCheckModel().checkAll();
+
+        PopOver popOver =
+                PopOverBuilder.create()
+                        .withTitle("Visible Types")
+                        .withWidth(200)
+                        .withHeight(200)
+                        .withContent(checkListView)
+                        .withActionButton(
+                                "Apply",
+                                actionEvent -> {
+                                    visibleTypes = checkListView.getCheckModel().getCheckedItems();
+                                    clearMap();
+                                    addPoints();
+                                })
+                        .build();
+
+        // spotless:off
+        typeButton
+                .onActionProperty()
+                .set(event -> {
+                            Platform.runLater(
+                                    () -> {
+                                        // Put it 5px below the bottom of the button
+                                        Bounds bounds = typeButton.localToScreen(typeButton.getBoundsInLocal());
+                                        popOver.show(typeButton, bounds.getMinX(), bounds.getMaxY() + 5);
+                                    });
+                        });
+        // spotless:on
     }
 
     @Override
