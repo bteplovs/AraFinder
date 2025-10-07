@@ -24,11 +24,15 @@ public class JavaScriptBridge {
     }
 
     public String getWalkingRouteGeoJson(int routeId) {
-        //TODO: REPLACE WITH NEW DAO
-        WalkingRoute walkingRoute = dao.getWalkingRoutes(null).stream().filter(walkingRoute1 -> walkingRoute1.getObjectId() == routeId).findFirst().orElse(null);
+        // TODO: REPLACE WITH NEW DAO
+        WalkingRoute walkingRoute =
+                dao.getWalkingRoutes(null).stream()
+                        .filter(walkingRoute1 -> walkingRoute1.getObjectId() == routeId)
+                        .findFirst()
+                        .orElse(null);
         if (walkingRoute == null) {
             return null;
         }
-        return WKTToGeoJson.convert(walkingRoute.getRoute(),null);
+        return WKTToGeoJson.convert(walkingRoute.getRoute(), null);
     }
 }

@@ -5,12 +5,16 @@ import data.model.Campsite;
 import data.model.Hut;
 import data.model.MapPoint;
 import data.model.WalkingRoute;
+import filter.FilterParameters;
+import filter.FilterParametersBuilder;
 import java.util.logging.Logger;
 import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
+import javafx.scene.control.TextField;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
+import ui.utils.DebounceChangeListener;
 import ui.utils.JavaScriptBridge;
 
 /** The controller for the map screen */
@@ -18,7 +22,11 @@ public class MapController extends ScreenController {
 
     private static final Logger logger = Logger.getLogger(MapController.class.getName());
 
+    private final FilterParametersBuilder filterParametersBuilder = new FilterParametersBuilder();
+
     @FXML private WebView webView;
+    @FXML private TextField searchTextField;
+
     private WebEngine webEngine;
 
     private JavaScriptBridge javaScriptBridge;
@@ -58,14 +66,32 @@ public class MapController extends ScreenController {
                                 initMap();
                             }
                         });
+
+        searchTextField
+                .textProperty()
+                .addListener(
+                        new DebounceChangeListener<String>() {
+                            @Override
+                            public void onChanged(String value) {
+
+                                clearMap();
+                                filterParametersBuilder.textQuery(value);
+                                addPoints();
+                            }
+                        });
     }
 
     private void initMap() {
         javaScriptConnector.call("initMap");
+        addPoints();
+    }
 
-        getDao().getHuts(null).forEach(this::addPoint);
-        getDao().getCampsites(null).forEach(this::addPoint);
-        getDao().getWalkingRoutes(null).forEach(this::addPoint);
+    private void addPoints() {
+        FilterParameters fp = filterParametersBuilder.build();
+
+        getDao().getHuts(fp).forEach(this::addPoint);
+        getDao().getCampsites(fp).forEach(this::addPoint);
+        getDao().getWalkingRoutes(fp).forEach(this::addPoint);
     }
 
     private <T extends MapPoint> void addPoint(T point) {
@@ -89,6 +115,10 @@ public class MapController extends ScreenController {
                 point.getMapIcon(),
                 point.getRegion(),
                 point.getThumbnail());
+    }
+
+    private void clearMap() {
+        javaScriptConnector.call("clearMap");
     }
 
     @Override
