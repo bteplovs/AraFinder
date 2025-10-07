@@ -152,9 +152,8 @@ jacocoTestReport {
 
 
 test {
-    environment "API_KEY", System.getenv("API_KEY")
+    environment "API_KEY", "5cad222e4b7a927f3e8b972eeb0dfc16"
 }
-
 spotless {
     // Only complain about files that you have changed.
     ratchetFrom 'origin/main'
