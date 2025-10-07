@@ -8,7 +8,9 @@ import java.nio.FloatBuffer;
 import java.util.Map;
 
 /**
- * The Onnx Runner that allows the running of our alpine model in Java
+ * Wrapper class for running inference on an ONNX model using the ONNX Java Runtime API
+ * <p>
+ * This class initialises the runtime environment and loads the model from a class path
  */
 
 public class OnnxRunner implements AutoCloseable {
@@ -18,6 +20,12 @@ public class OnnxRunner implements AutoCloseable {
     private final String inputName;
     private final String outputName;
 
+
+    /**
+     * Constructs a {@code Onnx Runner} by loading a ONNX model from the class path
+     * located at {@code artifacts/alpine_weather.onnx}
+     * @throws Exception if the model file is missing or can't be read
+     */
     public OnnxRunner() throws Exception {
 
         try (InputStream in =
@@ -58,6 +66,15 @@ public class OnnxRunner implements AutoCloseable {
         }
     }
 
+    /**
+     * Runs inference on a flattened input array and returns the model output as a 1D float
+     * @param flat flattened float of input size {@code n * seqLen * feat}
+     * @param n batch size
+     * @param seqLen sequence length
+     * @param feat feature dimension
+     * @return flattened output array from the model
+     * @throws OrtException         if the model run fails
+     */
     public float[] inferNHF(float[] flat, int n, int seqLen, int feat) throws OrtException {
         long total = 1L * n * seqLen * feat;
         if (flat.length != total) {
@@ -87,6 +104,11 @@ public class OnnxRunner implements AutoCloseable {
         }
     }
 
+    /**
+     * Flattens a 2D float array into a contiguous 1D array
+     * @param x the 2D float array
+     * @return y the contiguous 1D array
+     */
     private static float[] flatten2d(float[][] x) {
         int n = x.length;
         int m = x[0].length;
