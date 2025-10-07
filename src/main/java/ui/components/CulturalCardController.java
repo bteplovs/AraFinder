@@ -1,6 +1,9 @@
 package ui.components;
 
+import data.dao.SqlDao;
+import data.dao.builder.CulturalContentBuilder;
 import data.model.CulturalContent;
+import data.model.MapPoint;
 import java.io.IOException;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -11,6 +14,9 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.jetbrains.annotations.NotNull;
+import ui.AddCulturalContentController;
+import ui.DetailedViewController;
 
 /** The controller for each card of cultural content shown in the detailed view screen */
 public class CulturalCardController {
@@ -18,6 +24,9 @@ public class CulturalCardController {
     private static final Logger logger = LogManager.getLogger(CulturalCardController.class);
 
     CulturalContent culturalContent;
+    DetailedViewController detailedViewController;
+    SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao;
+    MapPoint point;
 
     @FXML private GridPane culturalContentPane;
     @FXML private Label textWall;
@@ -31,9 +40,15 @@ public class CulturalCardController {
         culturalContentPane.setAlignment(Pos.CENTER);
     }
 
-    public void setCulturalContent(CulturalContent culturalContent) {
-
+    public void setCardVariables(
+            CulturalContent culturalContent,
+            DetailedViewController detailedViewController,
+            SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao,
+            MapPoint point) {
         this.culturalContent = culturalContent;
+        this.detailedViewController = detailedViewController;
+        this.dao = dao;
+        this.point = point;
         if (culturalContent.getUrl() == null) {
             moreInfoButton.setVisible(false);
         }
@@ -61,6 +76,18 @@ public class CulturalCardController {
             image = new Image(getClass().getResource("/assets/Icon.png").toString());
         }
         imageView.setImage(image);
+    }
+
+    @FXML
+    void handleDeleteContent() {
+        dao.delete(culturalContent);
+        detailedViewController.addCulturalContentCards();
+    }
+
+    @FXML
+    void handleEditContent() throws IOException {
+        AddCulturalContentController controller = new AddCulturalContentController(point, dao);
+        detailedViewController.setupAddCulturalContentScene(controller, true, culturalContent);
     }
 
     /**

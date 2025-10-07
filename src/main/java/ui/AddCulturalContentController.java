@@ -8,6 +8,9 @@ import java.io.File;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.value.ChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -27,9 +30,13 @@ public class AddCulturalContentController {
 
     private static final Logger logger = LogManager.getLogger(AddCulturalContentController.class);
 
+    private final BooleanProperty contentChanged = new SimpleBooleanProperty(false);
+
     MapPoint mapPoint;
     SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao;
     DetailedViewController detailedViewController;
+    Boolean editMode = false;
+    CulturalContent editedCulturalContent;
 
     @FXML TextField urlTextField;
     @FXML TextArea infoTextBox;
@@ -38,6 +45,7 @@ public class AddCulturalContentController {
     @FXML Label imageErrorLabel;
     @FXML Button addCulturalContentButton;
     @FXML Label wordCounterLabel;
+    @FXML Button resetButton;
     String filePath = getClass().getResource("/assets/Icon.png").toString();
 
     public AddCulturalContentController(
@@ -65,6 +73,49 @@ public class AddCulturalContentController {
                         (observable, oldValue, newValue) -> {
                             validateURL(urlTextField.getText());
                         });
+    }
+
+    /**
+     * Method called when the user wants to edit Kaupapa Maori. All fields are restored based on the Kaupapa Maori passed through.
+     * Also Initializes listeners on all fields and binds a boolean variable to the disable property of the reset button which
+     * enables the reset button, only when changes have been made.
+     * @param culturalContent
+     */
+    public void configureEditMode(CulturalContent culturalContent) {
+        infoTextBox.setText(culturalContent.getInfo());
+        urlTextField.setText(culturalContent.getUrl());
+        filePath = culturalContent.getImage();
+        addCulturalContentButton.setText("Save Kaupapa Maori");
+        this.editMode = true;
+        this.editedCulturalContent = culturalContent;
+        resetButton.setDisable(false);
+
+        resetButton.disableProperty().bind(contentChanged.not());
+
+        addContentChangedListener();
+    }
+
+    /**
+     * Adds listeners to the url and information text field which checks whether changes have been made
+     */
+    private void addContentChangedListener() {
+        ChangeListener<Object> changeListener =
+                (observable, oldValue, newValue) -> {
+                    contentChanged.set(isContentChanged());
+                };
+
+        urlTextField.textProperty().addListener(changeListener);
+        infoTextBox.textProperty().addListener(changeListener);
+    }
+
+    /**
+     * Determines whether the content of the Cultural Content has been changed or not
+     * @return boolean value representing if changes have been made
+     */
+    private boolean isContentChanged() {
+        return !infoTextBox.getText().equals(editedCulturalContent.getInfo())
+                || !urlTextField.getText().equals(editedCulturalContent.getUrl())
+                || !filePath.equals(editedCulturalContent.getImage());
     }
 
     /**
@@ -119,8 +170,12 @@ public class AddCulturalContentController {
 
         File selectedFile = chooseFile();
 
-        if (!validFileLength(selectedFile)) {
+        if (selectedFile == null || !validFileLength(selectedFile)) {
             return;
+        }
+
+        if (editMode) {
+            contentChanged.set(true);
         }
 
         File imgfile = new File(selectedFile.getAbsolutePath());
@@ -133,8 +188,30 @@ public class AddCulturalContentController {
     }
 
     /**
+     * clears all fields to empty text boxes or default images
+     */
+    @FXML
+    private void handleClearButton() {
+        infoTextBox.clear();
+        urlTextField.clear();
+        filePath = getClass().getResource("/assets/Icon.png").toString();
+        contentChanged.set(true);
+    }
+
+    /**
+     * Resets all the fields
+     */
+    @FXML
+    private void handleResetButton() {
+        infoTextBox.setText(editedCulturalContent.getInfo());
+        urlTextField.setText(editedCulturalContent.getUrl());
+        filePath = editedCulturalContent.getImage();
+        contentChanged.set(false);
+    }
+
+    /**
      * Information is validated to for emptiness
-     * @param textArea - The box where information is entered
+     * @param textArea - The Textbox where information is entered
      * @return - a boolean verifying if information is entered or not
      */
     private boolean validateInfo(TextArea textArea) {
@@ -174,7 +251,7 @@ public class AddCulturalContentController {
      */
     private boolean validateURL(String url) {
         try {
-            if (!url.trim().isEmpty()) {
+            if (url != null && !url.trim().isEmpty()) {
                 URL url1 = new URI(url).toURL();
             }
             addCulturalContentButton.setDisable(false);
@@ -192,14 +269,17 @@ public class AddCulturalContentController {
     }
 
     /**
-     * Creates a new cultural content object and stores it in the dao before closing the current window
+     * Creates a new cultural content object and stores it in the dao before closing the current window if not in edit mode
+     * If in edit mode, reset the attributes of the cultural content and then call a method to update its instance in the database
      *
      * @param url is url the user has entered into the text field
      * @param img is the image that the user has selected or the default AraFinder Icon
      * @param stage is the stage of the window that will be closed.
      */
     void createCulturalContent(String url, String img, Stage stage) {
-        dao.create().point(this.mapPoint).image(img).info(infoTextBox.getText()).url(url).build();
+        CulturalContentBuilder builder =
+                editMode ? dao.update(editedCulturalContent) : dao.create();
+        builder.image(img).info(infoTextBox.getText()).url(url).point(mapPoint).build();
         detailedViewController.addCulturalContentCards();
         stage.close();
     }
@@ -215,7 +295,7 @@ public class AddCulturalContentController {
     private void handleAddCulturalContent(ActionEvent event) {
         if (validateInfo(infoTextBox) && validateURL(urlTextField.getText())) {
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            if (urlTextField.getText().isEmpty()) {
+            if (urlTextField.getText() == null || urlTextField.getText().isEmpty()) {
                 createCulturalContent(null, filePath, stage);
             } else {
                 createCulturalContent(urlTextField.getText(), filePath, stage);

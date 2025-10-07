@@ -119,5 +119,21 @@
             <Font name="System Bold" size="15.0" />
          </font>
       </Label>
+      <Button fx:id="clearButton" mnemonicParsing="false" onAction="#handleClearButton" prefHeight="42.0" prefWidth="106.0" text="Clear" wrapText="true" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="1" GridPane.valignment="CENTER">
+         <font>
+            <Font size="10.0" />
+         </font>
+         <GridPane.margin>
+            <Insets bottom="60.0" />
+         </GridPane.margin>
+      </Button>
+      <Button fx:id="resetButton" disable="true" mnemonicParsing="false" onAction="#handleResetButton" prefHeight="42.0" prefWidth="106.0" text="Reset" wrapText="true" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="1" GridPane.valignment="CENTER">
+         <font>
+            <Font size="10.0" />
+         </font>
+         <GridPane.margin>
+            <Insets top="35.0" />
+         </GridPane.margin>
+      </Button>
    </children>
 </GridPane>
