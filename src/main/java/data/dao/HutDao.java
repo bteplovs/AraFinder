@@ -54,11 +54,11 @@ public class HutDao extends MapPointDao<Hut, HutBuilder> {
         // language=SQLite
         String sql =
                 """
-                    INSERT INTO huts (
-                        hut_id, name, description, latitude, longitude, webpage, thumbnail,
+                    INSERT OR REPLACE INTO huts (
+                        hut_id, name, description, latitude, longitude, elevation, webpage, thumbnail,
                         place, region, bookable, facilities
                     ) VALUES (
-                        :objectId, :name, :description, :latitude, :longitude, :webpage, :thumbnail,
+                        :objectId, :name, :description, :latitude, :longitude, :elevation, :webpage, :thumbnail,
                         :place, :region, :bookable, :facilities
                     )
                 """;
@@ -75,6 +75,7 @@ public class HutDao extends MapPointDao<Hut, HutBuilder> {
                                     map.put("description", hut.getDescription());
                                     map.put("latitude", hut.getLocation().getLatitude());
                                     map.put("longitude", hut.getLocation().getLongitude());
+                                    map.put("elevation", hut.getLocation().getElevation());
                                     map.put("webpage", hut.getWebpage());
                                     map.put("thumbnail", hut.getThumbnail().toString());
                                     map.put("region", hut.getRegion());
@@ -130,10 +131,10 @@ public class HutDao extends MapPointDao<Hut, HutBuilder> {
             String sql =
                     """
                         INSERT OR REPLACE INTO huts (
-                            hut_id, name, description, latitude, longitude, webpage, thumbnail,
+                            hut_id, name, description, latitude, longitude, elevation, webpage, thumbnail,
                             region, bookable, facilities
                         ) VALUES (
-                            :objectId, :name, :description, :latitude, :longitude, :webpage, :thumbnail,
+                            :objectId, :name, :description, :latitude, :longitude, :elevation, :webpage, :thumbnail,
                             :region, :bookable, :facilities
                         )
                     """;

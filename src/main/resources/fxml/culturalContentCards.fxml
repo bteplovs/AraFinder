@@ -26,7 +26,7 @@
             <Insets left="5.0" />
          </GridPane.margin>
          <image>
-            <Image url="@../assets/Icon.png" />
+            <Image url="@../assets/Icon512x512.png" />
          </image>
       </ImageView>
       <HBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="10.0" GridPane.columnIndex="1" GridPane.hgrow="ALWAYS">
