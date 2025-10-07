@@ -1,11 +1,5 @@
 package ui;
 
-import data.model.*;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Consumer;
 import data.filter.CampsiteFilterBuilder;
 import data.filter.FilterBuilder;
 import data.filter.HutFilterBuilder;
@@ -15,6 +9,10 @@ import data.model.Difficulty;
 import data.model.Hut;
 import data.model.MapPoint;
 import data.model.WalkingRoute;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
@@ -398,10 +396,10 @@ public class ExploreController extends ScreenController {
                 .addListener(
                         new DebounceChangeListener<String>() {
                             @Override
-                            public void onChanged(String value)  {
-                            filterBuilder.textQuery(value);
-                                        updateData();
-                                        }
+                            public void onChanged(String value) {
+                                filterBuilder.textQuery(value);
+                                updateData();
+                            }
                         });
     }
 
@@ -437,9 +435,7 @@ public class ExploreController extends ScreenController {
                                         onApply.accept(checkedItems);
                                         logger.info("{}: {}", title, checkedItems);
                                     }
-                                    updateButtonText(filterButton, title, items,
-                                                    checkListView
-                                                            );
+                                    updateButtonText(filterButton, title, items, checkListView);
                                     updateData();
                                 })
                         .build();
