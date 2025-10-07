@@ -2,6 +2,9 @@ package service.weather.features;
 
 import java.util.Set;
 
+/**
+ * Holds the feature schema for the features that get parsed into our alpine weather model
+ */
 public class FeatureOrder {
 
     private FeatureOrder() {}
