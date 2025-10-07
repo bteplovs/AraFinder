@@ -1,5 +1,6 @@
 import data.Dao;
 import data.DatabaseDao;
+import data.dao.*;
 import data.repository.DatabaseManager;
 import java.io.IOException;
 import java.util.Objects;
@@ -9,6 +10,7 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import org.apache.logging.log4j.LogManager;
@@ -27,13 +29,20 @@ public class App extends Application {
         // Set the DAO
         // TODO: the dao will likely have some overhead when its being created so should be moved to
         // a run later.
-        Dao dao = new DatabaseDao(new DatabaseManager(), true);
+        DatabaseManager database = new DatabaseManager();
+        @Deprecated Dao dao = new DatabaseDao(database, true);
         navigationManager.setDao(dao);
+        navigationManager.setCampsiteDao(new CampsiteDao(database));
+        navigationManager.setHutDao(new HutDao(database));
+        navigationManager.setWalkingRouteDao(new WalkingRouteDao(database));
+        navigationManager.setTripDao(new TripDao(database));
+        navigationManager.setCulturalContentDao(new CulturalContentDao(database));
 
         AnchorPane root = new AnchorPane();
         root.getChildren().addAll(navigationManager);
 
         Scene scene = new Scene(root);
+        loadFonts();
         scene.getStylesheets()
                 .add(
                         Objects.requireNonNull(getClass().getResource("/style/style.css"))
@@ -72,7 +81,7 @@ public class App extends Application {
             Image icon =
                     new Image(
                             Objects.requireNonNull(
-                                    getClass().getResourceAsStream("/assets/Icon.png")));
+                                    getClass().getResourceAsStream("/assets/Icon512x512.png")));
             primaryStage.getIcons().add(icon);
         } catch (Exception e) {
             logger.warn("Failed to load icon", e);
@@ -84,6 +93,15 @@ public class App extends Application {
         navigationManager.prefHeightProperty().bind(root.heightProperty());
 
         navigationManager.setScreen(new WelcomeController());
+    }
+
+    private void loadFonts() {
+        try {
+            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/DMSans-Regular.ttf"), 14);
+            Font.loadFonts(getClass().getResourceAsStream("/assets/fonts/DMSans-Bold.ttf"), 14);
+        } catch (Exception e) {
+            logger.warn("Failed to load font", e);
+        }
     }
 
     public static void main(String[] args) {

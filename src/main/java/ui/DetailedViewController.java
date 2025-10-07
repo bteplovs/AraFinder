@@ -1,5 +1,6 @@
 package ui;
 
+import data.filter.Specifications;
 import data.model.Campsite;
 import data.model.CulturalContent;
 import data.model.Hut;
@@ -289,9 +290,12 @@ public class DetailedViewController extends ScreenController {
      */
     void addCulturalContentCards() {
         culturalContentContainer.getChildren().clear();
-        List<CulturalContent> culturalContents = getDao().getCulturalContent(this.mapPoint);
+        List<CulturalContent> culturalContents =
+                getNavigationManager()
+                        .getCulturalContentDao()
+                        .get(Specifications.culturalContentOf(this.mapPoint));
 
-        if (culturalContents != null) {
+        if (!culturalContents.isEmpty()) {
             for (CulturalContent culturalContent : culturalContents) {
                 try {
                     FXMLLoader fxmlLoader =
@@ -384,7 +388,8 @@ public class DetailedViewController extends ScreenController {
     @FXML
     void handleAddCulturalContent() throws IOException {
         AddCulturalContentController controller =
-                new AddCulturalContentController(mapPoint, getDao());
+                new AddCulturalContentController(
+                        mapPoint, getNavigationManager().getCulturalContentDao());
         setupAddCulturalContentScene(controller);
     }
 

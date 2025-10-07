@@ -15,7 +15,7 @@
    <children>
       <HBox maxWidth="1.7976931348623157E308" prefHeight="20.0" spacing="5.0">
          <children>
-            <ChoiceBox fx:id="viewChoiceBox" prefWidth="100.0" />
+            <ChoiceBox fx:id="viewChoiceBox" prefWidth="130.0" />
 
                                            <TextField fx:id="textFilterTextField" maxHeight="1.7976931348623157E308" maxWidth="400.0" minWidth="100.0" promptText="Search" HBox.hgrow="ALWAYS" />
             <Pane prefHeight="200.0" prefWidth="200.0" HBox.hgrow="ALWAYS" />

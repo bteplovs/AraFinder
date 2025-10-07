@@ -4,6 +4,9 @@ import data.Dao;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import data.dao.SqlDao;
+import data.dao.builder.*;
+import data.model.*;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -12,12 +15,22 @@ import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
 public class NavigationManager extends BorderPane {
 
     private static final Logger logger = LogManager.getLogger(NavigationManager.class);
 
     Stage stage;
-    Dao dao;
+    @Deprecated Dao dao;
+
+    SqlDao<Campsite, CampsiteBuilder> campsiteDao;
+    SqlDao<Hut, HutBuilder> hutDao;
+    SqlDao<WalkingRoute, WalkingRouteBuilder> walkingRouteDao;
+    SqlDao<Trip, TripBuilder> tripDao;
+    SqlDao<CulturalContent, CulturalContentBuilder> culturalContentDao;
 
     ScreenController currentScreen;
 
@@ -29,12 +42,55 @@ public class NavigationManager extends BorderPane {
         this.screenChangeListeners = new ArrayList<>();
     }
 
+    @Deprecated
     public void setDao(Dao dao) {
         this.dao = dao;
     }
 
+    @Deprecated
     public Dao getDao() {
         return dao;
+    }
+
+    public SqlDao<Campsite, CampsiteBuilder> getCampsiteDao() {
+        return campsiteDao;
+    }
+
+    public SqlDao<Hut, HutBuilder> getHutDao() {
+        return hutDao;
+    }
+
+    public SqlDao<WalkingRoute, WalkingRouteBuilder> getWalkingRouteDao() {
+        return walkingRouteDao;
+    }
+
+    public SqlDao<Trip, TripBuilder> getTripDao() {
+        return tripDao;
+    }
+
+    public SqlDao<CulturalContent, CulturalContentBuilder> getCulturalContentDao() {
+        return culturalContentDao;
+    }
+
+    public void setCampsiteDao(SqlDao<Campsite, CampsiteBuilder> dao) {
+        campsiteDao = dao;
+        ;
+    }
+
+    public void setHutDao(SqlDao<Hut, HutBuilder> dao) {
+        hutDao = dao;
+    }
+
+    public void setWalkingRouteDao(SqlDao<WalkingRoute, WalkingRouteBuilder> dao) {
+        walkingRouteDao = dao;
+    }
+
+    public void setTripDao(SqlDao<Trip, TripBuilder> dao) {
+        tripDao = dao;
+    }
+
+    public void setCulturalContentDao(SqlDao<CulturalContent, CulturalContentBuilder> dao) {
+        culturalContentDao = dao;
     }
 
     /**
