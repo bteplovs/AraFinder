@@ -1,7 +1,6 @@
 package ui;
 
 import data.dao.SqlDao;
-import data.dao.builder.*;
 import data.dao.builder.CulturalContentBuilder;
 import data.model.CulturalContent;
 import data.model.MapPoint;
@@ -9,6 +8,9 @@ import java.io.File;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.value.ChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -28,6 +30,8 @@ public class AddCulturalContentController {
 
     private static final Logger logger = LogManager.getLogger(AddCulturalContentController.class);
 
+    private final BooleanProperty contentChanged = new SimpleBooleanProperty(false);
+
     MapPoint mapPoint;
     SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao;
     DetailedViewController detailedViewController;
@@ -41,6 +45,7 @@ public class AddCulturalContentController {
     @FXML Label imageErrorLabel;
     @FXML Button addCulturalContentButton;
     @FXML Label wordCounterLabel;
+    @FXML Button resetButton;
     String filePath = getClass().getResource("/assets/Icon.png").toString();
 
     public AddCulturalContentController(
@@ -70,6 +75,12 @@ public class AddCulturalContentController {
                         });
     }
 
+    /**
+     * Method called when the user wants to edit Kaupapa Maori. All fields are restored based on the Kaupapa Maori passed through.
+     * Also Initializes listeners on all fields and binds a boolean variable to the disable property of the reset button which
+     * enables the reset button, only when changes have been made.
+     * @param culturalContent
+     */
     public void configureEditMode(CulturalContent culturalContent) {
         infoTextBox.setText(culturalContent.getInfo());
         urlTextField.setText(culturalContent.getUrl());
@@ -77,6 +88,34 @@ public class AddCulturalContentController {
         addCulturalContentButton.setText("Save Kaupapa Maori");
         this.editMode = true;
         this.editedCulturalContent = culturalContent;
+        resetButton.setDisable(false);
+
+        resetButton.disableProperty().bind(contentChanged.not());
+
+        addContentChangedListener();
+    }
+
+    /**
+     * Adds listeners to the url and information text field which checks whether changes have been made
+     */
+    private void addContentChangedListener() {
+        ChangeListener<Object> changeListener =
+                (observable, oldValue, newValue) -> {
+                    contentChanged.set(isContentChanged());
+                };
+
+        urlTextField.textProperty().addListener(changeListener);
+        infoTextBox.textProperty().addListener(changeListener);
+    }
+
+    /**
+     * Determines whether the content of the Cultural Content has been changed or not
+     * @return boolean value representing if changes have been made
+     */
+    private boolean isContentChanged() {
+        return !infoTextBox.getText().equals(editedCulturalContent.getInfo())
+                || !urlTextField.getText().equals(editedCulturalContent.getUrl())
+                || !filePath.equals(editedCulturalContent.getImage());
     }
 
     /**
@@ -131,8 +170,12 @@ public class AddCulturalContentController {
 
         File selectedFile = chooseFile();
 
-        if (!validFileLength(selectedFile)) {
+        if (selectedFile == null || !validFileLength(selectedFile)) {
             return;
+        }
+
+        if (editMode) {
+            contentChanged.set(true);
         }
 
         File imgfile = new File(selectedFile.getAbsolutePath());
@@ -142,6 +185,28 @@ public class AddCulturalContentController {
 
     protected void setDetailedViewController(DetailedViewController detailedViewController) {
         this.detailedViewController = detailedViewController;
+    }
+
+    /**
+     * clears all fields to empty text boxes or default images
+     */
+    @FXML
+    private void handleClearButton() {
+        infoTextBox.clear();
+        urlTextField.clear();
+        filePath = getClass().getResource("/assets/Icon.png").toString();
+        contentChanged.set(false);
+    }
+
+    /**
+     * Resets all the fields
+     */
+    @FXML
+    private void handleResetButton() {
+        infoTextBox.setText(editedCulturalContent.getInfo());
+        urlTextField.setText(editedCulturalContent.getUrl());
+        filePath = editedCulturalContent.getImage();
+        contentChanged.set(false);
     }
 
     /**
