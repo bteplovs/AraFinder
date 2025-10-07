@@ -7,6 +7,10 @@ import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.util.Map;
 
+/**
+ * The Onnx Runner that allows the running of our alpine model in Java
+ */
+
 public class OnnxRunner implements AutoCloseable {
 
     private final OrtEnvironment env = OrtEnvironment.getEnvironment();
