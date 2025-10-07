@@ -1,7 +1,6 @@
 package ui.utils;
 
 import javafx.scene.control.*;
-import java.time.LocalDate;
 
 /**
  * Validates the required fields in the create trip form

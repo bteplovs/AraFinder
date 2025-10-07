@@ -7,6 +7,7 @@ import com.dlsc.gemsfx.daterange.DateRangeView;
 import data.model.MapPoint;
 import data.model.Trip;
 import data.model.WalkingRoute;
+import java.time.LocalDate;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -14,15 +15,13 @@ import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.util.StringConverter;
-import org.controlsfx.control.CheckListView;
-import org.controlsfx.control.SearchableComboBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.controlsfx.control.CheckListView;
+import org.controlsfx.control.SearchableComboBox;
+import service.GearListHelper;
 import service.WeekendHelper;
 import ui.utils.TripFormValidator;
-import service.GearListHelper;
-
-import java.time.LocalDate;
 
 /**
  * Controller for creating or editing trips in the Trip Planner screen.
@@ -65,7 +64,8 @@ public class TripPlannerController extends ScreenController {
         this.selectedRoute = trip.getDestination();
     }
 
-    @FXML private void initialize() {
+    @FXML
+    private void initialize() {
         validator = new TripFormValidator(tripNameErrorLabel);
         gearHelper = new GearListHelper(gearListView);
 
@@ -81,11 +81,12 @@ public class TripPlannerController extends ScreenController {
     private void setupUIBindings() {
         disableButtonIfNoSelection(removeGearButton, gearListView);
         activateButtonIfText(addGearTxtField, addGearButton);
-        gearListView.prefHeightProperty().bind(
-                Bindings.size(gearListView.getItems())
-                        .multiply(gearListView.getFixedCellSize())
-                        .add(2)
-        );
+        gearListView
+                .prefHeightProperty()
+                .bind(
+                        Bindings.size(gearListView.getItems())
+                                .multiply(gearListView.getFixedCellSize())
+                                .add(2));
     }
 
     /**
@@ -94,13 +95,19 @@ public class TripPlannerController extends ScreenController {
      */
     private void initDateRangePicker() {
         DateRangeView view = dateRangePicker.getDateRangeView();
-        view.getPresets().setAll(
-                new DateRangePreset("Today", () -> new DateRange("Today", LocalDate.now())),
-                new DateRangePreset("Tomorrow", () -> new DateRange("Tomorrow", LocalDate.now().plusDays(1))),
-                new DateRangePreset("Weekend", () -> new DateRange("Weekend",
-                        WeekendHelper.getNextSaturday(LocalDate.now()),
-                        WeekendHelper.getNextSunday(LocalDate.now())
-                )));
+        view.getPresets()
+                .setAll(
+                        new DateRangePreset("Today", () -> new DateRange("Today", LocalDate.now())),
+                        new DateRangePreset(
+                                "Tomorrow",
+                                () -> new DateRange("Tomorrow", LocalDate.now().plusDays(1))),
+                        new DateRangePreset(
+                                "Weekend",
+                                () ->
+                                        new DateRange(
+                                                "Weekend",
+                                                WeekendHelper.getNextSaturday(LocalDate.now()),
+                                                WeekendHelper.getNextSunday(LocalDate.now()))));
     }
 
     /**
@@ -109,26 +116,37 @@ public class TripPlannerController extends ScreenController {
      */
     private void setupListeners() {
         // Validate trip name and date range
-        tripNameTxtField.textProperty().addListener((obs, oldVal, newVal) -> {
-            validator.validateTripName(tripNameTxtField);
-            updateSaveButtonState();
-        });
+        tripNameTxtField
+                .textProperty()
+                .addListener(
+                        (obs, oldVal, newVal) -> {
+                            validator.validateTripName(tripNameTxtField);
+                            updateSaveButtonState();
+                        });
 
-        dateRangePicker.valueProperty().addListener((obs, oldVal, newVal) -> updateSaveButtonState());
+        dateRangePicker
+                .valueProperty()
+                .addListener((obs, oldVal, newVal) -> updateSaveButtonState());
 
         // Detect form changes
         formChanged.addListener((obs, oldVal, newVal) -> resetFormButton.setDisable(!newVal));
         tripNameTxtField.textProperty().addListener((obs, oldVal, newVal) -> formChanged.set(true));
         dateRangePicker.valueProperty().addListener((obs, oldVal, newVal) -> formChanged.set(true));
         notesTextArea.textProperty().addListener((obs, oldVal, newVal) -> formChanged.set(true));
-        gearListView.getItems().addListener((ListChangeListener<String>) c -> formChanged.set(true));
-        trackSelectComboBox.getSelectionModel().selectedItemProperty().addListener((obs, old, newPoint) -> {
-            if (newPoint != null) {
-                selectedRoute = (WalkingRoute) newPoint;
-                pointNameLabel.setText(newPoint.getName());
-                formChanged.set(true);
-            }
-        });
+        gearListView
+                .getItems()
+                .addListener((ListChangeListener<String>) c -> formChanged.set(true));
+        trackSelectComboBox
+                .getSelectionModel()
+                .selectedItemProperty()
+                .addListener(
+                        (obs, old, newPoint) -> {
+                            if (newPoint != null) {
+                                selectedRoute = (WalkingRoute) newPoint;
+                                pointNameLabel.setText(newPoint.getName());
+                                formChanged.set(true);
+                            }
+                        });
     }
 
     /**
@@ -137,14 +155,21 @@ public class TripPlannerController extends ScreenController {
      */
     private void populateRoutes() {
         trackSelectComboBox.getItems().setAll(getDao().getWalkingRoutes(null));
-        trackSelectComboBox.setConverter(new StringConverter<>() {
-            @Override public String toString(MapPoint point) { return point == null ? "" : point.getName(); }
-            @Override public MapPoint fromString(String name) {
-                return trackSelectComboBox.getItems()
-                        .stream().filter(p -> p.getName().equalsIgnoreCase(name))
-                        .findFirst().orElse(null);
-            }
-        });
+        trackSelectComboBox.setConverter(
+                new StringConverter<>() {
+                    @Override
+                    public String toString(MapPoint point) {
+                        return point == null ? "" : point.getName();
+                    }
+
+                    @Override
+                    public MapPoint fromString(String name) {
+                        return trackSelectComboBox.getItems().stream()
+                                .filter(p -> p.getName().equalsIgnoreCase(name))
+                                .findFirst()
+                                .orElse(null);
+                    }
+                });
     }
 
     /**
@@ -158,12 +183,14 @@ public class TripPlannerController extends ScreenController {
         } else {
             pointNameLabel.setText(selectedRoute.getName());
             trackSelectComboBox.setValue(selectedRoute);
-            dateRangePicker.setValue(new DateRange("Select trip dates", LocalDate.now(), LocalDate.now()));
+            dateRangePicker.setValue(
+                    new DateRange("Select trip dates", LocalDate.now(), LocalDate.now()));
             resetFormButton.setDisable(true);
         }
     }
 
-    @FXML private void handleButtonSave() {
+    @FXML
+    private void handleButtonSave() {
         if (!validator.isFormValid(tripNameTxtField)) return;
 
         if (editMode) {
@@ -176,11 +203,13 @@ public class TripPlannerController extends ScreenController {
         formChanged.set(false);
     }
 
-    @FXML private void handleButtonClear() {
+    @FXML
+    private void handleButtonClear() {
         clearForm();
     }
 
-    @FXML private void handleButtonReset() {
+    @FXML
+    private void handleButtonReset() {
         if (editMode && editedTrip != null) {
             fillFormFromTrip(editedTrip);
         } else {
@@ -191,12 +220,14 @@ public class TripPlannerController extends ScreenController {
         formChanged.set(false);
     }
 
-    @FXML private void handleAddGear() {
+    @FXML
+    private void handleAddGear() {
         gearHelper.addItem(addGearTxtField);
         formChanged.set(true);
     }
 
-    @FXML private void handleRemoveGear() {
+    @FXML
+    private void handleRemoveGear() {
         gearHelper.removeSelectedItem();
         formChanged.set(true);
     }
@@ -208,7 +239,9 @@ public class TripPlannerController extends ScreenController {
      */
     private Trip buildTripFromForm() {
         DateRange range = dateRangePicker.getValue();
-        return getNavigationManager().getTripDao().create()
+        return getNavigationManager()
+                .getTripDao()
+                .create()
                 .tripName(tripNameTxtField.getText().trim())
                 .startDate(range.getStartDate())
                 .endDate(range.getEndDate())
@@ -225,14 +258,17 @@ public class TripPlannerController extends ScreenController {
      */
     private void updateTripFromForm(Trip trip) {
         DateRange range = dateRangePicker.getValue();
-        editedTrip = getNavigationManager().getTripDao().update(trip)
-                .tripName(tripNameTxtField.getText().trim())
-                .startDate(range.getStartDate())
-                .endDate(range.getEndDate())
-                .destination(selectedRoute)
-                .notes(notesTextArea.getText())
-                .gear(gearHelper.toMap())
-                .build();
+        editedTrip =
+                getNavigationManager()
+                        .getTripDao()
+                        .update(trip)
+                        .tripName(tripNameTxtField.getText().trim())
+                        .startDate(range.getStartDate())
+                        .endDate(range.getEndDate())
+                        .destination(selectedRoute)
+                        .notes(notesTextArea.getText())
+                        .gear(gearHelper.toMap())
+                        .build();
     }
 
     /**
@@ -242,7 +278,8 @@ public class TripPlannerController extends ScreenController {
      */
     private void fillFormFromTrip(Trip trip) {
         tripNameTxtField.setText(trip.getTripName());
-        dateRangePicker.setValue(new DateRange("Trip Dates", trip.getStartDate(), trip.getEndDate()));
+        dateRangePicker.setValue(
+                new DateRange("Trip Dates", trip.getStartDate(), trip.getEndDate()));
         notesTextArea.setText(trip.getNotes());
         trackSelectComboBox.setValue(trip.getDestination());
         gearHelper.fillFromMap(trip.getGear());
@@ -254,7 +291,8 @@ public class TripPlannerController extends ScreenController {
      */
     private void clearForm() {
         tripNameTxtField.clear();
-        dateRangePicker.setValue(new DateRange("Select trip dates", LocalDate.now(), LocalDate.now()));
+        dateRangePicker.setValue(
+                new DateRange("Select trip dates", LocalDate.now(), LocalDate.now()));
         notesTextArea.clear();
         gearListView.getItems().clear();
         addGearTxtField.clear();
@@ -284,7 +322,18 @@ public class TripPlannerController extends ScreenController {
         button.disableProperty().bind(textField.textProperty().isEmpty());
     }
 
-    @Override public String getFxmlFile() { return "/fxml/tripPlanner.fxml"; }
-    @Override public String getTitle() { return "Trip Planner"; }
-    @Override public Screen getScreenId() { return Screen.TRIP; }
+    @Override
+    public String getFxmlFile() {
+        return "/fxml/tripPlanner.fxml";
+    }
+
+    @Override
+    public String getTitle() {
+        return "Trip Planner";
+    }
+
+    @Override
+    public Screen getScreenId() {
+        return Screen.TRIP;
+    }
 }

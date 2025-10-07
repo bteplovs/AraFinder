@@ -1,5 +1,7 @@
 package service;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import javafx.embed.swing.JFXPanel;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -7,8 +9,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import ui.utils.TripFormValidator;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 public class TripFormValidatorTest {
 

@@ -1,11 +1,10 @@
 package service;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.LocalDate;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 public class WeekendHelperTest {
 
@@ -42,6 +41,4 @@ public class WeekendHelperTest {
         assertEquals(LocalDate.of(2025, 10, 18), WeekendHelper.getNextSaturday(sunday));
         assertEquals(LocalDate.of(2025, 10, 19), WeekendHelper.getNextSunday(sunday));
     }
-
-
 }

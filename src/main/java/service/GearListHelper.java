@@ -1,8 +1,8 @@
 package service;
 
-import org.controlsfx.control.CheckListView;
-import javafx.scene.control.TextField;
 import java.util.*;
+import javafx.scene.control.TextField;
+import org.controlsfx.control.CheckListView;
 
 public class GearListHelper {
     private final CheckListView<String> listView;
@@ -14,7 +14,7 @@ public class GearListHelper {
     public void addItem(TextField textField) {
         String text = textField.getText().trim();
         if (text.isEmpty()) return;
-        String formatted = text.substring(0,1).toUpperCase() + text.substring(1);
+        String formatted = text.substring(0, 1).toUpperCase() + text.substring(1);
         listView.getItems().add(formatted);
         textField.clear();
     }
@@ -34,8 +34,9 @@ public class GearListHelper {
 
     public void fillFromMap(Map<String, Boolean> gearMap) {
         listView.getItems().setAll(gearMap.keySet());
-        gearMap.forEach((item, checked) -> {
-            if (checked) listView.getCheckModel().check(item);
-        });
+        gearMap.forEach(
+                (item, checked) -> {
+                    if (checked) listView.getCheckModel().check(item);
+                });
     }
 }
