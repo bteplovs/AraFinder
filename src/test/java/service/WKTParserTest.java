@@ -243,7 +243,7 @@ class WKTParserTest {
                 assertArrayEquals(expected, l.toArray(Point[]::new));
             }
         }
-
+        //spotless:off
         @Test
         void inconsistentWhitespace() {
             var line =
@@ -262,6 +262,7 @@ class WKTParserTest {
             assertArrayEquals(
                     line(10000, 40000, 0).toArray(Point[]::new), line.get(4).toArray(Point[]::new));
         }
+        //spotless:on
     }
 
     @Nested
