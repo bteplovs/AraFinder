@@ -86,20 +86,23 @@ public class OpenWeatherMapClient {
      * @throws InterruptedException     if the API is not configured
      * @throws JsonSyntaxException      if the API response body cannot be parsed into OneHourIntervalDTO Object
      */
-    public OneHourIntervalDTO fetchHistoryData(double longitude, double latitude, Instant startUtc)
+    public OneHourIntervalDTO fetchHistoryData(double latitude, double longitude)
             throws URISyntaxException, IOException, InterruptedException {
 
         if (API_KEY == null || API_KEY.trim().isEmpty()) {
             throw new IllegalStateException("Weather API Key not found.");
         }
 
+        Instant endUtc = Instant.now();
+        Instant startUtc = endUtc.minus(Duration.ofDays(7));
+        long endSec = endUtc.getEpochSecond();
         long startSec = startUtc.getEpochSecond();
 
         String url =
                 String.format(
                         "https://history.openweathermap.org/data/2.5/history/city"
-                                + "?lat=%.6f&lon=%.6f&type=hour&start=%d&cnt=168&units=metric&appid=%s",
-                        latitude, longitude, startSec, API_KEY);
+                                + "?lat=%.6f&lon=%.6f&type=hour&start=%d&end=%d&units=metric&appid=%s",
+                        latitude, longitude, startSec, endSec, API_KEY);
 
         HttpRequest request =
                 (HttpRequest.newBuilder()
