@@ -46,7 +46,11 @@
     let map;
     var javaScriptBridge; // must be declared as var (will not be correctly assigned in java with let keyword)
     let markers;
-    let geoJson;
+
+    /* walking route variables */
+    let walkingRoutes = new Map();
+    let geoJsonLayer;
+
 
     let jsConnector = {
         initMap: initMap,
@@ -72,8 +76,8 @@
         });
         map.addLayer(markers);
 
-        geoJson = L.geoJson();
-        map.addLayer(geoJson);
+        geoJsonLayer = L.geoJson();
+        map.addLayer(geoJsonLayer);
 
         map.on("click", onMapClicked)
     }
@@ -88,7 +92,7 @@
         let markerIcon = iconPath ? L.icon({
             iconUrl: iconPath,
             // iconUrl: 'https://static.thenounproject.com/attribution/5116558-600.png',
-            iconSize: [25,40 ],
+            iconSize: [25, 40],
             iconAnchor: [12, 40],
             popupAnchor: [0, -40]
         }) : undefined;
@@ -103,7 +107,7 @@
             </div>
             <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; padding:8px; box-sizing:border-box;">
               <div>
-                ${name ? `<h3 style="margin:0 0 5px 0;">${name}</h3>` : ''}
+                ${name ? `<h3 style="margin:0 0 5px 0;display: -webkit-box;     -webkit-line-clamp: 2; /* number of lines */     -webkit-box-orient: vertical;     overflow: hidden;     text-overflow: ellipsis;">${name}</h3>` : ''}
                 ${region ? `<p style="margin:0;">${region}</p>` : ''}
               </div>
               <button style="align-self:flex-start;">More →</button>
@@ -111,32 +115,43 @@
           </div>
         `);
 
+        if (type == "WALKING_ROUTE") {
+            marker.on('mouseover', function (e) {
+                renderGeoJson(id);
+            });
+            marker.on('mouseout', function (e) {
+                if (!marker.isPopupOpen()) {
+                    clearGeoJson(id);
+                }
+            });
 
-
-        marker.on('mouseover', function (e) {
-            if (type == "WALKING_ROUTE") {
-                renderGeoJson(javaScriptBridge.getWalkingRouteGeoJson(id))
-            }
-        });
-
-        marker.on('mouseout', function (e) {
-            if (type == "WALKING_ROUTE"){
-                clearGeoJson();
-            }
-        })
-
-
+            marker.on('popupopen', function () {
+                renderGeoJson(id);
+            });
+            marker.on('popupclose', function () {
+                clearGeoJson(id);
+            });
+        }
 
         markers.addLayer(marker);
     }
 
-    function renderGeoJson(geoJsonFeatureString) {
-       var geoJsonFeature = JSON.parse(geoJsonFeatureString)
-       geoJson.addData(geoJsonFeature);
+    function renderGeoJson(id) {
+        if (walkingRoutes.has(id)) return; // already rendered
+
+        var geoJsonFeature = JSON.parse(javaScriptBridge.getWalkingRouteGeoJson(id))
+
+        const layer = L.geoJSON(geoJsonFeature).addTo(geoJsonLayer);
+
+        walkingRoutes.set(id, layer);
     }
 
-    function  clearGeoJson(){
-        geoJson.clearLayers();
+    function clearGeoJson(id) {
+        const layer = walkingRoutes.get(id);
+        if (layer) {
+            geoJsonLayer.removeLayer(layer);
+            walkingRoutes.delete(id);
+        }
     }
 </script>
 </body>
