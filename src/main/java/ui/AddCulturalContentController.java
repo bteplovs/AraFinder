@@ -211,7 +211,7 @@ public class AddCulturalContentController {
 
     /**
      * Information is validated to for emptiness
-     * @param textArea - The box where information is entered
+     * @param textArea - The Textbox where information is entered
      * @return - a boolean verifying if information is entered or not
      */
     private boolean validateInfo(TextArea textArea) {
