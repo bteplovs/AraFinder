@@ -17,7 +17,6 @@ import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ui.components.TripCardController;
-
 import ui.utils.DebounceChangeListener;
 
 /** The controller for the my trips screen, where all trips are listed */
@@ -44,16 +43,15 @@ public class TripsController extends ScreenController {
                         List.of(NONE, NAME_AZ, NAME_ZA, DATE_NEWEST, DATE_OLDEST)));
         filterTripsChoiceBox.getSelectionModel().selectFirst();
 
-
         filterTripsTextField
                 .textProperty()
                 .addListener(
-                        new DebounceChangeListener<String>() {
-            @Override
-            public void onChanged(String value)  {
-                            applySearchAndFilter();
-                        }});
-
+                        new DebounceChangeListener<>() {
+                            @Override
+                            public void onChanged(String value) {
+                                applySearchAndFilter();
+                            }
+                        });
 
         filterTripsChoiceBox
                 .getSelectionModel()
@@ -64,14 +62,19 @@ public class TripsController extends ScreenController {
                         });
 
         // Listener for empty trip page
-        myTripsCardContainer.getChildren().addListener((ListChangeListener<Node>) change -> {
-            toggleEmptyLabel();
-        });
+        myTripsCardContainer
+                .getChildren()
+                .addListener(
+                        (ListChangeListener<Node>)
+                                change -> {
+                                    toggleEmptyLabel();
+                                });
 
         List<Trip> trips = getNavigationManager().getTripDao().getAll();
         loadTripCards(trips);
         toggleEmptyLabel();
     }
+
     // spotless:on
 
     /**
@@ -137,7 +140,7 @@ public class TripsController extends ScreenController {
     // spotless:on
 
     private void toggleEmptyLabel() {
-        List<Trip> allTrips = getDao().getTrips();
+        List<Trip> allTrips = getNavigationManager().getTripDao().getAll();
         if (allTrips.isEmpty()) {
             userNotifLabel.setText("Nothing to show — Create a trip to get started");
             userNotifLabel.setVisible(true);
