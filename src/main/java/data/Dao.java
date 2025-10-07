@@ -8,15 +8,15 @@ import data.model.MapRoute;
 import data.model.Trip;
 import data.model.WalkingRoute;
 import filter.FilterParameters;
-import org.jetbrains.annotations.NotNullByDefault;
-import org.jetbrains.annotations.Nullable;
-
 import java.time.LocalDate;
 import java.util.List;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The base interface for all data access objects.
  */
+@Deprecated
 @NotNullByDefault
 public interface Dao {
     /**
@@ -52,12 +52,12 @@ public interface Dao {
     default List<? extends MapRoute> getRoutes(@Nullable FilterParameters filterParameters) {
         return getWalkingRoutes(filterParameters);
     }
+
     /**
      * @return A list of cultural content for the provided point, or null if no content exists.
      */
     @Nullable
     List<CulturalContent> getCulturalContent(MapPoint point);
-
 
     /**
      * @return A list of all current cultural content. There is no guarantee that this list is mutable, so copy it if you wish to mutate it.
@@ -68,7 +68,6 @@ public interface Dao {
      * @return All currently saved trips.
      */
     List<Trip> getTrips();
-
 
     /**
      * Saves the provided list of huts.
@@ -106,11 +105,10 @@ public interface Dao {
     void saveCulturalContent(MapPoint point, CulturalContent culturalContent);
 
     /**
-    Saves a new piece of cultural content
-    @return a new CulturalContent instance with a guaranteed new unique Id
+     * Saves a new piece of cultural content
+     * @return a new CulturalContent instance with a guaranteed new unique Id
      */
     CulturalContent saveNewCulturalContent(MapPoint point, String image, String info, String url);
-
 
     /**
      * @param huts A list of huts to delete.

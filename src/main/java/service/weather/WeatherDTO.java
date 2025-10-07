@@ -9,16 +9,18 @@ import java.util.List;
  * This class and its nested static classes map to the structure of the JSON
  * @see <a href="https://openweathermap.org/forecast5">OpenWeatherMap 5-Day Forecast API Documentation</a>
  */
-
 public class WeatherDTO {
 
     public List<WeatherData> list;
+    public City city;
 
     public static class WeatherData {
         @SerializedName("dt")
         public long dt;
+
         @SerializedName("dt_txt")
         public String dt_txt;
+
         public Main main;
         public List<Weather> weather;
         public Clouds clouds;
@@ -27,22 +29,25 @@ public class WeatherDTO {
         public Wind wind;
         public Rain rain;
         public Snow snow;
-        public Sys sys;         //TODO: implement sys (sunset and rise data)
-
+        public Sys sys;
     }
 
     public static class Main {
         public double temp;
+
         @SerializedName("feels_like")
         public double feelsLike;
+
         @SerializedName("temp_min")
         public double tempMin;
+
         @SerializedName("temp_max")
         public double tempMax;
+
         public int pressure;
         public int humidity;
-
     }
+
     public static class Weather {
         public int id;
         public String description;
@@ -56,7 +61,7 @@ public class WeatherDTO {
     public static class Wind {
         public double speed;
         public int deg;
-        public double gust;     //TODO: implement gusting data
+        public double gust; // TODO: implement gusting data
     }
 
     public static class Rain {
@@ -70,6 +75,11 @@ public class WeatherDTO {
     }
 
     public static class Sys {
-        public String pod;      //TODO: implement part of day
+        public String pod; // TODO: implement part of day
+    }
+
+    public static class City {
+        public long sunrise;
+        public long sunset;
     }
 }

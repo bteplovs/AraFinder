@@ -1,19 +1,25 @@
 package ui;
 
-import data.*;
+import data.dao.SqlDao;
+import data.dao.builder.CulturalContentBuilder;
+import data.model.CulturalContent;
 import data.model.MapPoint;
+import java.io.File;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import java.net.URI;
-import java.net.URL;
+import org.jetbrains.annotations.NotNull;
+import ui.utils.FileHandler;
 
 /** The controller for the add cultural content screen */
 public class AddCulturalContentController {
@@ -21,33 +27,59 @@ public class AddCulturalContentController {
     private static final Logger logger = LogManager.getLogger(AddCulturalContentController.class);
 
     MapPoint mapPoint;
-    Dao dao;
+    SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao;
     DetailedViewController detailedViewController;
+    Stage stage;
 
     @FXML TextField urlTextField;
     @FXML TextArea infoTextBox;
     @FXML Label errorLabel;
+    String filePath = null;
 
-
-    public AddCulturalContentController(MapPoint mapPoint, Dao dao) {
+    public AddCulturalContentController(
+            MapPoint mapPoint, SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao) {
         this.dao = dao;
         this.mapPoint = mapPoint;
     }
-
 
     @FXML
     public void initialize() {
         errorLabel.setVisible(false);
     }
 
+    /**
+     * Method which is called to set up the file chooser when adding Kaupapa Maori,
+     * allowing users to select image files
+     * @return a File object of an image that the user has selected
+     */
+    public File chooseFile() {
+        // Set up the file chooser
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Open Resource File");
+        File initialDir = new File(System.getProperty("user.home"));
+        if (initialDir.exists() && initialDir.isDirectory()) {
+            fileChooser.setInitialDirectory(initialDir);
+        }
+        fileChooser
+                .getExtensionFilters()
+                .addAll(new FileChooser.ExtensionFilter("Image files", "*.jpg", "*.png", "*.jpeg"));
 
+        // Return the file
+        return fileChooser.showOpenDialog((Stage) errorLabel.getScene().getWindow());
+    }
+
+    /**
+     * Handles adding an image to Kaupapa Maori by saving it in a dedicated Repository
+     * @throws URISyntaxException - Thrown when trying to get the directory path of the jar file
+     *
+     */
     @FXML
-    void handleAddImage() {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Add Image feature Error");
-        alert.setHeaderText(null);
-        alert.setContentText("Add Image feature not implemented yet. To be implemented in deliverable 3!");
-        alert.showAndWait();
+    void handleAddImage() throws URISyntaxException {
+
+        File selectedFile = chooseFile();
+        File imgfile = new File(selectedFile.getAbsolutePath());
+
+        filePath = new FileHandler().storeFile(imgfile, "/KaupapaImages");
     }
 
     void setDetailedViewController(DetailedViewController detailedViewController) {
@@ -65,7 +97,9 @@ public class AddCulturalContentController {
             URI uri = new URI(url);
             URL contenturl = uri.toURL();
             return true;
-        } catch (java.net.MalformedURLException | java.net.URISyntaxException | java.lang.IllegalArgumentException e) {
+        } catch (java.net.MalformedURLException
+                | java.net.URISyntaxException
+                | java.lang.IllegalArgumentException e) {
             return false;
         }
     }
@@ -79,7 +113,7 @@ public class AddCulturalContentController {
      * @param stage is the stage of the window that will be closed.
      */
     void createCulturalContent(String textInfo, String url, String img, Stage stage) {
-        dao.saveNewCulturalContent(this.mapPoint, img, textInfo, url);
+        dao.create().point(this.mapPoint).image(img).info(textInfo).url(url).build();
         detailedViewController.addCulturalContentCards();
         stage.close();
     }
@@ -107,12 +141,20 @@ public class AddCulturalContentController {
             if (validateURL(urlTextField.getText())) {
                 errorLabel.setVisible(false);
                 Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                createCulturalContent(infoTextBox.getText(), urlTextField.getText(),getClass().getResource("/assets/Icon.png").toString(), stage);
+                if (filePath != null) {
+                    createCulturalContent(
+                            infoTextBox.getText(), urlTextField.getText(), filePath, stage);
+                } else {
+                    createCulturalContent(
+                            infoTextBox.getText(),
+                            urlTextField.getText(),
+                            getClass().getResource("/assets/Icon.png").toString(),
+                            stage);
+                }
             } else {
                 errorLabel.setVisible(true);
                 errorLabel.setText("ERROR! Invalid URL");
             }
         }
-
     }
 }

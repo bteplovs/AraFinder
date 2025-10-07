@@ -2,6 +2,11 @@ package ui.components;
 
 import data.Dao;
 import data.model.Trip;
+import java.io.File;
+import java.net.URL;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.Optional;
 import javafx.fxml.FXML;
 import javafx.scene.Cursor;
 import javafx.scene.control.*;
@@ -17,12 +22,6 @@ import service.TripPdfExporter;
 import ui.DetailedViewController;
 import ui.NavigationManager;
 import ui.TripPlannerController;
-
-import java.io.File;
-import java.net.URL;
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
-import java.util.Optional;
 
 /** The controller for each trip card that shows on the trips screen */
 public class TripCardController {
@@ -45,8 +44,13 @@ public class TripCardController {
     private VBox parentContainer;
     private VBox rootCard;
 
-    public void setDao(Dao dao) { this.dao = dao; }
-    public void setNavigationManager(NavigationManager navigationManager) { this.navigationManager = navigationManager;}
+    public void setDao(Dao dao) {
+        this.dao = dao;
+    }
+
+    public void setNavigationManager(NavigationManager navigationManager) {
+        this.navigationManager = navigationManager;
+    }
 
     @FXML
     private void handleEditTrip() {
@@ -58,7 +62,8 @@ public class TripCardController {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Delete Trip");
         alert.setHeaderText(null);
-        alert.setContentText("Are you sure you want to delete this trip? This action cannot be undone.");
+        alert.setContentText(
+                "Are you sure you want to delete this trip? This action cannot be undone.");
         Optional<ButtonType> result = alert.showAndWait();
         if (result.get() == ButtonType.OK) {
             dao.deleteTrip(trip);
@@ -68,12 +73,14 @@ public class TripCardController {
 
     @FXML
     private void handleOnMouseEnteredCard() {
-            tripCardGrid.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.25), 10, 0, 0, 5);");
+        tripCardGrid.setStyle(
+                "-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.25), 10, 0, 0, 5);");
     }
 
     @FXML
     private void handleOnMouseExitedCard() {
-            tripCardGrid.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);");
+        tripCardGrid.setStyle(
+                "-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);");
     }
 
     @FXML
@@ -207,7 +214,8 @@ public class TripCardController {
             Image image = new Image(thumbnailUrl.toExternalForm(), true);
             dataPointImage.setImage(image);
         } else {
-            Image defaultImage = new Image(getClass().getResource("/assets/Icon.png").toExternalForm());
+            Image defaultImage =
+                    new Image(getClass().getResource("/assets/Icon512x512.png").toExternalForm());
             dataPointImage.setImage(defaultImage);
         }
     }
