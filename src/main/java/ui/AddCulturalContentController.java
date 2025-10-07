@@ -11,6 +11,7 @@ import java.net.URL;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -29,12 +30,15 @@ public class AddCulturalContentController {
     MapPoint mapPoint;
     SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao;
     DetailedViewController detailedViewController;
-    Stage stage;
 
     @FXML TextField urlTextField;
     @FXML TextArea infoTextBox;
-    @FXML Label errorLabel;
-    String filePath = null;
+    @FXML Label infoErrorLabel;
+    @FXML Label urlErrorLabel;
+    @FXML Label imageErrorLabel;
+    @FXML Button addCulturalContentButton;
+    @FXML Label wordCounterLabel;
+    String filePath = getClass().getResource("/assets/Icon.png").toString();
 
     public AddCulturalContentController(
             MapPoint mapPoint, SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao) {
@@ -44,7 +48,23 @@ public class AddCulturalContentController {
 
     @FXML
     public void initialize() {
-        errorLabel.setVisible(false);
+        urlErrorLabel.setVisible(false);
+        imageErrorLabel.setVisible(false);
+        addCulturalContentButton.setDisable(true);
+
+        infoTextBox
+                .textProperty()
+                .addListener(
+                        (observable, oldValue, newValue) -> {
+                            validateInfo(infoTextBox);
+                        });
+
+        urlTextField
+                .textProperty()
+                .addListener(
+                        (observable, oldValue, newValue) -> {
+                            validateURL(urlTextField.getText());
+                        });
     }
 
     /**
@@ -65,7 +85,28 @@ public class AddCulturalContentController {
                 .addAll(new FileChooser.ExtensionFilter("Image files", "*.jpg", "*.png", "*.jpeg"));
 
         // Return the file
-        return fileChooser.showOpenDialog((Stage) errorLabel.getScene().getWindow());
+        return fileChooser.showOpenDialog((Stage) infoErrorLabel.getScene().getWindow());
+    }
+
+    /**
+     * Checks if a file is not too large (does not exceed 5MB).
+     * Also handles the error messages related to file length.
+     *
+     * @param file - The File which length is checked
+     * @return - boolean value of whether the file is of valid length (<5MB)
+     */
+    private boolean validFileLength(File file) {
+        long maxBytes = 5 * 1024 * 1024;
+        if (file.length() > maxBytes) {
+            imageErrorLabel.setVisible(true);
+            imageErrorLabel.setText("Image is too large (exceeds 5MB)");
+            addCulturalContentButton.setDisable(true);
+            return false;
+        } else {
+            imageErrorLabel.setVisible(false);
+            addCulturalContentButton.setDisable(false);
+            return true;
+        }
     }
 
     /**
@@ -77,29 +118,75 @@ public class AddCulturalContentController {
     void handleAddImage() throws URISyntaxException {
 
         File selectedFile = chooseFile();
+
+        if (!validFileLength(selectedFile)) {
+            return;
+        }
+
         File imgfile = new File(selectedFile.getAbsolutePath());
 
         filePath = new FileHandler().storeFile(imgfile, "/KaupapaImages");
     }
 
-    void setDetailedViewController(DetailedViewController detailedViewController) {
+    protected void setDetailedViewController(DetailedViewController detailedViewController) {
         this.detailedViewController = detailedViewController;
     }
 
     /**
-     * Ensures the URL entered is a valid url that exists and not random string of characters
+     * Information is validated to for emptiness
+     * @param textArea - The box where information is entered
+     * @return - a boolean verifying if information is entered or not
+     */
+    private boolean validateInfo(TextArea textArea) {
+        boolean validInfo = true;
+
+        int charCount = infoTextBox.getText().length();
+        wordCounterLabel.setText(charCount + "/200 Characters");
+
+        if (textArea.getText().trim().isEmpty()) {
+            textArea.setStyle("-fx-text-box-border: red");
+            infoErrorLabel.setText("Text Information is empty!");
+            infoErrorLabel.setVisible(true);
+            addCulturalContentButton.setDisable(true);
+            validInfo = false;
+        } else if (charCount > 200) {
+            textArea.setStyle("-fx-text-box-border: red");
+            wordCounterLabel.setStyle("-fx-text-fill: red");
+            infoErrorLabel.setVisible(true);
+            infoErrorLabel.setText("Max Character limit of 200 exceeded!");
+            addCulturalContentButton.setDisable(true);
+            validInfo = false;
+        } else {
+            textArea.setStyle("-fx-text-box-border: green");
+            wordCounterLabel.setStyle("-fx-text-fill: black");
+            addCulturalContentButton.setDisable(false);
+            infoErrorLabel.setVisible(false);
+        }
+        return validInfo;
+    }
+
+    /**
+     * Ensures the URL entered is a valid url that exists and not random string of characters.
+     * Handles all display of error message related to invalid URLs
      *
      * @param url is the url to check
      * @return a boolean value of true is the url is valid, false otherwise
      */
-    Boolean validateURL(String url) {
+    private boolean validateURL(String url) {
         try {
-            URI uri = new URI(url);
-            URL contenturl = uri.toURL();
+            if (!url.trim().isEmpty()) {
+                URL url1 = new URI(url).toURL();
+            }
+            addCulturalContentButton.setDisable(false);
+            urlTextField.setStyle("-fx-text-box-border: green");
+            urlErrorLabel.setVisible(false);
             return true;
         } catch (java.net.MalformedURLException
                 | java.net.URISyntaxException
                 | java.lang.IllegalArgumentException e) {
+            urlTextField.setStyle("-fx-text-box-border: red");
+            urlErrorLabel.setVisible(true);
+            addCulturalContentButton.setDisable(true);
             return false;
         }
     }
@@ -107,53 +194,31 @@ public class AddCulturalContentController {
     /**
      * Creates a new cultural content object and stores it in the dao before closing the current window
      *
-     * @param textInfo is the string of information that the user has entered
      * @param url is url the user has entered into the text field
      * @param img is the image that the user has selected or the default AraFinder Icon
      * @param stage is the stage of the window that will be closed.
      */
-    void createCulturalContent(String textInfo, String url, String img, Stage stage) {
-        dao.create().point(this.mapPoint).image(img).info(textInfo).url(url).build();
+    void createCulturalContent(String url, String img, Stage stage) {
+        dao.create().point(this.mapPoint).image(img).info(infoTextBox.getText()).url(url).build();
         detailedViewController.addCulturalContentCards();
         stage.close();
     }
 
     /**
-     *  Handles the event that add cultural content button is clicked. If the info box or url textfield is empty or the
-     *  url is invalid or the number of words is greater than 200, an error label is displayed with specific messages
-     *  for each error. Otherwise, new cultural content is created.
+     *  Handles the event that add cultural content button is clicked. Checks that the URL field and info field contains
+     *  valid input. If so, then calls createCulturalContent based on if URL is empty or not
      *
      * @param event allows the method to retrieve the stage of the current window which is used to pass to another method
      *
      */
     @FXML
-    void handleAddCulturalContent(ActionEvent event) {
-        if (infoTextBox.getText().isBlank()) {
-            errorLabel.setVisible(true);
-            errorLabel.setText("ERROR! Text Information is empty!");
-        } else if (infoTextBox.getText().split("\\s+").length > 200) {
-            errorLabel.setVisible(true);
-            errorLabel.setText("Max word limit of 200 exceeded!");
-        } else if (urlTextField.getText().isBlank()) {
-            errorLabel.setVisible(true);
-            errorLabel.setText("ERROR! URL is empty!");
-        } else {
-            if (validateURL(urlTextField.getText())) {
-                errorLabel.setVisible(false);
-                Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                if (filePath != null) {
-                    createCulturalContent(
-                            infoTextBox.getText(), urlTextField.getText(), filePath, stage);
-                } else {
-                    createCulturalContent(
-                            infoTextBox.getText(),
-                            urlTextField.getText(),
-                            getClass().getResource("/assets/Icon.png").toString(),
-                            stage);
-                }
+    private void handleAddCulturalContent(ActionEvent event) {
+        if (validateInfo(infoTextBox) && validateURL(urlTextField.getText())) {
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            if (urlTextField.getText().isEmpty()) {
+                createCulturalContent(null, filePath, stage);
             } else {
-                errorLabel.setVisible(true);
-                errorLabel.setText("ERROR! Invalid URL");
+                createCulturalContent(urlTextField.getText(), filePath, stage);
             }
         }
     }
