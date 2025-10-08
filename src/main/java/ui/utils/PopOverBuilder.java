@@ -215,6 +215,7 @@ public class PopOverBuilder implements Builder<PopOver> {
                         actionEvent.handle(event);
                         popOver.hide();
                     });
+            popOverFooterActionButton.getStyleClass().add("footer-action-button");
 
             popOverFooter.getChildren().addAll(popOverFooterSpacer, popOverFooterActionButton);
         }
