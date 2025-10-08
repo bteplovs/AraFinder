@@ -210,6 +210,9 @@
     -fx-background-color: -secondary-accent-button;
 }
 
+.table-view .column-header.action-column .label {
+    -fx-opacity: 0;
+}
 /* scroll bar */
 .scroll-bar {
     -fx-background-color: transparent;

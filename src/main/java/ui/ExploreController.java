@@ -351,9 +351,13 @@ public class ExploreController extends ScreenController {
     }
 
     private <T extends MapPoint> @NotNull TableColumn<T, Void> makeActionCol() {
-        TableColumn<T, Void> actionCol = new TableColumn<>("");
+        TableColumn<T, Void> actionCol = new TableColumn<>("Action");
+        actionCol.getStyleClass().add("action-column");
 
+        actionCol.setSortable(false);
+        actionCol.setResizable(false);
         actionCol.setPrefWidth(20);
+
         actionCol.setCellFactory(
                 col ->
                         new TableCell<>() {
