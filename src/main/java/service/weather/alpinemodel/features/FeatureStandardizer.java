@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * Standardizer for the numerical features of {@link FeatureOrder} it does this by storing the standard deviation and
- * averages of the features.
+ * averages of the features, from the scaler from the alpine model
  * <p>
  * Supports loading from JSON file or path and computing (z-score)
  */
@@ -16,7 +16,7 @@ public class FeatureStandardizer {
     private final Map<String, Double> standardDeviation;
 
     /**
-     * Creates an instance of FeatureStandardizer with given mean on standard deviation
+     * Creates an instance of FeatureStandardizer with given mean and standard deviation
      * @param mean the mean parsed
      * @param standardDeviation the standard deviation parsed
      */
@@ -29,7 +29,6 @@ public class FeatureStandardizer {
      * Loads a {@code FeatureStandardizer} from a JSON file located in the class path
      * @param resourcePath the class path
      * @return a new {@code FeatureStandardizer} from the provided class path
-     * @throws IOException          if an I/O error occurs during loading
      */
     public static FeatureStandardizer loadFromClassPath(String resourcePath) {
         var cl = Thread.currentThread().getContextClassLoader();
@@ -59,7 +58,6 @@ public class FeatureStandardizer {
      * Constructs a {@code FeatureStandardizer} from JSON content
      * @param json the reader providing the JSON input
      * @return a {@code FeatureStandardizer} instance populated with parsed statistics
-     * @throws IOException            if an I/O error occurs during loading
      */
     public static FeatureStandardizer fromJson(String json) {
         var rootEl = com.google.gson.JsonParser.parseString(json);
@@ -93,7 +91,6 @@ public class FeatureStandardizer {
             std.put(e.getKey(), e.getValue().getAsDouble());
         }
 
-        // Optional: ensure both maps have the same keys
         if (!mean.keySet().equals(std.keySet())) {
             throw new IllegalStateException("Keys of 'mean' and 'std' must match");
         }

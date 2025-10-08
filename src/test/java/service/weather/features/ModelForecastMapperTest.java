@@ -22,8 +22,6 @@ class ModelForecastMapperTest {
     private static final ZoneId  NZ = ZoneId.of("Pacific/Auckland");
 
 
-
-
     @Test
     void throwsOnWrongLength() {
 
@@ -84,13 +82,11 @@ class ModelForecastMapperTest {
 
 
     /* -- Helpers --*/
-
-
-    private float[] zeros()
-    {
+    private float[] zeros() {
         return new float[STEPS * FEATURES];
     }
 
+    /* -- Builds a float[] with safe defaults to avoid hand writing all numbers -- */
     private float[] baseWith(int step, float temp, float u, float v, float windMs, float rainLogit, float rainMm, float snowLogit, float snowMm)
     {
         float[] flat = zeros();
@@ -118,13 +114,9 @@ class ModelForecastMapperTest {
         return flat;
     }
 
-    private Clock fixedClockHour(String utcIsoHour)
-    {
+    private Clock fixedClockHour(String utcIsoHour) {
         // utcIsoHour must be on the hour, e.g. "2025-10-08T00:00:00Z"
         Instant instant = Instant.parse(utcIsoHour);
         return Clock.fixed(instant, NZ);
     }
-
-
-
 }
