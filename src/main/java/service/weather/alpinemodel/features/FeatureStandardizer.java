@@ -1,7 +1,6 @@
 package service.weather.alpinemodel.features;
 
 import com.google.gson.JsonParser;
-
 import java.io.*;
 import java.nio.file.Files;
 import java.util.Map;

@@ -11,13 +11,17 @@ public class FeatureTestUtils {
         s.append("{");
         boolean first = true;
         for (var e : mean.entrySet()) {
-            if (!first) { m.append(","); }
+            if (!first) {
+                m.append(",");
+            }
             m.append("\"").append(e.getKey()).append("\":").append(e.getValue());
             first = false;
         }
         first = true;
         for (var e : std.entrySet()) {
-            if (!first) { s.append(","); }
+            if (!first) {
+                s.append(",");
+            }
             s.append("\"").append(e.getKey()).append("\":").append(e.getValue());
             first = false;
         }

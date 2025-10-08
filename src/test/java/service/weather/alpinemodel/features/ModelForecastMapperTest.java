@@ -9,7 +9,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import service.weather.WeatherForecast;
-import service.weather.alpinemodel.features.ModelForecastMapper;
 
 class ModelForecastMapperTest {
 

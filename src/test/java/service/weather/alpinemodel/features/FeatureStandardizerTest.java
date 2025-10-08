@@ -16,8 +16,7 @@ class FeatureStandardizerTest {
     @Test
     void fromJsonParsesAndExposesValues() {
 
-        String j = json(Map.of("temp", 10.0, "wind", 3.0),
-                        Map.of("temp", 3.0, "wind", 5.0));
+        String j = json(Map.of("temp", 10.0, "wind", 3.0), Map.of("temp", 3.0, "wind", 5.0));
         FeatureStandardizer featureStandardizer = FeatureStandardizer.fromJson(j);
 
         assertEquals(10.0, featureStandardizer.meanOf("temp"));
@@ -29,18 +28,16 @@ class FeatureStandardizerTest {
     @Test
     void stdOfZeroReturnsOne() {
 
-        String j = json(Map.of("temp", 10.0, "wind", 3.0),
-                        Map.of("temp", 0.0, "wind", 5.0));
+        String j = json(Map.of("temp", 10.0, "wind", 3.0), Map.of("temp", 0.0, "wind", 5.0));
         FeatureStandardizer featureStandardizer = FeatureStandardizer.fromJson(j);
 
-        assertEquals(1.0, featureStandardizer.stdOf("temp") );
+        assertEquals(1.0, featureStandardizer.stdOf("temp"));
     }
 
     @Test
     void zWithNullUsesMeanAndReturnsZero() {
 
-        String j = json(Map.of("temp", 10.0, "wind", 3.0),
-                Map.of("temp", 2.0, "wind", 5.0));
+        String j = json(Map.of("temp", 10.0, "wind", 3.0), Map.of("temp", 2.0, "wind", 5.0));
         FeatureStandardizer featureStandardizer = FeatureStandardizer.fromJson(j);
         assertEquals(0.0f, featureStandardizer.z("temp", null));
     }
@@ -48,8 +45,7 @@ class FeatureStandardizerTest {
     @Test
     void zWithValueComputesCorrectly() {
 
-        String j = json(Map.of("temp", 10.0, "wind", 3.0),
-                Map.of("temp", 2.0, "wind", 5.0));
+        String j = json(Map.of("temp", 10.0, "wind", 3.0), Map.of("temp", 2.0, "wind", 5.0));
         FeatureStandardizer featureStandardizer = FeatureStandardizer.fromJson(j);
 
         assertEquals(2.0, featureStandardizer.z("temp", 14.0)); // 14 - 10 / 2 = 2
@@ -57,10 +53,11 @@ class FeatureStandardizerTest {
 
     @Test
     void missingKeyThrows() {
-        String j = json(Map.of("temp", 10.0, "wind", 3.0),
-                Map.of("temp", 2.0, "wind", 5.0));
+        String j = json(Map.of("temp", 10.0, "wind", 3.0), Map.of("temp", 2.0, "wind", 5.0));
         FeatureStandardizer featureStandardizer = FeatureStandardizer.fromJson(j);
-        var ex = assertThrows(IllegalStateException.class, () -> featureStandardizer.meanOf("missing"));
+        var ex =
+                assertThrows(
+                        IllegalStateException.class, () -> featureStandardizer.meanOf("missing"));
         assertTrue(ex.getMessage().contains("Scaler missing column"));
     }
 
@@ -92,8 +89,7 @@ class FeatureStandardizerTest {
     @Test
     void loadReadsFromFileSystems(@TempDir Path tempDir) throws IOException {
 
-        String j = json(Map.of("temp", 10.0, "wind", 3.0),
-                Map.of("temp", 2.0, "wind", 5.0));
+        String j = json(Map.of("temp", 10.0, "wind", 3.0), Map.of("temp", 2.0, "wind", 5.0));
         Path p = tempDir.resolve("aScaler.json");
         Files.writeString(p, j);
 
@@ -104,7 +100,10 @@ class FeatureStandardizerTest {
 
     @Test
     void loadFromClassPathMissingThrows() {
-        var ex = assertThrows(IllegalStateException.class, () -> FeatureStandardizer.loadFromClassPath("missing"));
+        var ex =
+                assertThrows(
+                        IllegalStateException.class,
+                        () -> FeatureStandardizer.loadFromClassPath("missing"));
         assertTrue(ex.getMessage().contains("Failed to load scaler from missing"));
         assertNotNull(ex.getCause());
         assertTrue(ex.getCause() instanceof IllegalStateException);
