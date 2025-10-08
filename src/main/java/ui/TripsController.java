@@ -86,44 +86,40 @@ public class TripsController extends ScreenController {
 
     // spotless:on
 
-    @FXML
-    private void handleAddTrip() {
-        searchableComboBox.getItems().setAll(getDao().getWalkingRoutes(null));
+    // Lazy init of add trip cards to improve performance!
+    @FXML private void handleAddTrip() {
+        searchableComboBox.getItems().setAll(getNavigationManager().getWalkingRouteDao().getAll());
         searchableComboBox.setPromptText("Select Walking Route");
         searchableComboBox.setMaxWidth(Double.MAX_VALUE);
         searchableComboBox.setPrefHeight(20);
         searchableComboBox.setPrefWidth(400);
         searchableComboBox.setVisibleRowCount(5);
 
-        // TODO: ABSTRACT OUT OF HERE!!!!!! AND MAKE MORE EFFECIENT!
-        searchableComboBox.setCellFactory(
-                cb ->
-                        new javafx.scene.control.ListCell<WalkingRoute>() {
-                            @Override
-                            protected void updateItem(WalkingRoute route, boolean empty) {
-                                super.updateItem(route, empty);
-                                if (empty || route == null) {
-                                    setText(null);
-                                    setGraphic(null);
-                                } else {
-                                    // VBox name and details
-                                    VBox vbox = new VBox(2);
-                                    Label nameLabel = new Label(route.getName());
-                                    nameLabel.setStyle(
-                                            "-fx-font-weight: bold; -fx-font-size: 12px;");
-                                    Label detailLabel =
-                                            new Label(
-                                                    route.getRegion()
-                                                            + " - "
-                                                            + route.getDifficulty());
-                                    detailLabel.setStyle(
-                                            "-fx-font-size: 10px; -fx-text-fill: gray;");
-                                    vbox.getChildren().addAll(nameLabel, detailLabel);
-                                    setGraphic(vbox);
-                                    setText(null);
-                                }
-                            }
-                        });
+        searchableComboBox.setCellFactory(cb -> new javafx.scene.control.ListCell<WalkingRoute>() {
+            private final VBox vbox = new VBox(2);
+            private final Label nameLabel = new Label();
+            private final Label detailLabel = new Label();
+
+            {
+                nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 12px;");
+                detailLabel.setStyle("-fx-font-size: 10px; -fx-text-fill: gray;");
+                vbox.getChildren().addAll(nameLabel, detailLabel);
+            }
+
+            @Override
+            protected void updateItem(WalkingRoute route, boolean empty) {
+                super.updateItem(route, empty);
+                if (empty || route == null) {
+                    setGraphic(null);
+                    setText(null);
+                } else {
+                    nameLabel.setText(route.getName());
+                    detailLabel.setText(route.getRegion() + " - " + route.getDifficulty());
+                    setGraphic(vbox);
+                    setText(null);
+                }
+            }
+        });
 
         searchableComboBox.setButtonCell(searchableComboBox.getCellFactory().call(null));
 

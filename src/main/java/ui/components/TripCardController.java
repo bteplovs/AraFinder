@@ -38,6 +38,8 @@ public class TripCardController {
 
     private Trip trip;
 
+    private PopOver cardPopOver;
+
     private SqlDao<Trip, @NotNull TripBuilder> dao;
     private NavigationManager navigationManager;
 
@@ -135,6 +137,13 @@ public class TripCardController {
 
     @FXML
     private void handleCardActions() {
+        setupCardPopOver();
+        cardPopOver.show(cardActionButton);
+    }
+
+    private void setupCardPopOver() {
+        if (cardPopOver != null) return; // already initialized
+
         Button editButton = new Button("Edit Trip");
         Button deleteButton = new Button("Delete Trip");
         Button exportButton = new Button("Export PDF");
@@ -145,36 +154,21 @@ public class TripCardController {
         exportButton.setMaxWidth(Double.MAX_VALUE);
         viewButton.setMaxWidth(Double.MAX_VALUE);
 
-        editButton.setOnAction(
-                e -> {
-                    handleEditTrip();
-                });
-        deleteButton.setOnAction(
-                e -> {
-                    handleDeleteTrip();
-                });
-        exportButton.setOnAction(
-                e -> {
-                    handleExportPDF();
-                });
-        viewButton.setOnAction(
-                e -> {
-                    handleLocationClicked();
-                });
+        editButton.setOnAction(e -> handleEditTrip());
+        deleteButton.setOnAction(e -> handleDeleteTrip());
+        exportButton.setOnAction(e -> handleExportPDF());
+        viewButton.setOnAction(e -> handleLocationClicked());
 
         VBox popContent = new VBox(4, editButton, viewButton, exportButton, deleteButton);
 
-        PopOver pop =
-                new PopOverBuilder()
-                        .withTitle("Trip Actions")
-                        .withContent(popContent)
-                        .withArrowSize(5)
-                        .withWidth(175)
-                        .withDetachable(false)
-                        .withArrowLocation(PopOver.ArrowLocation.TOP_RIGHT)
-                        .build();
-
-        pop.show(cardActionButton);
+        cardPopOver = new PopOverBuilder()
+                .withTitle("Trip Actions")
+                .withContent(popContent)
+                .withArrowSize(5)
+                .withWidth(175)
+                .withDetachable(false)
+                .withArrowLocation(PopOver.ArrowLocation.TOP_RIGHT)
+                .build();
     }
 
     /**
