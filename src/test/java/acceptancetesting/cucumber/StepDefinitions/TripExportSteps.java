@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 import org.apache.logging.log4j.LogManager;
@@ -28,6 +29,7 @@ public class TripExportSteps {
 
     private Path exportPath;
     private Path tempDir;
+
 
     @Before
     public void setup() throws IOException {
@@ -72,6 +74,7 @@ public class TripExportSteps {
         // Simulate file chooser
         exportPath = Files.createTempFile(tempDir, "exported_trip", ".pdf");
     }
+
 
     @Then("the trip is saved in PDF format to the chosen file location")
     public void theTripIsSavedInPDFFormatToTheChosenFileLocation() {
