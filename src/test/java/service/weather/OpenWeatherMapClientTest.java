@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.time.Duration;
+import java.time.Instant;
+
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import service.weather.DTO.OneHourIntervalDTO;
@@ -50,7 +53,7 @@ public class OpenWeatherMapClientTest {
                 System.getenv("API_KEY") != null && !System.getenv("API_KEY").isBlank(),
                 "API_KEY must be set to run live tests");
 
-        OneHourIntervalDTO response = client.fetchHistoryData(LAT, LON);
+        OneHourIntervalDTO response = client.fetchHistoryData(LAT, LON, Instant.now(), Instant.now().minus(Duration.ofDays(7)));
 
         assertThat(response).isNotNull();
         assertThat(response.list).isNotNull().isNotEmpty();

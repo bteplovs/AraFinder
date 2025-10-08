@@ -1,22 +1,29 @@
 package service.weather;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyDouble;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 import com.google.gson.Gson;
 import data.model.Point;
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import service.weather.DTO.OneHourIntervalDTO;
 import service.weather.DTO.ThreeHourIntervalDTO;
+import service.weather.alpinemodel.AlpineModelService;
 
 @ExtendWith(MockitoExtension.class)
 public class WeatherServiceTest {
@@ -100,15 +107,19 @@ public class WeatherServiceTest {
 
     private final Gson gson = new Gson();
 
-    @Mock private OpenWeatherMapClient mockClient;
+    @Mock
+    private AlpineModelService model;
+
+    @Mock
+    private OpenWeatherMapClient client;
 
     private WeatherService weatherService;
     private Point testPoint;
 
+
     @BeforeEach
-    void setUp() throws URISyntaxException, IOException, InterruptedException {
-        weatherService = new WeatherService(mockClient);
-        // Christchurch coords
+    void setUp() {
+        weatherService = new WeatherService(client, model);
         testPoint = new Point(-43.5321, 172.6363);
     }
 
@@ -118,7 +129,7 @@ public class WeatherServiceTest {
         // configure mock client to return a successful response
         ThreeHourIntervalDTO mockThreeHourIntervalDTO =
                 gson.fromJson(validJSONResponse(), ThreeHourIntervalDTO.class);
-        when(mockClient.fetchForecastData(anyDouble(), anyDouble()))
+        when(client.fetchForecastData(anyDouble(), anyDouble()))
                 .thenReturn(mockThreeHourIntervalDTO);
 
         List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
@@ -165,7 +176,7 @@ public class WeatherServiceTest {
                 """;
         ThreeHourIntervalDTO mockThreeHourIntervalDTO =
                 gson.fromJson(json, ThreeHourIntervalDTO.class);
-        when(mockClient.fetchForecastData(anyDouble(), anyDouble()))
+        when(client.fetchForecastData(anyDouble(), anyDouble()))
                 .thenReturn(mockThreeHourIntervalDTO);
 
         List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
@@ -206,10 +217,54 @@ public class WeatherServiceTest {
         }
         """;
         ThreeHourIntervalDTO mockDto = gson.fromJson(json, ThreeHourIntervalDTO.class);
-        when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockDto);
+        when(client.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockDto);
         List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
 
         assertThat(forecasts).hasSize(1);
         assertThat(forecasts.get(0).getDominantCondition()).isEqualTo("b");
+    }
+
+
+
+    @Nested
+    class ModelIntegrationTests {
+
+
+        @Test
+        void alpinePathUsesModelWhenElevationIsSufficient() throws Exception {
+
+            var start = LocalDateTime.of(2025, 8, 1, 0, 0);
+            var hourly = TestUtils.hourly(start, 168);
+
+            OneHourIntervalDTO response = TestUtils.toHistoryDto(hourly);
+            when(client.fetchHistoryData(anyDouble(), anyDouble(), any(), any())).thenReturn(response);
+            when(model.predict(anyList(), anyDouble(), anyDouble(), anyDouble())).thenReturn(new float [48 * 8]);
+
+            var point = new data.model.Point(170.142, -43.595, 1200.0);
+            var clock = Clock.fixed(start.atZone(ZoneId.of("Pacific/Auckland")).toInstant(), ZoneId.of("UTC"));
+            var out = weatherService.getAlpineForecast(point, clock);
+
+            assertFalse(out.isEmpty());
+            verify(model, times(1)).predict(anyList(), anyDouble(), anyDouble(), anyDouble());
+            verify(client, times(1)).fetchHistoryData(anyDouble(), anyDouble(), any(), any());
+
+
+        }
+
+        @Test
+        void nonAlpineFallsBackToOWM() throws Exception {
+
+            var response = TestUtils.toForecastDto(TestUtils.every3h(LocalDateTime.of(2025, 8, 1, 0, 0), 16));
+            when(client.fetchForecastData(anyDouble(), anyDouble())).thenReturn(response);
+
+            var point = new data.model.Point(170.142, -43.595, 400.0);
+            var out = weatherService.getAlpineForecast(point, Clock.systemUTC());
+
+            assertFalse(out.isEmpty());
+            verify(model, never()).predict(anyList(), anyDouble(), anyDouble(), anyDouble());
+            verify(client, times(1)).fetchForecastData(anyDouble(), anyDouble());
+
+        }
+
     }
 }
