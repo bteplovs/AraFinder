@@ -27,7 +27,7 @@
         <AnchorPane GridPane.columnIndex="1">
             <children>
                 <Pane fx:id="landingImagePane" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308"
-                      style="-fx-background-image: url('/assets/landingPageImage.jpg'); -fx-background-size: cover; -fx-background-position: center right;"
+                      style="-fx-background-image: url('/assets/landingPageImage.jpg'); -fx-background-size: cover; -fx-background-position: center;"
                       AnchorPane.bottomAnchor="15.0" AnchorPane.leftAnchor="15.0" AnchorPane.rightAnchor="15.0"
                       AnchorPane.topAnchor="15.0"/>
             </children>
