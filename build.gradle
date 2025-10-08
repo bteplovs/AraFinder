@@ -136,8 +136,6 @@ tasks.register("cucumber", Test) {
         events "passed", "skipped", "failed"
         exceptionFormat "full"
     }
-
-    finalizedBy jacocoTestReport
 }
 
 run {
