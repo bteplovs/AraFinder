@@ -23,7 +23,6 @@ import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
-import org.w3c.dom.Text;
 import ui.utils.FileHandler;
 
 /** The controller for the add cultural content screen */
@@ -78,9 +77,13 @@ public class AddCulturalContentController {
                             validateURL(urlTextField.getText());
                         });
 
-        maoriInfoTextBox.textProperty().addListener((observable, oldValue, newValue) -> {
-            validateInfo(maoriInfoTextBox, maoriInfoErrorLabel, maoriCharCounterLabel);
-        });
+        maoriInfoTextBox
+                .textProperty()
+                .addListener(
+                        (observable, oldValue, newValue) -> {
+                            validateInfo(
+                                    maoriInfoTextBox, maoriInfoErrorLabel, maoriCharCounterLabel);
+                        });
     }
 
     /**
@@ -221,7 +224,7 @@ public class AddCulturalContentController {
     }
 
     /**
-     * Information is validated to for emptiness
+     * Information (regular english or maori) is validated to for emptiness
      * @param textBox - The Textbox where information is entered
      * @param errorLabel - The errorLabel corresponding to the Textbox
      * @param counterLabel - The label which displays the character count
@@ -254,7 +257,6 @@ public class AddCulturalContentController {
         }
         return validInfo;
     }
-
 
     /**
      * Ensures the URL entered is a valid url that exists and not random string of characters.
@@ -293,7 +295,12 @@ public class AddCulturalContentController {
     void createCulturalContent(String url, String img, Stage stage) {
         CulturalContentBuilder builder =
                 editMode ? dao.update(editedCulturalContent) : dao.create();
-        builder.image(img).info(infoTextBox.getText()).maoriInfo(maoriInfoTextBox.getText()).url(url).point(mapPoint).build();
+        builder.image(img)
+                .info(infoTextBox.getText())
+                .maoriInfo(maoriInfoTextBox.getText())
+                .url(url)
+                .point(mapPoint)
+                .build();
         detailedViewController.addCulturalContentCards();
         stage.close();
     }
@@ -307,8 +314,9 @@ public class AddCulturalContentController {
      */
     @FXML
     private void handleAddCulturalContent(ActionEvent event) {
-        if (validateInfo(infoTextBox, infoErrorLabel, charCounterLabel) &&
-                validateInfo(maoriInfoTextBox, maoriInfoErrorLabel, maoriCharCounterLabel) && validateURL(urlTextField.getText())) {
+        if (validateInfo(infoTextBox, infoErrorLabel, charCounterLabel)
+                && validateInfo(maoriInfoTextBox, maoriInfoErrorLabel, maoriCharCounterLabel)
+                && validateURL(urlTextField.getText())) {
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             if (urlTextField.getText() == null || urlTextField.getText().isEmpty()) {
                 createCulturalContent(null, filePath, stage);
