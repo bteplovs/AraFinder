@@ -1,13 +1,15 @@
 package service;
 
 import java.util.*;
+
+import data.model.GearItem;
 import javafx.scene.control.TextField;
 import org.controlsfx.control.CheckListView;
 
 public class GearListHelper {
-    private final CheckListView<String> listView;
+    private final CheckListView<GearItem> listView;
 
-    public GearListHelper(CheckListView<String> listView) {
+    public GearListHelper(CheckListView<GearItem> listView) {
         this.listView = listView;
     }
 
@@ -26,13 +28,13 @@ public class GearListHelper {
 
     public Map<String, Boolean> toMap() {
         Map<String, Boolean> map = new HashMap<>();
-        for (String item : listView.getItems()) {
+        for (GearItem item : listView.getItems()) {
             map.put(item, listView.getCheckModel().isChecked(item));
         }
         return map;
     }
 
-    public void fillFromMap(Map<String, Boolean> gearMap) {
+    public void fillFromMap(Map<GearItem, Boolean> gearMap) {
         listView.getItems().setAll(gearMap.keySet());
         gearMap.forEach(
                 (item, checked) -> {

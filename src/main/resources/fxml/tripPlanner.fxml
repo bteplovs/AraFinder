@@ -114,7 +114,7 @@
                                 <Insets left="5.0" />
                             </GridPane.margin>
                         </HBox>
-                        <TextArea fx:id="notesTextArea" minHeight="64.0" prefHeight="94.0" prefWidth="661.0" promptText="Write Notes" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.hgrow="NEVER" GridPane.rowIndex="3" GridPane.valignment="TOP" GridPane.vgrow="NEVER">
+                        <TextArea fx:id="notesTextArea" minHeight="58.0" prefHeight="58.0" prefWidth="660.0" promptText="Write Notes" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.hgrow="NEVER" GridPane.rowIndex="3" GridPane.valignment="TOP" GridPane.vgrow="NEVER">
                             <GridPane.margin>
                                 <Insets bottom="10.0" left="5.0" />
                             </GridPane.margin>
@@ -123,12 +123,12 @@
                      <children>
                         <VBox alignment="TOP_RIGHT">
                            <children>
-                              <Button fx:id="createGearListButton" alignment="TOP_RIGHT" mnemonicParsing="false" onAction="#handleCreateGearList" text="Create Gear List">
+                              <Button fx:id="addGearButton" alignment="TOP_RIGHT" mnemonicParsing="false" onAction="#handleAddGear" text="+ Add">
                                  <VBox.margin>
                                     <Insets bottom="10.0" />
                                  </VBox.margin>
                               </Button>
-                              <TabPane prefHeight="200.0" prefWidth="200.0" />
+                              <CheckListView fx:id="gearListView" prefHeight="200.0" prefWidth="200.0" />
                            </children>
                         </VBox>
                      </children>
