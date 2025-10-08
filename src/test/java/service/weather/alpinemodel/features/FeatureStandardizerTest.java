@@ -1,20 +1,17 @@
-package service.weather.features;
+package service.weather.alpinemodel.features;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static service.weather.alpinemodel.features.FeatureTestUtils.json;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
-
-import com.google.gson.JsonSyntaxException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import service.weather.alpinemodel.features.FeatureStandardizer;
 
-public class FeatureStandardizerTest {
-
+class FeatureStandardizerTest {
 
     @Test
     void fromJsonParsesAndExposesValues() {
@@ -45,7 +42,7 @@ public class FeatureStandardizerTest {
         String j = json(Map.of("temp", 10.0, "wind", 3.0),
                 Map.of("temp", 2.0, "wind", 5.0));
         FeatureStandardizer featureStandardizer = FeatureStandardizer.fromJson(j);
-        assertEquals(0.0f, featureStandardizer.z("temp", (Double) null));
+        assertEquals(0.0f, featureStandardizer.z("temp", null));
     }
 
     @Test
@@ -118,34 +115,10 @@ public class FeatureStandardizerTest {
     void loadFromClassPathParses() {
 
         String path = "artifacts/scaler.json";
-
         boolean exists = Thread.currentThread().getContextClassLoader().getResource(path) != null;
-        assumeTrue(exists, "Test scaler not in test environment" + path);
 
+        assumeTrue(exists, "Test scaler not in test environment" + path);
         FeatureStandardizer featureStandardizer = FeatureStandardizer.loadFromClassPath(path);
         assertDoesNotThrow(() -> featureStandardizer.z("temp", 6.009311480086728));
-    }
-
-
-    private static String json(Map<String, Double> mean, Map<String, Double> std) {
-        StringBuilder m = new StringBuilder();
-        StringBuilder s = new StringBuilder();
-        m.append("{");
-        s.append("{");
-        boolean first = true;
-        for (var e : mean.entrySet()) {
-            if (!first) { m.append(","); }
-            m.append("\"").append(e.getKey()).append("\":").append(e.getValue());
-            first = false;
-        }
-        first = true;
-        for (var e : std.entrySet()) {
-            if (!first) { s.append(","); }
-            s.append("\"").append(e.getKey()).append("\":").append(e.getValue());
-            first = false;
-        }
-        m.append("}");
-        s.append("}");
-        return "{\"mean\":" + m + ",\"std\":" + s + "}";
     }
 }
