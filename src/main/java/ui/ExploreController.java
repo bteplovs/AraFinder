@@ -18,6 +18,7 @@ import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.geometry.Bounds;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.Priority;
@@ -222,9 +223,10 @@ public class ExploreController extends ScreenController {
     }
 
     @SuppressWarnings("unchecked")
-    private <T extends MapPoint> void setTable(View view) {
+    private <T extends MapPoint> void setTable() {
         TableView<T> table = new TableView<>();
 
+        table.setTableMenuButtonVisible(true);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setPlaceholder(new Label("No rows found"));
 
@@ -235,6 +237,9 @@ public class ExploreController extends ScreenController {
             col.setPrefWidth(150);
             table.getColumns().add(col);
         }
+
+        TableColumn<T, Void> actionCol = makeActionCol();
+        table.getColumns().add(actionCol);
 
         table.setRowFactory(
                 tv -> {
@@ -255,6 +260,35 @@ public class ExploreController extends ScreenController {
         tableContainerVbox.getChildren().add(table);
 
         dataTableView = table;
+    }
+
+    private <T extends MapPoint> @NotNull TableColumn<T, Void> makeActionCol() {
+        TableColumn<T, Void> actionCol = new TableColumn<>("");
+
+        actionCol.setPrefWidth(20);
+        actionCol.setCellFactory(col -> new TableCell<>() {
+            private final Button btn = new Button(">");
+
+            {
+                btn.getStyleClass().add("table-action");
+                btn.setOnAction(e -> {
+                    T mapPoint = getTableView().getItems().get(getIndex());
+                    getNavigationManager().setScreen(new DetailedViewController(mapPoint));
+                });
+
+
+                btn.setPrefWidth(20);
+
+                setAlignment(Pos.CENTER);
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty ? null : btn);
+            }
+        });
+        return actionCol;
     }
 
     private void updateFilters() {
@@ -281,7 +315,7 @@ public class ExploreController extends ScreenController {
                         (observable, oldValue, newValue) -> {
                             if (newValue != null) {
                                 selectedView = newValue;
-                                setTable(newValue);
+                                setTable();
                                 updateFilters();
                                 updateData();
                             }
@@ -317,7 +351,7 @@ public class ExploreController extends ScreenController {
         filterMap.put("access", accessFilterButton);
         filterMap.put("activities", activitiesFilterButton);
 
-        setTable(selectedView);
+        setTable();
         updateFilters();
         updateData();
     }
@@ -359,7 +393,7 @@ public class ExploreController extends ScreenController {
 
         PopOver popOver =
                 PopOverBuilder.create()
-                        .withTitle("Access Filter")
+                        .withTitle(title+" Filter")
                         .withWidth(250)
                         .withHeight(300)
                         .withContent(checkListView)

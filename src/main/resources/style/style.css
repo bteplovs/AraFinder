@@ -193,6 +193,23 @@
     -fx-border-color: -border-color;
 }
 
+.table-view .show-hide-columns-button {
+    -fx-background-color: transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-border-color: -border-color;
+}
+
+.table-action {
+    -fx-background-color: transparent;
+    -fx-text-fill: -primary-text-color;
+    -fx-padding: 0px;
+    -fx-background-radius: 0px;
+    -fx-border-radius: 0px;
+}
+.table-action:hover {
+    -fx-background-color: -secondary-accent-button;
+}
+
 /* scroll bar */
 .scroll-bar {
     -fx-background-color: transparent;
