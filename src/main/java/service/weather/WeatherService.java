@@ -14,7 +14,7 @@ import org.apache.logging.log4j.Logger;
 import service.weather.DTO.OneHourIntervalDTO;
 import service.weather.DTO.ThreeHourIntervalDTO;
 import service.weather.alpinemodel.AlpineModelService;
-import service.weather.alpinemodel.features.ModelForecastMapper
+import service.weather.alpinemodel.features.ModelForecastMapper;
 
 /**
  * Service class acts as a coordinator for fetching the data from {@link OpenWeatherMapClient} and processing it.
