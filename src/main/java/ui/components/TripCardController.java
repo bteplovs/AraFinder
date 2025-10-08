@@ -161,14 +161,15 @@ public class TripCardController {
 
         VBox popContent = new VBox(4, editButton, viewButton, exportButton, deleteButton);
 
-        cardPopOver = new PopOverBuilder()
-                .withTitle("Trip Actions")
-                .withContent(popContent)
-                .withArrowSize(5)
-                .withWidth(175)
-                .withDetachable(false)
-                .withArrowLocation(PopOver.ArrowLocation.TOP_RIGHT)
-                .build();
+        cardPopOver =
+                new PopOverBuilder()
+                        .withTitle("Trip Actions")
+                        .withContent(popContent)
+                        .withArrowSize(5)
+                        .withWidth(175)
+                        .withDetachable(false)
+                        .withArrowLocation(PopOver.ArrowLocation.TOP_RIGHT)
+                        .build();
     }
 
     /**

@@ -87,7 +87,8 @@ public class TripsController extends ScreenController {
     // spotless:on
 
     // Lazy init of add trip cards to improve performance!
-    @FXML private void handleAddTrip() {
+    @FXML
+    private void handleAddTrip() {
         searchableComboBox.getItems().setAll(getNavigationManager().getWalkingRouteDao().getAll());
         searchableComboBox.setPromptText("Select Walking Route");
         searchableComboBox.setMaxWidth(Double.MAX_VALUE);
@@ -95,31 +96,34 @@ public class TripsController extends ScreenController {
         searchableComboBox.setPrefWidth(400);
         searchableComboBox.setVisibleRowCount(5);
 
-        searchableComboBox.setCellFactory(cb -> new javafx.scene.control.ListCell<WalkingRoute>() {
-            private final VBox vbox = new VBox(2);
-            private final Label nameLabel = new Label();
-            private final Label detailLabel = new Label();
+        searchableComboBox.setCellFactory(
+                cb ->
+                        new javafx.scene.control.ListCell<WalkingRoute>() {
+                            private final VBox vbox = new VBox(2);
+                            private final Label nameLabel = new Label();
+                            private final Label detailLabel = new Label();
 
-            {
-                nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 12px;");
-                detailLabel.setStyle("-fx-font-size: 10px; -fx-text-fill: gray;");
-                vbox.getChildren().addAll(nameLabel, detailLabel);
-            }
+                            {
+                                nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 12px;");
+                                detailLabel.setStyle("-fx-font-size: 10px; -fx-text-fill: gray;");
+                                vbox.getChildren().addAll(nameLabel, detailLabel);
+                            }
 
-            @Override
-            protected void updateItem(WalkingRoute route, boolean empty) {
-                super.updateItem(route, empty);
-                if (empty || route == null) {
-                    setGraphic(null);
-                    setText(null);
-                } else {
-                    nameLabel.setText(route.getName());
-                    detailLabel.setText(route.getRegion() + " - " + route.getDifficulty());
-                    setGraphic(vbox);
-                    setText(null);
-                }
-            }
-        });
+                            @Override
+                            protected void updateItem(WalkingRoute route, boolean empty) {
+                                super.updateItem(route, empty);
+                                if (empty || route == null) {
+                                    setGraphic(null);
+                                    setText(null);
+                                } else {
+                                    nameLabel.setText(route.getName());
+                                    detailLabel.setText(
+                                            route.getRegion() + " - " + route.getDifficulty());
+                                    setGraphic(vbox);
+                                    setText(null);
+                                }
+                            }
+                        });
 
         searchableComboBox.setButtonCell(searchableComboBox.getCellFactory().call(null));
 
