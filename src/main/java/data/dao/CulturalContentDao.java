@@ -88,6 +88,7 @@ public class CulturalContentDao implements SqlDao<CulturalContent, CulturalConte
         @Nullable private Integer id;
         @Nullable private String image;
         @Nullable private String info;
+        @Nullable private String maoriInfo;
         @Nullable private String url;
         @Nullable private MapPoint point;
 
@@ -95,6 +96,7 @@ public class CulturalContentDao implements SqlDao<CulturalContent, CulturalConte
             this.id = culturalContent.getId();
             this.image = culturalContent.getImage();
             this.info = culturalContent.getInfo();
+            this.maoriInfo = culturalContent.getMaoriInfo();
             this.url = culturalContent.getUrl();
         }
 
@@ -109,6 +111,12 @@ public class CulturalContentDao implements SqlDao<CulturalContent, CulturalConte
         @Override
         public CulturalContentBuilder info(String info) {
             this.info = info;
+            return this;
+        }
+
+        @Override
+        public CulturalContentBuilder maoriInfo(String maoriInfo) {
+            this.maoriInfo = maoriInfo;
             return this;
         }
 
@@ -130,19 +138,29 @@ public class CulturalContentDao implements SqlDao<CulturalContent, CulturalConte
             String sql =
                     """
                 INSERT OR REPLACE INTO cultural_content (
-                    content_id, image, text_info, url, campsite, hut, walking_route
-                ) VALUES ( :objectId, :image, :textInfo, :url, :campsite, :hut, :walking_route)
+                    content_id, image, text_info, maori_text_info, url, campsite, hut, walking_route
+                ) VALUES ( :objectId, :image, :textInfo, :maoriTextInfo, :url, :campsite, :hut, :walking_route)
                 """;
 
             if (point == null)
                 // CulturalContent do not know their MapPoint id so you MUST set it in the builder!
                 throw new IllegalStateException(
                         "Cannot save CulturalContent without a MapPoint to attach to!");
+            if (info == null) {
+                throw new IllegalStateException(
+                        "Cannot save CulturalContent without information to attach to!");
+            }
+            if (maoriInfo == null) {
+                throw new IllegalStateException(
+                        "Cannot save CulturalContent without maoriInfo to attach to!"
+                );
+            }
 
             Map<String, @Nullable Object> map = new HashMap<>();
             map.put("objectId", id);
             map.put("image", image);
             map.put("textInfo", info);
+            map.put("maoriTextInfo", maoriInfo);
             map.put("url", url);
             switch (point) {
                 case Campsite _c -> map.put("campsite", point.getObjectId());
@@ -158,7 +176,7 @@ public class CulturalContentDao implements SqlDao<CulturalContent, CulturalConte
 
             int id = database.insertAndGetId(sql, map);
 
-            return new CulturalContent(id, image, info, url);
+            return new CulturalContent(id, image, info, maoriInfo, url);
         }
     }
 }

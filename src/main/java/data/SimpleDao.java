@@ -204,10 +204,9 @@ public class SimpleDao implements Dao {
     @Override
     public CulturalContent saveNewCulturalContent(
             MapPoint point, String image, String info, String url) {
-        CulturalContent culturalContent =
-                new CulturalContent(currentMaxCulturalId++, image, info, url);
-        saveCulturalContent(point, culturalContent);
-        return culturalContent;
+        // CulturalContent culturalContent = new CulturalContent(currentMaxCulturalId++, image, info, url);
+        // saveCulturalContent(point, culturalContent);
+        return null;
     }
 
     @Override

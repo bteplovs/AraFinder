@@ -91,6 +91,7 @@ public class AddCulturalContentController {
      */
     public void configureEditMode(CulturalContent culturalContent) {
         infoTextBox.setText(culturalContent.getInfo());
+        maoriInfoTextBox.setText(culturalContent.getMaoriInfo());
         urlTextField.setText(culturalContent.getUrl());
         filePath = culturalContent.getImage();
         addCulturalContentButton.setText("Save Kaupapa Maori");
@@ -123,6 +124,7 @@ public class AddCulturalContentController {
      */
     private boolean isContentChanged() {
         return !infoTextBox.getText().equals(editedCulturalContent.getInfo())
+                || !maoriInfoTextBox.getText().equals(editedCulturalContent.getMaoriInfo())
                 || !urlTextField.getText().equals(editedCulturalContent.getUrl())
                 || !filePath.equals(editedCulturalContent.getImage());
     }
@@ -291,7 +293,7 @@ public class AddCulturalContentController {
     void createCulturalContent(String url, String img, Stage stage) {
         CulturalContentBuilder builder =
                 editMode ? dao.update(editedCulturalContent) : dao.create();
-        builder.image(img).info(infoTextBox.getText()).url(url).point(mapPoint).build();
+        builder.image(img).info(infoTextBox.getText()).maoriInfo(maoriInfoTextBox.getText()).url(url).point(mapPoint).build();
         detailedViewController.addCulturalContentCards();
         stage.close();
     }
