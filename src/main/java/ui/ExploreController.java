@@ -1,8 +1,14 @@
 package ui;
 
-import data.model.*;
-import filter.FilterParameters;
-import filter.FilterParametersBuilder;
+import data.filter.CampsiteFilterBuilder;
+import data.filter.FilterBuilder;
+import data.filter.HutFilterBuilder;
+import data.filter.WalkingRouteFilterBuilder;
+import data.model.Campsite;
+import data.model.Difficulty;
+import data.model.Hut;
+import data.model.MapPoint;
+import data.model.WalkingRoute;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,9 +42,11 @@ public class ExploreController extends ScreenController {
 
     private static final int MAX_DISTANCE_RANGE = 20;
 
-    private final FilterParametersBuilder filterParametersBuilder = new FilterParametersBuilder();
-    // Todo: these shouldn't be hardcoded in D3
+    private CampsiteFilterBuilder campsiteFilterBuilder = new CampsiteFilterBuilder();
+    private HutFilterBuilder hutFilterBuilder = new HutFilterBuilder();
+    private WalkingRouteFilterBuilder walkingRouteFilterBuilder = new WalkingRouteFilterBuilder();
     // spotless:off
+    // Todo: these shouldn't be hardcoded in D3
     private final List<Difficulty> difficulties = List.of(Difficulty.values());
     // spotless:off
     private final List<String> facilities = List.of("BBQ", "Boat launching", "Cookers/electric stove", "Cooking", "Dump station", "Fire pit/place for campfires (except in fire bans)", "Heating", "Jetty", "Lighting", "Mattresses", "Non-powered/tent sites", "Phone", "Powered sites", "Shelter for cooking", "Shop", "Shower - cold", "Shower - hot", "Toilets", "Toilets - flush", "Toilets - non-flush", "Water from stream", "Water from tap - not treated", "Water from tap - treated", "Water supply", "Wheelchair accessible", "Wheelchair accessible with assistance", "boil before use", "suitable for drinking");
@@ -90,6 +98,32 @@ public class ExploreController extends ScreenController {
             public String toString() {
                 return "Campsites";
             }
+
+            @Override
+            public void initializeFilters(ExploreController controller) {
+                controller.campsiteFilterBuilder = new CampsiteFilterBuilder(); // reset filters
+                controller.initialiseTextFilter(controller.campsiteFilterBuilder);
+                controller.initialiseCheckListFilter(
+                        controller.regionFilterButton,
+                        "Region",
+                        controller.regions,
+                        controller.campsiteFilterBuilder::regionsAnyOf);
+                controller.initialiseCheckListFilter(
+                        controller.facilitiesFilterButton,
+                        "Facilities",
+                        controller.facilities,
+                        controller.campsiteFilterBuilder::facilitiesAnyOf);
+                controller.initialiseCheckListFilter(
+                        controller.accessFilterButton,
+                        "Access",
+                        controller.accessByValues,
+                        controller.campsiteFilterBuilder::accessByAnyOf);
+                controller.initialiseCheckListFilter(
+                        controller.activitiesFilterButton,
+                        "Activities",
+                        controller.activities,
+                        controller.campsiteFilterBuilder::activitiesAnyOf);
+            }
         },
         HUT {
             @Override
@@ -121,6 +155,22 @@ public class ExploreController extends ScreenController {
             @Override
             public String toString() {
                 return "Huts";
+            }
+
+            @Override
+            public void initializeFilters(ExploreController controller) {
+                controller.hutFilterBuilder = new HutFilterBuilder(); // reset filters
+                controller.initialiseTextFilter(controller.hutFilterBuilder);
+                controller.initialiseCheckListFilter(
+                        controller.regionFilterButton,
+                        "Region",
+                        controller.regions,
+                        controller.hutFilterBuilder::regionsAnyOf);
+                controller.initialiseCheckListFilter(
+                        controller.facilitiesFilterButton,
+                        "Facilities",
+                        controller.facilities,
+                        controller.hutFilterBuilder::facilitiesAnyOf);
             }
         },
         WALKING_ROUTE {
@@ -185,11 +235,31 @@ public class ExploreController extends ScreenController {
             public String toString() {
                 return "Walks";
             }
+
+            @Override
+            public void initializeFilters(ExploreController controller) {
+                controller.walkingRouteFilterBuilder =
+                        new WalkingRouteFilterBuilder(); // reset filters
+                controller.initialiseDistanceRangeFilter();
+                controller.initialiseTextFilter(controller.walkingRouteFilterBuilder);
+                controller.initialiseCheckListFilter(
+                        controller.regionFilterButton,
+                        "Region",
+                        controller.regions,
+                        controller.walkingRouteFilterBuilder::regionsAnyOf);
+                controller.initialiseCheckListFilter(
+                        controller.difficultyFilterButton,
+                        "Difficulty",
+                        controller.difficulties,
+                        controller.walkingRouteFilterBuilder::difficultiesAnyOf);
+            }
         };
 
         public abstract List<TableColumn<? extends MapPoint, ?>> getCols();
 
         public abstract List<String> visibleFilters();
+
+        public abstract void initializeFilters(ExploreController controller);
     }
 
     @FXML private ChoiceBox<View> viewChoiceBox;
@@ -214,19 +284,28 @@ public class ExploreController extends ScreenController {
     // Suppress warning for casting dataTableView to tableView of specific type
     @SuppressWarnings("unchecked")
     private void updateData() {
-        FilterParameters fp = filterParametersBuilder.build();
         switch (selectedView) {
             case CAMPSITE ->
                     ((TableView<Campsite>) dataTableView)
-                            .setItems(FXCollections.observableArrayList(getDao().getCampsites(fp)));
+                            .setItems(
+                                    FXCollections.observableArrayList(
+                                            getNavigationManager()
+                                                    .getCampsiteDao()
+                                                    .get(campsiteFilterBuilder.build())));
             case HUT ->
                     ((TableView<Hut>) dataTableView)
-                            .setItems(FXCollections.observableArrayList(getDao().getHuts(fp)));
+                            .setItems(
+                                    FXCollections.observableArrayList(
+                                            getNavigationManager()
+                                                    .getHutDao()
+                                                    .get(hutFilterBuilder.build())));
             case WALKING_ROUTE ->
                     ((TableView<WalkingRoute>) dataTableView)
                             .setItems(
                                     FXCollections.observableArrayList(
-                                            getDao().getWalkingRoutes(fp)));
+                                            getNavigationManager()
+                                                    .getWalkingRouteDao()
+                                                    .get(walkingRouteFilterBuilder.build())));
         }
         updateRowsLoadedText();
     }
@@ -292,6 +371,7 @@ public class ExploreController extends ScreenController {
                             if (newValue != null) {
                                 selectedView = newValue;
                                 setTable(newValue);
+                                newValue.initializeFilters(this);
                                 updateFilters();
                                 updateData();
                             }
@@ -304,30 +384,7 @@ public class ExploreController extends ScreenController {
 
         initialiseTableAndFilters();
 
-        initialiseTextFilter();
-        initialiseDistanceRangeFilter();
-        initialiseCheckListFilter(
-                difficultyFilterButton,
-                "Difficulty",
-                difficulties,
-                filterParametersBuilder::difficultiesAnyOf);
-        initialiseCheckListFilter(
-                regionFilterButton, "Region", regions, filterParametersBuilder::regionsAnyOf);
-        initialiseCheckListFilter(
-                facilitiesFilterButton,
-                "Facilities",
-                facilities,
-                filterParametersBuilder::facilitiesAnyOf);
-        initialiseCheckListFilter(
-                accessFilterButton,
-                "Access",
-                accessByValues,
-                filterParametersBuilder::accessByAnyOf);
-        initialiseCheckListFilter(
-                activitiesFilterButton,
-                "Activities",
-                activities,
-                filterParametersBuilder::activitiesAnyOf);
+        selectedView.initializeFilters(this);
     }
 
     private void updateRowsLoadedText() {
@@ -350,14 +407,14 @@ public class ExploreController extends ScreenController {
     /**
      * initialises the text filter box with debounce
      */
-    private void initialiseTextFilter() {
+    private void initialiseTextFilter(FilterBuilder<?> filterBuilder) {
         textFilterTextField
                 .textProperty()
                 .addListener(
                         new DebounceChangeListener<String>() {
                             @Override
                             public void onChanged(String value) {
-                                filterParametersBuilder.textQuery(value);
+                                filterBuilder.textQuery(value);
                                 updateData();
                             }
                         });
@@ -395,16 +452,7 @@ public class ExploreController extends ScreenController {
                                         onApply.accept(checkedItems);
                                         logger.info("{}: {}", title, checkedItems);
                                     }
-                                    filterButton.setText(
-                                            formatCheckListButtonText(
-                                                    title,
-                                                    items.stream().map(Object::toString).toList(),
-                                                    checkListView
-                                                            .getCheckModel()
-                                                            .getCheckedItems()
-                                                            .stream()
-                                                            .map(Object::toString)
-                                                            .toList()));
+                                    updateButtonText(filterButton, title, items, checkListView);
                                     updateData();
                                 })
                         .build();
@@ -425,6 +473,19 @@ public class ExploreController extends ScreenController {
                                                 bounds.getMaxY() + 5);
                                     });
                         });
+        // immediately update button text when we initialize
+        updateButtonText(filterButton, title, items, checkListView);
+    }
+
+    private <T> void updateButtonText(
+            Button filterButton, String title, List<T> items, CheckListView<T> checkListView) {
+        filterButton.setText(
+                formatCheckListButtonText(
+                        title,
+                        items.stream().map(Object::toString).toList(),
+                        checkListView.getCheckModel().getCheckedItems().stream()
+                                .map(Object::toString)
+                                .toList()));
     }
 
     /**
@@ -450,29 +511,22 @@ public class ExploreController extends ScreenController {
                                 event -> {
                                     int minDistance = (int) distanceRangeSlider.getLowValue();
                                     int maxDistance = (int) distanceRangeSlider.getHighValue();
-                                    filterParametersBuilder.minDistance(
-                                            (double) minDistance
-                                                    * 1000); // TODO: this logic should be handled
-                                    // instead in filterParams. should
-                                    // accept km.
+                                    walkingRouteFilterBuilder.minDistance(
+                                            (double) minDistance * 1000);
 
                                     if (maxDistance == MAX_DISTANCE_RANGE) {
-                                        filterParametersBuilder.maxDistance(null);
+                                        walkingRouteFilterBuilder.maxDistance(null);
                                     } else {
-                                        filterParametersBuilder.maxDistance(
-                                                distanceRangeSlider.getHighValue()
-                                                        * 1000); // TODO: this logic should be
-                                        // handled instead in filterParams.
-                                        // should accept km.
+                                        walkingRouteFilterBuilder.maxDistance(
+                                                distanceRangeSlider.getHighValue() * 1000);
                                     }
 
                                     distanceFilterButton.setText(
                                             formatDistanceButtonText(minDistance, maxDistance));
                                     logger.info(
-                                            "Min distance: "
-                                                    + minDistance
-                                                    + " Max distance: "
-                                                    + maxDistance);
+                                            "Min distance: {} Max distance: {}",
+                                            minDistance,
+                                            maxDistance);
                                     updateData();
                                 })
                         .build();
