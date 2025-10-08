@@ -19,6 +19,7 @@ import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.geometry.Bounds;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.Priority;
@@ -271,15 +272,14 @@ public class ExploreController extends ScreenController {
     @FXML private Button facilitiesFilterButton;
     @FXML private Button accessFilterButton;
     @FXML private Button activitiesFilterButton;
-
     @FXML private VBox tableContainerVbox;
+    @FXML private Text rowsLoadedText;
+
     private TableView<? extends MapPoint> dataTableView;
 
     private Map<String, Button> filterMap = new HashMap<>();
 
     public ExploreController() {}
-
-    @FXML private Text rowsLoadedText;
 
     // Suppress warning for casting dataTableView to tableView of specific type
     @SuppressWarnings("unchecked")
@@ -311,9 +311,10 @@ public class ExploreController extends ScreenController {
     }
 
     @SuppressWarnings("unchecked")
-    private <T extends MapPoint> void setTable(View view) {
+    private <T extends MapPoint> void setTable() {
         TableView<T> table = new TableView<>();
 
+        table.setTableMenuButtonVisible(true);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setPlaceholder(new Label("No rows found"));
 
@@ -324,6 +325,9 @@ public class ExploreController extends ScreenController {
             col.setPrefWidth(150);
             table.getColumns().add(col);
         }
+
+        TableColumn<T, Void> actionCol = makeActionCol();
+        table.getColumns().add(actionCol);
 
         table.setRowFactory(
                 tv -> {
@@ -344,6 +348,43 @@ public class ExploreController extends ScreenController {
         tableContainerVbox.getChildren().add(table);
 
         dataTableView = table;
+    }
+
+    private <T extends MapPoint> @NotNull TableColumn<T, Void> makeActionCol() {
+        TableColumn<T, Void> actionCol = new TableColumn<>("Action");
+        actionCol.getStyleClass().add("action-column");
+
+        actionCol.setSortable(false);
+        actionCol.setResizable(false);
+        actionCol.setPrefWidth(20);
+
+        actionCol.setCellFactory(
+                col ->
+                        new TableCell<>() {
+                            private final Button btn = new Button(">");
+
+                            {
+                                btn.getStyleClass().add("table-action");
+                                btn.setOnAction(
+                                        e -> {
+                                            T mapPoint = getTableView().getItems().get(getIndex());
+                                            getNavigationManager()
+                                                    .setScreen(
+                                                            new DetailedViewController(mapPoint));
+                                        });
+
+                                btn.setPrefWidth(20);
+
+                                setAlignment(Pos.CENTER);
+                            }
+
+                            @Override
+                            protected void updateItem(Void item, boolean empty) {
+                                super.updateItem(item, empty);
+                                setGraphic(empty ? null : btn);
+                            }
+                        });
+        return actionCol;
     }
 
     private void updateFilters() {
@@ -370,7 +411,7 @@ public class ExploreController extends ScreenController {
                         (observable, oldValue, newValue) -> {
                             if (newValue != null) {
                                 selectedView = newValue;
-                                setTable(newValue);
+                                setTable();
                                 newValue.initializeFilters(this);
                                 updateFilters();
                                 updateData();
@@ -399,7 +440,7 @@ public class ExploreController extends ScreenController {
         filterMap.put("access", accessFilterButton);
         filterMap.put("activities", activitiesFilterButton);
 
-        setTable(selectedView);
+        setTable();
         updateFilters();
         updateData();
     }
@@ -436,8 +477,8 @@ public class ExploreController extends ScreenController {
 
         PopOver popOver =
                 PopOverBuilder.create()
-                        .withTitle("Access Filter")
-                        .withWidth(200)
+                        .withTitle(title + " Filter")
+                        .withWidth(250)
                         .withHeight(300)
                         .withContent(checkListView)
                         .withActionButton(
@@ -473,8 +514,6 @@ public class ExploreController extends ScreenController {
                                                 bounds.getMaxY() + 5);
                                     });
                         });
-        // immediately update button text when we initialize
-        updateButtonText(filterButton, title, items, checkListView);
     }
 
     private <T> void updateButtonText(
