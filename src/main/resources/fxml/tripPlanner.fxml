@@ -114,31 +114,24 @@
                                 <Insets left="5.0" />
                             </GridPane.margin>
                         </HBox>
-                        <TextArea fx:id="notesTextArea" minHeight="100.0" prefHeight="100.0" promptText="Write Notes" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.hgrow="NEVER" GridPane.rowIndex="3" GridPane.valignment="TOP" GridPane.vgrow="NEVER">
+                        <TextArea fx:id="notesTextArea" minHeight="64.0" prefHeight="94.0" prefWidth="661.0" promptText="Write Notes" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.hgrow="NEVER" GridPane.rowIndex="3" GridPane.valignment="TOP" GridPane.vgrow="NEVER">
                             <GridPane.margin>
                                 <Insets bottom="10.0" left="5.0" />
                             </GridPane.margin>
                         </TextArea>
                         <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.hgrow="NEVER" GridPane.rowIndex="4" GridPane.valignment="TOP" GridPane.vgrow="NEVER">
-                            <children>
-                                <HBox spacing="5.0">
-                                    <children>
-                                        <TextField fx:id="addGearTxtField" prefHeight="25.0" prefWidth="471.0" promptText="Add gear" />
-                                        <Button fx:id="addGearButton" mnemonicParsing="false" onAction="#handleAddGear" prefHeight="25.0" prefWidth="60.0" text="Add" />
-                                        <Button fx:id="removeGearButton" mnemonicParsing="false" onAction="#handleRemoveGear" text="Remove" />
-                                    </children>
-                                    <VBox.margin>
-                                        <Insets bottom="5.0" />
-                                    </VBox.margin>
-                                    <padding>
-                                        <Insets left="5.0" />
-                                    </padding>
-                                </HBox>
-                                <CheckListView fx:id="gearListView" fixedCellSize="25.0" maxHeight="1.7976931348623157E308" minHeight="100.0" prefHeight="100.0">
-                                    <VBox.margin>
-                                        <Insets left="5.0" />
-                                    </VBox.margin></CheckListView>
-                            </children>
+                     <children>
+                        <VBox alignment="TOP_RIGHT">
+                           <children>
+                              <Button fx:id="createGearListButton" alignment="TOP_RIGHT" mnemonicParsing="false" onAction="#handleCreateGearList" text="Create Gear List">
+                                 <VBox.margin>
+                                    <Insets bottom="10.0" />
+                                 </VBox.margin>
+                              </Button>
+                              <TabPane prefHeight="200.0" prefWidth="200.0" />
+                           </children>
+                        </VBox>
+                     </children>
                         </VBox>
                   <SearchableComboBox fx:id="trackSelectComboBox" maxHeight="31.0" maxWidth="250.0" promptText="Change selected track" GridPane.columnIndex="1" GridPane.halignment="RIGHT" GridPane.valignment="TOP">
                      <GridPane.margin>
