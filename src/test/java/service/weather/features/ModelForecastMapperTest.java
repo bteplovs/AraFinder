@@ -6,21 +6,16 @@ import static org.assertj.core.api.AssertionsForClassTypes.within;
 
 import java.time.*;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
-
-import net.sf.jsqlparser.Model;
 import org.junit.jupiter.api.Test;
 import service.weather.WeatherForecast;
 import service.weather.alpinemodel.features.ModelForecastMapper;
-
 
 class ModelForecastMapperTest {
 
     private static final int STEPS = 48;
     private static final int FEATURES = 8;
-    private static final ZoneId  NZ = ZoneId.of("Pacific/Auckland");
-
+    private static final ZoneId NZ = ZoneId.of("Pacific/Auckland");
 
     @Test
     void throwsOnWrongLength() {
@@ -79,28 +74,33 @@ class ModelForecastMapperTest {
         assertThat(weatherForecast.getVisibility()).isEqualTo(10000);
     }
 
-
-
     /* -- Helpers --*/
     private float[] zeros() {
         return new float[STEPS * FEATURES];
     }
 
     /* -- Builds a float[] with safe defaults to avoid hand writing all numbers -- */
-    private float[] baseWith(int step, float temp, float u, float v, float windMs, float rainLogit, float rainMm, float snowLogit, float snowMm)
-    {
+    private float[] baseWith(
+            int step,
+            float temp,
+            float u,
+            float v,
+            float windMs,
+            float rainLogit,
+            float rainMm,
+            float snowLogit,
+            float snowMm) {
         float[] flat = zeros();
-        for (int i = 0; i < STEPS; i++)
-        {
+        for (int i = 0; i < STEPS; i++) {
             int j = i * FEATURES;
             flat[j + 0] = 0f; // temp
             flat[j + 1] = 0f; // u
             flat[j + 2] = 0f; // v
             flat[j + 3] = 0f; // wind speed ms
             flat[j + 4] = -10f; // rain prob logit -> ~0
-            flat[j + 5] = 0f;   // rain mm
+            flat[j + 5] = 0f; // rain mm
             flat[j + 6] = -10f; // snow prob logit -> ~0
-            flat[j + 7] = 0f;   // snow mm
+            flat[j + 7] = 0f; // snow mm
         }
         int k = step * FEATURES;
         flat[k + 0] = temp;

@@ -1,4 +1,3 @@
 package service.weather;
 
-public class OpenWeatherMapParserTest {
-}
+public class OpenWeatherMapParserTest {}
