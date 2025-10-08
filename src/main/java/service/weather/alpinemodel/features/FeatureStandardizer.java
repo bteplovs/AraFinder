@@ -1,11 +1,7 @@
 package service.weather.alpinemodel.features;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import java.io.*;
 import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -73,16 +69,16 @@ public class FeatureStandardizer {
         var root = rootEl.getAsJsonObject();
 
         var meanEl = root.get("mean");
-        var stdEl  = root.get("std");
+        var stdEl = root.get("std");
         if (meanEl == null || !meanEl.isJsonObject() || stdEl == null || !stdEl.isJsonObject()) {
             throw new IllegalStateException("scaler.json must contain 'mean' and 'std' objects");
         }
 
         var meanObj = meanEl.getAsJsonObject();
-        var stdObj  = stdEl.getAsJsonObject();
+        var stdObj = stdEl.getAsJsonObject();
 
         var mean = new java.util.HashMap<String, Double>(meanObj.size());
-        var std  = new java.util.HashMap<String, Double>(stdObj.size());
+        var std = new java.util.HashMap<String, Double>(stdObj.size());
 
         for (var e : meanObj.entrySet()) {
             if (!e.getValue().isJsonPrimitive() || !e.getValue().getAsJsonPrimitive().isNumber()) {
@@ -104,9 +100,6 @@ public class FeatureStandardizer {
 
         return new FeatureStandardizer(mean, std);
     }
-
-
-
 
     /**
      * Returns the mean value for a specified feature column

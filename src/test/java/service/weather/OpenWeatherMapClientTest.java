@@ -54,7 +54,7 @@ public class OpenWeatherMapClientTest {
 
         OneHourIntervalDTO response =
                 client.fetchHistoryData(
-                        LAT, LON, Instant.now(), Instant.now().minus(Duration.ofDays(7)));
+                        LAT, LON, Instant.now().minus(Duration.ofHours(168)), Instant.now());
 
         assertThat(response).isNotNull();
         assertThat(response.list).isNotNull().isNotEmpty();

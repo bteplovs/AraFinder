@@ -40,7 +40,7 @@ public class OneHourIntervalDTO {
         public double temp;
 
         @SerializedName("feels_like")
-        public double feelsLike;
+        public Double feelsLike;
 
         @SerializedName("temp_min")
         public double tempMin;
