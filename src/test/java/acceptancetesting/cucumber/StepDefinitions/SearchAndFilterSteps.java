@@ -99,6 +99,11 @@ public class SearchAndFilterSteps {
         walkingRouteFilterBuilder.maxDistance(maxDistance.doubleValue() * 1000);
     }
 
+    @When("the user searches for routes in {string}")
+    public void theUserSearchesForRoutesIn(String regionStr) {
+        walkingRouteFilterBuilder.regionsAnyOf(normaliseRegionStr(regionStr));
+    }
+
     @Then("only routes matching {string} are displayed")
     public void theSystemFiltersTheDatasetAndDisplaysOnlyRoutesMatching(String name) {
         List<WalkingRoute> walkingRoutes = walkingRouteDao.get(walkingRouteFilterBuilder.build());
@@ -169,26 +174,6 @@ public class SearchAndFilterSteps {
                         .allMatch(walkingRoute -> walkingRoute.getLength() <= maxDistance * 1000));
     }
 
-    @After
-    public void tearDown() throws IOException {
-        if (tempDir != null && Files.exists(tempDir)) {
-            Files.walk(tempDir)
-                    .forEach(
-                            path -> {
-                                try {
-                                    Files.delete(path);
-                                } catch (IOException e) {
-                                    logger.warn("Failed to delete temp file: {}", path, e);
-                                }
-                            });
-        }
-    }
-
-    @When("the user searches for routes in {string}")
-    public void theUserSearchesForRoutesIn(String regionStr) {
-        walkingRouteFilterBuilder.regionsAnyOf(normaliseRegionStr(regionStr));
-    }
-
     @Then("only routes in {string} are displayed")
     public void onlyRoutesInAreDisplayed(String regionStr) {
         Set<String> regions = normaliseRegionStr(regionStr);
@@ -203,6 +188,21 @@ public class SearchAndFilterSteps {
                         .allMatch(
                                 walkingRoute ->
                                         regions.contains(walkingRoute.getRegion().toLowerCase())));
+    }
+
+    @After
+    public void tearDown() throws IOException {
+        if (tempDir != null && Files.exists(tempDir)) {
+            Files.walk(tempDir)
+                    .forEach(
+                            path -> {
+                                try {
+                                    Files.delete(path);
+                                } catch (IOException e) {
+                                    logger.warn("Failed to delete temp file: {}", path, e);
+                                }
+                            });
+        }
     }
 
     private Set<String> normaliseRegionStr(String regionStr) {
