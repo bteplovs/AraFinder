@@ -70,12 +70,12 @@ public class SearchAndFilterSteps {
         logger.info("{} walking routes in the database", numberOfWalkingRoutes);
     }
 
-    @When("the user enters text search criteria, {string}")
+    @When("the user searches for {string}")
     public void theUserEntersTextSearchCriteria(String text) {
         walkingRouteFilterBuilder.textQuery(text);
     }
 
-    @When("the user enters difficulty search criteria, {string}")
+    @When("the user filters routes by difficulty {string}")
     public void theUserEntersDifficultySearchCriteria(String difficultiesStr) {
         walkingRouteFilterBuilder.difficultiesAnyOf(
                 DifficultyNormaliser.normalise(difficultiesStr));
@@ -87,13 +87,13 @@ public class SearchAndFilterSteps {
         walkingRouteFilterBuilder = new WalkingRouteFilterBuilder();
     }
 
-    @When("the user searches for routes with a minimum distance of {int} km")
+    @When("the user filters by routes with a minimum distance of {int} km")
     public void theUserSearchesForRoutesWithAMinimumDistanceOfKm(Integer minDistance) {
         // we need to convert to meters
         walkingRouteFilterBuilder.minDistance(minDistance.doubleValue() * 1000);
     }
 
-    @When("the user searches for routes with a maximum distance of {int} km")
+    @When("the user filters by routes with a maximum distance of {int} km")
     public void theUserSearchesForRoutesWithAMaximumDistanceOfKm(Integer maxDistance) {
         // We need to convert to meters
         walkingRouteFilterBuilder.maxDistance(maxDistance.doubleValue() * 1000);
@@ -192,7 +192,7 @@ public class SearchAndFilterSteps {
     @Then("only routes in {string} are displayed")
     public void onlyRoutesInAreDisplayed(String regionStr) {
         Set<String> regions = normaliseRegionStr(regionStr);
-        logger.error(regions.toString());
+        logger.info(regions.toString());
 
         List<WalkingRoute> walkingRoutes = walkingRouteDao.get(walkingRouteFilterBuilder.build());
 
