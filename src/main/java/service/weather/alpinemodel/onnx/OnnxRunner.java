@@ -1,6 +1,8 @@
 package service.weather.alpinemodel.onnx;
 
 import ai.onnxruntime.*;
+
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -19,54 +21,34 @@ public class OnnxRunner implements AutoCloseable {
     private final String inputName;
     private final String outputName;
 
-    /**
-     * Constructs a {@code Onnx Runner} by loading a ONNX model from the class path
-     * located at {@code artifacts/alpine_weather.onnx}
-     * @throws Exception if the model file is missing or can't be read
-     */
-    public OnnxRunner() throws Exception {
+    private OnnxRunner(OrtSession session) {
+        this.session = session;
+        this.inputName = session.getInputNames().iterator().next();
+        this.outputName = session.getOutputNames().iterator().next();
+    }
 
-        try (InputStream in =
-                Thread.currentThread()
-                        .getContextClassLoader()
-                        .getResourceAsStream("artifacts/alpine_weather.onnx")) {
-            if (in == null) {
-                throw new Exception("Model not found at artifacts/alpine_weather.onnx ");
-            }
-            byte[] bytes = in.readAllBytes();
-            var opts = new OrtSession.SessionOptions();
+    public static OnnxRunner fromBytes(byte[] modelBytes) throws OrtException {
+        var env = OrtEnvironment.getEnvironment();
+        try (var opts = new OrtSession.SessionOptions()) {
             opts.setIntraOpNumThreads(Runtime.getRuntime().availableProcessors());
             opts.setInterOpNumThreads(1);
-            session = env.createSession(bytes, opts);
+            return new OnnxRunner(env.createSession(modelBytes, opts));
         }
-        inputName = session.getInputNames().iterator().next();
-        outputName = session.getOutputNames().iterator().next();
     }
 
-    public void printIO() throws OrtException {
-        System.out.println("Inputs : " + session.getInputInfo());
-        System.out.println("Outputs : " + session.getOutputInfo());
-    }
+    public static OnnxRunner fromResource(String resourcePath) throws Exception {
 
-    /**
-     * Runs the model on all zeros for shape verification
-     * @param seqLen length of sequence
-     * @param feat features
-     * @return the shape of the 3d array
-     * @throws OrtException
-     */
-    public float[][][] runZeros(int seqLen, int feat) throws OrtException {
-        // shape [1, seqLen, feat]
-        float[][][] X = new float[1][seqLen][feat]; // all zeros
-        try (OnnxTensor t = OnnxTensor.createTensor(env, X);
-                OrtSession.Result r = session.run(java.util.Map.of(inputName, t))) {
-            return (float[][][]) r.get(0).getValue(); // expect [1,48,8]
+        try (InputStream in = Thread.currentThread().getContextClassLoader().getResourceAsStream(resourcePath)) {
+            if (in == null) {
+                throw new Exception("Model not found: " + resourcePath);
+            }
+            return fromBytes(in.readAllBytes());
         }
     }
 
     /**
-     * Runs inference on a flattened input array and returns the model output as a 1D float
-     * @param flat flattened float of input size {@code n * seqLen * feat}
+     * Runs inference on a flattened input array and returns the model output as a 1D float array
+     * @param flat flattened float of input size (n * seqLen * feat)
      * @param n batch size
      * @param seqLen sequence length
      * @param feat feature dimension
@@ -122,6 +104,5 @@ public class OnnxRunner implements AutoCloseable {
     @Override
     public void close() throws OrtException {
         session.close();
-        env.close();
     }
 }

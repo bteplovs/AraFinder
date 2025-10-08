@@ -12,9 +12,9 @@ import org.apache.logging.log4j.Logger;
 import service.weather.DTO.OneHourIntervalDTO;
 import service.weather.DTO.ThreeHourIntervalDTO;
 
-public final class OpenWeatherMapDTOMapper {
+public final class OpenWeatherMapParser {
 
-    private static final Logger logger = LogManager.getLogger(OpenWeatherMapDTOMapper.class);
+    private static final Logger logger = LogManager.getLogger(OpenWeatherMapParser.class);
 
     /**
      * Parses the raw {@link ThreeHourIntervalDTO} from the API and transforms into list of {@link WeatherForecast} objects

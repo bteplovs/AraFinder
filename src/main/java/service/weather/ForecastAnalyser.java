@@ -55,8 +55,7 @@ public class ForecastAnalyser {
                                             .average()
                                             .orElse(0);
                             double avgPressure =
-                                    (int)
-                                            dailyIntervals.stream()
+                                    dailyIntervals.stream()
                                                     .mapToDouble(WeatherForecast::getPressure)
                                                     .average()
                                                     .orElse(0);

@@ -1,7 +1,8 @@
 package service.weather;
 
-import static service.weather.OpenWeatherMapDTOMapper.*;
-import static service.weather.alpinemodel.features.ModelForecastMapper.toForecast;
+import static service.weather.OpenWeatherMapParser.parseHourlyApiResponse;
+import static service.weather.OpenWeatherMapParser.parseThreeHourApiResponse;
+
 
 import ai.onnxruntime.OrtException;
 import data.model.Point;
@@ -26,16 +27,26 @@ public class WeatherService {
 
     private static final Logger logger = LogManager.getLogger(WeatherService.class);
     private final OpenWeatherMapClient weatherClient;
-    private AlpineModelService alpineModelService;
+    private final AlpineModelService alpineModelService;
 
     /**
-     * Constructs a new WeatherService
+     * Constructs a WeatherService using the {@link AlpineModelService} createDefault() factory to load model and
+     * scaler from the default paths
      * @param weatherClient The client used to fetch the data from OpenWeatherMap API
      */
     public WeatherService(OpenWeatherMapClient weatherClient) {
-        this.weatherClient = weatherClient;
+        this(weatherClient, AlpineModelService.createDefault());
     }
 
+    /**
+     * Constructor for testing
+     * @param weatherClient an instance of OpenWeatherMapClient
+     * @param alpineModelService an instance of AlpineModelService
+     */
+    public WeatherService(OpenWeatherMapClient weatherClient, AlpineModelService alpineModelService) {
+        this.weatherClient = weatherClient;
+        this.alpineModelService = alpineModelService;
+    }
 
     /**
      * Runs the model for a given point
@@ -59,13 +70,13 @@ public class WeatherService {
                 logger.warn("Expected 168 hourly steps, got {}", hourly.size());
                 return getFiveDayThreeHourForecast(point);
             }
-            float[] out = alpineModelService.predict(hourly, point.getLongitude(), point.getLatitude(), point.getElevation());
+            float[] out = alpineModelService.predict(hourly, point.getLatitude(), point.getLongitude(), point.getElevation());
 
             if (out == null || out.length != NUM_OUTPUT_STEPS * NUM_FEATURES) {
                 logger.warn("Expected model output size: {}", out.length);
                 return getFiveDayThreeHourForecast(point);
             }
-            var next48 = toForecast(out, clock);
+            var next48 = ModelForecastMapper.toForecast(out, clock);
             return new ForecastAnalyser().summaryDaily(next48);
 
         } catch (Exception e) {
@@ -136,8 +147,11 @@ public class WeatherService {
     public List<WeatherForecast> getPastWeekHourlySteps(Point point, Clock clock) {
         try {
 
+            Instant endUtc = Instant.now(clock);
+            Instant startUtc = endUtc.minus(Duration.ofDays(7));
+
             OneHourIntervalDTO response =
-                    weatherClient.fetchHistoryData(point.getLatitude(), point.getLongitude());
+                    weatherClient.fetchHistoryData(point.getLatitude(), point.getLongitude(), startUtc, endUtc);
 
             List<WeatherForecast> hourly = parseHourlyApiResponse(response);
             assertContiguousSteps(hourly);
@@ -172,10 +186,11 @@ public class WeatherService {
             throw new IllegalStateException("Expected 168 weather data but got " + list.size());
         }
         list.sort(Comparator.comparing(WeatherForecast::getDateTime));
+        ZoneId NZ = ZoneId.of("Pacific/Auckland");
 
         for (int i = 1; i < list.size(); i++) {
             long hr =
-                    Duration.between(list.get(i).getDateTime(), list.get(i - 1).getDateTime())
+                    Duration.between(list.get(i - 1).getDateTime().atZone(NZ).toInstant(), list.get(i).getDateTime().atZone(NZ).toInstant())
                             .toHours();
             if (hr != 1) {
                 throw new IllegalStateException("Gap at " + list.get(i - 1).getDateTime());

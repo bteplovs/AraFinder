@@ -67,7 +67,7 @@ public class ModelForecastMapper {
             double snowProb = sigmoid(flat[j + IDX_SNOW_PROB]);
             double rainMm = flat[j + IDX_RAIN_MAGNITUDE];
             double snowMm = flat[j + IDX_SNOW_MAGNITUDE];
-            double prceipPct = Math.max(rainProb, snowProb) * 100;
+            double precipPct = Math.max(rainProb, snowProb) * 100;
 
             /* -- Lightweight condition logic -- */
             String icon;
@@ -98,7 +98,7 @@ public class ModelForecastMapper {
                             .windDirection(windDirDeg)
                             .condition("model:" + condition)
                             .icon(icon)
-                            .precipitationChance(prceipPct)
+                            .precipitationChance(precipPct)
                             .precipitationAmount(rainMm)
                             .snowAmount(snowMm)
                             .cloudCover(0)

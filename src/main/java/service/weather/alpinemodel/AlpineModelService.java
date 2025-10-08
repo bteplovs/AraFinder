@@ -1,7 +1,11 @@
 package service.weather.alpinemodel;
 
 import ai.onnxruntime.OrtException;
+
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+
 import service.weather.WeatherForecast;
 import service.weather.alpinemodel.features.FeatureEngineering;
 import service.weather.alpinemodel.features.FeatureOrder;
@@ -17,8 +21,27 @@ import service.weather.alpinemodel.onnx.OnnxRunner;
  */
 public final class AlpineModelService implements AutoCloseable {
 
+    private static final String MODEL_PATH = "artifacts/alpine_weather.onnx";
+    private static final String SCALER_PATH = "artifacts/scaler.json";
+
     private final OnnxRunner onnxRunner;
     private final FeatureStandardizer standardizer;
+
+
+    /**
+     * Constructs a {@code AlpineModelService} with a specified {@code OnnxRunner} and {@code FeatureStandardizer} instance
+     * from the default paths
+     * @return an instance of {@code AlpineModelService}
+     */
+    public static AlpineModelService createDefault() {
+        try {
+            var runner = OnnxRunner.fromResource(MODEL_PATH);
+            var scaler = FeatureStandardizer.loadFromClassPath(SCALER_PATH);
+            return new AlpineModelService(runner, scaler);
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to load model/scaler", e);
+        }
+    }
 
     /**
      * Constructs a {@code AlpineModelService} with a specified {@code OnnxRunner} and {@code FeatureStandardizer} instance
