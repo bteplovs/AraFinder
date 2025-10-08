@@ -14,12 +14,15 @@ import org.apache.logging.log4j.Logger;
 import service.weather.DTO.OneHourIntervalDTO;
 import service.weather.DTO.ThreeHourIntervalDTO;
 import service.weather.alpinemodel.AlpineModelService;
+import service.weather.alpinemodel.features.ModelForecastMapper
 
 /**
  * Service class acts as a coordinator for fetching the data from {@link OpenWeatherMapClient} and processing it.
  * Uses a client to get raw data and then transforms it into a clean, usable format.
  */
 public class WeatherService {
+
+    private static final double ALPINE_THRESHOLD_M = 800.0;
 
     private static final Logger logger = LogManager.getLogger(WeatherService.class);
     private final OpenWeatherMapClient weatherClient;
@@ -32,6 +35,45 @@ public class WeatherService {
     public WeatherService(OpenWeatherMapClient weatherClient) {
         this.weatherClient = weatherClient;
     }
+
+
+    /**
+     * Runs the model for a given point
+     * @param point the point
+     * @param clock the time
+     * @return the predictions
+     * @throws OrtException if the model has issues at runtime
+     */
+    public List<DailyWeatherSummary> getAlpineForecast(Point point, Clock clock) throws OrtException {
+
+        final int NUM_INPUT_STEPS = 168;
+        final int NUM_OUTPUT_STEPS = 48;
+        final int NUM_FEATURES = 8;
+
+        if (point.getElevation() < ALPINE_THRESHOLD_M) {
+            return getFiveDayThreeHourForecast(point); // fall back to OWM if call site is not considered alpine
+        }
+        try {
+            var hourly = getPastWeekHourlySteps(point, clock);
+            if (hourly.size() != NUM_INPUT_STEPS) {
+                logger.warn("Expected 168 hourly steps, got {}", hourly.size());
+                return getFiveDayThreeHourForecast(point);
+            }
+            float[] out = alpineModelService.predict(hourly, point.getLongitude(), point.getLatitude(), point.getElevation());
+
+            if (out == null || out.length != NUM_OUTPUT_STEPS * NUM_FEATURES) {
+                logger.warn("Expected model output size: {}", out.length);
+                return getFiveDayThreeHourForecast(point);
+            }
+            var next48 = toForecast(out, clock);
+            return new ForecastAnalyser().summaryDaily(next48);
+
+        } catch (Exception e) {
+            logger.warn("Alpine model path failed, falling back to OWM", e);
+            return getFiveDayThreeHourForecast(point);
+        }
+    }
+
 
     /**
      * Gets the five-day weather forecast for a location (Point)
@@ -107,20 +149,6 @@ public class WeatherService {
         }
     }
 
-    /**
-     * Runs the model for a given point
-     * @param point the point
-     * @param clock the time
-     * @return the predictions
-     * @throws OrtException if the model has issues at runtime
-     */
-    public List<WeatherForecast> getAlpineForecast(Point point, Clock clock) throws OrtException {
-        var hourly = getPastWeekHourlySteps(point, clock);
-        float[] out =
-                alpineModelService.predict(
-                        hourly, point.getLatitude(), point.getLongitude(), point.getElevation());
-        return toForecast(out, clock);
-    }
 
     /**
      * Converts epochSeconds to NZ Date Time
