@@ -1,20 +1,23 @@
 package ui;
 
 import data.model.Trip;
+import java.io.IOException;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ui.components.TripCardController;
-
-import java.io.IOException;
-import java.util.Comparator;
-import java.util.List;
-import java.util.stream.Collectors;
+import ui.utils.DebounceChangeListener;
 
 /** The controller for the my trips screen, where all trips are listed */
 public class TripsController extends ScreenController {
@@ -24,6 +27,7 @@ public class TripsController extends ScreenController {
     @FXML private VBox myTripsCardContainer;
     @FXML private TextField filterTripsTextField;
     @FXML private ChoiceBox<String> filterTripsChoiceBox;
+    @FXML private Label userNotifLabel;
 
     // Constants
     private final String NONE = "None";
@@ -32,33 +36,46 @@ public class TripsController extends ScreenController {
     private final String DATE_NEWEST = "Date (Newest First)";
     private final String DATE_OLDEST = "Date (Oldest First)";
 
-
     @FXML
     public void initialize() {
         filterTripsChoiceBox.setItems(
-                FXCollections.observableList(List.of(
-                        NONE,
-                        NAME_AZ,
-                        NAME_ZA,
-                        DATE_NEWEST,
-                        DATE_OLDEST
-                ))
-        );
+                FXCollections.observableList(
+                        List.of(NONE, NAME_AZ, NAME_ZA, DATE_NEWEST, DATE_OLDEST)));
         filterTripsChoiceBox.getSelectionModel().selectFirst();
 
-        // Listener for searching
-        filterTripsTextField.textProperty().addListener((observable, oldValue, newValue) -> {
-            applySearchAndFilter();
-        });
+        filterTripsTextField
+                .textProperty()
+                .addListener(
+                        new DebounceChangeListener<>() {
+                            @Override
+                            public void onChanged(String value) {
+                                applySearchAndFilter();
+                            }
+                        });
 
-        // Listener for sorting
-        filterTripsChoiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-            applySearchAndFilter();
-        });
+        filterTripsChoiceBox
+                .getSelectionModel()
+                .selectedItemProperty()
+                .addListener(
+                        (obs, oldVal, newVal) -> {
+                            applySearchAndFilter();
+                        });
 
-        loadTripCards(getDao().getTrips());
+        // Listener for empty trip page
+        myTripsCardContainer
+                .getChildren()
+                .addListener(
+                        (ListChangeListener<Node>)
+                                change -> {
+                                    toggleEmptyLabel();
+                                });
 
+        List<Trip> trips = getNavigationManager().getTripDao().getAll();
+        loadTripCards(trips);
+        toggleEmptyLabel();
     }
+
+    // spotless:on
 
     /**
      * Loads trip cards into myTripsCardContainer scroll pane
@@ -74,7 +91,7 @@ public class TripsController extends ScreenController {
                 VBox card = loader.load();
 
                 TripCardController controller = loader.getController();
-                controller.setDao(this.getDao());
+                controller.setDao(getNavigationManager().getTripDao());
                 controller.setNavigationManager(this.getNavigationManager());
                 controller.setCard(trip, myTripsCardContainer, card);
 
@@ -85,6 +102,7 @@ public class TripsController extends ScreenController {
         }
     }
 
+    // spotless:off
     /**
      * Applies the search and sorting filters on the list of list cards.
      * A filtered list is constructed using the textField, if no search
@@ -94,7 +112,7 @@ public class TripsController extends ScreenController {
         String searchText = filterTripsTextField.getText().toLowerCase().trim();
         String selectedFilter = filterTripsChoiceBox.getValue();
 
-        List<Trip> allTrips = getDao().getTrips();
+        List<Trip> allTrips = getNavigationManager().getTripDao().getAll();
 
         List<Trip> filteredTrips = allTrips.stream()
                 .filter(trip -> trip.getTripName() != null && trip.getTripName().toLowerCase().contains(searchText))
@@ -106,7 +124,27 @@ public class TripsController extends ScreenController {
             case DATE_NEWEST -> filteredTrips.sort(Comparator.comparing(Trip::getStartDate).reversed());
             case DATE_OLDEST -> filteredTrips.sort(Comparator.comparing(Trip::getStartDate));
         }
+
+        if (allTrips.isEmpty()) {
+            toggleEmptyLabel();
+            return;
+        } else if (filteredTrips.isEmpty()) {
+            userNotifLabel.setText("No trips found");
+            userNotifLabel.setVisible(true);
+        } else {
+            userNotifLabel.setVisible(false);
+        }
+
         loadTripCards(filteredTrips);
+    }
+    // spotless:on
+
+    private void toggleEmptyLabel() {
+        List<Trip> allTrips = getNavigationManager().getTripDao().getAll();
+        if (allTrips.isEmpty()) {
+            userNotifLabel.setText("Nothing to show — Create a trip to get started");
+            userNotifLabel.setVisible(true);
+        }
     }
 
     @Override
@@ -123,5 +161,4 @@ public class TripsController extends ScreenController {
     public Screen getScreenId() {
         return Screen.TRIPS;
     }
-
 }

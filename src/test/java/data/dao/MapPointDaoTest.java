@@ -96,7 +96,7 @@ public abstract class MapPointDaoTest<
         filterC =
                 beginFilterC()
                         .withRegion("Moon")
-                        .withLocation(new Point(49.52, 60.25))
+                        .withLocation(new Point(49.52, 60.25, 0.0))
                         .withName("Site of Moon")
                         .withDescription("Note: Requires space suit")
                         .withWebpage("https://example.co.nz/moon-site.html")

@@ -60,7 +60,7 @@ public class DatabaseDao implements Dao {
 
         if (fillTable && database.isTableEmpty("walking_routes")) {
             XlsxImporter<WalkingRoute> xlsxImporter = new XlsxImporter<>(new WalkingRouteRowParser());
-            List<WalkingRoute> walkingRoutes =  xlsxImporter.importFromStream(getClass().getResourceAsStream("/data/walking_routes.xlsx"));
+            List<WalkingRoute> walkingRoutes =  xlsxImporter.importFromStream(getClass().getResourceAsStream("/data/walking_data_with_elevation.xlsx"));
 
             logger.info("Loaded {} routes",walkingRoutes.size());
             saveWalkingRoutes(walkingRoutes);
@@ -85,9 +85,7 @@ public class DatabaseDao implements Dao {
 
     @Override
     public void saveHuts(List<Hut> huts) {
-        for (Hut hut : huts) {
-            this.huts.update(hut).build();
-        }
+        this.huts.createAll(huts);
     }
 
     @Override
@@ -113,9 +111,7 @@ public class DatabaseDao implements Dao {
 
     @Override
     public void saveCampsites(List<Campsite> campsites) {
-        for (Campsite campsite : campsites) {
-            this.campsites.update(campsite).build();
-        }
+        this.campsites.createAll(campsites);
     }
 
     @Override
@@ -128,6 +124,7 @@ public class DatabaseDao implements Dao {
         WalkingRouteFilterBuilder filters = new WalkingRouteFilterBuilder();
 
         if (filterParameters != null) {
+            if (isNotEmpty(filterParameters.getRegionsAnyOf())) filters.regionsAnyOf(filterParameters.getRegionsAnyOf());
             if (isNotEmpty(filterParameters.getTextQuery())) filters.textQuery(filterParameters.getTextQuery());
             if (filterParameters.getMinLength() != null) filters.minDistance(filterParameters.getMinLength());
             if (filterParameters.getMaxLength() != null) filters.maxDistance(filterParameters.getMaxLength());
@@ -139,9 +136,7 @@ public class DatabaseDao implements Dao {
 
     @Override
     public void saveWalkingRoutes(List<WalkingRoute> walkingRoutes) {
-        for (WalkingRoute walkingRoute : walkingRoutes) {
-            this.walkingRoutes.update(walkingRoute).build();
-        }
+        this.walkingRoutes.createAll(walkingRoutes);
     }
 
     @Override
