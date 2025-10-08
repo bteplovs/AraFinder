@@ -15,6 +15,11 @@ spotless:
   script:
     - ./gradlew spotlessCheck
 
+cucumber:
+  stage: test
+  script:
+    - ./gradlew cucumber
+
 
 generate_artifacts:
   stage: deploy

@@ -135,7 +135,9 @@ tasks.register("cucumber", Test) {
     testLogging {
         events "passed", "skipped", "failed"
         exceptionFormat "full"
+        showStandardStreams = true
     }
+
 }
 
 run {
