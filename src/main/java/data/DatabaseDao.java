@@ -124,6 +124,7 @@ public class DatabaseDao implements Dao {
         WalkingRouteFilterBuilder filters = new WalkingRouteFilterBuilder();
 
         if (filterParameters != null) {
+            if (isNotEmpty(filterParameters.getRegionsAnyOf())) filters.regionsAnyOf(filterParameters.getRegionsAnyOf());
             if (isNotEmpty(filterParameters.getTextQuery())) filters.textQuery(filterParameters.getTextQuery());
             if (filterParameters.getMinLength() != null) filters.minDistance(filterParameters.getMinLength());
             if (filterParameters.getMaxLength() != null) filters.maxDistance(filterParameters.getMaxLength());
