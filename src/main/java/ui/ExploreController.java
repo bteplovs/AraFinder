@@ -9,13 +9,6 @@ import data.model.Difficulty;
 import data.model.Hut;
 import data.model.MapPoint;
 import data.model.WalkingRoute;
-import filter.FilterParameters;
-import filter.FilterParametersBuilder;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Consumer;
-import javafx.animation.PauseTransition;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -288,7 +281,6 @@ public class ExploreController extends ScreenController {
 
     public ExploreController() {}
 
-
     // Suppress warning for casting dataTableView to tableView of specific type
     @SuppressWarnings("unchecked")
     private void updateData() {
@@ -362,28 +354,32 @@ public class ExploreController extends ScreenController {
         TableColumn<T, Void> actionCol = new TableColumn<>("");
 
         actionCol.setPrefWidth(20);
-        actionCol.setCellFactory(col -> new TableCell<>() {
-            private final Button btn = new Button(">");
+        actionCol.setCellFactory(
+                col ->
+                        new TableCell<>() {
+                            private final Button btn = new Button(">");
 
-            {
-                btn.getStyleClass().add("table-action");
-                btn.setOnAction(e -> {
-                    T mapPoint = getTableView().getItems().get(getIndex());
-                    getNavigationManager().setScreen(new DetailedViewController(mapPoint));
-                });
+                            {
+                                btn.getStyleClass().add("table-action");
+                                btn.setOnAction(
+                                        e -> {
+                                            T mapPoint = getTableView().getItems().get(getIndex());
+                                            getNavigationManager()
+                                                    .setScreen(
+                                                            new DetailedViewController(mapPoint));
+                                        });
 
+                                btn.setPrefWidth(20);
 
-                btn.setPrefWidth(20);
+                                setAlignment(Pos.CENTER);
+                            }
 
-                setAlignment(Pos.CENTER);
-            }
-
-            @Override
-            protected void updateItem(Void item, boolean empty) {
-                super.updateItem(item, empty);
-                setGraphic(empty ? null : btn);
-            }
-        });
+                            @Override
+                            protected void updateItem(Void item, boolean empty) {
+                                super.updateItem(item, empty);
+                                setGraphic(empty ? null : btn);
+                            }
+                        });
         return actionCol;
     }
 
@@ -477,8 +473,8 @@ public class ExploreController extends ScreenController {
 
         PopOver popOver =
                 PopOverBuilder.create()
-                        .withTitle(title+" Filter")
-                        .withWidth(200)
+                        .withTitle(title + " Filter")
+                        .withWidth(250)
                         .withHeight(300)
                         .withContent(checkListView)
                         .withActionButton(
@@ -526,7 +522,6 @@ public class ExploreController extends ScreenController {
                                 .map(Object::toString)
                                 .toList()));
     }
-
 
     /**
      * Initializes the distance filter button and its associated popup.
@@ -689,7 +684,8 @@ public class ExploreController extends ScreenController {
      * @return formatted string describing the selection (e.g., "Difficulty: All",
      * "Difficulty: Easy", "Difficulty: Easy, Medium")
      */
-    private String formatCheckListButtonText(String title, List<String> all, List<String> selected) {
+    private String formatCheckListButtonText(
+            String title, List<String> all, List<String> selected) {
         if (selected.isEmpty() || selected.size() == all.size()) {
             return String.format("%s: All", title);
         } else if (selected.size() == 1) {
