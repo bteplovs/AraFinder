@@ -27,7 +27,8 @@ public class OpenWeatherMapClientTest {
             throws IOException, URISyntaxException, InterruptedException {
 
         // Skip test if no API key available
-        assumeTrue(System.getenv("API_KEY") != null && !System.getenv("API_KEY").isBlank(),
+        assumeTrue(
+                System.getenv("API_KEY") != null && !System.getenv("API_KEY").isBlank(),
                 "API_KEY must be set to run live tests");
 
         ThreeHourIntervalDTO response = client.fetchForecastData(LAT, LON);
@@ -45,7 +46,8 @@ public class OpenWeatherMapClientTest {
             throws IOException, URISyntaxException, InterruptedException {
 
         // Skip test if no API key available
-        assumeTrue(System.getenv("API_KEY") != null && !System.getenv("API_KEY").isBlank(),
+        assumeTrue(
+                System.getenv("API_KEY") != null && !System.getenv("API_KEY").isBlank(),
                 "API_KEY must be set to run live tests");
 
         OneHourIntervalDTO response = client.fetchHistoryData(LAT, LON);

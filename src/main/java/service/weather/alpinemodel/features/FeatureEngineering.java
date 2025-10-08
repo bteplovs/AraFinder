@@ -36,7 +36,6 @@ public class FeatureEngineering {
         return out;
     }
 
-
     public static float[] buildNHFFlat(
             List<WeatherForecast> hourly,
             double latDeg,

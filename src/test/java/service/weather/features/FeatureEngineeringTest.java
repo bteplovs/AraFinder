@@ -1,4 +1,3 @@
 package service.weather.features;
 
-public class FeatureEngineeringTest {
-}
+public class FeatureEngineeringTest {}

@@ -1,7 +1,6 @@
 package service.weather.DTO;
 
 import com.google.gson.annotations.SerializedName;
-
 import java.util.List;
 
 /**
@@ -14,10 +13,13 @@ public class OneHourIntervalDTO {
 
     public String cod;
     public String message;
+
     @SerializedName("city_id")
     public long cityId;
+
     @SerializedName("calctime")
     public double calcTime;
+
     @SerializedName("cnt")
     public Integer count;
 

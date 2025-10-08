@@ -1,10 +1,7 @@
 package service.weather.alpinemodel;
 
 import ai.onnxruntime.OrtException;
-
-import java.time.Clock;
 import java.util.List;
-
 import service.weather.WeatherForecast;
 import service.weather.alpinemodel.features.FeatureEngineering;
 import service.weather.alpinemodel.features.FeatureOrder;

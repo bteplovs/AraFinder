@@ -1,10 +1,10 @@
 package service.weather.onnx;
 
-import org.junit.jupiter.api.Test;
-import service.weather.alpinemodel.onnx.OnnxRunner;
-
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+import service.weather.alpinemodel.onnx.OnnxRunner;
 
 public class OnnxSmokeTest {
 
@@ -22,8 +22,6 @@ public class OnnxSmokeTest {
             assertTrue(y.length > 0, "First dimension should be non-zero");
             assertTrue(y[0].length > 0, "Second dimension should be non-zero");
             assertTrue(y[0][0].length > 0, "Third dimension should be non-zero");
-
-
         }
     }
 }

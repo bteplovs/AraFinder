@@ -1,14 +1,12 @@
 package service.weather.alpinemodel.features;
 
-import service.weather.WeatherForecast;
-
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
-
+import service.weather.WeatherForecast;
 
 /**
  * Maps our Alpine Model's output ([48 * 8]) to a list of 48 {@link WeatherForecast} objects:
@@ -24,7 +22,6 @@ import java.util.List;
  * wind speed: m/s to km/h
  * wind vector recomposition (from wind_u and wind_v)
  */
-
 public class ModelForecastMapper {
 
     private static final int IDX_TEMP = 0;
@@ -42,7 +39,6 @@ public class ModelForecastMapper {
     private static final ZoneId NZ = ZoneId.of("Pacific/Auckland");
 
     private ModelForecastMapper() {}
-
 
     public static List<WeatherForecast> toForecast(float[] flat, Clock clock) {
 
@@ -73,35 +69,41 @@ public class ModelForecastMapper {
             double snowMm = flat[j + IDX_SNOW_MAGNITUDE];
             double prceipPct = Math.max(rainProb, snowProb) * 100;
 
-
             /* -- Lightweight condition logic -- */
             String icon;
             String condition;
 
             if (snowProb > 0.5 && snowProb >= rainProb) {
-                icon = "13d"; condition = "snow"; }
-            else if (rainProb > 0.5) { icon = "10d"; condition = "rain"; }
-            else { icon = "01d"; condition = "clear"; }
+                icon = "13d";
+                condition = "snow";
+            } else if (rainProb > 0.5) {
+                icon = "10d";
+                condition = "rain";
+            } else {
+                icon = "01d";
+                condition = "clear";
+            }
 
-            WeatherForecast weatherForecast = new WeatherForecast.Builder()
-                    .date(time.toLocalDate())
-                    .dateTime(time.atZone(NZ).toLocalDateTime())
-                    .temp(temp)
-                    .tempMin(temp)              // model doesn’t output min/max
-                    .tempMax(temp)
-                    .feelsLike(temp)            // no separate feels-like from model
-                    .humidity(Double.NaN)        // not predicted by model
-                    .pressure(-1)                // not predicted by model
-                    .windSpeed(windSpeedKmH)
-                    .windDirection(windDirDeg)
-                    .condition("model:" + condition)
-                    .icon(icon)
-                    .precipitationChance(prceipPct)
-                    .precipitationAmount(rainMm)
-                    .snowAmount(snowMm)
-                    .cloudCover(0)
-                    .visibility(10000)          // these fields won't make it to front end
-                    .build();
+            WeatherForecast weatherForecast =
+                    new WeatherForecast.Builder()
+                            .date(time.toLocalDate())
+                            .dateTime(time.atZone(NZ).toLocalDateTime())
+                            .temp(temp)
+                            .tempMin(temp) // model doesn’t output min/max
+                            .tempMax(temp)
+                            .feelsLike(temp) // no separate feels-like from model
+                            .humidity(Double.NaN) // not predicted by model
+                            .pressure(-1) // not predicted by model
+                            .windSpeed(windSpeedKmH)
+                            .windDirection(windDirDeg)
+                            .condition("model:" + condition)
+                            .icon(icon)
+                            .precipitationChance(prceipPct)
+                            .precipitationAmount(rainMm)
+                            .snowAmount(snowMm)
+                            .cloudCover(0)
+                            .visibility(10000) // these fields won't make it to front end
+                            .build();
 
             out.add(weatherForecast);
         }
@@ -123,6 +125,6 @@ public class ModelForecastMapper {
         double deg = Math.toDegrees(theta);
 
         deg = (deg % 360 + 360) % 360;
-        return (int)Math.round(deg);
+        return (int) Math.round(deg);
     }
 }

@@ -1,13 +1,5 @@
 package service.weather;
 
-import ai.onnxruntime.OrtException;
-import data.model.Point;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import service.weather.DTO.OneHourIntervalDTO;
-import service.weather.DTO.ThreeHourIntervalDTO;
-
-import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -15,6 +7,10 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import service.weather.DTO.OneHourIntervalDTO;
+import service.weather.DTO.ThreeHourIntervalDTO;
 
 public final class OpenWeatherMapDTOMapper {
 
@@ -73,7 +69,6 @@ public final class OpenWeatherMapDTOMapper {
                         })
                 .collect(Collectors.toList());
     }
-
 
     /**
      * Parses the raw {@link OneHourIntervalDTO} from the API and transforms into list of {@link WeatherForecast} objects

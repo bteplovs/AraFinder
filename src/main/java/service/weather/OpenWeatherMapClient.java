@@ -20,8 +20,10 @@ import service.weather.DTO.ThreeHourIntervalDTO;
 public class OpenWeatherMapClient {
 
     private static final String API_KEY = System.getenv("API_KEY");
-    private static final String FORECAST_API_URL = "https://api.openweathermap.org/data/2.5/forecast";
-    private static final String HISTORY_API_URL = "https://history.openweathermap.org/data/2.5/history/city";
+    private static final String FORECAST_API_URL =
+            "https://api.openweathermap.org/data/2.5/forecast";
+    private static final String HISTORY_API_URL =
+            "https://history.openweathermap.org/data/2.5/history/city";
 
     private final HttpClient client;
     private final Gson gson;

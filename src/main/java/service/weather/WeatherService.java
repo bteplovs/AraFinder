@@ -1,21 +1,19 @@
 package service.weather;
 
+import static service.weather.OpenWeatherMapDTOMapper.*;
+import static service.weather.alpinemodel.features.ModelForecastMapper.toForecast;
+
 import ai.onnxruntime.OrtException;
 import data.model.Point;
 import java.time.*;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import service.weather.DTO.OneHourIntervalDTO;
 import service.weather.DTO.ThreeHourIntervalDTO;
 import service.weather.alpinemodel.AlpineModelService;
-import service.weather.alpinemodel.features.ModelForecastMapper;
-
-import static service.weather.OpenWeatherMapDTOMapper.*;
-import static service.weather.alpinemodel.features.ModelForecastMapper.toForecast;
 
 /**
  * Service class acts as a coordinator for fetching the data from {@link OpenWeatherMapClient} and processing it.
@@ -97,8 +95,7 @@ public class WeatherService {
         try {
 
             OneHourIntervalDTO response =
-                    weatherClient.fetchHistoryData(
-                            point.getLatitude(), point.getLongitude());
+                    weatherClient.fetchHistoryData(point.getLatitude(), point.getLongitude());
 
             List<WeatherForecast> hourly = parseHourlyApiResponse(response);
             assertContiguousSteps(hourly);
@@ -110,7 +107,6 @@ public class WeatherService {
         }
     }
 
-
     /**
      * Runs the model for a given point
      * @param point the point
@@ -120,9 +116,10 @@ public class WeatherService {
      */
     public List<WeatherForecast> getAlpineForecast(Point point, Clock clock) throws OrtException {
         var hourly = getPastWeekHourlySteps(point, clock);
-         float[] out = alpineModelService.predict(
-                hourly, point.getLatitude(), point.getLongitude(), point.getElevation());
-         return toForecast(out, clock);
+        float[] out =
+                alpineModelService.predict(
+                        hourly, point.getLatitude(), point.getLongitude(), point.getElevation());
+        return toForecast(out, clock);
     }
 
     /**
