@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.time.*;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.junit.jupiter.api.Test;
 import service.weather.DTO.OneHourIntervalDTO;
 import service.weather.DTO.ThreeHourIntervalDTO;
@@ -186,7 +185,6 @@ public class OpenWeatherMapParserTest {
         good.wind.speed = 3.0;
         good.wind.deg = 90;
         dto.list.add(good);
-
 
         var out = OpenWeatherMapParser.parseHourlyApiResponse(dto);
         assertEquals(1, out.size());
