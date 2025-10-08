@@ -10,6 +10,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import service.weather.DTO.OneHourIntervalDTO;
 import service.weather.DTO.ThreeHourIntervalDTO;
 
@@ -90,7 +91,7 @@ public class OpenWeatherMapClient {
      * @throws JsonSyntaxException      if the API response body cannot be parsed into OneHourIntervalDTO Object
      */
     public OneHourIntervalDTO fetchHistoryData(
-            double latitude, double longitude, Instant startUtc, Instant endUtc)
+            double latitude, double longitude, Instant startUtc, int count)
             throws URISyntaxException, IOException, InterruptedException {
 
         if (API_KEY == null || API_KEY.trim().isEmpty()) {
@@ -99,12 +100,12 @@ public class OpenWeatherMapClient {
 
         String url =
                 String.format(
-                        "%s?lat=%.6f&lon=%.6f&type=hour&start=%d&end=%d&units=metric&appid=%s",
+                        "%s?lat=%.6f&lon=%.6f&type=hour&start=%d&cnt=%d&units=metric&appid=%s",
                         HISTORY_API_URL,
                         latitude,
                         longitude,
-                        startUtc.getEpochSecond(),
-                        endUtc.getEpochSecond(),
+                        startUtc.truncatedTo(ChronoUnit.HOURS).getEpochSecond(),
+                        168,
                         API_KEY);
 
         HttpRequest request =

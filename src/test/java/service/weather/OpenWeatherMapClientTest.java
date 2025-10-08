@@ -53,8 +53,7 @@ public class OpenWeatherMapClientTest {
                 "API_KEY must be set to run live tests");
 
         OneHourIntervalDTO response =
-                client.fetchHistoryData(
-                        LAT, LON, Instant.now().minus(Duration.ofHours(168)), Instant.now());
+                client.fetchHistoryData(LAT, LON, Instant.now().minus(Duration.ofHours(168)), 168);
 
         assertThat(response).isNotNull();
         assertThat(response.list).isNotNull().isNotEmpty();

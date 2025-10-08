@@ -7,10 +7,8 @@ import static org.mockito.Mockito.*;
 
 import com.google.gson.Gson;
 import data.model.Point;
-import java.time.Clock;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
+
+import java.time.*;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -149,7 +147,7 @@ public class WeatherServiceTest {
             var hourly = TestUtils.hourly(start, 168);
 
             OneHourIntervalDTO response = TestUtils.toHistoryDto(hourly);
-            when(client.fetchHistoryData(anyDouble(), anyDouble(), any(), any()))
+            when(client.fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), anyInt()))
                     .thenReturn(response);
             when(model.predict(anyList(), anyDouble(), anyDouble(), anyDouble()))
                     .thenReturn(new float[48 * 8]);
@@ -163,7 +161,7 @@ public class WeatherServiceTest {
 
             assertFalse(out.isEmpty());
             verify(model, times(1)).predict(anyList(), anyDouble(), anyDouble(), anyDouble());
-            verify(client, times(1)).fetchHistoryData(anyDouble(), anyDouble(), any(), any());
+            verify(client, times(1)).fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), anyInt());
         }
 
         @Test
@@ -189,7 +187,7 @@ public class WeatherServiceTest {
             var hourly = TestUtils.hourly(start, 168);
 
             OneHourIntervalDTO response = TestUtils.toHistoryDto(hourly);
-            when(client.fetchHistoryData(anyDouble(), anyDouble(), any(), any()))
+            when(client.fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), anyInt()))
                     .thenReturn(response);
             when(model.predict(anyList(), anyDouble(), anyDouble(), anyDouble()))
                     .thenReturn(new float[48 * 8]);
@@ -203,7 +201,7 @@ public class WeatherServiceTest {
 
             assertFalse(out.isEmpty());
             verify(model, times(1)).predict(anyList(), anyDouble(), anyDouble(), anyDouble());
-            verify(client, times(1)).fetchHistoryData(anyDouble(), anyDouble(), any(), any());
+            verify(client, times(1)).fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), anyInt());
         }
     }
 

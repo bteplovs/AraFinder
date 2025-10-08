@@ -2,8 +2,10 @@ package ui.components;
 
 import static service.weather.WeatherUtils.*;
 
+import ai.onnxruntime.OrtException;
 import data.model.Point;
 import java.text.DecimalFormat;
+import java.time.Clock;
 import java.util.List;
 import java.util.function.Consumer;
 import javafx.concurrent.Task;
@@ -31,6 +33,7 @@ public class WeatherForecastController {
     @FXML private ListView<DailyWeatherSummary> daysListView;
 
     private final WeatherService service = new WeatherService(new OpenWeatherMapClient());
+    private final Clock clock = Clock.systemUTC();
     private final ForecastAnalyser forecastAnalyser = new ForecastAnalyser();
 
     private static final DecimalFormat dp = new DecimalFormat("0.0");
@@ -63,7 +66,11 @@ public class WeatherForecastController {
 
                     @Override
                     protected List<DailyWeatherSummary> call() {
-                        return service.getFiveDayThreeHourForecast(point);
+                        try {
+                            return service.getAlpineForecast(point, clock);
+                        } catch (OrtException e) {
+                            throw new RuntimeException(e);
+                        }
                     }
                 };
 
@@ -77,7 +84,15 @@ public class WeatherForecastController {
 
         fetchTask.setOnFailed(
                 e -> {
-                    logger.warn("Weather data loading failed for point " + point);
+                    Throwable ex = fetchTask.getException();
+                    Throwable cause = ex.getCause();
+                    if (cause instanceof OrtException) {
+                        logger.warn("ONNX Inference Failed", ex);
+                    } else {
+                        logger.warn("Weather data loading failed for point " + point);
+                    }
+                    daysListView.setPlaceholder(
+                            new Label("Weather data loading failed for point " + point));
                     daysListView.setDisable(false);
                 });
 

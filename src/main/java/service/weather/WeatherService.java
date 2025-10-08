@@ -6,9 +6,8 @@ import static service.weather.OpenWeatherMapParser.parseThreeHourApiResponse;
 import ai.onnxruntime.OrtException;
 import data.model.Point;
 import java.time.*;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import service.weather.DTO.OneHourIntervalDTO;
@@ -153,22 +152,27 @@ public class WeatherService {
     public List<WeatherForecast> getPastWeekHourlySteps(Point point, Clock clock) {
         try {
 
-            Instant endUtc = Instant.now(clock);
-            Instant startUtc = endUtc.minus(Duration.ofHours(167));
+            Instant endUtc = ZonedDateTime.now(clock).truncatedTo(ChronoUnit.HOURS).toInstant();
+            Instant startUtc = endUtc.minus(Duration.ofHours(168));
 
             OneHourIntervalDTO response =
                     weatherClient.fetchHistoryData(
-                            point.getLatitude(), point.getLongitude(), startUtc, endUtc);
+                            point.getLatitude(), point.getLongitude(), startUtc, 168);
 
             List<WeatherForecast> hourly = parseHourlyApiResponse(response);
-            assertContiguousSteps(hourly);
+            ZoneId NZ = ZoneId.of("Pacific/Auckland");
+
+            LocalDateTime startHour = LocalDateTime.ofInstant(startUtc, NZ);
+            LocalDateTime endHourExclusive = LocalDateTime.ofInstant(endUtc, NZ);
 
             return hourly;
         } catch (Exception e) {
-            logger.error("Failed to fetch or parse weather data for location = {}", point, e);
+            logger.warn("Failed to fetch or parse weather data for location = {}", point, e);
             return Collections.emptyList();
         }
     }
+
+    /* -- Helpers -- */
 
     /**
      * Converts epochSeconds to NZ Date Time
