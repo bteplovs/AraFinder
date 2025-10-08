@@ -9,7 +9,6 @@ junit:
     reports:
       junit: build/test-results/test/TEST-*.xml
 
-
 spotless:
   stage: test
   script:
@@ -25,7 +24,6 @@ cucumber:
       - build/test-results/cucumber
     reports:
       junit: build/test-results/cucumber/Test-*.xml
-
 
 generate_artifacts:
   stage: deploy

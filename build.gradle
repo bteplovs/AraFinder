@@ -138,6 +138,10 @@ tasks.register("cucumber", Test) {
         showStandardStreams = true
     }
 
+    reports {
+        junitXml.required.set(true)
+    }
+
 }
 
 run {
