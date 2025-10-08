@@ -135,9 +135,9 @@
             <Insets />
          </GridPane.margin>
       </Button>
-      <TextArea fx:id="maoriInfoTextBox" prefHeight="85.0" prefWidth="438.0" promptText="Enter Info" style="-fx-text-box-border: red;" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="2">
+      <TextArea fx:id="maoriInfoTextBox" prefHeight="90.0" prefWidth="427.0" promptText="Enter Info" style="-fx-text-box-border: red;" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="2">
          <GridPane.margin>
-            <Insets bottom="30.0" />
+            <Insets bottom="30.0" right="10.0" />
          </GridPane.margin>
       </TextArea>
       <Label fx:id="maoriInfoErrorLabel" prefHeight="23.0" prefWidth="318.0" text="No information entered" textFill="#df0c0c" GridPane.columnIndex="1" GridPane.rowIndex="2" GridPane.valignment="BOTTOM">

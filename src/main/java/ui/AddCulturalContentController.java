@@ -207,6 +207,7 @@ public class AddCulturalContentController {
     @FXML
     private void handleClearButton() {
         infoTextBox.clear();
+        maoriInfoTextBox.clear();
         urlTextField.clear();
         filePath = getClass().getResource("/assets/Icon.png").toString();
         contentChanged.set(true);
@@ -218,6 +219,7 @@ public class AddCulturalContentController {
     @FXML
     private void handleResetButton() {
         infoTextBox.setText(editedCulturalContent.getInfo());
+        maoriInfoTextBox.setText(editedCulturalContent.getMaoriInfo());
         urlTextField.setText(editedCulturalContent.getUrl());
         filePath = editedCulturalContent.getImage();
         contentChanged.set(false);
