@@ -56,9 +56,9 @@ public class ForecastAnalyser {
                                             .orElse(0);
                             double avgPressure =
                                     dailyIntervals.stream()
-                                                    .mapToDouble(WeatherForecast::getPressure)
-                                                    .average()
-                                                    .orElse(0);
+                                            .mapToDouble(WeatherForecast::getPressure)
+                                            .average()
+                                            .orElse(0);
                             double avgWindSpeed =
                                     dailyIntervals.stream()
                                             .mapToDouble(WeatherForecast::getWindSpeed)

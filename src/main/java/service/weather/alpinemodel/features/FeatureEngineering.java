@@ -91,9 +91,11 @@ public class FeatureEngineering {
 
             /* -- Wind Vectorisation -- */
             double kmh = Math.max(0.0, forecast.getWindSpeed());
-            windSpd[i] = kmh;
+            double ms = kmh / 3.6;
+            windSpd[i] = ms;
+
             int dir = ((forecast.getWindDirection() % 360) + 360) % 360;
-            double th = toRadians(dir), ms = kmh / 3.6;
+            double th = toRadians(dir);
             windU[i] = -ms * sin(th);
             windV[i] = -ms * cos(th);
 

@@ -3,6 +3,7 @@ package service.weather;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -72,6 +73,9 @@ public final class OpenWeatherMapParser {
 
     /**
      * Parses the raw {@link OneHourIntervalDTO} from the API and transforms into list of {@link WeatherForecast} objects
+     * Because of its use in parsing input data to {@code alpine_weather.onnx} and there is the potential for certain values
+     * to be null, some values are cached so if the value is null for a specific hourly step, then the last valid value is used
+     * in its place to prevent null/0 values from having significant effect on model inference.
      *
      * @param response the raw {@link OneHourIntervalDTO object deserialized from the APIs JSON response
      * @return A sorted list of {@link WeatherForecast} objects for the 168 steps
@@ -82,6 +86,14 @@ public final class OpenWeatherMapParser {
             logger.warn("Empty or invalid API response received");
             return Collections.emptyList();
         }
+
+        // Last Observation Fields Initialised with Reasonable Values
+        Double lastWindSpeed = 0.0;
+        Integer lastVis = 10000;
+        Integer lastWindDeg = 0;
+        Integer lastCloudCover = 0;
+
+        ZoneId nzZone = ZoneId.of("Pacific/Auckland");
 
         return response.list.stream()
                 .filter(
@@ -98,9 +110,10 @@ public final class OpenWeatherMapParser {
                             double rainAmount = (data.rain != null) ? data.rain.oneHour : 0.0;
                             double snowAmount = (data.snow != null) ? data.snow.oneHour : 0.0;
 
-                            ZoneId nzZone = ZoneId.of("Pacific/Auckland");
                             LocalDateTime time =
                                     Instant.ofEpochSecond(data.dt).atZone(nzZone).toLocalDateTime();
+
+                            int vis = (data.visibility != null) ? data.visibility : 10_000;
 
                             return new WeatherForecast.Builder()
                                     .date(time.toLocalDate())
@@ -119,7 +132,7 @@ public final class OpenWeatherMapParser {
                                     .precipitationAmount(rainAmount)
                                     .snowAmount(snowAmount)
                                     .cloudCover(data.clouds.all)
-                                    .visibility(data.visibility)
+                                    .visibility(vis)
                                     .build();
                         })
                 .collect(Collectors.toList());

@@ -31,18 +31,20 @@ public class FeatureStandardizer {
 
     /**
      * Loads a {@code FeatureStandardizer} from a JSON file located in the class path
-     * @param path the class path
+     * @param resourcePath the class path
      * @return a new {@code FeatureStandardizer} from the provided class path
      * @throws IOException          if an I/O error occurs during loading
      */
-    public static FeatureStandardizer loadFromClassPath(String path) throws IOException {
-        ClassLoader classLoader = FeatureStandardizer.class.getClassLoader();
-        try (InputStream in = classLoader.getResourceAsStream(path)) {
-
+    public static FeatureStandardizer loadFromClassPath(String resourcePath) {
+        var cl = Thread.currentThread().getContextClassLoader();
+        try (var in = cl.getResourceAsStream(resourcePath)) {
             if (in == null) {
-                throw new FileNotFoundException("File not found " + path);
+                throw new IllegalStateException("Resource not found on classpath: " + resourcePath);
             }
-            return fromJson(new InputStreamReader(in));
+            var json = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            return fromJson(json);
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to load scaler from " + resourcePath, e);
         }
     }
 
@@ -52,31 +54,59 @@ public class FeatureStandardizer {
      * @return a new {@code FeatureStandardizer} instance
      * @throws IOException           if an I/O error occurs during loading
      */
-    public static FeatureStandardizer load(Path path) throws IOException {
-        try (Reader reader = Files.newBufferedReader(path)) {
-            return fromJson(reader);
-        }
+    public static FeatureStandardizer load(String path) throws IOException {
+        String json = Files.readString(java.nio.file.Path.of(path));
+        return fromJson(json);
     }
 
     /**
      * Constructs a {@code FeatureStandardizer} from JSON content
-     * @param reader the reader providing the JSON input
+     * @param json the reader providing the JSON input
      * @return a {@code FeatureStandardizer} instance populated with parsed statistics
      * @throws IOException            if an I/O error occurs during loading
      */
-    public static FeatureStandardizer fromJson(Reader reader) throws IOException {
-        JsonObject json = new JsonParser().parse(reader).getAsJsonObject();
+    public static FeatureStandardizer fromJson(String json) {
+        var rootEl = com.google.gson.JsonParser.parseString(json);
+        if (!rootEl.isJsonObject()) {
+            throw new IllegalStateException("scaler.json root must be a JSON object");
+        }
+        var root = rootEl.getAsJsonObject();
 
-        Map<String, Double> mean = new HashMap<>(), standard = new HashMap<>();
+        var meanEl = root.get("mean");
+        var stdEl  = root.get("std");
+        if (meanEl == null || !meanEl.isJsonObject() || stdEl == null || !stdEl.isJsonObject()) {
+            throw new IllegalStateException("scaler.json must contain 'mean' and 'std' objects");
+        }
 
-        json.getAsJsonObject("mean")
-                .entrySet()
-                .forEach(entry -> mean.put(entry.getKey(), entry.getValue().getAsDouble()));
-        json.getAsJsonObject("standard")
-                .entrySet()
-                .forEach(entry -> standard.put(entry.getKey(), entry.getValue().getAsDouble()));
-        return new FeatureStandardizer(mean, standard);
+        var meanObj = meanEl.getAsJsonObject();
+        var stdObj  = stdEl.getAsJsonObject();
+
+        var mean = new java.util.HashMap<String, Double>(meanObj.size());
+        var std  = new java.util.HashMap<String, Double>(stdObj.size());
+
+        for (var e : meanObj.entrySet()) {
+            if (!e.getValue().isJsonPrimitive() || !e.getValue().getAsJsonPrimitive().isNumber()) {
+                throw new IllegalStateException("Mean for '" + e.getKey() + "' must be a number");
+            }
+            mean.put(e.getKey(), e.getValue().getAsDouble());
+        }
+        for (var e : stdObj.entrySet()) {
+            if (!e.getValue().isJsonPrimitive() || !e.getValue().getAsJsonPrimitive().isNumber()) {
+                throw new IllegalStateException("Std for '" + e.getKey() + "' must be a number");
+            }
+            std.put(e.getKey(), e.getValue().getAsDouble());
+        }
+
+        // Optional: ensure both maps have the same keys
+        if (!mean.keySet().equals(std.keySet())) {
+            throw new IllegalStateException("Keys of 'mean' and 'std' must match");
+        }
+
+        return new FeatureStandardizer(mean, std);
     }
+
+
+
 
     /**
      * Returns the mean value for a specified feature column
@@ -93,7 +123,7 @@ public class FeatureStandardizer {
      * @return the standard deviation
      */
     public double stdOf(String col) {
-        double s = standardDeviation.get(col);
+        double s = req(standardDeviation, col);
         return s == 0.0 ? 1.0 : s;
     }
 
@@ -105,12 +135,11 @@ public class FeatureStandardizer {
      * @return the standardized z-score
      */
     public float z(String col, Double v) {
-        double mu = req(mean, col), sd = req(standardDeviation, col);
-        double x = (v == null ? mu : v);
-        if (sd == 0.0) {
-            sd = 1.0;
-        }
-        return (float) ((x = mu) / sd);
+        double mu = req(mean, col);
+        double sd = req(standardDeviation, col);
+        if (sd == 0.0) sd = 1.0;
+        double x = (v == null) ? mu : v;
+        return (float) ((x - mu) / sd);
     }
 
     /**

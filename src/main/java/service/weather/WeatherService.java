@@ -3,7 +3,6 @@ package service.weather;
 import static service.weather.OpenWeatherMapParser.parseHourlyApiResponse;
 import static service.weather.OpenWeatherMapParser.parseThreeHourApiResponse;
 
-
 import ai.onnxruntime.OrtException;
 import data.model.Point;
 import java.time.*;
@@ -43,7 +42,8 @@ public class WeatherService {
      * @param weatherClient an instance of OpenWeatherMapClient
      * @param alpineModelService an instance of AlpineModelService
      */
-    public WeatherService(OpenWeatherMapClient weatherClient, AlpineModelService alpineModelService) {
+    public WeatherService(
+            OpenWeatherMapClient weatherClient, AlpineModelService alpineModelService) {
         this.weatherClient = weatherClient;
         this.alpineModelService = alpineModelService;
     }
@@ -55,14 +55,16 @@ public class WeatherService {
      * @return the predictions
      * @throws OrtException if the model has issues at runtime
      */
-    public List<DailyWeatherSummary> getAlpineForecast(Point point, Clock clock) throws OrtException {
+    public List<DailyWeatherSummary> getAlpineForecast(Point point, Clock clock)
+            throws OrtException {
 
         final int NUM_INPUT_STEPS = 168;
         final int NUM_OUTPUT_STEPS = 48;
         final int NUM_FEATURES = 8;
 
         if (point.getElevation() < ALPINE_THRESHOLD_M) {
-            return getFiveDayThreeHourForecast(point); // fall back to OWM if call site is not considered alpine
+            return getFiveDayThreeHourForecast(
+                    point); // fall back to OWM if call site is not considered alpine
         }
         try {
             var hourly = getPastWeekHourlySteps(point, clock);
@@ -70,7 +72,12 @@ public class WeatherService {
                 logger.warn("Expected 168 hourly steps, got {}", hourly.size());
                 return getFiveDayThreeHourForecast(point);
             }
-            float[] out = alpineModelService.predict(hourly, point.getLatitude(), point.getLongitude(), point.getElevation());
+            float[] out =
+                    alpineModelService.predict(
+                            hourly,
+                            point.getLatitude(),
+                            point.getLongitude(),
+                            point.getElevation());
 
             if (out == null || out.length != NUM_OUTPUT_STEPS * NUM_FEATURES) {
                 logger.warn("Expected model output size: {}", out.length);
@@ -84,7 +91,6 @@ public class WeatherService {
             return getFiveDayThreeHourForecast(point);
         }
     }
-
 
     /**
      * Gets the five-day weather forecast for a location (Point)
@@ -132,7 +138,7 @@ public class WeatherService {
                     .toList();
 
         } catch (Exception e) {
-            logger.error("Failed to fetch or parse weather data for location = {}", point, e);
+            logger.warn("Failed to fetch or parse weather data for location = {}", point, e);
             return Collections.emptyList();
         }
     }
@@ -148,10 +154,11 @@ public class WeatherService {
         try {
 
             Instant endUtc = Instant.now(clock);
-            Instant startUtc = endUtc.minus(Duration.ofDays(7));
+            Instant startUtc = endUtc.minus(Duration.ofHours(167));
 
             OneHourIntervalDTO response =
-                    weatherClient.fetchHistoryData(point.getLatitude(), point.getLongitude(), startUtc, endUtc);
+                    weatherClient.fetchHistoryData(
+                            point.getLatitude(), point.getLongitude(), startUtc, endUtc);
 
             List<WeatherForecast> hourly = parseHourlyApiResponse(response);
             assertContiguousSteps(hourly);
@@ -162,7 +169,6 @@ public class WeatherService {
             return Collections.emptyList();
         }
     }
-
 
     /**
      * Converts epochSeconds to NZ Date Time
@@ -190,7 +196,9 @@ public class WeatherService {
 
         for (int i = 1; i < list.size(); i++) {
             long hr =
-                    Duration.between(list.get(i - 1).getDateTime().atZone(NZ).toInstant(), list.get(i).getDateTime().atZone(NZ).toInstant())
+                    Duration.between(
+                                    list.get(i - 1).getDateTime().atZone(NZ).toInstant(),
+                                    list.get(i).getDateTime().atZone(NZ).toInstant())
                             .toHours();
             if (hr != 1) {
                 throw new IllegalStateException("Gap at " + list.get(i - 1).getDateTime());

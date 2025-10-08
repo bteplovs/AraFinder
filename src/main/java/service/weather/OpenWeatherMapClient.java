@@ -89,7 +89,8 @@ public class OpenWeatherMapClient {
      * @throws InterruptedException     if the API is not configured
      * @throws JsonSyntaxException      if the API response body cannot be parsed into OneHourIntervalDTO Object
      */
-    public OneHourIntervalDTO fetchHistoryData(double latitude, double longitude, Instant startUtc, Instant endUtc)
+    public OneHourIntervalDTO fetchHistoryData(
+            double latitude, double longitude, Instant startUtc, Instant endUtc)
             throws URISyntaxException, IOException, InterruptedException {
 
         if (API_KEY == null || API_KEY.trim().isEmpty()) {
@@ -99,7 +100,12 @@ public class OpenWeatherMapClient {
         String url =
                 String.format(
                         "%s?lat=%.6f&lon=%.6f&type=hour&start=%d&end=%d&units=metric&appid=%s",
-                        HISTORY_API_URL, latitude, longitude, startUtc.getEpochSecond(), endUtc.getEpochSecond(), API_KEY);
+                        HISTORY_API_URL,
+                        latitude,
+                        longitude,
+                        startUtc.getEpochSecond(),
+                        endUtc.getEpochSecond(),
+                        API_KEY);
 
         HttpRequest request =
                 (HttpRequest.newBuilder()
