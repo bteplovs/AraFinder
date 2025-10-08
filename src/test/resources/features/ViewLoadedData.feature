@@ -4,12 +4,12 @@ Feature: View Loaded Data
   Scenario: User views the entire dataset
     Given the dataset is loaded
     When the user doesnt apply any filters
-    Then the system filters the dataset and displays All routes
+    Then all routes are displayed
 
   Scenario Outline: User searches for a walking route by name
     Given the dataset is loaded
     When the user enters text search criteria, "<routeName>"
-    Then the system filters the dataset and displays only routes matching "<routeName>"
+    Then only routes matching "<routeName>" are displayed
 
     # Tests multiple search scenarios, including exact matches, partial matches, and partial matches with duplicate prefixes
     Examples:
@@ -22,12 +22,12 @@ Feature: View Loaded Data
   Scenario: User searches for a walking route that doesn't exist
     Given the dataset is loaded
     When the user enters text search criteria, "Nonexistent Route"
-    Then the system filters the dataset and displays zero matching routes
+    Then no routes are displayed
 
-  Scenario Outline: User filters by one difficulty
+  Scenario Outline: User filters by one or more difficulty
     Given the dataset is loaded
     When the user enters difficulty search criteria, "<difficulties>"
-    Then the system filters the dataset and displays only routes with difficulty "<difficulties>"
+    Then only routes with difficulty "<difficulties>" are displayed
 
     Examples:
       | difficulties                              |
@@ -35,3 +35,36 @@ Feature: View Loaded Data
       | Expert                                    |
       | Easy, Easiest                             |
       | Easiest, Easy, Intermediate, Hard, Expert |
+
+  Scenario: User Filters for a walking route with distance more than 5 km
+    Given the dataset is loaded
+    When the user searches for routes with a minimum distance of 5 km
+    Then only routes longer than 5 km are displayed
+
+  Scenario: User Filters for a walking route with distance less than 8 km
+    Given the dataset is loaded
+    When the user searches for routes with a maximum distance of 8 km
+    Then only routes shorter than 8 km are displayed
+
+  Scenario: User Filters for a walking route with distance more than 5 km and less than 8 km
+    Given the dataset is loaded
+    When the user searches for routes with a minimum distance of 5 km
+    And the user searches for routes with a maximum distance of 8 km
+    Then only routes shorter than 8 km are displayed
+    And only routes longer than 5 km are displayed
+
+  Scenario Outline: User filters By region(s)
+    Given the dataset is loaded
+    When the user searches for routes in "<regions>"
+    Then only routes in "<regions>" are displayed
+
+    Examples:
+      | regions                                   |
+      | canterbury                                |
+      | fiordland, northland, taranaki, otago     |
+      | manawatu-whanganui, nelson-tasman         |
+
+  Scenario: User filters by region that contains no walking routes
+    Given the dataset is loaded
+    When the user searches for routes in "Ohio"
+    Then no routes are displayed

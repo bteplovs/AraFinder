@@ -1,5 +1,7 @@
 package acceptancetesting.cucumber.StepDefinitions;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import data.dao.CulturalContentDao;
 import data.dao.WalkingRouteDao;
 import data.filter.WalkingRouteFilterBuilder;
@@ -9,21 +11,21 @@ import data.repository.DatabaseManager;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
-import io.cucumber.java.en.When;
 import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import service.DifficultyNormaliser;
 import service.xlsximporter.XlsxImporter;
 import service.xlsximporter.parsers.WalkingRouteRowParser;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.EnumSet;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 public class SearchAndFilterSteps {
 
@@ -51,13 +53,14 @@ public class SearchAndFilterSteps {
         walkingRouteFilterBuilder = new WalkingRouteFilterBuilder();
 
         XlsxImporter<WalkingRoute> xlsxImporter = new XlsxImporter<>(new WalkingRouteRowParser());
-        List<WalkingRoute> walkingRoutes =  xlsxImporter.importFromStream(getClass().getResourceAsStream("/data/test_walking_data.xlsx"));
+        List<WalkingRoute> walkingRoutes =
+                xlsxImporter.importFromStream(
+                        getClass().getResourceAsStream("/data/test_walking_data.xlsx"));
 
         walkingRouteDao.createAll(walkingRoutes);
 
         logger.info("Walking Routes created");
     }
-
 
     @Given("the dataset is loaded")
     public void theDatasetIsLoaded() {
@@ -74,7 +77,8 @@ public class SearchAndFilterSteps {
 
     @When("the user enters difficulty search criteria, {string}")
     public void theUserEntersDifficultySearchCriteria(String difficultiesStr) {
-        walkingRouteFilterBuilder.difficultiesAnyOf(DifficultyNormaliser.normalise(difficultiesStr));
+        walkingRouteFilterBuilder.difficultiesAnyOf(
+                DifficultyNormaliser.normalise(difficultiesStr));
     }
 
     @When("the user doesnt apply any filters")
@@ -83,24 +87,42 @@ public class SearchAndFilterSteps {
         walkingRouteFilterBuilder = new WalkingRouteFilterBuilder();
     }
 
-    @Then("the system filters the dataset and displays only routes matching {string}")
+    @When("the user searches for routes with a minimum distance of {int} km")
+    public void theUserSearchesForRoutesWithAMinimumDistanceOfKm(Integer minDistance) {
+        // we need to convert to meters
+        walkingRouteFilterBuilder.minDistance(minDistance.doubleValue() * 1000);
+    }
+
+    @When("the user searches for routes with a maximum distance of {int} km")
+    public void theUserSearchesForRoutesWithAMaximumDistanceOfKm(Integer maxDistance) {
+        // We need to convert to meters
+        walkingRouteFilterBuilder.maxDistance(maxDistance.doubleValue() * 1000);
+    }
+
+    @Then("only routes matching {string} are displayed")
     public void theSystemFiltersTheDatasetAndDisplaysOnlyRoutesMatching(String name) {
         List<WalkingRoute> walkingRoutes = walkingRouteDao.get(walkingRouteFilterBuilder.build());
 
-
         assertNotNull(walkingRoutes);
         assertFalse(walkingRoutes.isEmpty());
-        assertTrue(walkingRoutes.stream().allMatch(walkingRoute -> walkingRoute.getName().contains(name) || walkingRoute.getName().contains(name.toLowerCase())));
+        assertTrue(
+                walkingRoutes.stream()
+                        .allMatch(
+                                walkingRoute ->
+                                        walkingRoute.getName().contains(name)
+                                                || walkingRoute
+                                                        .getName()
+                                                        .contains(name.toLowerCase())));
     }
 
-    @Then("the system filters the dataset and displays zero matching routes")
+    @Then("no routes are displayed")
     public void the_system_displays_zero_matching_routes() {
         List<WalkingRoute> walkingRoutes = walkingRouteDao.get(walkingRouteFilterBuilder.build());
         assertNotNull(walkingRoutes);
         assertTrue(walkingRoutes.isEmpty(), "Expected no routes, but some were returned");
     }
 
-    @Then("the system filters the dataset and displays All routes")
+    @Then("all routes are displayed")
     public void theSystemFiltersTheDatasetAndDisplaysAllRoutes() {
         List<WalkingRoute> walkingRoutes = walkingRouteDao.get(walkingRouteFilterBuilder.build());
         assertNotNull(walkingRoutes);
@@ -108,17 +130,43 @@ public class SearchAndFilterSteps {
         assertEquals(numberOfWalkingRoutes, walkingRoutes.size());
     }
 
-
-    @Then("the system filters the dataset and displays only routes with difficulty {string}")
-    public void theSystemFiltersTheDatasetAndDisplaysOnlyRoutesWithDifficulty(String difficultiesStr) {
+    @Then("only routes with difficulty {string} are displayed")
+    public void theSystemFiltersTheDatasetAndDisplaysOnlyRoutesWithDifficulty(
+            String difficultiesStr) {
         EnumSet<Difficulty> difficulties = DifficultyNormaliser.normalise(difficultiesStr);
 
         List<WalkingRoute> walkingRoutes = walkingRouteDao.get(walkingRouteFilterBuilder.build());
 
+        assertNotNull(walkingRoutes);
+        assertFalse(walkingRoutes.isEmpty(), "Expected routes, but none were returned");
+        assertTrue(
+                walkingRoutes.stream()
+                        .allMatch(
+                                walkingRoute ->
+                                        difficulties.contains(walkingRoute.getDifficulty())));
+    }
+
+    @Then("only routes longer than {int} km are displayed")
+    public void theSystemFiltersTheDatasetAndDisplaysOnlyRoutesWithLengthGreaterThan(
+            int minDistance) {
+        List<WalkingRoute> walkingRoutes = walkingRouteDao.get(walkingRouteFilterBuilder.build());
 
         assertNotNull(walkingRoutes);
         assertFalse(walkingRoutes.isEmpty(), "Expected routes, but none were returned");
-        assertTrue(walkingRoutes.stream().allMatch(walkingRoute -> difficulties.contains(walkingRoute.getDifficulty())));
+        assertTrue(
+                walkingRoutes.stream()
+                        .allMatch(walkingRoute -> walkingRoute.getLength() >= minDistance * 1000));
+    }
+
+    @Then("only routes shorter than {int} km are displayed")
+    public void theSystemFiltersTheDatasetAndDisplaysOnlyRoutesWithLengthLessThan(int maxDistance) {
+        List<WalkingRoute> walkingRoutes = walkingRouteDao.get(walkingRouteFilterBuilder.build());
+
+        assertNotNull(walkingRoutes);
+        assertFalse(walkingRoutes.isEmpty(), "Expected routes, but none were returned");
+        assertTrue(
+                walkingRoutes.stream()
+                        .allMatch(walkingRoute -> walkingRoute.getLength() <= maxDistance * 1000));
     }
 
     @After
@@ -136,5 +184,31 @@ public class SearchAndFilterSteps {
         }
     }
 
+    @When("the user searches for routes in {string}")
+    public void theUserSearchesForRoutesIn(String regionStr) {
+        walkingRouteFilterBuilder.regionsAnyOf(normaliseRegionStr(regionStr));
+    }
 
+    @Then("only routes in {string} are displayed")
+    public void onlyRoutesInAreDisplayed(String regionStr) {
+        Set<String> regions = normaliseRegionStr(regionStr);
+        logger.error(regions.toString());
+
+        List<WalkingRoute> walkingRoutes = walkingRouteDao.get(walkingRouteFilterBuilder.build());
+
+        assertNotNull(walkingRoutes);
+        assertFalse(walkingRoutes.isEmpty(), "Expected routes, but none were returned");
+        assertTrue(
+                walkingRoutes.stream()
+                        .allMatch(
+                                walkingRoute ->
+                                        regions.contains(walkingRoute.getRegion().toLowerCase())));
+    }
+
+    private Set<String> normaliseRegionStr(String regionStr) {
+        return Arrays.stream(regionStr.split("\\s*,\\s*"))
+                .map(String::trim)
+                .map(String::toLowerCase)
+                .collect(Collectors.toSet());
+    }
 }
