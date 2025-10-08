@@ -3,36 +3,121 @@
 <head>
     <meta charset="UTF-8">
     <title>AraFinder Map</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.8.0/dist/leaflet.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.8.0/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+    />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+    />
     <meta name="viewport" content="initial-scale=1.0">
     <style>
-        html,body {
+        html, body {
             height: 100%;
             margin: 0;
             padding: 0;
         }
+
         #map {
             height: 100%; /* Full screen height */
         }
+
+        /* Remove Leaflet’s default padding/margins */
+        .leaflet-popup-content {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        /* Also remove the inner wrapper spacing */
+        .leaflet-popup-content-wrapper {
+            padding: 0 !important;
+            width: 300px;
+            height: 100px;
+        }
+
+
     </style>
 </head>
 <body>
 <div id="map"></div>
 <script src="https://unpkg.com/leaflet@1.8.0/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
     let map;
+    var javaScriptBridge; // must be declared as var (will not be correctly assigned in java with let keyword)
+    let markers;
+
+    let jsConnector = {
+        initMap: initMap,
+        addMarker: addMarker
+
+    }
 
     function initMap() {
         let mapOptions = {
-            center: [-43.5231413,172.5799474],
+            center: [-43.5231413, 172.5799474],
             zoom: 10
         }
         map = new L.map('map', mapOptions);
         new L.TileLayer('https://tile.csse.canterbury.ac.nz/hot/{z}/{x}/{y}.png', { // UCs tilemap server
         }).addTo(map)
+
+        markers = L.markerClusterGroup({
+            spiderfyOnMaxZoom: true,
+            showCoverageOnHover: true,
+            zoomToBoundsOnClick: true,
+            maxClusterRadius: 100,
+            chunkedLoading: true
+
+        });
+        map.addLayer(markers);
+
+
+        map.on("click", onMapClicked)
     }
+
+    function onMapClicked(event) {
+        let point = map.mouseEventToLatLng(event.originalEvent)
+        javaScriptBridge.printPoint(point.lat, point.lng)
+    }
+
+
+    function addMarker(id, type, name, latitude, longitude, iconPath, region, imageUrl) {
+        let markerIcon = iconPath ? L.icon({
+            iconUrl: iconPath,
+            // iconUrl: 'https://static.thenounproject.com/attribution/5116558-600.png',
+            iconSize: [25,40 ],
+            iconAnchor: [12, 40],
+            popupAnchor: [0, -40]
+        }) : undefined;
+
+
+        let marker = new L.Marker([latitude, longitude], {icon: markerIcon});
+
+
+        marker.bindPopup(`
+          <div style="display:flex; width:100%; height:100px;">
+            <div style="flex:0 0 125px; border-radius: 12px 0 0 12px; background-color: black; ${imageUrl ? `background-image: url('${imageUrl}'); ` : `background-image: url('../assets/icon.png');`} background-size: cover; background-position: center;">
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; padding:8px; box-sizing:border-box;">
+              <div>
+                ${name ? `<h3 style="margin:0 0 5px 0;">${name}</h3>` : ''}
+                ${region ? `<p style="margin:0;">${region}</p>` : ''}
+              </div>
+              <button style="align-self:flex-start;">More →</button>
+            </div>
+          </div>
+        `);
+
+
+
+        marker.on('mouseover', function (e) {
+            this.openPopup();
+        });
+
+        markers.addLayer(marker);
+    }
+
 </script>
 </body>
 </html>

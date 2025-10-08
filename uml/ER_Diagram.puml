@@ -1,0 +1,77 @@
+@startchen
+entity trip {
+    trip_id <<key>>
+    trip_name
+    gear_list
+    notes
+    start_date
+    end_date
+    is_completed
+}
+
+
+entity cultural_content {
+    content_id <<key>>
+    image
+    text_info
+    url
+}
+
+entity route {
+    route_id <<key>>
+    name
+    description
+    longitude
+    latitude
+    difficulty
+    minimum_time
+    maximum_time
+}
+
+entity campsite {
+    camp_id <<key>>
+    name
+    description
+    longitude
+    latitude
+    place
+    region
+    bookable
+    facilities
+    category
+    activities
+    accessible_vehicles
+    url
+    }
+
+entity hut {
+    hut_id <<key>>
+    name
+    description
+    longitude
+    latitude
+    place
+    region
+    bookable
+    facilities
+    url
+}
+
+entity map_element {
+}
+
+relationship INCLUDES {
+}
+INCLUDES =N= trip
+INCLUDES -1- route
+
+map_element =>- d {hut, campsite, route}
+
+relationship CONTAINS {
+}
+
+CONTAINS =N= cultural_content
+CONTAINS -1- map_element
+
+
+@endchen

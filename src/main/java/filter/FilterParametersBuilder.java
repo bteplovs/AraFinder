@@ -1,6 +1,6 @@
 package filter;
 
-import data.Difficulty;
+import data.model.Difficulty;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 

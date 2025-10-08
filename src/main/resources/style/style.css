@@ -1,0 +1,307 @@
+.root {
+    /* Background */
+    -primary-background-color: white;
+    -secondary-background-color: #dcdcdc;
+    -border-color: #CECECE;
+
+    -accent-background-color: #e0e0e0;
+
+    -error-color: red;
+    -success-color: green;
+
+    /* Text colors */
+    -primary-text-color: black;
+    -secondary-text-color: #666666;
+    -light-text-color: white;
+
+    /* UI colors */
+    -primary-button: green;
+    -primary-accent-button: #006600;
+
+    -secondary-button: white;
+    -secondary-accent-button: #f9fafb;
+
+    /* universal styles */
+    -fx-background-color: -primary-background-color;
+    -fx-font-size: 14px;
+    -fx-font-family: 'DM Sans';
+    -fx-letter-spacing: 1px;
+    -fx-font-weight: 400;
+}
+
+
+/* General classes for basic javafx components */
+
+/* scroll pane- fixes weird background color issue */
+.scroll-pane .viewport {
+    -fx-background-color: -primary-background-color;
+}
+
+/* Button also see secondary for secondary button :) */
+.button {
+    -fx-background-color: -primary-button;
+    -fx-text-fill: -light-text-color;
+    -fx-padding: 8px 16px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 2, 0, 0, 1);
+}
+
+.button:hover {
+    -fx-background-color: -primary-accent-button;
+}
+
+.button.secondary {
+    -fx-background-color: -secondary-button;
+    -fx-text-fill: -primary-text-color;
+    -fx-border-color: -border-color;
+}
+
+.button.secondary.ikonli-font-icon {
+    -fx-fill: -secondary-text-color;
+}
+
+.button.secondary:hover {
+    -fx-background-color: -secondary-accent-button;
+}
+
+/* Label. sub styles:
+    - heading
+    - name (for AraFinder brand consistency)
+    - error (for error messages)
+    - success (for success messages)
+*/
+.label {
+    -fx-font-size: 16px;
+    -fx-text-fill: -primary-text-color;
+}
+
+.label.heading {
+    -fx-font-size: 48px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -primary-text-color;
+}
+
+.label.name {
+    -fx-font-size: 20px;
+    -fx-font-family: "DM Sans";
+    -fx-font-weight: bold;
+
+    -fx-text-fill: -primary-text-color;
+}
+
+.label.error {
+    -fx-text-fill: -error-color;
+}
+
+.label.success {
+    -fx-text-fill: -success-color;
+}
+
+/* Choice box*/
+.choice-box {
+    -fx-background-color: -secondary-button;
+    -fx-text-fill: -primary-text-color;
+    -fx-border-color: -border-color;
+    -fx-padding: 8px 16px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 2, 0, 0, 1);
+}
+
+.choice-box:hover,
+.choice-box:focused {
+    -fx-background-color: -secondary-accent-button;
+}
+
+.choice-box .label {
+    -fx-text-fill: -primary-text-color;
+    -fx-font-size: 14px;
+    -fx-padding: 0 10px 0 0;
+    -fx-max-width: Infinity;
+}
+
+/* text fields */
+.text-field {
+    -fx-background-color: -secondary-button;
+    -fx-text-fill: -primary-text-color;
+    -fx-border-color: -border-color;
+    -fx-padding: 8px 16px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 2, 0, 0, 1);
+}
+
+/* popover */
+
+.popover-footer > .button {
+    -fx-background-color: -secondary-button;
+    -fx-text-fill: -primary-text-color;
+    -fx-border-color: -border-color;
+}
+
+.popover-footer > .button.footer-action-button {
+    -fx-background-color: -primary-button;
+    -fx-text-fill: -light-text-color;
+    -fx-border-color: transparent;
+}
+
+/* table */
+.table-view {
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-border-color: -border-color;
+    -fx-border-width: 1;
+}
+
+.table-view:focused {
+    -fx-border-color: -border-color;
+}
+
+.table-row-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: black !important;
+}
+
+.table-row-cell:hover {
+    -fx-cursor: hand;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: -secondary-background-color;
+}
+
+.table-cell {
+    -fx-border-color: -border-color;
+    -fx-border-width: 0 1 1 0;
+    -fx-text-fill: -primary-text-color;
+}
+
+/* table header*/
+.table-view .column-header-background {
+    -fx-background-radius: 10px 10px 0 0;
+    -fx-border-width: 0;
+    -fx-background-color: -secondary-background-color;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: -border-color;
+    -fx-border-width: 0 1px 1px 0;
+}
+
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-border-color: -border-color;
+}
+
+.table-view .show-hide-columns-button {
+    -fx-background-color: transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-border-color: -border-color;
+}
+
+.table-view .show-hide-columns-button:hover {
+    -fx-cursor: hand;
+}
+
+.table-action {
+    -fx-background-color: transparent;
+    -fx-text-fill: -primary-text-color;
+    -fx-padding: 0px;
+    -fx-background-radius: 0px;
+    -fx-border-radius: 0px;
+}
+
+.table-action:hover {
+    -fx-background-color: -secondary-accent-button;
+}
+
+.table-view .column-header.action-column .label {
+    -fx-opacity: 0;
+}
+
+/* scroll bar */
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:horizontal .thumb,
+.scroll-bar:vertical .thumb {
+    -fx-background-color: -secondary-background-color;
+    -fx-background-radius: 10px;
+}
+
+/* checkbox */
+.check-box {
+    -fx-background-color: transparent;
+}
+
+.check-box .box {
+    -fx-background-color: transparent;
+    -fx-border-color: -border-color;
+    -fx-border-radius: 5px;
+    -fx-border-width: 1px;
+}
+
+
+/* nav styles */
+.nav-wrapper {
+    -fx-border-width: 0 1 0 0;
+    -fx-border-color: -border-color;
+}
+
+.nav-main-button {
+    -fx-background-color: -primary-background-color !important;
+    -fx-border-radius: 0;
+    -fx-text-fill: -secondary-text-color;
+    -fx-effect: none;
+}
+
+.nav-main-button .ikonli-font-icon {
+    -fx-fill: -secondary-text-color;
+}
+
+.nav-main-button:hover {
+    -fx-background-color: -secondary-accent-button !important;
+}
+
+.nav-main-button:disabled,
+.nav-main-button:disabled:hover {
+    -fx-background-color: -primary-button !important;
+    -fx-text-fill: -light-text-color;
+    -fx-cursor: default;
+    -fx-opacity: 1;
+}
+
+.nav-main-button:disabled .ikonli-font-icon,
+.nav-main-button:disabled:hover .ikonli-font-icon {
+    -fx-fill: -light-text-color;
+}
+
+/* explore page styles */
+.popover-content-box .list-view {
+    -fx-border-color: transparent;
+    -fx-background-color: transparent;
+
+}
+
+.popover-content-box .list-view .list-cell {
+    -fx-background-color: transparent;
+}
+
+.popover-content-box .list-view .list-cell:selected {
+    -fx-text-fill: -primary-text-color;
+}
+
+.popover-content-box .list-view .list-cell {
+    -fx-wrap-text: true;
+    -fx-text-overrun: clip;
+    -fx-alignment: top-left;
+    -fx-pref-width: 0px;
+}
+

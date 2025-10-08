@@ -1,6 +1,6 @@
 package service;
 
-import data.WalkingRoute;
+import data.model.WalkingRoute;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 

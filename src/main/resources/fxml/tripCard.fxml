@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox fx:id="rootVBox" fillWidth="true" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.TripCardController">
+<VBox fx:id="rootVBox" fillWidth="true" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.components.TripCardController">
    <children>
       <GridPane fx:id="tripCardGrid" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" onMouseEntered="#handleOnMouseEnteredCard" onMouseExited="#handleOnMouseExitedCard" prefHeight="200.0" style="-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);" VBox.vgrow="ALWAYS">
         <columnConstraints>
@@ -30,7 +30,7 @@
                   <Insets />
                </GridPane.margin>
                <image>
-                  <Image url="@../assets/Icon.png" />
+                  <Image url="@../assets/Icon512x512.png" />
                </image>
             </ImageView>
             <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1">

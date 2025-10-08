@@ -1,5 +1,9 @@
 package ui;
 
+/**
+ * An enum representing each type of screen in the app.
+ * @see ScreenController#getScreenId()
+ */
 public enum Screen {
     WELCOME,
     EXPLORE,
@@ -9,4 +13,5 @@ public enum Screen {
     MAP,
     UPLOAD,
     LICENSES,
+    WEATHER_CHART,
 }
