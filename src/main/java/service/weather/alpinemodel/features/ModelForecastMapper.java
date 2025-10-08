@@ -128,3 +128,4 @@ public class ModelForecastMapper {
         return (int) Math.round(deg);
     }
 }
+
