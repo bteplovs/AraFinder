@@ -19,8 +19,12 @@ cucumber:
   stage: test
   script:
     - ./gradlew cucumber
-  reports:
-    junit: build/test-results/cucumber/Test-*.xml
+  artifacts:
+    when: always
+    paths:
+      - build/test-results/cucumber
+    reports:
+      junit: build/test-results/cucumber/Test-*.xml
 
 
 generate_artifacts:
