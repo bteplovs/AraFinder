@@ -1,5 +1,7 @@
 package service.weather.alpinemodel.features;
 
+import com.google.gson.JsonParser;
+
 import java.io.*;
 import java.nio.file.Files;
 import java.util.Map;
@@ -60,7 +62,7 @@ public class FeatureStandardizer {
      * @return a {@code FeatureStandardizer} instance populated with parsed statistics
      */
     public static FeatureStandardizer fromJson(String json) {
-        var rootEl = com.google.gson.JsonParser.parseString(json);
+        var rootEl = JsonParser.parseString(json);
         if (!rootEl.isJsonObject()) {
             throw new IllegalStateException("scaler.json root must be a JSON object");
         }
