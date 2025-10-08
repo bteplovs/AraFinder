@@ -1,7 +1,6 @@
 package service.weather.DTO;
 
 import com.google.gson.annotations.SerializedName;
-import org.apache.commons.math3.geometry.euclidean.oned.Interval;
 
 import java.util.List;
 

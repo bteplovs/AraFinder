@@ -1,4 +1,4 @@
-package service.weather.features;
+package service.weather.alpinemodel.features;
 
 import static java.lang.Math.*;
 
@@ -10,7 +10,7 @@ import service.weather.WeatherForecast;
 
 /**
  * The purpose of this class is to take the Historical Weather API call from {@link service.weather.OpenWeatherMapClient}
- * and build the feature set that the model was trained on to then be passed in for inference.
+ * and build the feature set that {@code alpine_weather.onnx} was trained on to then be passed in for inference.
  */
 public class FeatureEngineering {
 
@@ -35,6 +35,7 @@ public class FeatureEngineering {
         }
         return out;
     }
+
 
     public static float[] buildNHFFlat(
             List<WeatherForecast> hourly,
@@ -256,7 +257,7 @@ public class FeatureEngineering {
      *
      * @param x the column converted to EWM
      * @param alpha the alpha value
-     * @returns column converted to EWM
+     * @return column converted to EWM
      */
     private static double[] ewm(double[] x, double alpha) {
         int n = x.length;

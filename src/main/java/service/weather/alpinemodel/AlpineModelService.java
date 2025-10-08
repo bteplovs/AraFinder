@@ -1,11 +1,15 @@
-package service.weather;
+package service.weather.alpinemodel;
 
 import ai.onnxruntime.OrtException;
+
+import java.time.Clock;
 import java.util.List;
-import service.weather.features.FeatureEngineering;
-import service.weather.features.FeatureOrder;
-import service.weather.features.FeatureStandardizer;
-import service.weather.onnx.OnnxRunner;
+
+import service.weather.WeatherForecast;
+import service.weather.alpinemodel.features.FeatureEngineering;
+import service.weather.alpinemodel.features.FeatureOrder;
+import service.weather.alpinemodel.features.FeatureStandardizer;
+import service.weather.alpinemodel.onnx.OnnxRunner;
 
 /**
  * Service class that coordinates feature processing and ONNX model inference for our alpine weather model

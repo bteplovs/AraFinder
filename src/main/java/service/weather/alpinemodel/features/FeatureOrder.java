@@ -1,4 +1,4 @@
-package service.weather.features;
+package service.weather.alpinemodel.features;
 
 import java.util.Set;
 

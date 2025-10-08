@@ -20,7 +20,8 @@ import service.weather.DTO.ThreeHourIntervalDTO;
 public class OpenWeatherMapClient {
 
     private static final String API_KEY = System.getenv("API_KEY");
-    private static final String API_URL = "https://api.openweathermap.org/data/2.5/forecast";
+    private static final String FORECAST_API_URL = "https://api.openweathermap.org/data/2.5/forecast";
+    private static final String HISTORY_API_URL = "https://history.openweathermap.org/data/2.5/history/city";
 
     private final HttpClient client;
     private final Gson gson;
@@ -54,7 +55,7 @@ public class OpenWeatherMapClient {
         String url =
                 String.format(
                         "%s?lat=%.6f&lon=%.6f&appid=%s&units=metric",
-                        API_URL, latitude, longitude, API_KEY);
+                        FORECAST_API_URL, latitude, longitude, API_KEY);
 
         HttpRequest request =
                 (HttpRequest.newBuilder()
@@ -76,7 +77,7 @@ public class OpenWeatherMapClient {
     }
 
     /**
-     * Executes an HTTP GET request to OpenWeatherMap API to fetch raw historical data
+     * Executes an HTTP GET request to OpenWeatherMap Historical API to fetch raw historical data
      *
      * @param latitude the latitude of the request
      * @param longitude the longitude of the request
@@ -100,9 +101,8 @@ public class OpenWeatherMapClient {
 
         String url =
                 String.format(
-                        "https://history.openweathermap.org/data/2.5/history/city"
-                                + "?lat=%.6f&lon=%.6f&type=hour&start=%d&end=%d&units=metric&appid=%s",
-                        latitude, longitude, startSec, endSec, API_KEY);
+                        "%s?lat=%.6f&lon=%.6f&type=hour&start=%d&end=%d&units=metric&appid=%s",
+                        HISTORY_API_URL, latitude, longitude, startSec, endSec, API_KEY);
 
         HttpRequest request =
                 (HttpRequest.newBuilder()

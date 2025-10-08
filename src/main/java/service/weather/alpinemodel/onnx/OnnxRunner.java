@@ -1,4 +1,4 @@
-package service.weather.onnx;
+package service.weather.alpinemodel.onnx;
 
 import ai.onnxruntime.*;
 import java.io.InputStream;

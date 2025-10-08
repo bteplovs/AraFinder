@@ -16,7 +16,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class OpenWeatherMapDTOMapper {
+public final class OpenWeatherMapDTOMapper {
 
     private static final Logger logger = LogManager.getLogger(OpenWeatherMapDTOMapper.class);
 
@@ -26,7 +26,7 @@ public class OpenWeatherMapDTOMapper {
      * @param response the raw {@link ThreeHourIntervalDTO} object deserialized from the APIs JSON response
      * @return A sorted list of {@link WeatherForecast} objects for the next five days
      */
-    private List<WeatherForecast> parseThreeHourApiResponse(ThreeHourIntervalDTO response) {
+    public static List<WeatherForecast> parseThreeHourApiResponse(ThreeHourIntervalDTO response) {
 
         if (response == null || response.list == null || response.list.isEmpty()) {
             logger.warn("Empty or invalid API response received");
@@ -81,7 +81,7 @@ public class OpenWeatherMapDTOMapper {
      * @param response the raw {@link OneHourIntervalDTO object deserialized from the APIs JSON response
      * @return A sorted list of {@link WeatherForecast} objects for the 168 steps
      */
-    private List<WeatherForecast> parseHourlyApiResponse(OneHourIntervalDTO response) {
+    public static List<WeatherForecast> parseHourlyApiResponse(OneHourIntervalDTO response) {
 
         if (response == null || response.list == null || response.list.isEmpty()) {
             logger.warn("Empty or invalid API response received");

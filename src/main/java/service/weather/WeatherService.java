@@ -3,7 +3,6 @@ package service.weather;
 import ai.onnxruntime.OrtException;
 import data.model.Point;
 import java.time.*;
-import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -12,6 +11,11 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import service.weather.DTO.OneHourIntervalDTO;
 import service.weather.DTO.ThreeHourIntervalDTO;
+import service.weather.alpinemodel.AlpineModelService;
+import service.weather.alpinemodel.features.ModelForecastMapper;
+
+import static service.weather.OpenWeatherMapDTOMapper.*;
+import static service.weather.alpinemodel.features.ModelForecastMapper.toForecast;
 
 /**
  * Service class acts as a coordinator for fetching the data from {@link OpenWeatherMapClient} and processing it.
@@ -91,12 +95,10 @@ public class WeatherService {
      */
     public List<WeatherForecast> getPastWeekHourlySteps(Point point, Clock clock) {
         try {
-            Instant endUtc = Instant.now(clock).truncatedTo(ChronoUnit.HOURS);
-            Instant startUtc = endUtc.minus(Duration.ofHours(168));
 
             OneHourIntervalDTO response =
                     weatherClient.fetchHistoryData(
-                            point.getLatitude(), point.getLongitude(), startUtc);
+                            point.getLatitude(), point.getLongitude());
 
             List<WeatherForecast> hourly = parseHourlyApiResponse(response);
             assertContiguousSteps(hourly);
@@ -108,117 +110,19 @@ public class WeatherService {
         }
     }
 
-    /**
-     * Parses the raw {@link ThreeHourIntervalDTO} from the API and transforms into list of {@link WeatherForecast} objects
-     *
-     * @param response the raw {@link ThreeHourIntervalDTO} object deserialized from the APIs JSON response
-     * @return A sorted list of {@link WeatherForecast} objects for the next five days
-     */
-    private List<WeatherForecast> parseThreeHourApiResponse(ThreeHourIntervalDTO response) {
-
-        if (response == null || response.list == null || response.list.isEmpty()) {
-            logger.warn("Empty or invalid API response received");
-            return Collections.emptyList();
-        }
-
-        return response.list.stream()
-                .filter(
-                        data ->
-                                data.main != null
-                                        && data.wind != null
-                                        && data.clouds != null
-                                        && data.weather != null
-                                        && !data.weather.isEmpty())
-                .map(
-                        data -> {
-                            ThreeHourIntervalDTO.Weather weatherData = data.weather.getFirst();
-                            double rainAmount = (data.rain != null) ? data.rain.threeHour : 0.0;
-                            double snowAmount = (data.snow != null) ? data.snow.threeHour : 0.0;
-
-                            ZoneId nzZone = ZoneId.of("Pacific/Auckland");
-                            LocalDateTime dateTime =
-                                    Instant.ofEpochSecond(data.dt).atZone(nzZone).toLocalDateTime();
-
-                            return new WeatherForecast(
-                                    dateTime.toLocalDate(),
-                                    dateTime,
-                                    data.main.temp,
-                                    data.main.tempMin,
-                                    data.main.tempMax,
-                                    data.main.feelsLike,
-                                    data.main.humidity,
-                                    data.main.pressure,
-                                    data.wind.speed * 3.6,
-                                    data.wind.deg,
-                                    weatherData.description,
-                                    weatherData.icon,
-                                    data.pop * 100,
-                                    rainAmount,
-                                    snowAmount,
-                                    data.clouds.all,
-                                    data.visibility);
-                        })
-                .collect(Collectors.toList());
-    }
 
     /**
-     * Parses the raw {@link OneHourIntervalDTO} from the API and transforms into list of {@link WeatherForecast} objects
-     *
-     * @param response the raw {@link OneHourIntervalDTO object deserialized from the APIs JSON response
-     * @return A sorted list of {@link WeatherForecast} objects for the 168 steps
+     * Runs the model for a given point
+     * @param point the point
+     * @param clock the time
+     * @return the predictions
+     * @throws OrtException if the model has issues at runtime
      */
-    private List<WeatherForecast> parseHourlyApiResponse(OneHourIntervalDTO response) {
-
-        if (response == null || response.list == null || response.list.isEmpty()) {
-            logger.warn("Empty or invalid API response received");
-            return Collections.emptyList();
-        }
-
-        return response.list.stream()
-                .filter(
-                        data ->
-                                data.main != null
-                                        && data.wind != null
-                                        && data.clouds != null
-                                        && data.weather != null
-                                        && !data.weather.isEmpty())
-                .sorted(Comparator.comparingLong(d -> d.dt))
-                .map(
-                        data -> {
-                            OneHourIntervalDTO.Weather weatherData = data.weather.getFirst();
-                            double rainAmount = (data.rain != null) ? data.rain.oneHour : 0.0;
-                            double snowAmount = (data.snow != null) ? data.snow.oneHour : 0.0;
-
-                            ZoneId nzZone = ZoneId.of("Pacific/Auckland");
-                            LocalDateTime dateTime =
-                                    Instant.ofEpochSecond(data.dt).atZone(nzZone).toLocalDateTime();
-
-                            return new WeatherForecast(
-                                    dateTime.toLocalDate(),
-                                    dateTime,
-                                    data.main.temp,
-                                    data.main.tempMin,
-                                    data.main.tempMax,
-                                    data.main.feelsLike,
-                                    data.main.humidity,
-                                    data.main.pressure,
-                                    data.wind.speed * 3.6,
-                                    data.wind.deg,
-                                    weatherData.description,
-                                    weatherData.icon,
-                                    0.0, // no POP in history
-                                    rainAmount,
-                                    snowAmount,
-                                    data.clouds.all,
-                                    data.visibility);
-                        })
-                .collect(Collectors.toList());
-    }
-
-    public float[] runModel(Point point, Clock clock) throws OrtException {
+    public List<WeatherForecast> getAlpineForecast(Point point, Clock clock) throws OrtException {
         var hourly = getPastWeekHourlySteps(point, clock);
-        return alpineModelService.predict(
-                hourly, point.getLatitude(), point.getLongitude(), 0.0); // TODO: elevation
+         float[] out = alpineModelService.predict(
+                hourly, point.getLatitude(), point.getLongitude(), point.getElevation());
+         return toForecast(out, clock);
     }
 
     /**

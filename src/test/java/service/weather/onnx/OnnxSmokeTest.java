@@ -1,6 +1,7 @@
 package service.weather.onnx;
 
 import org.junit.jupiter.api.Test;
+import service.weather.alpinemodel.onnx.OnnxRunner;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
