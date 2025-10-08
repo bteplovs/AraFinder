@@ -6,8 +6,7 @@ junit:
     when: always
     paths:
       - build/test-results/test
-    reports:
-      junit: build/test-results/test/TEST-*.xml
+
 
 spotless:
   stage: test
@@ -22,8 +21,20 @@ cucumber:
     when: always
     paths:
       - build/test-results/cucumber
+
+generateReports:
+  stage: test
+  needs:
+    - junit
+    - cucumber
+  script:
+    - echo "Aggregating test results..."
+  artifacts:
+    when: always
     reports:
-      junit: build/test-results/cucumber/Test-*.xml
+      junit:
+        - build/test-results/test/**/*.xml
+        - build/test-results/cucumber/**/*.xml
 
 generate_artifacts:
   stage: deploy
