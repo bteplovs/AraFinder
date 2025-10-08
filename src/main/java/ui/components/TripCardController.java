@@ -242,13 +242,13 @@ public class TripCardController {
         this.parentContainer = parentContainer;
         this.rootCard = rootCard;
 
-        String longStart =
+        String mediumStart =
                 trip.getStartDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM));
-        String longEnd =
+        String mediumEnd =
                 trip.getEndDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM));
 
         tripNameLabel.setText(trip.getTripName());
-        tripDateLabel.setText(longStart + " - " + longEnd);
+        tripDateLabel.setText(mediumStart + " - " + mediumEnd);
         tripDurationLabel.setText(formatDuration(trip.getStartDate(), trip.getEndDate()));
         tripStatusLabel.setText(formatStatus(trip.getStartDate(), trip.getEndDate()));
         dataPointLabel.setText(trip.getDestination().getName());
