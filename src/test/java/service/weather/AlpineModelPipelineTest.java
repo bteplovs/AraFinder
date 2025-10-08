@@ -35,7 +35,8 @@ public class AlpineModelPipelineTest {
         var start = LocalDateTime.of(2025, 8, 1, 0, 0);
         var hourly = TestUtils.hourly(start, 168);
         OneHourIntervalDTO response = TestUtils.toHistoryDto(hourly);
-        when(client.fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), eq(168))).thenReturn(response);
+        when(client.fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), eq(168)))
+                .thenReturn(response);
 
         // weather service using real model
         var service = new WeatherService(client, model);
@@ -60,7 +61,8 @@ public class AlpineModelPipelineTest {
                     assertTrue(Double.isFinite(day.getMaxTemp()));
                 });
 
-        verify(client, times(1)).fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), eq(168));
+        verify(client, times(1))
+                .fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), eq(168));
         verify(client, never()).fetchForecastData(anyDouble(), anyDouble());
 
         model.close();

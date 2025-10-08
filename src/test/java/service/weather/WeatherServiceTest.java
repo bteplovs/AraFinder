@@ -7,7 +7,6 @@ import static org.mockito.Mockito.*;
 
 import com.google.gson.Gson;
 import data.model.Point;
-
 import java.time.*;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -161,7 +160,8 @@ public class WeatherServiceTest {
 
             assertFalse(out.isEmpty());
             verify(model, times(1)).predict(anyList(), anyDouble(), anyDouble(), anyDouble());
-            verify(client, times(1)).fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), anyInt());
+            verify(client, times(1))
+                    .fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), anyInt());
         }
 
         @Test
@@ -201,7 +201,8 @@ public class WeatherServiceTest {
 
             assertFalse(out.isEmpty());
             verify(model, times(1)).predict(anyList(), anyDouble(), anyDouble(), anyDouble());
-            verify(client, times(1)).fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), anyInt());
+            verify(client, times(1))
+                    .fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), anyInt());
         }
     }
 
