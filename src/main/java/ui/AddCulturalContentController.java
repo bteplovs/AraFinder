@@ -23,6 +23,7 @@ import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
+import org.w3c.dom.Text;
 import ui.utils.FileHandler;
 
 /** The controller for the add cultural content screen */
@@ -40,11 +41,14 @@ public class AddCulturalContentController {
 
     @FXML TextField urlTextField;
     @FXML TextArea infoTextBox;
+    @FXML TextArea maoriInfoTextBox;
     @FXML Label infoErrorLabel;
+    @FXML Label maoriInfoErrorLabel;
     @FXML Label urlErrorLabel;
     @FXML Label imageErrorLabel;
     @FXML Button addCulturalContentButton;
-    @FXML Label wordCounterLabel;
+    @FXML Label charCounterLabel;
+    @FXML Label maoriCharCounterLabel;
     @FXML Button resetButton;
     String filePath = getClass().getResource("/assets/Icon.png").toString();
 
@@ -64,7 +68,7 @@ public class AddCulturalContentController {
                 .textProperty()
                 .addListener(
                         (observable, oldValue, newValue) -> {
-                            validateInfo(infoTextBox);
+                            validateInfo(infoTextBox, infoErrorLabel, charCounterLabel);
                         });
 
         urlTextField
@@ -73,6 +77,10 @@ public class AddCulturalContentController {
                         (observable, oldValue, newValue) -> {
                             validateURL(urlTextField.getText());
                         });
+
+        maoriInfoTextBox.textProperty().addListener((observable, oldValue, newValue) -> {
+            validateInfo(maoriInfoTextBox, maoriInfoErrorLabel, maoriCharCounterLabel);
+        });
     }
 
     /**
@@ -106,6 +114,7 @@ public class AddCulturalContentController {
 
         urlTextField.textProperty().addListener(changeListener);
         infoTextBox.textProperty().addListener(changeListener);
+        maoriInfoTextBox.textProperty().addListener(changeListener);
     }
 
     /**
@@ -211,36 +220,39 @@ public class AddCulturalContentController {
 
     /**
      * Information is validated to for emptiness
-     * @param textArea - The Textbox where information is entered
+     * @param textBox - The Textbox where information is entered
+     * @param errorLabel - The errorLabel corresponding to the Textbox
+     * @param counterLabel - The label which displays the character count
      * @return - a boolean verifying if information is entered or not
      */
-    private boolean validateInfo(TextArea textArea) {
+    private boolean validateInfo(TextArea textBox, Label errorLabel, Label counterLabel) {
         boolean validInfo = true;
 
-        int charCount = infoTextBox.getText().length();
-        wordCounterLabel.setText(charCount + "/200 Characters");
+        int charCount = textBox.getText().length();
+        counterLabel.setText(charCount + "/200 Characters");
 
-        if (textArea.getText().trim().isEmpty()) {
-            textArea.setStyle("-fx-text-box-border: red");
-            infoErrorLabel.setText("Text Information is empty!");
-            infoErrorLabel.setVisible(true);
+        if (textBox.getText().trim().isEmpty()) {
+            textBox.setStyle("-fx-text-box-border: red");
+            errorLabel.setText("Text Information is empty!");
+            errorLabel.setVisible(true);
             addCulturalContentButton.setDisable(true);
             validInfo = false;
         } else if (charCount > 200) {
-            textArea.setStyle("-fx-text-box-border: red");
-            wordCounterLabel.setStyle("-fx-text-fill: red");
-            infoErrorLabel.setVisible(true);
-            infoErrorLabel.setText("Max Character limit of 200 exceeded!");
+            textBox.setStyle("-fx-text-box-border: red");
+            counterLabel.setStyle("-fx-text-fill: red");
+            errorLabel.setVisible(true);
+            errorLabel.setText("Max Character limit of 200 exceeded!");
             addCulturalContentButton.setDisable(true);
             validInfo = false;
         } else {
-            textArea.setStyle("-fx-text-box-border: green");
-            wordCounterLabel.setStyle("-fx-text-fill: black");
+            textBox.setStyle("-fx-text-box-border: green");
+            counterLabel.setStyle("-fx-text-fill: black");
             addCulturalContentButton.setDisable(false);
-            infoErrorLabel.setVisible(false);
+            errorLabel.setVisible(false);
         }
         return validInfo;
     }
+
 
     /**
      * Ensures the URL entered is a valid url that exists and not random string of characters.
@@ -293,7 +305,8 @@ public class AddCulturalContentController {
      */
     @FXML
     private void handleAddCulturalContent(ActionEvent event) {
-        if (validateInfo(infoTextBox) && validateURL(urlTextField.getText())) {
+        if (validateInfo(infoTextBox, infoErrorLabel, charCounterLabel) &&
+                validateInfo(maoriInfoTextBox, maoriInfoErrorLabel, maoriCharCounterLabel) && validateURL(urlTextField.getText())) {
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             if (urlTextField.getText() == null || urlTextField.getText().isEmpty()) {
                 createCulturalContent(null, filePath, stage);
