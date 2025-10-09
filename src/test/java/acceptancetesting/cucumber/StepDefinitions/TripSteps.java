@@ -165,8 +165,6 @@ public class TripSteps {
         assertEquals(trip.getEndDate(), LocalDate.parse(endDate));
     }
 
-    // @Given("the user has a trip named {string} with notes {string}")
-
     @When("the user updates the gear list to add {string}")
     public void theUserUpdatesTheGearListToAdd(String gearItem) {
 
@@ -185,7 +183,6 @@ public class TripSteps {
                 "gear list should match");
     }
 
-    // @Given("the user has a trip named {string} with notes {string}")
 
     @When("the user updates the dates from {string} to {string}")
     public void theUserUpdatesTheDatesFromTo(String start, String end) {
@@ -261,8 +258,6 @@ public class TripSteps {
 
     @Then("the {string} is removed from the trip gear list")
     public void theIsRemovedFromTheTripGearList(String gearItem) {}
-
-    // @Given("the user has a trip named {string} with notes {string}")
 
     @When("the user deletes the trip from their trips")
     public void theUserDeletesTheTripFromTheirTrips() {
