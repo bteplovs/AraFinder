@@ -82,13 +82,13 @@ public class TripsController extends ScreenController {
         List<Trip> trips = getNavigationManager().getTripDao().getAll();
         loadTripCards(trips);
         toggleEmptyLabel();
+
+        initSearchableComboBox();
     }
 
     // spotless:on
 
-    // Lazy init of add trip cards to improve performance!
-    @FXML
-    private void handleAddTrip() {
+    private void initSearchableComboBox() {
         searchableComboBox.getItems().setAll(getNavigationManager().getWalkingRouteDao().getAll());
         searchableComboBox.setPromptText("Select Walking Route");
         searchableComboBox.setMaxWidth(Double.MAX_VALUE);
@@ -126,7 +126,11 @@ public class TripsController extends ScreenController {
                         });
 
         searchableComboBox.setButtonCell(searchableComboBox.getCellFactory().call(null));
+    }
 
+    // Lazy init of add trip cards to improve performance!
+    @FXML
+    private void handleAddTrip() {
         createAddTripPopOver().show(newTripButton);
     }
 
