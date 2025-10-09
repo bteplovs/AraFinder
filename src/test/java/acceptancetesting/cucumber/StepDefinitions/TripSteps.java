@@ -183,7 +183,6 @@ public class TripSteps {
                 "gear list should match");
     }
 
-
     @When("the user updates the dates from {string} to {string}")
     public void theUserUpdatesTheDatesFromTo(String start, String end) {
         LocalDate startDate = LocalDate.parse(start);
