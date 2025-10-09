@@ -117,8 +117,6 @@ public class TripSteps {
         assertEquals(tripFromDb.getTripName(), trip.getTripName(), "Trip should be the same");
     }
 
-    /// //////
-    ///
     @Given("the user chooses a map point called {string}")
     public void theUserChoosesAMapPointCalled(String mapPoint) {
         DatabaseManager databaseManager = createDatabaseManager();
@@ -187,8 +185,6 @@ public class TripSteps {
                 "gear list should match");
     }
 
-    /// ///////
-
     // @Given("the user has a trip named {string} with notes {string}")
 
     @When("the user updates the dates from {string} to {string}")
@@ -212,8 +208,6 @@ public class TripSteps {
                 LocalDate.of(2003, 10, 11),
                 "end date should be updated from previous");
     }
-
-    /// ///
 
     @Given("Given the user has a trip named {string} with a single gear item {string}")
     public void givenTheUserHasATripNamedWithAGearItem(String TripName, String gearItem) {
@@ -267,8 +261,6 @@ public class TripSteps {
 
     @Then("the {string} is removed from the trip gear list")
     public void theIsRemovedFromTheTripGearList(String gearItem) {}
-
-    /// /////
 
     // @Given("the user has a trip named {string} with notes {string}")
 
