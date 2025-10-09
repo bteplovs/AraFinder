@@ -11,7 +11,7 @@ import java.util.List;
  * intervals into a single per-day summary. The purpose of this is for summarising daily weather data for user readability.
  * It provides both statistical aggregates (min/max/average) and categorical summaries (dominant condition.)
  */
-public class DailyWeatherSummary {
+public final class DailyWeatherSummary {
 
     private final LocalDate date;
     private final double minTemp;

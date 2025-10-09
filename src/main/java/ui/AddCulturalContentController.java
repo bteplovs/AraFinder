@@ -252,7 +252,7 @@ public class AddCulturalContentController {
 
         if (infoTextBox.getText().trim().isEmpty()) {
             infoTextBox.setStyle("-fx-text-box-border: red");
-            infoErrorLabel.setText("Text Information is empty!");
+            infoErrorLabel.setText("No information entered!");
             infoErrorLabel.setVisible(true);
             validInfo = false;
         } else if (charCount > 200) {
@@ -279,7 +279,7 @@ public class AddCulturalContentController {
 
         if (maoriInfoTextBox.getText().trim().isEmpty()) {
             maoriInfoTextBox.setStyle("-fx-text-box-border: red");
-            maoriInfoErrorLabel.setText("Text Information is empty!");
+            maoriInfoErrorLabel.setText("No Maori translations entered!");
             maoriInfoErrorLabel.setVisible(true);
             validMaoriInfo = false;
         } else if (maoriCharCount > 200) {
