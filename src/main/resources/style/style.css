@@ -99,6 +99,11 @@
     -fx-text-fill: -success-color;
 }
 
+.label.secondary {
+    -fx-font-size: 12px;
+    -fx-text-fill: -secondary-text-color;
+}
+
 /* Choice box*/
 .choice-box {
     -fx-background-color: -secondary-button;
