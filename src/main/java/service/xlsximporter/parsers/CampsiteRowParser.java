@@ -2,14 +2,13 @@ package service.xlsximporter.parsers;
 
 import data.model.Campsite;
 import data.model.Point;
-import service.xlsximporter.ParserUtils;
-import service.xlsximporter.RowParseException;
-import service.xlsximporter.RowParser;
-import org.apache.poi.ss.usermodel.Row;
-
 import java.net.URL;
 import java.util.Map;
 import java.util.Set;
+import org.apache.poi.ss.usermodel.Row;
+import service.xlsximporter.ParserUtils;
+import service.xlsximporter.RowParseException;
+import service.xlsximporter.RowParser;
 
 public class CampsiteRowParser implements RowParser<Campsite> {
 
@@ -63,7 +62,18 @@ public class CampsiteRowParser implements RowParser<Campsite> {
         Set<String> accessBy = ParserUtils.parseCsvToSet(accessByStr);
         Set<String> activities = ParserUtils.parseCsvToSet(activitiesStr);
 
-        return new Campsite(-1, name, description, location, urlWebsite, thumbnail, region, bookable, facilities, category, activities, accessBy);
-
+        return new Campsite(
+                -1,
+                name,
+                description,
+                location,
+                urlWebsite,
+                thumbnail,
+                region,
+                bookable,
+                facilities,
+                category,
+                activities,
+                accessBy);
     }
 }
