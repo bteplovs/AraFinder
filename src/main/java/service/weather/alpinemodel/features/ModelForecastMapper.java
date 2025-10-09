@@ -40,13 +40,18 @@ public class ModelForecastMapper {
 
     private ModelForecastMapper() {}
 
-    public static List<WeatherForecast> toForecast(float[] flat, Clock clock) {
+    public static List<WeatherForecast> toForecast(float[] flat, Clock clock, FeatureStandardizer scaler) {
 
         if (flat.length != STEPS * FEATURES) {
             throw new IllegalArgumentException("flat.length != STEPS * FEATURES");
         }
 
         List<WeatherForecast> out = new ArrayList<>();
+
+        double muT = scaler.meanOf("temp"), sdT = scaler.stdOf("temp");
+        double muU = scaler.meanOf("wind_u"), sdU = scaler.stdOf("wind_u");
+        double muV = scaler.meanOf("wind_v"), sdV = scaler.stdOf("wind_v");
+
 
         LocalDateTime start = LocalDateTime.now(clock).truncatedTo(ChronoUnit.HOURS);
 
@@ -55,18 +60,17 @@ public class ModelForecastMapper {
             int j = i * FEATURES;
             LocalDateTime time = start.plusHours(i);
 
-            double temp = flat[j + IDX_TEMP];
+            double tempC = flat[j+0]*sdT + muT;
+            double u_ms  = flat[j+1]*sdU + muU;
+            double v_ms  = flat[j+2]*sdV + muV;
 
-            double windU = flat[j + IDX_WIND_U];
-            double windV = flat[j + IDX_WIND_V];
-            int windDirDeg = vectorCompsToDegrees(windU, windV);
-            double windSpeedMS = flat[j + IDX_WIND_SPEED];
-            double windSpeedKmH = windSpeedMS * 3.6;
+            double windKmh = Math.hypot(v_ms, u_ms) * 3.6;
+            int windDirDeg = vectorCompsToDegrees(u_ms, v_ms);
 
             double rainProb = sigmoid(flat[j + IDX_RAIN_PROB]);
             double snowProb = sigmoid(flat[j + IDX_SNOW_PROB]);
-            double rainMm = flat[j + IDX_RAIN_MAGNITUDE];
-            double snowMm = flat[j + IDX_SNOW_MAGNITUDE];
+            double rainMm = Math.max(0.0, Math.expm1(flat[j + IDX_RAIN_MAGNITUDE]));
+            double snowMm = Math.max(0.0, Math.expm1(flat[j + IDX_SNOW_MAGNITUDE]));
             double precipPct = Math.max(rainProb, snowProb) * 100;
 
             /* -- Lightweight condition logic -- */
@@ -88,13 +92,13 @@ public class ModelForecastMapper {
                     new WeatherForecast.Builder()
                             .date(time.toLocalDate())
                             .dateTime(time.atZone(NZ).toLocalDateTime())
-                            .temp(temp)
-                            .tempMin(temp) // model doesn’t output min/max
-                            .tempMax(temp)
-                            .feelsLike(temp) // no separate feels-like from model
+                            .temp(tempC)
+                            .tempMin(tempC) // model doesn’t output min/max
+                            .tempMax(tempC)
+                            .feelsLike(tempC) // no separate feels-like from model
                             .humidity(Double.NaN) // not predicted by model
                             .pressure(-1) // not predicted by model
-                            .windSpeed(windSpeedKmH)
+                            .windSpeed(windKmh)
                             .windDirection(windDirDeg)
                             .condition("model:" + condition)
                             .icon(icon)

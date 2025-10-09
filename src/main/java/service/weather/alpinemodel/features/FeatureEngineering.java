@@ -102,7 +102,7 @@ public class FeatureEngineering {
             /* -- Derived Features -- */
             dew[i] = dewPointCelsius(temp[i], rh[i]);
             dewSpread[i] = temp[i] - dew[i];
-            heatIdx[i] = forecast.getFeelsLike() - forecast.getTemp();
+
 
             /* -- Cyclic Encoding for Time-Based Parameters -- */
             int h = time.getHour(), m = time.getMonthValue();
@@ -111,6 +111,9 @@ public class FeatureEngineering {
             monthSin[i] = sin(TWO_PI * (m - 1) / 12.0);
             monthCos[i] = cos(TWO_PI * (m - 1) / 12.0);
         }
+
+        double heatIdxNeutral = standardizer.meanOf("heat_index_proxy");
+        Arrays.fill(heatIdx, heatIdxNeutral);
 
         /* -- Rolling Moving Averages & Exponentially Weight Means -- */
         double[] temp_ma3 = sma(temp, MA3),

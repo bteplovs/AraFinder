@@ -39,7 +39,7 @@ public final class AlpineModelService implements AutoCloseable {
     }
 
     /**
-     * Constructs a {@code AlpineModelService} with a specified {@code OnnxRunner} and {@code FeatureStandardizer} instance
+     * Constructs a {@code AlpineModelService} with a specified {@code OnnxRunner} and {@code FeatureStandardizer} instance - primary use is testing
      * @param onnxRunner the OnnxRunner instance
      * @param standardizer the FeatureStandardizer instance
      */
@@ -62,6 +62,9 @@ public final class AlpineModelService implements AutoCloseable {
         float[] x = FeatureEngineering.buildNHFFlat(hourly, lat, lon, elevation, standardizer);
         return onnxRunner.inferNHF(x, 1, 168, FeatureOrder.size());
     }
+
+    // Expose scaler
+    public FeatureStandardizer standardizer() { return standardizer; }
 
     @Override
     public void close() throws Exception {

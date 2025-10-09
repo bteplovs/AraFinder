@@ -13,6 +13,7 @@ import org.apache.logging.log4j.Logger;
 import service.weather.DTO.OneHourIntervalDTO;
 import service.weather.DTO.ThreeHourIntervalDTO;
 import service.weather.alpinemodel.AlpineModelService;
+import service.weather.alpinemodel.features.FeatureStandardizer;
 import service.weather.alpinemodel.features.ModelForecastMapper;
 
 /**
@@ -21,7 +22,7 @@ import service.weather.alpinemodel.features.ModelForecastMapper;
  */
 public class WeatherService {
 
-    private static final double ALPINE_THRESHOLD_M = 800.0;
+    private static final double ALPINE_THRESHOLD_M = 100.0;
 
     private static final Logger logger = LogManager.getLogger(WeatherService.class);
     private final OpenWeatherMapClient weatherClient;
@@ -61,6 +62,7 @@ public class WeatherService {
         final int NUM_OUTPUT_STEPS = 48;
         final int NUM_FEATURES = 8;
 
+
         if (point.getElevation() < ALPINE_THRESHOLD_M) {
             return getFiveDayThreeHourForecast(
                     point); // fall back to OWM if call site is not considered alpine
@@ -82,7 +84,7 @@ public class WeatherService {
                 logger.warn("Expected model output size: {}", out.length);
                 return getFiveDayThreeHourForecast(point);
             }
-            var next48 = ModelForecastMapper.toForecast(out, clock);
+            var next48 = ModelForecastMapper.toForecast(out, clock, alpineModelService.standardizer());
             return new ForecastAnalyser().summaryDaily(next48);
 
         } catch (Exception e) {
