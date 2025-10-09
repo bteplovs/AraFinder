@@ -182,13 +182,15 @@ public class WeatherChartsController extends ScreenController {
                         "%.1f° / %.1f°", currentSummary.getMinTemp(), currentSummary.getMaxTemp()));
         summaryWindLabel.setText(String.format("%.1f km/h", currentSummary.getAverageWindSpeed()));
         summaryHumidityLabel.setText(String.format("%.0f%%", currentSummary.getAverageHumidity()));
-        summaryPressurelabel.setText(String.format("%d hPa", (int) currentSummary.getAveragePressure()));
+        summaryPressurelabel.setText(
+                String.format("%d hPa", (int) currentSummary.getAveragePressure()));
         summaryWindLabel.setText(
                 String.format(
                         "%.1f km/h %s",
                         currentSummary.getAverageWindSpeed(),
                         WeatherUtils.formatWindDir(currentSummary.getAverageWindDirection())));
-        summarySunriseLabel.setText(currentSummary.getSunrise().format(TIME_FORMATTER).toLowerCase());
+        summarySunriseLabel.setText(
+                currentSummary.getSunrise().format(TIME_FORMATTER).toLowerCase());
         summarySunsetLabel.setText(currentSummary.getSunset().format(TIME_FORMATTER).toLowerCase());
 
         updateSunGauge(
