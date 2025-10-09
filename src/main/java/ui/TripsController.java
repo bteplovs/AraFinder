@@ -1,6 +1,7 @@
 package ui;
 
 import data.model.Trip;
+import data.model.WalkingRoute;
 import java.io.IOException;
 import java.util.Comparator;
 import java.util.List;
@@ -10,14 +11,18 @@ import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.controlsfx.control.PopOver;
+import org.controlsfx.control.SearchableComboBox;
 import ui.components.TripCardController;
 import ui.utils.DebounceChangeListener;
+import ui.utils.PopOverBuilder;
 
 /** The controller for the my trips screen, where all trips are listed */
 public class TripsController extends ScreenController {
@@ -28,6 +33,10 @@ public class TripsController extends ScreenController {
     @FXML private TextField filterTripsTextField;
     @FXML private ChoiceBox<String> filterTripsChoiceBox;
     @FXML private Label userNotifLabel;
+    @FXML private Button newTripButton;
+
+    PopOver addTripPopOver;
+    SearchableComboBox<WalkingRoute> searchableComboBox = new SearchableComboBox<>();
 
     // Constants
     private final String NONE = "None";
@@ -36,41 +45,120 @@ public class TripsController extends ScreenController {
     private final String DATE_NEWEST = "Date (Newest First)";
     private final String DATE_OLDEST = "Date (Oldest First)";
 
-    // spotless:off
     @FXML
     public void initialize() {
         filterTripsChoiceBox.setItems(
-                FXCollections.observableList(List.of(
-                        NONE,
-                        NAME_AZ,
-                        NAME_ZA,
-                        DATE_NEWEST,
-                        DATE_OLDEST
-                ))
-        );
+                FXCollections.observableList(
+                        List.of(NONE, NAME_AZ, NAME_ZA, DATE_NEWEST, DATE_OLDEST)));
         filterTripsChoiceBox.getSelectionModel().selectFirst();
 
-        filterTripsTextField.textProperty().addListener(new DebounceChangeListener<String>() {
-            @Override
-            public void onChanged(String value) {
-                    applySearchAndFilter();
-                }
-        });
+        filterTripsTextField
+                .textProperty()
+                .addListener(
+                        new DebounceChangeListener<>() {
+                            @Override
+                            public void onChanged(String value) {
+                                applySearchAndFilter();
+                            }
+                        });
 
-        filterTripsChoiceBox.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
-             applySearchAndFilter();
-        });
+        filterTripsChoiceBox
+                .getSelectionModel()
+                .selectedItemProperty()
+                .addListener(
+                        (obs, oldVal, newVal) -> {
+                            applySearchAndFilter();
+                        });
 
         // Listener for empty trip page
-        myTripsCardContainer.getChildren().addListener((ListChangeListener<Node>) change -> {
-            toggleEmptyLabel();
-        });
+        myTripsCardContainer
+                .getChildren()
+                .addListener(
+                        (ListChangeListener<Node>)
+                                change -> {
+                                    toggleEmptyLabel();
+                                });
 
-        List<Trip> trips = getDao().getTrips();
+        List<Trip> trips = getNavigationManager().getTripDao().getAll();
         loadTripCards(trips);
         toggleEmptyLabel();
+
+        initSearchableComboBox();
     }
+
     // spotless:on
+
+    private void initSearchableComboBox() {
+        searchableComboBox.getItems().setAll(getNavigationManager().getWalkingRouteDao().getAll());
+        searchableComboBox.setPromptText("Select Walking Route");
+        searchableComboBox.setMaxWidth(Double.MAX_VALUE);
+        searchableComboBox.setPrefHeight(20);
+        searchableComboBox.setPrefWidth(400);
+        searchableComboBox.setVisibleRowCount(5);
+
+        searchableComboBox.setCellFactory(
+                cb ->
+                        new javafx.scene.control.ListCell<WalkingRoute>() {
+                            private final VBox vbox = new VBox(2);
+                            private final Label nameLabel = new Label();
+                            private final Label detailLabel = new Label();
+
+                            {
+                                nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 12px;");
+                                detailLabel.setStyle("-fx-font-size: 10px; -fx-text-fill: gray;");
+                                vbox.getChildren().addAll(nameLabel, detailLabel);
+                            }
+
+                            @Override
+                            protected void updateItem(WalkingRoute route, boolean empty) {
+                                super.updateItem(route, empty);
+                                if (empty || route == null) {
+                                    setGraphic(null);
+                                    setText(null);
+                                } else {
+                                    nameLabel.setText(route.getName());
+                                    detailLabel.setText(
+                                            route.getRegion() + " - " + route.getDifficulty());
+                                    setGraphic(vbox);
+                                    setText(null);
+                                }
+                            }
+                        });
+
+        searchableComboBox.setButtonCell(searchableComboBox.getCellFactory().call(null));
+    }
+
+    // Lazy init of add trip cards to improve performance!
+    @FXML
+    private void handleAddTrip() {
+        createAddTripPopOver().show(newTripButton);
+    }
+
+    private PopOver createAddTripPopOver() {
+        if (addTripPopOver == null) {
+            VBox content = new VBox(4, searchableComboBox);
+
+            addTripPopOver =
+                    new PopOverBuilder()
+                            .withTitle("Create Trip")
+                            .withContent(content)
+                            .withArrowSize(5)
+                            .withWidth(550)
+                            .withDetachable(false)
+                            .withArrowLocation(PopOver.ArrowLocation.TOP_RIGHT)
+                            .withActionButton(
+                                    "Go",
+                                    e -> {
+                                        WalkingRoute selected = searchableComboBox.getValue();
+                                        if (selected != null) {
+                                            getNavigationManager()
+                                                    .setScreen(new TripPlannerController(selected));
+                                        }
+                                    })
+                            .build();
+        }
+        return addTripPopOver;
+    }
 
     /**
      * Loads trip cards into myTripsCardContainer scroll pane
@@ -86,7 +174,7 @@ public class TripsController extends ScreenController {
                 VBox card = loader.load();
 
                 TripCardController controller = loader.getController();
-                controller.setDao(this.getDao());
+                controller.setDao(getNavigationManager().getTripDao());
                 controller.setNavigationManager(this.getNavigationManager());
                 controller.setCard(trip, myTripsCardContainer, card);
 
@@ -107,7 +195,7 @@ public class TripsController extends ScreenController {
         String searchText = filterTripsTextField.getText().toLowerCase().trim();
         String selectedFilter = filterTripsChoiceBox.getValue();
 
-        List<Trip> allTrips = getDao().getTrips();
+        List<Trip> allTrips = getNavigationManager().getTripDao().getAll();
 
         List<Trip> filteredTrips = allTrips.stream()
                 .filter(trip -> trip.getTripName() != null && trip.getTripName().toLowerCase().contains(searchText))
@@ -135,7 +223,7 @@ public class TripsController extends ScreenController {
     // spotless:on
 
     private void toggleEmptyLabel() {
-        List<Trip> allTrips = getDao().getTrips();
+        List<Trip> allTrips = getNavigationManager().getTripDao().getAll();
         if (allTrips.isEmpty()) {
             userNotifLabel.setText("Nothing to show — Create a trip to get started");
             userNotifLabel.setVisible(true);

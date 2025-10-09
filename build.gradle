@@ -41,6 +41,12 @@ dependencies {
     testImplementation 'org.testfx:testfx-core:4.0.16-alpha'
     testImplementation 'org.testfx:testfx-junit5:4.0.16-alpha'
 
+    // Cucumber testing
+    testImplementation 'io.cucumber:cucumber-junit-platform-engine:7.5.0'
+    testImplementation 'io.cucumber:cucumber-java:7.5.0'
+    testImplementation "io.cucumber:cucumber-junit:7.5.0"
+
+
     // For csv reading
     implementation 'com.opencsv:opencsv:5.8'
 
@@ -115,6 +121,27 @@ test {
 
     // Generate coverage report after tests run
     finalizedBy jacocoTestReport
+}
+
+tasks.register("cucumber", Test) {
+    group = "verification"
+    description = "Run Cucumber acceptance tests"
+
+
+    filter {
+        includeTestsMatching "acceptancetesting.cucumber.*"
+    }
+
+    testLogging {
+        events "passed", "skipped", "failed"
+        exceptionFormat "full"
+        showStandardStreams = true
+    }
+
+    reports {
+        junitXml.required.set(true)
+    }
+
 }
 
 run {

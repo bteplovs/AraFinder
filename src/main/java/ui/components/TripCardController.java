@@ -1,10 +1,13 @@
 package ui.components;
 
-import data.Dao;
+import data.dao.SqlDao;
+import data.dao.builder.TripBuilder;
 import data.model.Trip;
 import java.io.File;
 import java.net.URL;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import javafx.fxml.FXML;
@@ -13,15 +16,20 @@ import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.controlsfx.control.PopOver;
+import org.jetbrains.annotations.NotNull;
 import service.TripPdfExporter;
 import ui.DetailedViewController;
 import ui.NavigationManager;
 import ui.TripPlannerController;
+import ui.utils.PopOverBuilder;
 
 /** The controller for each trip card that shows on the trips screen */
 public class TripCardController {
@@ -30,7 +38,9 @@ public class TripCardController {
 
     private Trip trip;
 
-    private Dao dao;
+    private PopOver cardPopOver;
+
+    private SqlDao<Trip, @NotNull TripBuilder> dao;
     private NavigationManager navigationManager;
 
     @FXML private GridPane tripCardGrid;
@@ -40,12 +50,29 @@ public class TripCardController {
     @FXML private Label tripDurationLabel;
     @FXML private Label tripStatusLabel;
     @FXML private ImageView dataPointImage;
+    @FXML private Button cardActionButton;
+    @FXML private StackPane imageParent;
 
     private VBox parentContainer;
     private VBox rootCard;
 
-    public void setDao(Dao dao) {
+    public void setDao(SqlDao<Trip, @NotNull TripBuilder> dao) {
         this.dao = dao;
+    }
+
+    @FXML
+    private void initialize() {
+
+        // ROUNDED CORNERS ON PICTURES!
+        dataPointImage.setPreserveRatio(false);
+
+        Rectangle clip = new Rectangle();
+        clip.arcWidthProperty().set(10);
+        clip.arcHeightProperty().set(10);
+
+        clip.widthProperty().bind(imageParent.widthProperty());
+        clip.heightProperty().bind(imageParent.heightProperty());
+        imageParent.setClip(clip);
     }
 
     public void setNavigationManager(NavigationManager navigationManager) {
@@ -65,8 +92,8 @@ public class TripCardController {
         alert.setContentText(
                 "Are you sure you want to delete this trip? This action cannot be undone.");
         Optional<ButtonType> result = alert.showAndWait();
-        if (result.get() == ButtonType.OK) {
-            dao.deleteTrip(trip);
+        if (result.orElse(null) == ButtonType.OK) {
+            dao.delete(trip);
             parentContainer.getChildren().remove(rootCard);
         }
     }
@@ -108,25 +135,46 @@ public class TripCardController {
         builder.savePDF(outputPath);
     }
 
-    /**
-     * Support function parses the start/end dates by separating the year-month-day
-     *
-     * @param date A LocalDate date
-     * @return An array of strings holding [year, month, day]
-     */
-    public String[] parseDate(LocalDate date) {
-        return date.toString().split("-");
+    @FXML
+    private void handleCardActions() {
+        setupCardPopOver();
+        cardPopOver.show(cardActionButton);
     }
 
-    /**
-     * Formats the start/end date
-     *
-     * @param startDate The trips start date
-     * @param endDate The trips end date
-     * @return The start/end dates as a string of the trip in the format "day/month - day/month"
-     */
-    public String formatDate(String[] startDate, String[] endDate) {
-        return startDate[2] + "/" + startDate[1] + "  -  " + endDate[2] + "/" + endDate[1];
+    private void setupCardPopOver() {
+        if (cardPopOver != null) return; // already initialized
+
+        Button editButton = new Button("Edit Trip");
+        Button deleteButton = new Button("Delete Trip");
+        Button exportButton = new Button("Export PDF");
+        Button viewButton = new Button("View Location");
+
+        editButton.getStyleClass().add("secondary");
+        deleteButton.getStyleClass().add("secondary");
+        exportButton.getStyleClass().add("secondary");
+        viewButton.getStyleClass().add("secondary");
+
+        editButton.setMaxWidth(Double.MAX_VALUE);
+        deleteButton.setMaxWidth(Double.MAX_VALUE);
+        exportButton.setMaxWidth(Double.MAX_VALUE);
+        viewButton.setMaxWidth(Double.MAX_VALUE);
+
+        editButton.setOnAction(e -> handleEditTrip());
+        deleteButton.setOnAction(e -> handleDeleteTrip());
+        exportButton.setOnAction(e -> handleExportPDF());
+        viewButton.setOnAction(e -> handleLocationClicked());
+
+        VBox popContent = new VBox(4, editButton, viewButton, exportButton, deleteButton);
+
+        cardPopOver =
+                new PopOverBuilder()
+                        .withTitle("Trip Actions")
+                        .withContent(popContent)
+                        .withArrowSize(5)
+                        .withWidth(175)
+                        .withDetachable(false)
+                        .withArrowLocation(PopOver.ArrowLocation.TOP_RIGHT)
+                        .build();
     }
 
     /**
@@ -137,8 +185,8 @@ public class TripCardController {
      * @return The length of the trip in days
      */
     public String formatDuration(LocalDate startDate, LocalDate endDate) {
-        String daysBetween = Long.toString(ChronoUnit.DAYS.between(startDate, endDate));
-        return daysBetween + " days";
+        long daysBetween = ChronoUnit.DAYS.between(startDate, endDate.plusDays(1));
+        return (daysBetween) + " days";
     }
 
     /**
@@ -199,11 +247,13 @@ public class TripCardController {
         this.parentContainer = parentContainer;
         this.rootCard = rootCard;
 
-        String[] listStartDate = parseDate(trip.getStartDate());
-        String[] listEndDate = parseDate(trip.getEndDate());
+        String mediumStart =
+                trip.getStartDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM));
+        String mediumEnd =
+                trip.getEndDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM));
 
         tripNameLabel.setText(trip.getTripName());
-        tripDateLabel.setText(formatDate(listStartDate, listEndDate));
+        tripDateLabel.setText(mediumStart + " - " + mediumEnd);
         tripDurationLabel.setText(formatDuration(trip.getStartDate(), trip.getEndDate()));
         tripStatusLabel.setText(formatStatus(trip.getStartDate(), trip.getEndDate()));
         dataPointLabel.setText(trip.getDestination().getName());
