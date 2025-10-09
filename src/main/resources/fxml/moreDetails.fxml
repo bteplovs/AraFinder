@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<GridPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="400.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.DetailedViewController">
+<GridPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="400.0" stylesheets="@../style/style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.DetailedViewController">
   <columnConstraints>
     <ColumnConstraints hgrow="ALWAYS" maxWidth="1.7976931348623157E308" percentWidth="80.0" />
     <ColumnConstraints hgrow="ALWAYS" maxWidth="1.7976931348623157E308" minWidth="40.0" percentWidth="20.0" />
@@ -26,7 +26,7 @@
          <content>
             <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="10.0" style="-fx-border-width: 0 0 0 0;">
                <children>
-                  <Label fx:id="nameLabel" maxWidth="1.7976931348623157E308" text="&lt;Name&gt;" wrapText="true" VBox.vgrow="ALWAYS">
+                  <Label fx:id="nameLabel" maxWidth="1.7976931348623157E308" styleClass="name" text="&lt;Name&gt;" wrapText="true" VBox.vgrow="ALWAYS">
                      <font>
                         <Font name="System Bold" size="26.0" />
                      </font>
@@ -68,7 +68,7 @@
                         <Label fx:id="routeTypeLabel" maxWidth="1.7976931348623157E308" text="Route Type: " />
                      </children>
                   </VBox>
-                  <Label text="Kaupapa Maori - Bi-Cultural Content" >
+                  <Label styleClass="name" text="Kaupapa Maori - Bi-Cultural Content">
                      <font>
                         <Font name="System Bold" size="18.0" />
                      </font></Label>
@@ -77,7 +77,7 @@
                         <Insets left="5.0" top="5.0" />
                      </padding>
                   </VBox>
-                  <Label text="Weather Forecast">
+                  <Label styleClass="name" text="Weather Forecast">
                      <font>
                         <Font name="System Bold" size="18.0" />
                      </font></Label>
@@ -91,7 +91,7 @@
       </ScrollPane>
       <VBox fx:id="actionsContainer" maxHeight="1.7976931348623157E308" maxWidth="200.0" spacing="10.0" GridPane.columnIndex="1">
          <children>
-            <Label text="Actions">
+            <Label styleClass="name" text="Actions">
                <VBox.margin>
                   <Insets left="10.0" top="5.0" />
                </VBox.margin>
