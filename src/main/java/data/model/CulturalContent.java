@@ -68,23 +68,16 @@ public class CulturalContent {
         return Objects.hash(id, image, info, maoriInfo, url);
     }
 
+    // spotless:off
     @Override
     public String toString() {
-        return "CulturalContent{"
-                + "id="
-                + id
-                + ", image='"
-                + image
-                + '\''
-                + ", info='"
-                + info
-                + '\''
-                + ", maoriInfo='"
-                + maoriInfo
-                + '\''
-                + ", url='"
-                + url
-                + '\''
-                + '}';
+        return "CulturalContent{" +
+                "id=" + id +
+                ", image='" + image + '\'' +
+                ", info='" + info + '\'' +
+                ", maoriInfo='" + maoriInfo + '\'' +
+                ", url='" + url + '\'' +
+                '}';
+        // spotless:on
     }
 }

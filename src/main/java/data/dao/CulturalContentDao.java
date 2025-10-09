@@ -148,11 +148,11 @@ public class CulturalContentDao implements SqlDao<CulturalContent, CulturalConte
                         "Cannot save CulturalContent without a MapPoint to attach to!");
             if (info == null) {
                 throw new IllegalStateException(
-                        "Cannot save CulturalContent without information to attach to!");
+                        "Cannot save CulturalContent without information!");
             }
             if (maoriInfo == null) {
                 throw new IllegalStateException(
-                        "Cannot save CulturalContent without maoriInfo to attach to!");
+                        "Cannot save CulturalContent without Maori information!");
             }
 
             Map<String, @Nullable Object> map = new HashMap<>();
