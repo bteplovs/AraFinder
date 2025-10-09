@@ -17,7 +17,7 @@
             <children>
                 <HBox maxWidth="1.7976931348623157E308" prefHeight="20.0">
                     <children>
-                        <TextField fx:id="filterTripsTextField" maxHeight="1.7976931348623157E308" minWidth="100.0" promptText="Search" HBox.hgrow="ALWAYS">
+                        <TextField fx:id="filterTripsTextField" minWidth="100.0" promptText="Search" HBox.hgrow="ALWAYS">
                      <HBox.margin>
                         <Insets />
                      </HBox.margin></TextField>
