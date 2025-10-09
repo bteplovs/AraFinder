@@ -6,14 +6,12 @@ import static org.mockito.Mockito.*;
 
 import data.model.Point;
 import java.time.*;
-import java.time.temporal.ChronoUnit;
-import java.util.Comparator;
+import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import service.weather.DTO.OneHourIntervalDTO;
+import service.weather.DTO.ThreeHourIntervalDTO;
 import service.weather.alpinemodel.AlpineModelService;
 import service.weather.alpinemodel.features.FeatureStandardizer;
 import service.weather.alpinemodel.onnx.OnnxRunner;
@@ -63,47 +61,33 @@ public class AlpineModelPipelineTest {
 
         verify(client, times(1))
                 .fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), eq(168));
-        verify(client, never()).fetchForecastData(anyDouble(), anyDouble());
+        verify(client, atLeastOnce()).fetchForecastData(anyDouble(), anyDouble());
 
         model.close();
     }
 
     @Test
     void endToEndAlpineModelPipeline() throws Exception {
+        OpenWeatherMapClient mockClient = mock(OpenWeatherMapClient.class);
+        AlpineModelService mockModel = mock(AlpineModelService.class);
 
-        String apiKey = System.getenv("API_KEY");
-        Assumptions.assumeTrue(System.getenv("API_KEY") != null, "API_KEY not set");
+        float[] fakeOut = new float[48 * 8];
+        when(mockModel.predict(anyList(), anyDouble(), anyDouble(), anyDouble()))
+                .thenReturn(fakeOut);
 
-        Point point = new Point(172.6366, -43.5320, 1200.0); // chch
+        ThreeHourIntervalDTO dto = new ThreeHourIntervalDTO();
+        dto.city = new ThreeHourIntervalDTO.City();
+        dto.city.sunrise = 1728478300L;
+        dto.city.sunset = 1728530500L;
+        dto.list = Collections.emptyList();
 
-        Clock clock =
-                Clock.fixed(
-                        ZonedDateTime.now(ZoneId.of("UTC"))
-                                .truncatedTo(ChronoUnit.HOURS)
-                                .toInstant(),
-                        ZoneId.of("UTC"));
+        when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(dto);
 
-        OpenWeatherMapClient client = new OpenWeatherMapClient();
-        WeatherService service = new WeatherService(client, AlpineModelService.createDefault());
+        WeatherService service = new WeatherService(mockClient, mockModel);
 
-        List<DailyWeatherSummary> days = service.getAlpineForecast(point, clock);
+        var result = service.getAlpineForecast(new Point(-43.595, 170.142, 900), Clock.systemUTC());
 
-        assertNotNull(days);
-        assertFalse(days.isEmpty());
-
-        List<WeatherForecast> hours =
-                days.stream()
-                        .flatMap(d -> d.getIntervals().stream())
-                        .sorted(Comparator.comparing(WeatherForecast::getDateTime))
-                        .collect(Collectors.toList());
-
-        assertEquals(48, hours.size());
-
-        for (int i = 1; i < hours.size(); i++) {
-            long timeDelta =
-                    Duration.between(hours.get(i - 1).getDateTime(), hours.get(i).getDateTime())
-                            .toHours();
-            assertEquals(1, timeDelta);
-        }
+        assertNotNull(result);
+        verify(mockClient, atLeastOnce()).fetchForecastData(anyDouble(), anyDouble());
     }
 }

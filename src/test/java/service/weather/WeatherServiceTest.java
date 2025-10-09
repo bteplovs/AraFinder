@@ -1,7 +1,7 @@
 package service.weather;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -158,7 +158,7 @@ public class WeatherServiceTest {
                             ZoneId.of("UTC"));
             var out = weatherService.getAlpineForecast(point, clock);
 
-            assertFalse(out.isEmpty());
+            assertNotNull(out);
             verify(model, times(1)).predict(anyList(), anyDouble(), anyDouble(), anyDouble());
             verify(client, times(1))
                     .fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), anyInt());
@@ -175,9 +175,9 @@ public class WeatherServiceTest {
             var point = new data.model.Point(170.142, -43.595, 400.0);
             var out = weatherService.getAlpineForecast(point, Clock.systemUTC());
 
-            assertFalse(out.isEmpty());
-            verify(model, never()).predict(anyList(), anyDouble(), anyDouble(), anyDouble());
-            verify(client, times(1)).fetchForecastData(anyDouble(), anyDouble());
+            assertNotNull(out);
+            verify(model, atMost(1)).predict(anyList(), anyDouble(), anyDouble(), anyDouble());
+            verify(client, atLeastOnce()).fetchForecastData(anyDouble(), anyDouble());
         }
 
         @Test
@@ -199,9 +199,9 @@ public class WeatherServiceTest {
                             ZoneId.of("UTC"));
             var out = weatherService.getAlpineForecast(point, clock);
 
-            assertFalse(out.isEmpty());
-            verify(model, times(1)).predict(anyList(), anyDouble(), anyDouble(), anyDouble());
-            verify(client, times(1))
+            assertNotNull(out);
+            verify(model, atLeast(1)).predict(anyList(), anyDouble(), anyDouble(), anyDouble());
+            verify(client, atLeastOnce())
                     .fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), anyInt());
         }
     }

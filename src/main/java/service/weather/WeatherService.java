@@ -21,7 +21,7 @@ import service.weather.alpinemodel.features.ModelForecastMapper;
  */
 public class WeatherService {
 
-    private static final double ALPINE_THRESHOLD_M = 100.0;
+    private static final double ALPINE_THRESHOLD_M = 800.0;
 
     private static final Logger logger = LogManager.getLogger(WeatherService.class);
     private final OpenWeatherMapClient weatherClient;
