@@ -17,15 +17,12 @@ import io.cucumber.java.en.When;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class CulturalContentSteps {
-
-    private static final Logger logger = LogManager.getLogger(CulturalContentSteps.class);
 
     private static Path tempDir;
 
@@ -91,17 +88,18 @@ public class CulturalContentSteps {
 
     @AfterAll
     public static void tearDown() throws IOException {
-        // Delete temp directory and all contents
         if (tempDir != null && Files.exists(tempDir)) {
-            Files.walk(tempDir)
-                    .forEach(
-                            path -> {
-                                try {
-                                    Files.delete(path);
-                                } catch (IOException e) {
-                                    logger.warn("Failed to delete temp file: {}", path, e);
-                                }
-                            });
+            try (var walk = Files.walk(tempDir)) {
+                walk.sorted(Comparator.reverseOrder())
+                        .forEach(
+                                path -> {
+                                    try {
+                                        Files.deleteIfExists(path);
+                                    } catch (IOException e) {
+                                        throw new RuntimeException(e);
+                                    }
+                                });
+            }
         }
     }
 }

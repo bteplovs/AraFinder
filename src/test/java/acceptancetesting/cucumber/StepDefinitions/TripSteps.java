@@ -16,17 +16,14 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.regex.Pattern;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.openpdf.text.pdf.PdfReader;
 import org.openpdf.text.pdf.parser.PdfTextExtractor;
 import service.TripPdfExporter;
 
 public class TripSteps {
-
-    private static final Logger logger = LogManager.getLogger(TripSteps.class);
 
     private Trip trip;
     private WalkingRoute walkingRoute;
@@ -112,8 +109,6 @@ public class TripSteps {
             throw new RuntimeException(e);
         }
 
-        logger.info(pdfContent);
-
         assertNotNull(pdfContent, "PDF content should not be null");
         assertTrue(Files.exists(exportPath), "PDF file should exist");
         assertTrue(pdfContent.contains(trip.getTripName()), "PDF should contain the trip name");
@@ -126,24 +121,25 @@ public class TripSteps {
     @Then("the trip is saved in the database")
     public void theTripIsSavedInTheDatabase() {
         Trip tripFromDb = tripDao.getById(trip.getId());
-        logger.error(tripDao.getAll());
 
         assertNotNull(tripFromDb, "Trip should not be null");
         assertEquals(tripFromDb.getTripName(), trip.getTripName(), "Trip should be the same");
     }
 
     @AfterAll
-    public static void afterAll() throws IOException {
+    public static void tearDown() throws IOException {
         if (tempDir != null && Files.exists(tempDir)) {
-            Files.walk(tempDir)
-                    .forEach(
-                            path -> {
-                                try {
-                                    Files.delete(path);
-                                } catch (IOException e) {
-                                    logger.warn("Failed to delete temp file: {}", path, e);
-                                }
-                            });
+            try (var walk = Files.walk(tempDir)) {
+                walk.sorted(Comparator.reverseOrder())
+                        .forEach(
+                                path -> {
+                                    try {
+                                        Files.deleteIfExists(path);
+                                    } catch (IOException e) {
+                                        throw new RuntimeException(e);
+                                    }
+                                });
+            }
         }
     }
 }

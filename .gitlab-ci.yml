@@ -7,7 +7,7 @@ junit:
     paths:
       - build/test-results/test
     reports:
-      junit: build/test-results/test/**/*.xml  # THIS IS CRITICAL
+      junit: build/test-results/test/**/*.xml
 
 spotless:
   stage: test
@@ -23,7 +23,7 @@ cucumber:
     paths:
       - build/test-results/cucumber
     reports:
-      junit: build/test-results/cucumber/**/*.xml  # THIS IS CRITICAL
+      junit: build/test-results/cucumber/**/*.xml
 
 
 generate_artifacts:

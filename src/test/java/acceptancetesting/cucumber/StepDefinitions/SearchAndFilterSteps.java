@@ -16,20 +16,13 @@ import io.cucumber.java.en.When;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import service.DifficultyNormaliser;
 import service.xlsximporter.XlsxImporter;
 import service.xlsximporter.parsers.WalkingRouteRowParser;
 
 public class SearchAndFilterSteps {
-
-    private static final Logger logger = LogManager.getLogger(SearchAndFilterSteps.class);
 
     private static Path tempDir;
 
@@ -61,8 +54,6 @@ public class SearchAndFilterSteps {
                         getClass().getResourceAsStream("/data/test_walking_data.xlsx"));
 
         walkingRouteDao.createAll(walkingRoutes);
-
-        logger.info("Walking Routes created");
     }
 
     @Given("the dataset is loaded")
@@ -70,7 +61,6 @@ public class SearchAndFilterSteps {
         assertNotNull(walkingRouteDao);
         assertFalse(walkingRouteDao.getAll().isEmpty());
         numberOfWalkingRoutes = walkingRouteDao.getAll().size();
-        logger.info("{} walking routes in the database", numberOfWalkingRoutes);
     }
 
     @When("the user searches for {string}")
@@ -113,18 +103,15 @@ public class SearchAndFilterSteps {
 
         assertNotNull(walkingRoutes);
         assertFalse(walkingRoutes.isEmpty());
-        assertTrue(
-                walkingRoutes.stream()
-                        .allMatch(
-                                walkingRoute ->
-                                        walkingRoute.getName().contains(name)
-                                                || walkingRoute
-                                                        .getName()
-                                                        .contains(name.toLowerCase())));
+        walkingRoutes.forEach(
+                walkingRoute ->
+                        assertTrue(
+                                walkingRoute.getName().contains(name)
+                                        || walkingRoute.getName().contains(name.toLowerCase())));
     }
 
     @Then("no routes are displayed")
-    public void the_system_displays_zero_matching_routes() {
+    public void theSystemDisplaysZeroMatchingRoutes() {
         List<WalkingRoute> walkingRoutes = walkingRouteDao.get(walkingRouteFilterBuilder.build());
         assertNotNull(walkingRoutes);
         assertTrue(walkingRoutes.isEmpty(), "Expected no routes, but some were returned");
@@ -180,7 +167,6 @@ public class SearchAndFilterSteps {
     @Then("only routes in {string} are displayed")
     public void onlyRoutesInAreDisplayed(String regionStr) {
         Set<String> regions = normaliseRegionStr(regionStr);
-        logger.info(regions.toString());
 
         List<WalkingRoute> walkingRoutes = walkingRouteDao.get(walkingRouteFilterBuilder.build());
 
@@ -196,20 +182,22 @@ public class SearchAndFilterSteps {
     @AfterAll
     public static void tearDown() throws IOException {
         if (tempDir != null && Files.exists(tempDir)) {
-            Files.walk(tempDir)
-                    .forEach(
-                            path -> {
-                                try {
-                                    Files.delete(path);
-                                } catch (IOException e) {
-                                    logger.warn("Failed to delete temp file: {}", path, e);
-                                }
-                            });
+            try (var walk = Files.walk(tempDir)) {
+                walk.sorted(Comparator.reverseOrder())
+                        .forEach(
+                                path -> {
+                                    try {
+                                        Files.deleteIfExists(path);
+                                    } catch (IOException e) {
+                                        throw new RuntimeException(e);
+                                    }
+                                });
+            }
         }
     }
 
     /**
-     * Normalizes a comma-separated string of regions into a Set.
+     * Normalizes a comma-separated string of regions into a Set. This is just a helper for taking an array in cucumber
      *
      * @param regionStr A comma-separated string of regions (e.g., "canterbury, northland, Southland ").
      * @return A {@code Set<String>} containing the normalized, unique, and lowercase region names.
