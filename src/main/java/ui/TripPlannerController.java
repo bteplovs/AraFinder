@@ -132,7 +132,7 @@ public class TripPlannerController extends ScreenController {
      *
      */
     private void setupUIBindings() {
-        gearListView.setFixedCellSize(50);
+        gearListView.setFixedCellSize(40);
         gearListView
                 .prefHeightProperty()
                 .bind(

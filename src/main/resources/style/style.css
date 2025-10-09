@@ -99,6 +99,11 @@
     -fx-text-fill: -success-color;
 }
 
+.label.secondary {
+    -fx-font-size: 12px;
+    -fx-text-fill: -secondary-text-color;
+}
+
 /* Choice box*/
 .choice-box {
     -fx-background-color: -secondary-button;
@@ -304,4 +309,78 @@
     -fx-alignment: top-left;
     -fx-pref-width: 0px;
 }
+
+/* trip planning styles */
+
+.combobox .box {
+    -fx-background-color: transparent;
+    -fx-border-color: -border-color;
+    -fx-border-radius: 5px;
+    -fx-border-width: 1px;
+}
+
+.combobox .list-view .list-cell {
+    -fx-wrap-text: true;
+    -fx-text-overrun: clip;
+    -fx-alignment: top-left;
+    -fx-pref-width: 0px;
+}
+
+/* styles */
+.combobox .list-view {
+    -fx-background-color: transparent;
+
+}
+
+.combobox .list-view .list-cell:selected {
+    -fx-text-fill: -primary-text-color;
+}
+
+.text-area {
+    -fx-text-fill: -primary-text-color;
+    -fx-border-color: -border-color;
+    -fx-border-radius: 10px;
+    -fx-border-radius: 5px;
+    -fx-border-width: 1px;
+}
+
+.searchable-combo-box {
+    -fx-background-color: transparent;
+    -fx-border-color: -border-color;
+    -fx-border-radius: 5px;
+    -fx-border-width: 1px;
+}
+
+.date-range-picker {
+    -fx-background-color: transparent;
+    -fx-border-color: -border-color;
+    -fx-border-radius: 5px;
+    -fx-border-width: 1px;
+}
+
+.date-range-picker {
+    -fx-background-color: transparent;
+    -fx-border-color: -border-color;
+    -fx-border-radius: 5px;
+    -fx-border-width: 1px;
+}
+
+.check-list-view, .list-view {
+    -fx-background-color: transparent;
+    -fx-border-color: -border-color;
+    -fx-border-radius: 5px;
+    -fx-border-width: 1px;
+}
+
+.check-list-view .list-cell {
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+}
+
+
+
+
+
+
+
 
