@@ -103,7 +103,6 @@ public class FeatureEngineering {
             dew[i] = dewPointCelsius(temp[i], rh[i]);
             dewSpread[i] = temp[i] - dew[i];
 
-
             /* -- Cyclic Encoding for Time-Based Parameters -- */
             int h = time.getHour(), m = time.getMonthValue();
             hourSin[i] = sin(TWO_PI * h / 24.0);

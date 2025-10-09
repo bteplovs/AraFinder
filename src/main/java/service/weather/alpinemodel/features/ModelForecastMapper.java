@@ -40,7 +40,8 @@ public class ModelForecastMapper {
 
     private ModelForecastMapper() {}
 
-    public static List<WeatherForecast> toForecast(float[] flat, Clock clock, FeatureStandardizer scaler) {
+    public static List<WeatherForecast> toForecast(
+            float[] flat, Clock clock, FeatureStandardizer scaler) {
 
         if (flat.length != STEPS * FEATURES) {
             throw new IllegalArgumentException("flat.length != STEPS * FEATURES");
@@ -52,7 +53,6 @@ public class ModelForecastMapper {
         double muU = scaler.meanOf("wind_u"), sdU = scaler.stdOf("wind_u");
         double muV = scaler.meanOf("wind_v"), sdV = scaler.stdOf("wind_v");
 
-
         LocalDateTime start = LocalDateTime.now(clock).truncatedTo(ChronoUnit.HOURS);
 
         for (int i = 0; i < STEPS; i++) {
@@ -60,9 +60,9 @@ public class ModelForecastMapper {
             int j = i * FEATURES;
             LocalDateTime time = start.plusHours(i);
 
-            double tempC = flat[j+0]*sdT + muT;
-            double u_ms  = flat[j+1]*sdU + muU;
-            double v_ms  = flat[j+2]*sdV + muV;
+            double tempC = flat[j + 0] * sdT + muT;
+            double u_ms = flat[j + 1] * sdU + muU;
+            double v_ms = flat[j + 2] * sdV + muV;
 
             double windKmh = Math.hypot(v_ms, u_ms) * 3.6;
             int windDirDeg = vectorCompsToDegrees(u_ms, v_ms);

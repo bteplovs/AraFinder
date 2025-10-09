@@ -64,7 +64,9 @@ public final class AlpineModelService implements AutoCloseable {
     }
 
     // Expose scaler
-    public FeatureStandardizer standardizer() { return standardizer; }
+    public FeatureStandardizer standardizer() {
+        return standardizer;
+    }
 
     @Override
     public void close() throws Exception {
