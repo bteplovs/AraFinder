@@ -4,20 +4,28 @@ import static service.weather.WeatherUtils.*;
 
 import ai.onnxruntime.OrtException;
 import data.model.Point;
+import java.io.IOException;
 import java.text.DecimalFormat;
 import java.time.Clock;
 import java.util.List;
 import java.util.function.Consumer;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import service.weather.DailyWeatherSummary;
@@ -31,10 +39,12 @@ public class WeatherForecastController {
     private static final Logger logger = LogManager.getLogger(WeatherForecastController.class);
 
     @FXML private ListView<DailyWeatherSummary> daysListView;
+    @FXML private Button setApiKey;
 
     private final WeatherService service = new WeatherService(new OpenWeatherMapClient());
     private final Clock clock = Clock.systemUTC();
     private final ForecastAnalyser forecastAnalyser = new ForecastAnalyser();
+    private Point location;
 
     private static final DecimalFormat dp = new DecimalFormat("0.0");
 
@@ -57,8 +67,16 @@ public class WeatherForecastController {
      * Fetches the weather Data
      */
     public void loadWeatherData(Point point) {
-        daysListView.setDisable(true);
+        this.location = point;
         daysListView.getItems().clear();
+
+        if (!OpenWeatherMapClient.hasApiKey()) {
+            daysListView.setMaxHeight(60);
+            daysListView.setPlaceholder(new Label("OpenWeather API Key required!"));
+            return;
+        }
+        daysListView.setDisable(true);
+        daysListView.setMaxHeight(-1);
         daysListView.setPlaceholder(new Label("Weather data loading... "));
 
         Task<List<DailyWeatherSummary>> fetchTask =
@@ -250,5 +268,45 @@ public class WeatherForecastController {
 
     public List<DailyWeatherSummary> getDailySummaries() {
         return daysListView.getItems();
+    }
+
+    @FXML
+    private void onSetApiKey() throws IOException {
+        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/setApiKeyPopup.fxml"));
+        Stage stage = new Stage();
+        fxmlLoader.setController(new SetApiKeyController(stage));
+        Parent root = fxmlLoader.load();
+        Scene scene = new Scene(root);
+        scene.setOnKeyReleased(
+                (keyEvent) -> {
+                    if (keyEvent.getCode() == KeyCode.ESCAPE) stage.close();
+                });
+        stage.focusedProperty()
+                .addListener(
+                        (_o, _b, focused) -> {
+                            if (!focused) stage.close();
+                        });
+        stage.setTitle("Set OpenWeather API Key");
+        stage.setScene(scene);
+        stage.show();
+    }
+
+    private class SetApiKeyController {
+        private final Stage stage;
+        @FXML private TextField apiKey;
+
+        public SetApiKeyController(Stage stage) {
+            this.stage = stage;
+        }
+
+        @FXML
+        void onSubmit() {
+            String key = apiKey.getText();
+            if (!key.isBlank()) {
+                OpenWeatherMapClient.setApiKey(key);
+                loadWeatherData(location);
+            }
+            stage.close();
+        }
     }
 }

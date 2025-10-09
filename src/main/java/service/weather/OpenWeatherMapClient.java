@@ -20,7 +20,7 @@ import service.weather.DTO.ThreeHourIntervalDTO;
  */
 public class OpenWeatherMapClient {
 
-    private static final String API_KEY = System.getenv("API_KEY");
+    private static String API_KEY = System.getenv("API_KEY");
     private static final String FORECAST_API_URL =
             "https://api.openweathermap.org/data/2.5/forecast";
     private static final String HISTORY_API_URL =
@@ -36,6 +36,18 @@ public class OpenWeatherMapClient {
     public OpenWeatherMapClient() {
         this.client = HttpClient.newBuilder().build();
         this.gson = new Gson();
+    }
+
+    public static void setApiKey(String key) {
+        API_KEY = key;
+    }
+
+    public static boolean hasApiKey() {
+        return API_KEY != null && !API_KEY.isBlank();
+    }
+
+    public static String getApiKey() {
+        return API_KEY;
     }
 
     /**

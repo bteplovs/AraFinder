@@ -46,9 +46,9 @@ abstract class DaoTest {
     void allCulturalContentReturned() {
         Dao simpleDao = getEmptyDao();
         List<CulturalContent> culturalList = new ArrayList<>();
-        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/abc");
-        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/def");
-        CulturalContent cultural3 = new CulturalContent(3, "/assets/icon.png", "Info3", "https://www.newzealand.com/nz/maori-culture/qez");
+        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "Kia-ora","https://www.newzealand.com/nz/maori-culture/abc");
+        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "Kia-ora","https://www.newzealand.com/nz/maori-culture/def");
+        CulturalContent cultural3 = new CulturalContent(3, "/assets/icon.png", "Info3", "Kia-ora","https://www.newzealand.com/nz/maori-culture/qez");
 
         MapRoute route = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "",20, Difficulty.EASY, 300, 200,  WalkingRoute.RouteType.ONE_WAY);
         MapRoute route2 = new WalkingRoute(2, "fake 2 electric boogaloo", "testing purposes only", new Point(-52.604167, 166.973), null, null, "Ruapehu", "",20, Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
@@ -69,8 +69,8 @@ abstract class DaoTest {
     void culturalContentSavedSameRoute() {
         Dao simpleDao = getEmptyDao();
         List<CulturalContent> culturalList = new ArrayList<>();
-        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/abcd");
-        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/xyz");
+        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "Kia-ora","https://www.newzealand.com/nz/maori-culture/abcd");
+        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "Kia-ora", "https://www.newzealand.com/nz/maori-culture/xyz");
         MapRoute route = new WalkingRoute(1, "fake", "testing purposes only", new Point(-50.604167, 165.973), null, null, "Ruapehu", "", 100,Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
         simpleDao.saveCulturalContent(route, cultural1);
         simpleDao.saveCulturalContent(route, cultural2);
@@ -85,8 +85,8 @@ abstract class DaoTest {
         Dao simpleDao = getEmptyDao();
         MapRoute route = new WalkingRoute(1,"this ones real! wait no","testing purposes only",new Point(-49.604167, 165.973),null,null,"Ruapehu","LINESTRING (0 0)",100,Difficulty.EASY,200,400,WalkingRoute.RouteType.ONE_WAY);
         MapRoute route2 = new WalkingRoute(2, "still fake", "still testing", new Point(-50.604167, 135.973), null, null, "Ruapehu", "LINESTRING (0 0)",200, Difficulty.EASY, 300, 200, WalkingRoute.RouteType.ONE_WAY);
-        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/");
-        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/");
+        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "Kia-ora", "https://www.newzealand.com/nz/maori-culture/");
+        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "Kia-ora", "https://www.newzealand.com/nz/maori-culture/");
         simpleDao.saveCulturalContent(route, cultural1);
         simpleDao.saveCulturalContent(route2, cultural2);
         List<CulturalContent> culturalList1 = simpleDao.getCulturalContent(route);
@@ -100,8 +100,8 @@ abstract class DaoTest {
 
         MapRoute route1 = new WalkingRoute(1, "this is fake", "testing purposes only", new Point(-36.604167, 65.973), null, null, "Middle of the indian ocean", "json-here", 300, Difficulty.EASY, 200, 400, WalkingRoute.RouteType.ONE_WAY);
         MapRoute route2 = new WalkingRoute(2, "you guessed it, fake", "still writing my tests", new Point(-20.604167, 163.973), null, null, "Ruapehu", "json-here", 300, Difficulty.EASY, 200, 400, WalkingRoute.RouteType.ONE_WAY);
-        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "https://www.newzealand.com/nz/maori-culture/look-ma-im-a-url");
-        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "https://www.newzealand.com/nz/maori-culture/i-was-crazy-once-they-locked-me-in-a-room-a-room-with-seng");
+        CulturalContent cultural1 = new CulturalContent(1, "/assets/icon.png", "Info", "Kia-ora","https://www.newzealand.com/nz/maori-culture/look-ma-im-a-url");
+        CulturalContent cultural2 = new CulturalContent(2, "/assets/icon.png", "Info2", "Kia-ora","https://www.newzealand.com/nz/maori-culture/i-was-crazy-once-they-locked-me-in-a-room-a-room-with-seng");
 
         simpleDao.saveCulturalContent(route1, cultural1);
         simpleDao.saveCulturalContent(route2, cultural2);
