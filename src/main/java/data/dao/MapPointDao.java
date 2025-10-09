@@ -143,6 +143,7 @@ public abstract class MapPointDao<T extends MapPoint, B extends MapPointBuilder<
             params.put("description", description);
             params.put("latitude", location.getLatitude());
             params.put("longitude", location.getLongitude());
+            params.put("elevation", location.getElevation());
             params.put("webpage", webpage);
             params.put("thumbnail", thumbnail == null ? null : thumbnail.toString());
             params.put("region", region);
