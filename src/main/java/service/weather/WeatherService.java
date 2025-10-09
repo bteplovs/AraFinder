@@ -80,15 +80,49 @@ public class WeatherService {
                             point.getElevation());
 
             if (out == null || out.length != NUM_OUTPUT_STEPS * NUM_FEATURES) {
-                logger.warn("Expected model output size: {}", out.length);
+                logger.warn("Expected model output size: {}", out == null ? 0 : out.length);
                 return getFiveDayThreeHourForecast(point);
             }
-            var next48 =
-                    ModelForecastMapper.toForecast(out, clock, alpineModelService.standardizer());
 
-            List<WeatherForecast> owmForecast = parseThreeHourApiResponse(weatherClient.fetchForecastData(point.getLatitude(), point.getLongitude()));
+            List<WeatherForecast> next48 = ModelForecastMapper.toForecast(out, clock, alpineModelService.standardizer());
+          ;
+
+            ThreeHourIntervalDTO response = weatherClient.fetchForecastData(point.getLatitude(), point.getLongitude());
+            List<WeatherForecast> owmForecast = parseThreeHourApiResponse(response);
+
             List<WeatherForecast> merged = forecastBlender.merge(owmForecast, next48);
-            return new ForecastAnalyser().summaryDaily(merged);
+            LocalDateTime lastModelTime = next48.get(next48.size() - 1).getDateTime();
+            owmForecast.stream()
+                    .filter(f -> f.getDateTime().isAfter(lastModelTime))
+                    .sorted(Comparator.comparing(WeatherForecast::getDateTime))
+                    .forEach(merged::add);
+
+            merged.sort(Comparator.comparing(WeatherForecast::getDateTime));
+
+            LocalDateTime sunrise = toNZDateTime(response.city.sunrise);
+            LocalDateTime sunset = toNZDateTime(response.city.sunset);
+
+            List<DailyWeatherSummary> summary = new ForecastAnalyser().summaryDaily(merged);
+
+            return summary.stream()
+                    .map(s -> new DailyWeatherSummary.Builder()
+                            .date(s.getDate())
+                            .minTemp(s.getMinTemp())
+                            .maxTemp(s.getMaxTemp())
+                            .totalRain(s.getTotalRain())
+                            .totalSnow(s.getTotalSnow())
+                            .averageHumidity(s.getAverageHumidity())
+                            .averagePressure(s.getAveragePressure())
+                            .dominantCondition(s.getDominantCondition())
+                            .dominantIcon(s.getDominantIcon())
+                            .averageWindSpeed(s.getAverageWindSpeed())
+                            .averageWindDirection(s.getAverageWindDirection())
+                            .intervals(s.getIntervals())
+                            .visibility(s.getVisibility())
+                            .sunrise(sunrise)
+                            .sunset(sunset)
+                            .build())
+                    .toList();
 
         } catch (Exception e) {
             logger.warn("Alpine model path failed, falling back to OWM", e);

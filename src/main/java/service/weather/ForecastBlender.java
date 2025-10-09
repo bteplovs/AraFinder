@@ -3,6 +3,7 @@ package service.weather;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -40,8 +41,13 @@ public final class ForecastBlender {
 
         List<WeatherForecast> merged = new ArrayList<>(allTimes.size());
 
-        for (LocalDateTime time : allTimes) {
-            WeatherForecast owm = owmMap.get(time);
+        for (LocalDateTime time : modelMap.keySet()) {
+            WeatherForecast owm = owmMap.entrySet().stream()
+                    .filter(e -> Math.abs(Duration.between(e.getKey(), time).toHours()) <= 1)
+                    .map(Map.Entry::getValue)
+                    .findFirst()
+                    .orElse(null);
+
             WeatherForecast model = modelMap.get(time);
 
             if (model != null && owm != null) {
