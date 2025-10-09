@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.text.Font?>
 
-<GridPane fx:id="kaupapaPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="700.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1">
+<GridPane fx:id="kaupapaPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="450.0" prefWidth="700.0" stylesheets="@../style/style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1">
   <columnConstraints>
     <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="25.0" prefWidth="100.0" />
     <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="75.0" prefWidth="100.0" />
@@ -24,7 +24,7 @@
       <RowConstraints maxHeight="210.00000610351563" minHeight="10.0" percentHeight="15.0" prefHeight="106.20001220703125" vgrow="SOMETIMES" />
   </rowConstraints>
    <children>
-      <Label prefHeight="35.0" prefWidth="482.0" text="Add Kaupapa Maori - Bi-cultural Content" GridPane.columnSpan="2" GridPane.halignment="LEFT">
+      <Label prefHeight="35.0" prefWidth="482.0" styleClass="name" text="Add Kaupapa Maori - Bi-cultural Content" GridPane.columnSpan="2" GridPane.halignment="LEFT">
          <GridPane.margin>
             <Insets left="10.0" />
          </GridPane.margin>
@@ -45,7 +45,7 @@
             <Insets bottom="30.0" right="10.0" />
          </GridPane.margin>
       </TextArea>
-      <Label prefHeight="18.0" prefWidth="166.0" text="Add URL" GridPane.rowIndex="3" GridPane.valignment="TOP">
+      <Label prefHeight="18.0" prefWidth="166.0" text="Add a URL" GridPane.rowIndex="3" GridPane.valignment="TOP">
          <GridPane.margin>
             <Insets left="5.0" top="2.0" />
          </GridPane.margin>
@@ -60,14 +60,14 @@
       </TextField>
       <Label prefHeight="18.0" prefWidth="116.0" text=" Add a Image" GridPane.rowIndex="4" GridPane.valignment="TOP">
          <GridPane.margin>
-            <Insets left="5.0" top="2.0" />
+            <Insets />
          </GridPane.margin>
          <font>
             <Font name="System Bold" size="13.0" />
          </font>
       </Label>
       <Button fx:id="addImageButton" mnemonicParsing="false" onAction="#handleAddImage" prefHeight="29.0" prefWidth="147.0" text=" Add Image" GridPane.columnIndex="1" GridPane.rowIndex="4" GridPane.valignment="TOP" />
-      <Button fx:id="addCulturalContentButton" mnemonicParsing="false" onAction="#handleAddCulturalContent" prefHeight="42.0" prefWidth="106.0" text="Add Kaupapa Maori" wrapText="true" GridPane.columnIndex="2" GridPane.rowIndex="1" GridPane.valignment="TOP">
+      <Button fx:id="addCulturalContentButton" mnemonicParsing="false" onAction="#handleAddCulturalContent" prefHeight="42.0" prefWidth="106.0" text="Save Kaupapa" wrapText="true" GridPane.columnIndex="2" GridPane.rowIndex="1" GridPane.valignment="TOP">
          <GridPane.margin>
             <Insets bottom="5.0" left="5.0" />
          </GridPane.margin>
@@ -75,7 +75,7 @@
             <Font size="10.0" />
          </font>
       </Button>
-      <Label fx:id="charCounterLabel" prefHeight="16.0" prefWidth="113.0" text="0/200 Characters" GridPane.rowIndex="1">
+      <Label fx:id="charCounterLabel" prefHeight="16.0" prefWidth="113.0" styleClass="secondary" text="0/200 Characters" GridPane.rowIndex="1">
          <GridPane.margin>
             <Insets bottom="40.0" left="5.0" />
          </GridPane.margin>
@@ -83,32 +83,32 @@
             <Font size="11.0" />
          </font>
       </Label>
-      <Label fx:id="infoErrorLabel" prefHeight="20.0" prefWidth="318.0" text="No information entered" textFill="#df0c0c" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.valignment="BOTTOM">
+      <Label fx:id="infoErrorLabel" prefHeight="20.0" prefWidth="318.0" styleClass="error" text="No information entered" textFill="#df0c0c" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.valignment="BOTTOM">
          <GridPane.margin>
             <Insets bottom="5.0" />
          </GridPane.margin>
       </Label>
-      <Label fx:id="urlErrorLabel" prefHeight="22.0" prefWidth="202.0" text="Invalid URL entered" textFill="#df0c0c" GridPane.columnIndex="1" GridPane.rowIndex="3" GridPane.valignment="BOTTOM">
+      <Label fx:id="urlErrorLabel" prefHeight="22.0" prefWidth="202.0" styleClass="error" text="Invalid URL entered" textFill="#df0c0c" GridPane.columnIndex="1" GridPane.rowIndex="3" GridPane.valignment="BOTTOM">
          <GridPane.margin>
             <Insets bottom="5.0" />
          </GridPane.margin>
       </Label>
-      <Label fx:id="imageErrorLabel" maxWidth="1.7976931348623157E308" prefHeight="22.0" prefWidth="301.0" text="Invalid Image file" textFill="#df0c0c" GridPane.columnIndex="1" GridPane.rowIndex="4" GridPane.valignment="BOTTOM">
+      <Label fx:id="imageErrorLabel" maxWidth="1.7976931348623157E308" prefHeight="22.0" prefWidth="301.0" styleClass="error" text="Invalid Image file" textFill="#df0c0c" GridPane.columnIndex="1" GridPane.rowIndex="4" GridPane.valignment="BOTTOM">
          <GridPane.margin>
-            <Insets bottom="5.0" />
+            <Insets bottom="3.0" />
          </GridPane.margin>
       </Label>
-      <Label prefHeight="18.0" prefWidth="146.0" text="Add a URL to more info" wrapText="true" GridPane.halignment="LEFT" GridPane.rowIndex="3" GridPane.valignment="CENTER">
+      <Label prefHeight="18.0" prefWidth="146.0" styleClass="secondary" text="Add a URL to more info" wrapText="true" GridPane.halignment="LEFT" GridPane.rowIndex="3" GridPane.valignment="CENTER">
          <GridPane.margin>
-            <Insets bottom="5.0" left="5.0" />
+            <Insets left="5.0" />
          </GridPane.margin>
          <font>
             <Font size="11.0" />
          </font>
       </Label>
-      <Label prefHeight="37.0" prefWidth="142.0" text="Add a JPG, PNG, JPEG file (5MB Limit)" wrapText="true" GridPane.rowIndex="4">
+      <Label prefHeight="37.0" prefWidth="142.0" styleClass="secondary" text="Add a JPG, PNG, JPEG file (5MB Limit)" wrapText="true" GridPane.rowIndex="4">
          <GridPane.margin>
-            <Insets left="5.0" top="15.0" />
+            <Insets left="5.0" top="20.0" />
          </GridPane.margin>
          <font>
             <Font size="11.0" />
@@ -140,12 +140,12 @@
             <Insets bottom="30.0" right="10.0" />
          </GridPane.margin>
       </TextArea>
-      <Label fx:id="maoriInfoErrorLabel" prefHeight="23.0" prefWidth="318.0" text="No information entered" textFill="#df0c0c" GridPane.columnIndex="1" GridPane.rowIndex="2" GridPane.valignment="BOTTOM">
+      <Label fx:id="maoriInfoErrorLabel" prefHeight="23.0" prefWidth="318.0" styleClass="error" text="No information entered" textFill="#df0c0c" GridPane.columnIndex="1" GridPane.rowIndex="2" GridPane.valignment="BOTTOM">
          <GridPane.margin>
             <Insets bottom="5.0" />
          </GridPane.margin>
       </Label>
-      <Label prefHeight="30.0" prefWidth="142.0" text="Add Maori Translation " wrapText="true" GridPane.rowIndex="2" GridPane.valignment="TOP">
+      <Label prefHeight="50.0" prefWidth="142.0" text="Add Maori Translations " wrapText="true" GridPane.rowIndex="2" GridPane.valignment="TOP">
          <font>
             <Font name="System Bold" size="13.0" />
          </font>
@@ -153,12 +153,12 @@
             <Insets left="5.0" top="5.0" />
          </GridPane.margin>
       </Label>
-      <Label fx:id="maoriCharCounterLabel" prefHeight="16.0" prefWidth="113.0" text="0/200 Characters" GridPane.rowIndex="2" GridPane.valignment="CENTER">
+      <Label fx:id="maoriCharCounterLabel" prefHeight="0.0" prefWidth="114.0" styleClass="secondary" text="0/200 Characters" GridPane.rowIndex="2" GridPane.valignment="CENTER">
          <font>
             <Font size="11.0" />
          </font>
          <GridPane.margin>
-            <Insets bottom="40.0" left="5.0" />
+            <Insets left="5.0" />
          </GridPane.margin>
       </Label>
    </children>
