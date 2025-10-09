@@ -1,28 +1,14 @@
 package service;
 
-import org.controlsfx.control.CheckListView;
-import javafx.scene.control.TextField;
 import java.util.*;
+import javafx.scene.control.TextField;
+import org.controlsfx.control.CheckListView;
 
 public class GearListHelper {
     private final CheckListView<String> listView;
 
     public GearListHelper(CheckListView<String> listView) {
         this.listView = listView;
-    }
-
-    public void addItem(String item) {
-        if (item.isEmpty()) return;
-        String formatted = item.substring(0,1).toUpperCase() + item.substring(1);
-        listView.getItems().add(formatted);
-    }
-
-    public void removeSelectedItem() {
-        String selected = listView.getSelectionModel().getSelectedItem();
-        if (selected != null) {
-            listView.getItems().remove(selected);
-            listView.getCheckModel().clearCheck(selected);
-        }
     }
 
     public Map<String, Boolean> toMap() {
@@ -35,9 +21,10 @@ public class GearListHelper {
 
     public void fillFromMap(Map<String, Boolean> gearMap) {
         listView.getItems().setAll(gearMap.keySet());
-        gearMap.forEach((item, checked) -> {
-            if (checked) listView.getCheckModel().check(item);
-        });
+        gearMap.forEach(
+                (item, checked) -> {
+                    if (checked) listView.getCheckModel().check(item);
+                });
     }
 
     /**
@@ -83,5 +70,18 @@ public class GearListHelper {
         return gearState;
     }
 
-
+    /**
+     * Handles the addition of new items a listview
+     *
+     * @param textField The user inputted name of the item as a string
+     * @param checkListView The checkBoxListView
+     */
+    public void handleAddItem(TextField textField, CheckListView<String> checkListView) {
+        String text = textField.getText().trim();
+        text = text.substring(0, 1).toUpperCase() + text.substring(1);
+        if (!text.isEmpty()) {
+            checkListView.getItems().add(text);
+            textField.clear();
+        }
+    }
 }
