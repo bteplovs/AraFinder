@@ -30,8 +30,8 @@ import org.controlsfx.control.CheckListView;
 import org.controlsfx.control.SearchableComboBox;
 import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
 import org.kordamp.ikonli.javafx.FontIcon;
-import service.GearListHelper;
-import service.WeekendHelper;
+import ui.utils.GearListHelper;
+import ui.utils.WeekendHelper;
 import ui.utils.TripFormValidator;
 
 /**

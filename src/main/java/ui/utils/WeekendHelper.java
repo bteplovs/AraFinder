@@ -1,4 +1,4 @@
-package service;
+package ui.utils;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
