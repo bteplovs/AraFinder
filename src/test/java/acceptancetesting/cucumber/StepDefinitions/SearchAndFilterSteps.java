@@ -45,7 +45,6 @@ public class SearchAndFilterSteps {
         tempDir = Files.createTempDirectory("SearchAndFilterSteps");
     }
 
-
     @Before
     public void before() throws IOException {
         Path dbFile = tempDir.resolve(DATABASE_NAME);

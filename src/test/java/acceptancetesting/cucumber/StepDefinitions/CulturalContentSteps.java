@@ -8,7 +8,6 @@ import data.model.CulturalContent;
 import data.model.Hut;
 import data.model.Point;
 import data.repository.DatabaseManager;
-import io.cucumber.java.After;
 import io.cucumber.java.AfterAll;
 import io.cucumber.java.Before;
 import io.cucumber.java.BeforeAll;
