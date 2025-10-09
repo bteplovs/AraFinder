@@ -1,5 +1,6 @@
 package acceptancetesting.cucumber.StepDefinitions;
 
+import static acceptancetesting.cucumber.StepDefinitions.CucumberTestContext.createDatabaseManager;
 import static org.junit.jupiter.api.Assertions.*;
 
 import data.dao.WalkingRouteDao;
@@ -22,28 +23,18 @@ import service.DifficultyNormaliser;
 import service.xlsximporter.XlsxImporter;
 import service.xlsximporter.parsers.WalkingRouteRowParser;
 
-public class SearchAndFilterSteps {
-
-    private static Path tempDir;
+public class SearchAndFilterSteps  {
 
     private WalkingRouteDao walkingRouteDao;
     private WalkingRouteFilterBuilder walkingRouteFilterBuilder;
 
     private int numberOfWalkingRoutes;
 
-    private static final String DATABASE_NAME = "test_database.db";
-
-    @BeforeAll
-    public static void beforeAll() throws IOException {
-        tempDir = Files.createTempDirectory("SearchAndFilterSteps");
-    }
 
     @Before
     public void before() throws IOException {
-        Path dbFile = tempDir.resolve(DATABASE_NAME);
-        String dbUrl = "jdbc:sqlite:" + dbFile;
+        DatabaseManager databaseManager = createDatabaseManager();
 
-        DatabaseManager databaseManager = new DatabaseManager(dbUrl);
         walkingRouteDao = new WalkingRouteDao(databaseManager);
 
         walkingRouteFilterBuilder = new WalkingRouteFilterBuilder();
@@ -179,22 +170,7 @@ public class SearchAndFilterSteps {
                                         regions.contains(walkingRoute.getRegion().toLowerCase())));
     }
 
-    @AfterAll
-    public static void tearDown() throws IOException {
-        if (tempDir != null && Files.exists(tempDir)) {
-            try (var walk = Files.walk(tempDir)) {
-                walk.sorted(Comparator.reverseOrder())
-                        .forEach(
-                                path -> {
-                                    try {
-                                        Files.deleteIfExists(path);
-                                    } catch (IOException e) {
-                                        throw new RuntimeException(e);
-                                    }
-                                });
-            }
-        }
-    }
+
 
     /**
      * Normalizes a comma-separated string of regions into a Set. This is just a helper for taking an array in cucumber

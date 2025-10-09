@@ -1,5 +1,7 @@
 package acceptancetesting.cucumber.StepDefinitions;
 
+import static acceptancetesting.cucumber.StepDefinitions.CucumberTestContext.createDatabaseManager;
+import static acceptancetesting.cucumber.StepDefinitions.CucumberTestContext.getTempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 import data.dao.TripDao;
@@ -30,21 +32,11 @@ public class TripSteps {
     private TripDao tripDao;
 
     private Path exportPath;
-    private static Path tempDir;
-
-    private static final String DATABASE_NAME = "test_database.db";
-
-    @BeforeAll
-    public static void beforeAll() throws IOException {
-        tempDir = Files.createTempDirectory("TripSteps");
-    }
 
     @Before
-    public void setup() throws IOException {
-        Path dbFile = tempDir.resolve(DATABASE_NAME);
-        String dbUrl = "jdbc:sqlite:" + dbFile;
+    public void before() {
+        DatabaseManager databaseManager = createDatabaseManager();
 
-        DatabaseManager databaseManager = new DatabaseManager(dbUrl);
         tripDao = new TripDao(databaseManager);
 
         // make test walking route
@@ -93,7 +85,7 @@ public class TripSteps {
     @When("the user chooses where to save the exported trip")
     public void theUserChoosesWhereToSaveTheExportedTrip() throws Exception {
         // Simulate file chooser
-        exportPath = Files.createTempFile(tempDir, "exported_trip", ".pdf");
+        exportPath = Files.createTempFile(getTempDir(), "exported_trip", ".pdf");
     }
 
     @Then("the trip is saved in PDF format to the chosen file location")
@@ -126,20 +118,5 @@ public class TripSteps {
         assertEquals(tripFromDb.getTripName(), trip.getTripName(), "Trip should be the same");
     }
 
-    @AfterAll
-    public static void tearDown() throws IOException {
-        if (tempDir != null && Files.exists(tempDir)) {
-            try (var walk = Files.walk(tempDir)) {
-                walk.sorted(Comparator.reverseOrder())
-                        .forEach(
-                                path -> {
-                                    try {
-                                        Files.deleteIfExists(path);
-                                    } catch (IOException e) {
-                                        throw new RuntimeException(e);
-                                    }
-                                });
-            }
-        }
-    }
+
 }

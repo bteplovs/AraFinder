@@ -1,5 +1,6 @@
 package acceptancetesting.cucumber.StepDefinitions;
 
+import static acceptancetesting.cucumber.StepDefinitions.CucumberTestContext.createDatabaseManager;
 import static org.junit.jupiter.api.Assertions.*;
 
 import data.dao.CulturalContentDao;
@@ -22,28 +23,17 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class CulturalContentSteps {
+public class CulturalContentSteps  {
 
-    private static Path tempDir;
 
     private CulturalContentDao culturalContentDao;
     private CulturalContentBuilder culturalContentBuilder;
 
     private Hut hut;
 
-    private static final String DATABASE_NAME = "test_database.db";
-
-    @BeforeAll
-    public static void beforeAll() throws IOException {
-        tempDir = Files.createTempDirectory("CulturalContentSteps");
-    }
-
     @Before
-    public void setUp() throws IOException {
-        Path dbFile = tempDir.resolve(DATABASE_NAME);
-        String dbUrl = "jdbc:sqlite:" + dbFile;
-
-        DatabaseManager databaseManager = new DatabaseManager(dbUrl);
+    public void setUp() {
+        DatabaseManager databaseManager =  createDatabaseManager();
 
         culturalContentDao = new CulturalContentDao(databaseManager);
 
@@ -84,22 +74,5 @@ public class CulturalContentSteps {
 
         assertEquals(1, culturalContent.size());
         assertEquals("English Text", culturalContent.getFirst().getInfo());
-    }
-
-    @AfterAll
-    public static void tearDown() throws IOException {
-        if (tempDir != null && Files.exists(tempDir)) {
-            try (var walk = Files.walk(tempDir)) {
-                walk.sorted(Comparator.reverseOrder())
-                        .forEach(
-                                path -> {
-                                    try {
-                                        Files.deleteIfExists(path);
-                                    } catch (IOException e) {
-                                        throw new RuntimeException(e);
-                                    }
-                                });
-            }
-        }
     }
 }
