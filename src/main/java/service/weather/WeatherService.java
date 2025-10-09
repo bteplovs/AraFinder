@@ -240,12 +240,9 @@ public class WeatherService {
                             point.getLatitude(), point.getLongitude(), startUtc, 168);
 
             List<WeatherForecast> hourly = parseHourlyApiResponse(response);
-            ZoneId NZ = ZoneId.of("Pacific/Auckland");
-
-            LocalDateTime startHour = LocalDateTime.ofInstant(startUtc, NZ);
-            LocalDateTime endHourExclusive = LocalDateTime.ofInstant(endUtc, NZ);
-
+            assertContiguousSteps(hourly);
             return hourly;
+
         } catch (Exception e) {
             logger.warn("Failed to fetch or parse weather data for location = {}", point, e);
             return Collections.emptyList();
