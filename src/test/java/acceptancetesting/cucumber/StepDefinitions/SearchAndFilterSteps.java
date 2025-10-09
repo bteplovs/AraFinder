@@ -208,6 +208,12 @@ public class SearchAndFilterSteps {
         }
     }
 
+    /**
+     * Normalizes a comma-separated string of regions into a Set.
+     *
+     * @param regionStr A comma-separated string of regions (e.g., "canterbury, northland, Southland ").
+     * @return A {@code Set<String>} containing the normalized, unique, and lowercase region names.
+     */
     private Set<String> normaliseRegionStr(String regionStr) {
         return Arrays.stream(regionStr.split("\\s*,\\s*"))
                 .map(String::trim)
