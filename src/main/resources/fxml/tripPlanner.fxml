@@ -6,6 +6,7 @@
 <?import javafx.scene.text.*?>
 <?import org.controlsfx.control.*?>
 
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 <GridPane hgap="5.0" minHeight="400.0" minWidth="390.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.TripPlannerController">
     <columnConstraints>
         <ColumnConstraints hgrow="SOMETIMES" maxWidth="1.7976931348623157E308" percentWidth="80.0" />
@@ -19,6 +20,11 @@
          <content>
               <VBox maxWidth="1.7976931348623157E308" spacing="5.0">
                   <children>
+                      <Button onAction="#goBackAction" styleClass="go-back-button">
+                          <graphic>
+                              <FontIcon iconLiteral="fas-arrow-left" iconSize="8"/>
+                          </graphic>
+                      </Button>
                       <Label fx:id="pointNameLabel" text="&lt;NAME&gt;">
                           <font>
                               <Font size="24.0" />

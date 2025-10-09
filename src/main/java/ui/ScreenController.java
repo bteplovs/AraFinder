@@ -1,6 +1,7 @@
 package ui;
 
 import data.Dao;
+import javafx.fxml.FXML;
 
 /**
  * Abstract base class for all screen controllers in the UI layer.
@@ -63,5 +64,4 @@ public abstract class ScreenController {
      * @return {@link Screen} of the screen
      */
     public abstract Screen getScreenId();
-
 }
