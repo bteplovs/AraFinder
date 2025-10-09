@@ -92,6 +92,8 @@ dependencies {
     implementation 'org.kordamp.ikonli:ikonli-javafx:12.2.0'
     implementation 'org.kordamp.ikonli:ikonli-fontawesome5-pack:12.2.0'
 
+    // for model conversion
+    implementation 'com.microsoft.onnxruntime:onnxruntime:1.23.0'
 }
 
 application {
@@ -174,7 +176,6 @@ jacocoTestReport {
         html.outputLocation = layout.buildDirectory.dir('reports/jacoco')
     }
 }
-
 
 spotless {
     // Only complain about files that you have changed.

@@ -1,4 +1,4 @@
-package service.weather;
+package service.weather.DTO;
 
 import com.google.gson.annotations.SerializedName;
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.List;
  * This class and its nested static classes map to the structure of the JSON
  * @see <a href="https://openweathermap.org/forecast5">OpenWeatherMap 5-Day Forecast API Documentation</a>
  */
-public class WeatherDTO {
+public class ThreeHourIntervalDTO {
 
     public List<WeatherData> list;
     public City city;
@@ -61,7 +61,6 @@ public class WeatherDTO {
     public static class Wind {
         public double speed;
         public int deg;
-        public double gust; // TODO: implement gusting data
     }
 
     public static class Rain {
