@@ -4,12 +4,10 @@ import com.dlsc.gemsfx.daterange.DateRange;
 import com.dlsc.gemsfx.daterange.DateRangePicker;
 import com.dlsc.gemsfx.daterange.DateRangePreset;
 import com.dlsc.gemsfx.daterange.DateRangeView;
-import data.model.GearItem;
 import data.model.MapPoint;
 import data.model.Trip;
 import data.model.WalkingRoute;
 
-import java.io.IOException;
 import java.time.LocalDate;
 
 import javafx.beans.binding.Bindings;
@@ -18,8 +16,6 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
@@ -56,7 +52,7 @@ public class TripPlannerController extends ScreenController {
     @FXML private TextField tripNameTxtField;
     @FXML private Label tripNameErrorLabel;
     @FXML private SearchableComboBox<MapPoint> trackSelectComboBox;
-    @FXML private CheckListView<GearItem> gearListView;
+    @FXML private CheckListView<String> gearListView;
 
     public TripPlannerController(WalkingRoute route) {
         this.selectedRoute = route;
@@ -73,7 +69,7 @@ public class TripPlannerController extends ScreenController {
         validator = new TripFormValidator(tripNameErrorLabel);
         gearHelper = new GearListHelper(gearListView);
 
-        // setupUIBindings();
+        setupUIBindings();
         setupListeners();
         populateRoutes();
         loadFormData();
@@ -83,12 +79,12 @@ public class TripPlannerController extends ScreenController {
     }
 
     private void setupUIBindings() {
-        gearListView
-                .prefHeightProperty()
-                .bind(
-                        Bindings.size(gearListView.getItems())
-                                .multiply(gearListView.getFixedCellSize())
-                                .add(2));
+        gearListView.setFixedCellSize(25);
+        gearListView.prefHeightProperty().bind(
+                Bindings.size(gearListView.getItems())
+                        .multiply(gearListView.getFixedCellSize())
+                        .add(2)
+        );
     }
 
     /**
@@ -122,7 +118,7 @@ public class TripPlannerController extends ScreenController {
                 .textProperty()
                 .addListener(
                         (obs, oldVal, newVal) -> {
-                            validator.validateTripName(tripNameTxtField);
+                            validator.validateName(tripNameTxtField);
                             updateSaveButtonState();
                         });
 
@@ -137,7 +133,7 @@ public class TripPlannerController extends ScreenController {
         notesTextArea.textProperty().addListener((obs, oldVal, newVal) -> formChanged.set(true));
         gearListView
                 .getItems()
-                .addListener((ListChangeListener<GearItem>) c -> formChanged.set(true));
+                .addListener((ListChangeListener<String>) c -> formChanged.set(true));
         trackSelectComboBox
                 .getSelectionModel()
                 .selectedItemProperty()
@@ -222,26 +218,25 @@ public class TripPlannerController extends ScreenController {
         formChanged.set(false);
     }
 
-    @FXML
-    private void handleAddGear() {
+    @FXML private void handleAddGear() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/gearItemForm.fxml"));
-            Parent root = loader.load();
+            javafx.scene.Parent root = loader.load();
             GearItemFormController controller = loader.getController();
 
             Stage popupStage = new Stage();
             popupStage.setTitle("Add Gear Item");
-            popupStage.setScene(new Scene(root));
+            popupStage.setScene(new javafx.scene.Scene(root));
             popupStage.initOwner(saveTripButton.getScene().getWindow());
             popupStage.setResizable(false);
             popupStage.showAndWait();
 
-            GearItem newItem = controller.getResult();
+            String newItem = controller.getResult();
             if (newItem != null) {
-                gearHelper.getListView().getItems().add(newItem);
+                gearHelper.addItem(newItem);
             }
 
-        } catch (IOException e) {
+        } catch (java.io.IOException e) {
             e.printStackTrace();
         }
     }

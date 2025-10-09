@@ -10,7 +10,7 @@ public class Trip {
     private LocalDate startDate;
     private LocalDate endDate;
     private String notes;
-    private Map<GearItem, Boolean> gear;
+    private Map<String, Boolean> gear;
 
     public Trip(
             int id,
@@ -18,7 +18,7 @@ public class Trip {
             LocalDate startDate,
             LocalDate endDate,
             String notes,
-            Map<GearItem, Boolean> gear,
+            Map<String, Boolean> gear,
             WalkingRoute destination) {
         this.id = id;
         this.tripName = tripName;
@@ -49,7 +49,7 @@ public class Trip {
         return notes;
     }
 
-    public Map<GearItem, Boolean> getGear() {
+    public Map<String, Boolean> getGear() {
         return gear;
     }
 
@@ -77,7 +77,7 @@ public class Trip {
         this.notes = notes;
     }
 
-    public void setGear(Map<GearItem, Boolean> gear) {
+    public void setGear(Map<String, Boolean> gear) {
         this.gear = gear;
     }
 
