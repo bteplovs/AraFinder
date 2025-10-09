@@ -89,12 +89,6 @@
         geoJsonLayer = L.geoJson();
         map.addLayer(geoJsonLayer);
 
-        map.on("click", onMapClicked)
-    }
-
-    function onMapClicked(event) {
-        let point = map.mouseEventToLatLng(event.originalEvent)
-        javaScriptBridge.printPoint(point.lat, point.lng)
     }
 
 
@@ -147,20 +141,18 @@
     }
 
     function clearMap() {
-       markerLayers.clearLayers();
+        markerLayers.clearLayers();
     }
 
-    function navigate(id,type){
-        if (type === "WALKING_ROUTE"){
+    function navigate(id, type) {
+        if (type === "WALKING_ROUTE") {
             javaScriptBridge.navigateToWalkingRoute(id)
-        }
-        else if (type === "HUT") {
+        } else if (type === "HUT") {
             javaScriptBridge.navigateToHut(id)
-        }
-        else if (type === "CAMPSITE") {
+        } else if (type === "CAMPSITE") {
             javaScriptBridge.navigateToCampsite(id)
         }
-        console.log(id,type)
+        console.log(id, type)
     }
 
     function renderGeoJson(id) {
