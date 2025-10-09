@@ -9,15 +9,15 @@ import java.util.List;
 import service.weather.WeatherForecast;
 
 /**
- * Maps our Alpine Model's output ([48 * 8]) to a list of 48 {@link WeatherForecast} objects:
+ * Maps our Alpine Model's output (48 steps of 8 features) to a list of 48 {@link WeatherForecast} objects:
  * Outputs per step:
  * <p>
  * 0 = temp, 1 = wind_u, 2 = wind_v, 3 = wind_speed
  * 4 = rain_probability, 5 = rain_magnitude, 6 = snow_probability, 7 = snow_magnitude
  * <p>
- * Responsible for the following conversions:
+ * This class is also responsible for the following conversions:
  * <p>
- * rain/snow probability: sigmoid(logit) * 100 (0 - 100%)
+ * rain/snow probability: sigmoid(logit) * 100 (0 - 100%) chance of rain/snow
  * rain/snow magnitude: expm1(log1p_mm), (clamped to >= 0)
  * wind speed: m/s to km/h
  * wind vector recomposition (from wind_u and wind_v)
@@ -60,9 +60,9 @@ public class ModelForecastMapper {
             int j = i * FEATURES;
             LocalDateTime time = start.plusHours(i);
 
-            double tempC = flat[j + 0] * sdT + muT;
-            double u_ms = flat[j + 1] * sdU + muU;
-            double v_ms = flat[j + 2] * sdV + muV;
+            double tempC = flat[j + IDX_TEMP] * sdT + muT;
+            double u_ms = flat[j + IDX_WIND_U] * sdU + muU;
+            double v_ms = flat[j + IDX_WIND_V] * sdV + muV;
 
             double windKmh = Math.hypot(v_ms, u_ms) * 3.6;
             int windDirDeg = vectorCompsToDegrees(u_ms, v_ms);
@@ -78,7 +78,7 @@ public class ModelForecastMapper {
                             .date(time.toLocalDate())
                             .dateTime(time.atZone(NZ).toLocalDateTime())
                             .temp(tempC)
-                            .tempMin(tempC) // model doesn’t output min/max
+                            .tempMin(tempC) // model doesn’t output min/max this is fine over a day as daily aggregates will create for a daily weather summary
                             .tempMax(tempC)
                             .feelsLike(tempC) // no separate feels-like from model
                             .humidity(Double.NaN) // not predicted by model
@@ -99,6 +99,12 @@ public class ModelForecastMapper {
         return out;
     }
 
+    /**
+     * Computes the logistic sigmoid function, in this context to convert logit outputs of the model for rain and snow prob into
+     * real probabilities between zero and one
+     * @param x input value
+     * @return sigmoid(x) = 1 / (1 + e^-x)
+     */
     private static double sigmoid(double x) {
         if (x >= 0) {
             double z = Math.exp(-x);
@@ -109,6 +115,12 @@ public class ModelForecastMapper {
         }
     }
 
+    /**
+     * Turns the vector components back into degrees, measured clockwise from north
+     * @param windU the u component of wind
+     * @param windV the v component of wind
+     * @return a degree of wind direction
+     */
     private static int vectorCompsToDegrees(double windU, double windV) {
         double theta = Math.atan2(-windU, -windV);
         double deg = Math.toDegrees(theta);

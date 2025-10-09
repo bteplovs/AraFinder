@@ -39,7 +39,7 @@ class FeatureStandardizerTest {
 
         String j = json(Map.of("temp", 10.0, "wind", 3.0), Map.of("temp", 2.0, "wind", 5.0));
         FeatureStandardizer featureStandardizer = FeatureStandardizer.fromJson(j);
-        assertEquals(0.0f, featureStandardizer.z("temp", null));
+        assertEquals(0.0f, featureStandardizer.zScore("temp", null));
     }
 
     @Test

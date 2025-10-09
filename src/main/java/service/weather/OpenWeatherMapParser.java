@@ -20,6 +20,8 @@ public final class OpenWeatherMapParser {
 
     private static final Logger logger = LogManager.getLogger(OpenWeatherMapParser.class);
 
+    private static final ZoneId NZ = ZoneId.of("Pacific/Auckland");
+
     /**
      * Parses the raw {@link ThreeHourIntervalDTO} from the API and transforms into list of {@link WeatherForecast} objects
      *
@@ -47,9 +49,9 @@ public final class OpenWeatherMapParser {
                             double rainAmount = (data.rain != null) ? data.rain.threeHour : 0.0;
                             double snowAmount = (data.snow != null) ? data.snow.threeHour : 0.0;
 
-                            ZoneId nzZone = ZoneId.of("Pacific/Auckland");
+
                             LocalDateTime time =
-                                    Instant.ofEpochSecond(data.dt).atZone(nzZone).toLocalDateTime();
+                                    Instant.ofEpochSecond(data.dt).atZone(NZ).toLocalDateTime();
 
                             return new WeatherForecast.Builder()
                                     .date(time.toLocalDate())
@@ -90,8 +92,6 @@ public final class OpenWeatherMapParser {
             return Collections.emptyList();
         }
 
-        ZoneId nzZone = ZoneId.of("Pacific/Auckland");
-
         return response.list.stream()
                 .filter(
                         data ->
@@ -108,7 +108,7 @@ public final class OpenWeatherMapParser {
                             double snowAmount = (data.snow != null) ? data.snow.oneHour : 0.0;
 
                             LocalDateTime time =
-                                    Instant.ofEpochSecond(data.dt).atZone(nzZone).toLocalDateTime();
+                                    Instant.ofEpochSecond(data.dt).atZone(NZ).toLocalDateTime();
 
                             int vis = (data.visibility != null) ? data.visibility : 10_000;
 
