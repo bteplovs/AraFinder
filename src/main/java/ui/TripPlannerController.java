@@ -31,8 +31,8 @@ import org.controlsfx.control.SearchableComboBox;
 import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
 import org.kordamp.ikonli.javafx.FontIcon;
 import ui.utils.GearListHelper;
-import ui.utils.WeekendHelper;
 import ui.utils.TripFormValidator;
+import ui.utils.WeekendHelper;
 
 /**
  * Controller for creating or editing trips in the Trip Planner screen.
