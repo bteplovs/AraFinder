@@ -17,7 +17,8 @@ public class FeatureEngineering {
     private FeatureEngineering() {}
 
     private static final double EWM_ALPHA = 0.3;
-    private static final int MA3 = 3, MA6 = 6, MA24 = 24, N = 168;
+    private static final int MOVING_AVERAGE_3 = 3, MOVING_AVERAGE_6 = 6, MOVING_AVERAGE_24 = 24;
+    private static final int INPUT_STEPS = 168;
 
     public static float[][] buildFeatures(
             List<WeatherForecast> hourly,
@@ -27,15 +28,28 @@ public class FeatureEngineering {
             FeatureStandardizer standardizer) {
         float[] flat = buildNHFFlat(hourly, latDeg, lonDeg, elevationM, standardizer);
         int F = FeatureOrder.size();
-        float[][] out = new float[N][F];
+        float[][] out = new float[INPUT_STEPS][F];
         int k = 0;
-        for (int i = 0; i < N; i++) {
+        for (int i = 0; i < INPUT_STEPS; i++) {
             System.arraycopy(flat, k, out[i], 0, F);
             k += F;
         }
         return out;
     }
 
+    /**
+     * Builds a flattened 2D-normalised feature vector (NHF) for the 168 hourly inputs
+     * Each steps feature vector is normalised using the {@link FeatureStandardizer}.
+     *
+     * @param hourly a list of 168 {@link WeatherForecast} objects for input into the mode
+     * @param latDeg the latitude in decimal degrees
+     * @param lonDeg the longitude in decimal degrees
+     * @param elevationM the elevation is metres
+     * @param standardizer the {@link FeatureStandardizer} providing the mean and standard deviation values
+     * @return flattened array of size 168 * F (Where 168 is the number of inputs and 8 is the number of features in {@link FeatureOrder}
+     * @throws IllegalArgumentException if the hourly list is not 168.
+     * @throws IllegalStateException if any bound column in {@link FeatureOrder} is missing
+     */
     public static float[] buildNHFFlat(
             List<WeatherForecast> hourly,
             double latDeg,
@@ -43,41 +57,41 @@ public class FeatureEngineering {
             double elevationM,
             FeatureStandardizer standardizer) {
 
-        if (hourly.size() != N) {
+        if (hourly.size() != 168) {
             throw new IllegalArgumentException("Invalid number of hourly forecasts, must be 168");
         }
 
         /* -- Base Features Array Initialisation -- */
 
-        double[] temp = new double[N],
-                dew = new double[N],
-                pres = new double[N],
-                rh = new double[N];
-        double[] clouds = new double[N], rain = new double[N], snow = new double[N];
-        double[] windU = new double[N], windV = new double[N], windSpd = new double[N];
-        double[] heatIdx = new double[N];
-        double[] hourSin = new double[N],
-                hourCos = new double[N],
-                monthSin = new double[N],
-                monthCos = new double[N];
-        double[] latSin = new double[N],
-                latCos = new double[N],
-                lonSin = new double[N],
-                lonCos = new double[N];
-        double[] dewSpread = new double[N];
-        double[] elev = new double[N];
+        double[] temp = new double[INPUT_STEPS],
+                dew = new double[INPUT_STEPS],
+                pres = new double[INPUT_STEPS],
+                rh = new double[INPUT_STEPS];
+        double[] clouds = new double[INPUT_STEPS], rain = new double[INPUT_STEPS], snow = new double[INPUT_STEPS];
+        double[] windU = new double[INPUT_STEPS], windV = new double[INPUT_STEPS], windSpd = new double[INPUT_STEPS];
+        double[] heatIdx = new double[INPUT_STEPS];
+        double[] hourSin = new double[INPUT_STEPS],
+                hourCos = new double[INPUT_STEPS],
+                monthSin = new double[INPUT_STEPS],
+                monthCos = new double[INPUT_STEPS];
+        double[] latSin = new double[INPUT_STEPS],
+                latCos = new double[INPUT_STEPS],
+                lonSin = new double[INPUT_STEPS],
+                lonCos = new double[INPUT_STEPS];
+        double[] dewSpread = new double[INPUT_STEPS];
+        double[] elev = new double[INPUT_STEPS];
 
         /* -- Cyclically Encoded Features Location-Based Features -- */
-        final double latR = toRadians(latDeg), lonR = toRadians(lonDeg);
+        final double latitudeRadians = toRadians(latDeg), longitudeRadians = toRadians(lonDeg);
         final double TWO_PI = PI * 2;
 
-        Arrays.fill(latSin, sin(latR));
-        Arrays.fill(latCos, cos(latR));
-        Arrays.fill(lonSin, sin(lonR));
-        Arrays.fill(lonCos, cos(lonR));
+        Arrays.fill(latSin, sin(latitudeRadians));
+        Arrays.fill(latCos, cos(latitudeRadians));
+        Arrays.fill(lonSin, sin(longitudeRadians));
+        Arrays.fill(lonCos, cos(longitudeRadians));
         Arrays.fill(elev, elevationM);
 
-        for (int i = 0; i < N; i++) {
+        for (int i = 0; i < INPUT_STEPS; i++) {
 
             WeatherForecast forecast = hourly.get(i);
             LocalDateTime time = forecast.getDateTime();
@@ -115,33 +129,33 @@ public class FeatureEngineering {
         Arrays.fill(heatIdx, heatIdxNeutral);
 
         /* -- Rolling Moving Averages & Exponentially Weight Means -- */
-        double[] temp_ma3 = sma(temp, MA3),
-                temp_ma6 = sma(temp, MA6),
-                temp_ma24 = sma(temp, MA24),
+        double[] temp_ma3 = sma(temp, MOVING_AVERAGE_3),
+                temp_ma6 = sma(temp, MOVING_AVERAGE_6),
+                temp_ma24 = sma(temp, MOVING_AVERAGE_24),
                 temp_ewm = ewm(temp, EWM_ALPHA);
-        double[] dew_ma3 = sma(dew, MA3),
-                dew_ma6 = sma(dew, MA6),
-                dew_ma24 = sma(dew, MA24),
+        double[] dew_ma3 = sma(dew, MOVING_AVERAGE_3),
+                dew_ma6 = sma(dew, MOVING_AVERAGE_6),
+                dew_ma24 = sma(dew, MOVING_AVERAGE_24),
                 dew_ewm = ewm(dew, EWM_ALPHA);
-        double[] pr_ma3 = sma(pres, MA3),
-                pr_ma6 = sma(pres, MA6),
-                pr_ma24 = sma(pres, MA24),
+        double[] pr_ma3 = sma(pres, MOVING_AVERAGE_3),
+                pr_ma6 = sma(pres, MOVING_AVERAGE_6),
+                pr_ma24 = sma(pres, MOVING_AVERAGE_24),
                 pr_ewm = ewm(pres, EWM_ALPHA);
-        double[] rh_ma3 = sma(rh, MA3),
-                rh_ma6 = sma(rh, MA6),
-                rh_ma24 = sma(rh, MA24),
+        double[] rh_ma3 = sma(rh, MOVING_AVERAGE_3),
+                rh_ma6 = sma(rh, MOVING_AVERAGE_6),
+                rh_ma24 = sma(rh, MOVING_AVERAGE_24),
                 rh_ewm = ewm(rh, EWM_ALPHA);
-        double[] ws_ma3 = sma(windSpd, MA3),
-                ws_ma6 = sma(windSpd, MA6),
-                ws_ma24 = sma(windSpd, MA24),
+        double[] ws_ma3 = sma(windSpd, MOVING_AVERAGE_3),
+                ws_ma6 = sma(windSpd, MOVING_AVERAGE_6),
+                ws_ma24 = sma(windSpd, MOVING_AVERAGE_24),
                 ws_ewm = ewm(windSpd, EWM_ALPHA);
-        double[] r_ma3 = sma(rain, MA3),
-                r_ma6 = sma(rain, MA6),
-                r_ma24 = sma(rain, MA24),
+        double[] r_ma3 = sma(rain, MOVING_AVERAGE_3),
+                r_ma6 = sma(rain, MOVING_AVERAGE_6),
+                r_ma24 = sma(rain, MOVING_AVERAGE_24),
                 r_ewm = ewm(rain, EWM_ALPHA);
-        double[] s_ma3 = sma(snow, MA3),
-                s_ma6 = sma(snow, MA6),
-                s_ma24 = sma(snow, MA24),
+        double[] s_ma3 = sma(snow, MOVING_AVERAGE_3),
+                s_ma6 = sma(snow, MOVING_AVERAGE_6),
+                s_ma24 = sma(snow, MOVING_AVERAGE_24),
                 s_ewm = ewm(snow, EWM_ALPHA);
 
         /* -- Map Binder -- */
@@ -223,9 +237,9 @@ public class FeatureEngineering {
         }
 
         // --- write flat NHF ---
-        float[] out = new float[N * F];
+        float[] out = new float[INPUT_STEPS * F];
         int k = 0;
-        for (int t = 0; t < N; t++) {
+        for (int t = 0; t < INPUT_STEPS; t++) {
             for (int j = 0; j < F; j++) {
                 double v = col[j][t];
                 out[k++] = (float) ((v - mu[j]) / sd[j]);

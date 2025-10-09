@@ -125,7 +125,7 @@ public class FeatureStandardizer {
      * @param v the feature value (nullable)
      * @return the standardized z-score
      */
-    public float z(String col, Double v) {
+    public float zScore(String col, Double v) {
         double mu = req(mean, col);
         double sd = req(standardDeviation, col);
         if (sd == 0.0) sd = 1.0;

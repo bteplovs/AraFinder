@@ -12,6 +12,10 @@ import org.apache.logging.log4j.Logger;
 import service.weather.DTO.OneHourIntervalDTO;
 import service.weather.DTO.ThreeHourIntervalDTO;
 
+/**
+ * Parses the responses from {@link OpenWeatherMapClient} methods into the respective objects using the {@link ThreeHourIntervalDTO} and {@link OneHourIntervalDTO}
+ * and turns them into {@link WeatherForecast} objects
+ */
 public final class OpenWeatherMapParser {
 
     private static final Logger logger = LogManager.getLogger(OpenWeatherMapParser.class);
@@ -85,12 +89,6 @@ public final class OpenWeatherMapParser {
             logger.warn("Empty or invalid API response received");
             return Collections.emptyList();
         }
-
-        // Last Observation Fields Initialised with Reasonable Values
-        Double lastWindSpeed = 0.0;
-        Integer lastVis = 10000;
-        Integer lastWindDeg = 0;
-        Integer lastCloudCover = 0;
 
         ZoneId nzZone = ZoneId.of("Pacific/Auckland");
 
