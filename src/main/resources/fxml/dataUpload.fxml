@@ -4,24 +4,41 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ChoiceBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
 
-<VBox prefHeight="400.0" prefWidth="400.0" spacing="10.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.DataUploadController">
+<GridPane hgap="10.0" minHeight="200.0" minWidth="200.0" vgap="10.0" xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.DataUploadController">
+   <columnConstraints>
+      <ColumnConstraints hgrow="ALWAYS" minWidth="130.0" percentWidth="15.0" />
+      <ColumnConstraints hgrow="SOMETIMES" minWidth="-Infinity" percentWidth="85.0" />
+   </columnConstraints>
+   <rowConstraints>
+      <RowConstraints maxHeight="27.0" minHeight="0.0" prefHeight="27.0" vgrow="SOMETIMES" />
+      <RowConstraints maxHeight="1.7976931348623157E308" vgrow="ALWAYS" />
+      <RowConstraints maxHeight="1.7976931348623157E308" minHeight="-Infinity" vgrow="NEVER" />
+   </rowConstraints>
    <children>
-      <Label text="Select Data Type" />
-      <ChoiceBox fx:id="dataUploadTypeChoiceBox" prefWidth="150.0" />
-      <Label text="Select Data" />
-      <Button fx:id="selectDataButton" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Select Data" VBox.vgrow="ALWAYS" />
-      <HBox alignment="CENTER_LEFT" prefWidth="200.0" spacing="10.0">
+      <ChoiceBox fx:id="dataUploadTypeChoiceBox" prefWidth="150.0" GridPane.columnIndex="1" />
+      <Label text="Select Data Type" wrapText="true" />
+      <Button fx:id="selectDataButton" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" styleClass="secondary" text="Select Data" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+      <VBox prefHeight="200.0" prefWidth="100.0" GridPane.rowIndex="1">
+         <children>
+            <Label text="Select Data" />
+            <Label text="Select or drop data you want to upload (.xlsx supported)" wrapText="true" />
+         </children>
+      </VBox>
+      <HBox alignment="CENTER_LEFT" spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
          <children>
             <Button fx:id="saveDataButton" disable="true" mnemonicParsing="false" text="Save" />
-            <Label fx:id="rowsFoundLabel" HBox.hgrow="ALWAYS" />
+            <Label fx:id="rowsFoundLabel" />
          </children>
       </HBox>
    </children>
    <padding>
       <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
    </padding>
-</VBox>
+</GridPane>
