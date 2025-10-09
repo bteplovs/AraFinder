@@ -87,7 +87,10 @@ public class WeatherForecastController {
                 .maxHeightProperty()
                 .bind(
                         Bindings.size(daysListView.getItems())
-                                .multiply(COLLAPSED_HEIGHT + 5)// PLUS 5 FOR RANDOM JAVAFX SPACING THAT IS APPLIED :/
+                                .multiply(
+                                        COLLAPSED_HEIGHT
+                                                + 5) // PLUS 5 FOR RANDOM JAVAFX SPACING THAT IS
+                                // APPLIED :/
                                 .add(EXPANDED_HEIGHT - COLLAPSED_HEIGHT));
 
         Task<List<DailyWeatherSummary>> fetchTask =
