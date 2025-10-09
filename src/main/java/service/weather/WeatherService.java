@@ -84,10 +84,12 @@ public class WeatherService {
                 return getFiveDayThreeHourForecast(point);
             }
 
-            List<WeatherForecast> next48 = ModelForecastMapper.toForecast(out, clock, alpineModelService.standardizer());
-          ;
+            List<WeatherForecast> next48 =
+                    ModelForecastMapper.toForecast(out, clock, alpineModelService.standardizer());
+            ;
 
-            ThreeHourIntervalDTO response = weatherClient.fetchForecastData(point.getLatitude(), point.getLongitude());
+            ThreeHourIntervalDTO response =
+                    weatherClient.fetchForecastData(point.getLatitude(), point.getLongitude());
             List<WeatherForecast> owmForecast = parseThreeHourApiResponse(response);
 
             List<WeatherForecast> merged = forecastBlender.merge(owmForecast, next48);
@@ -105,23 +107,25 @@ public class WeatherService {
             List<DailyWeatherSummary> summary = new ForecastAnalyser().summaryDaily(merged);
 
             return summary.stream()
-                    .map(s -> new DailyWeatherSummary.Builder()
-                            .date(s.getDate())
-                            .minTemp(s.getMinTemp())
-                            .maxTemp(s.getMaxTemp())
-                            .totalRain(s.getTotalRain())
-                            .totalSnow(s.getTotalSnow())
-                            .averageHumidity(s.getAverageHumidity())
-                            .averagePressure(s.getAveragePressure())
-                            .dominantCondition(s.getDominantCondition())
-                            .dominantIcon(s.getDominantIcon())
-                            .averageWindSpeed(s.getAverageWindSpeed())
-                            .averageWindDirection(s.getAverageWindDirection())
-                            .intervals(s.getIntervals())
-                            .visibility(s.getVisibility())
-                            .sunrise(sunrise)
-                            .sunset(sunset)
-                            .build())
+                    .map(
+                            s ->
+                                    new DailyWeatherSummary.Builder()
+                                            .date(s.getDate())
+                                            .minTemp(s.getMinTemp())
+                                            .maxTemp(s.getMaxTemp())
+                                            .totalRain(s.getTotalRain())
+                                            .totalSnow(s.getTotalSnow())
+                                            .averageHumidity(s.getAverageHumidity())
+                                            .averagePressure(s.getAveragePressure())
+                                            .dominantCondition(s.getDominantCondition())
+                                            .dominantIcon(s.getDominantIcon())
+                                            .averageWindSpeed(s.getAverageWindSpeed())
+                                            .averageWindDirection(s.getAverageWindDirection())
+                                            .intervals(s.getIntervals())
+                                            .visibility(s.getVisibility())
+                                            .sunrise(sunrise)
+                                            .sunset(sunset)
+                                            .build())
                     .toList();
 
         } catch (Exception e) {

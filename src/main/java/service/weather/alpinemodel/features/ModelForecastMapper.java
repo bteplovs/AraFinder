@@ -73,7 +73,6 @@ public class ModelForecastMapper {
             double snowMm = Math.max(0.0, Math.expm1(flat[j + IDX_SNOW_MAGNITUDE]));
             double precipPct = Math.max(rainProb, snowProb) * 100;
 
-
             WeatherForecast weatherForecast =
                     new WeatherForecast.Builder()
                             .date(time.toLocalDate())

@@ -1,12 +1,11 @@
 package service.weather;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public final class ForecastBlender {
 
@@ -18,9 +17,11 @@ public final class ForecastBlender {
      * @param modelForecast  model forecast predictions
      * @return a list of {@link WeatherForecast} objects with merged data
      */
-    public List<WeatherForecast> merge(List<WeatherForecast> owmForecast, List<WeatherForecast> modelForecast) {
+    public List<WeatherForecast> merge(
+            List<WeatherForecast> owmForecast, List<WeatherForecast> modelForecast) {
 
-        if ((owmForecast == null || owmForecast.isEmpty()) && (modelForecast == null || modelForecast.isEmpty())) {
+        if ((owmForecast == null || owmForecast.isEmpty())
+                && (modelForecast == null || modelForecast.isEmpty())) {
             return Collections.emptyList();
         }
         if (owmForecast == null || owmForecast.isEmpty()) {
@@ -30,10 +31,16 @@ public final class ForecastBlender {
             return owmForecast;
         }
 
-        Map<LocalDateTime, WeatherForecast> owmMap = owmForecast.stream().collect(Collectors.toMap(WeatherForecast::getDateTime,
-                f -> f, (a, b) -> a));
-        Map<LocalDateTime, WeatherForecast> modelMap = modelForecast.stream().collect(Collectors.toMap(WeatherForecast::getDateTime,
-                f -> f, (a, b) -> b));
+        Map<LocalDateTime, WeatherForecast> owmMap =
+                owmForecast.stream()
+                        .collect(
+                                Collectors.toMap(
+                                        WeatherForecast::getDateTime, f -> f, (a, b) -> a));
+        Map<LocalDateTime, WeatherForecast> modelMap =
+                modelForecast.stream()
+                        .collect(
+                                Collectors.toMap(
+                                        WeatherForecast::getDateTime, f -> f, (a, b) -> b));
 
         Set<LocalDateTime> allTimes = new TreeSet<>();
         allTimes.addAll(owmMap.keySet());
@@ -42,11 +49,15 @@ public final class ForecastBlender {
         List<WeatherForecast> merged = new ArrayList<>(allTimes.size());
 
         for (LocalDateTime time : modelMap.keySet()) {
-            WeatherForecast owm = owmMap.entrySet().stream()
-                    .filter(e -> Math.abs(Duration.between(e.getKey(), time).toHours()) <= 1)
-                    .map(Map.Entry::getValue)
-                    .findFirst()
-                    .orElse(null);
+            WeatherForecast owm =
+                    owmMap.entrySet().stream()
+                            .filter(
+                                    e ->
+                                            Math.abs(Duration.between(e.getKey(), time).toHours())
+                                                    <= 1)
+                            .map(Map.Entry::getValue)
+                            .findFirst()
+                            .orElse(null);
 
             WeatherForecast model = modelMap.get(time);
 
