@@ -25,6 +25,7 @@ public class CampsiteRowParser implements RowParser<Campsite> {
     private static final String HEADER_URL_THUMBNAIL = "url_thumbnail";
     private static final String HEADER_LAT = "lat";
     private static final String HEADER_LONG = "long";
+    private static final String HEADER_ELEVATION = "elevation_m";
 
     @Override
     public Campsite parse(Row row, Map<String, Integer> headerMap) throws RowParseException {
@@ -42,6 +43,7 @@ public class CampsiteRowParser implements RowParser<Campsite> {
         URL thumbnail = ParserUtils.getURLValue(row, headerMap, HEADER_URL_THUMBNAIL);
         Double lat = ParserUtils.getNumericValue(row, headerMap, HEADER_LAT);
         Double lon = ParserUtils.getNumericValue(row, headerMap, HEADER_LONG);
+        Double elevation = ParserUtils.getNumericValue(row, headerMap, HEADER_ELEVATION);
 
         /* -- Validate -- */
         if (name == null || name.isEmpty()) {
@@ -56,7 +58,7 @@ public class CampsiteRowParser implements RowParser<Campsite> {
 
         /* -- Process where needs to be processed -- */
 
-        Point location = new Point(lat, lon);
+        Point location = new Point(lat, lon, elevation);
         Set<String> facilities = ParserUtils.parseCsvToSet(facilitiesStr);
         Set<String> accessBy = ParserUtils.parseCsvToSet(accessByStr);
         Set<String> activities = ParserUtils.parseCsvToSet(activitiesStr);
