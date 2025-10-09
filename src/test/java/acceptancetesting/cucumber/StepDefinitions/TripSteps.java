@@ -39,7 +39,7 @@ public class TripSteps {
 
     @BeforeAll
     public static void beforeAll() throws IOException {
-        tempDir = Files.createTempDirectory("culturalContentTest");
+        tempDir = Files.createTempDirectory("TripSteps");
     }
 
     @Before

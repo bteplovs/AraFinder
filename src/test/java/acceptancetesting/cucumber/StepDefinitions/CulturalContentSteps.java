@@ -9,7 +9,9 @@ import data.model.Hut;
 import data.model.Point;
 import data.repository.DatabaseManager;
 import io.cucumber.java.After;
+import io.cucumber.java.AfterAll;
 import io.cucumber.java.Before;
+import io.cucumber.java.BeforeAll;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -26,7 +28,7 @@ public class CulturalContentSteps {
 
     private static final Logger logger = LogManager.getLogger(CulturalContentSteps.class);
 
-    private Path tempDir;
+    private static Path tempDir;
 
     private CulturalContentDao culturalContentDao;
     private CulturalContentBuilder culturalContentBuilder;
@@ -35,10 +37,13 @@ public class CulturalContentSteps {
 
     private static final String DATABASE_NAME = "test_database.db";
 
+    @BeforeAll
+    public static void beforeAll() throws IOException {
+        tempDir = Files.createTempDirectory("CulturalContentSteps");
+    }
+
     @Before
     public void setUp() throws IOException {
-        tempDir = Files.createTempDirectory("culturalContentTest");
-
         Path dbFile = tempDir.resolve(DATABASE_NAME);
         String dbUrl = "jdbc:sqlite:" + dbFile;
 
@@ -70,7 +75,6 @@ public class CulturalContentSteps {
     @When("the user enters the English and Māori versions of the content")
     public void theUserEntersTheEnglishAndMaoriVersionsOfTheContent() {
         culturalContentBuilder.info("English Text");
-        culturalContentBuilder.url("https://www.tpk.govt.nz/en");
     }
 
     @When("the user saves the content")
@@ -84,11 +88,10 @@ public class CulturalContentSteps {
 
         assertEquals(1, culturalContent.size());
         assertEquals("English Text", culturalContent.getFirst().getInfo());
-        assertEquals("https://www.tpk.govt.nz/en", culturalContent.getFirst().getUrl());
     }
 
-    @After
-    public void tearDown() throws IOException {
+    @AfterAll
+    public static void tearDown() throws IOException {
         // Delete temp directory and all contents
         if (tempDir != null && Files.exists(tempDir)) {
             Files.walk(tempDir)

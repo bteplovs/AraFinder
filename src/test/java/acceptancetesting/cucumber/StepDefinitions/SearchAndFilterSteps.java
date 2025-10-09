@@ -2,14 +2,14 @@ package acceptancetesting.cucumber.StepDefinitions;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import data.dao.CulturalContentDao;
 import data.dao.WalkingRouteDao;
 import data.filter.WalkingRouteFilterBuilder;
 import data.model.Difficulty;
 import data.model.WalkingRoute;
 import data.repository.DatabaseManager;
-import io.cucumber.java.After;
+import io.cucumber.java.AfterAll;
 import io.cucumber.java.Before;
+import io.cucumber.java.BeforeAll;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -29,9 +29,9 @@ import service.xlsximporter.parsers.WalkingRouteRowParser;
 
 public class SearchAndFilterSteps {
 
-    private static final Logger logger = LogManager.getLogger(CulturalContentDao.class);
+    private static final Logger logger = LogManager.getLogger(SearchAndFilterSteps.class);
 
-    private Path tempDir;
+    private static Path tempDir;
 
     private WalkingRouteDao walkingRouteDao;
     private WalkingRouteFilterBuilder walkingRouteFilterBuilder;
@@ -40,10 +40,14 @@ public class SearchAndFilterSteps {
 
     private static final String DATABASE_NAME = "test_database.db";
 
+    @BeforeAll
+    public static void beforeAll() throws IOException {
+        tempDir = Files.createTempDirectory("SearchAndFilterSteps");
+    }
+
+
     @Before
     public void before() throws IOException {
-        tempDir = Files.createTempDirectory("culturalContentTest");
-
         Path dbFile = tempDir.resolve(DATABASE_NAME);
         String dbUrl = "jdbc:sqlite:" + dbFile;
 
@@ -190,8 +194,8 @@ public class SearchAndFilterSteps {
                                         regions.contains(walkingRoute.getRegion().toLowerCase())));
     }
 
-    @After
-    public void tearDown() throws IOException {
+    @AfterAll
+    public static void tearDown() throws IOException {
         if (tempDir != null && Files.exists(tempDir)) {
             Files.walk(tempDir)
                     .forEach(
