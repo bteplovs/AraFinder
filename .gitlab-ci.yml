@@ -1,6 +1,7 @@
 junit:
   stage: test
   script:
+    - export API_KEY=$OWM_API_KEY
     - ./gradlew test
   artifacts:
     when: always
