@@ -60,7 +60,7 @@ public class DatabaseDao implements Dao {
 
         if (fillTable && database.isTableEmpty("walking_routes")) {
             XlsxImporter<WalkingRoute> xlsxImporter = new XlsxImporter<>(new WalkingRouteRowParser());
-            List<WalkingRoute> walkingRoutes =  xlsxImporter.importFromStream(getClass().getResourceAsStream("/data/walking_routes.xlsx"));
+            List<WalkingRoute> walkingRoutes =  xlsxImporter.importFromStream(getClass().getResourceAsStream("/data/walking_data_with_elevation.xlsx"));
 
             logger.info("Loaded {} routes",walkingRoutes.size());
             saveWalkingRoutes(walkingRoutes);
@@ -124,6 +124,7 @@ public class DatabaseDao implements Dao {
         WalkingRouteFilterBuilder filters = new WalkingRouteFilterBuilder();
 
         if (filterParameters != null) {
+            if (isNotEmpty(filterParameters.getRegionsAnyOf())) filters.regionsAnyOf(filterParameters.getRegionsAnyOf());
             if (isNotEmpty(filterParameters.getTextQuery())) filters.textQuery(filterParameters.getTextQuery());
             if (filterParameters.getMinLength() != null) filters.minDistance(filterParameters.getMinLength());
             if (filterParameters.getMaxLength() != null) filters.maxDistance(filterParameters.getMaxLength());

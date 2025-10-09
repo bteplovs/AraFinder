@@ -33,6 +33,7 @@ import ui.utils.ExternalURIHandler;
 public class DetailedViewController extends ScreenController {
 
     private static final Logger logger = LogManager.getLogger(DetailedViewController.class);
+    public Button createNewTripButton;
 
     MapPoint mapPoint;
     ObservableList<Node> children;
@@ -77,6 +78,11 @@ public class DetailedViewController extends ScreenController {
         addCulturalContentCards();
         integrateWeatherView();
         weatherForecastController.loadWeatherData(mapPoint.getLocation());
+
+        if (!(mapPoint instanceof WalkingRoute)) {
+            createNewTripButton.setDisable(true);
+            createNewTripButton.setVisible(false);
+        }
     }
 
     private void integrateWeatherView() {
@@ -273,7 +279,7 @@ public class DetailedViewController extends ScreenController {
     }
 
     /**
-     * if no url is passed in (null value), then disable the go to Doc Page button
+     * if no url is passed in (null value), then disable the go to the Doc Page button
      */
     void alterButtons() {
         if (mapPoint.getWebpage() != null && validateURL(mapPoint.getWebpage())) {
@@ -289,7 +295,7 @@ public class DetailedViewController extends ScreenController {
      * Gets the list of cultural content for the corresponding route from the simpleDao class. If not null, it loops
      * through each Culture Content object and creates a new card which is placed in a Vbox in the more details screen.
      */
-    void addCulturalContentCards() {
+    public void addCulturalContentCards() {
         culturalContentContainer.getChildren().clear();
         List<CulturalContent> culturalContents =
                 getNavigationManager()
@@ -304,7 +310,11 @@ public class DetailedViewController extends ScreenController {
                                     getClass().getResource("/fxml/culturalContentCards.fxml"));
                     GridPane culturalCard = fxmlLoader.load();
                     CulturalCardController controller = fxmlLoader.getController();
-                    controller.setCulturalContent(culturalContent);
+                    controller.setCardVariables(
+                            culturalContent,
+                            this,
+                            getNavigationManager().getCulturalContentDao(),
+                            mapPoint);
                     controller.setSceneDetails();
                     culturalContentContainer.getChildren().add(culturalCard);
                 } catch (IOException e) {
@@ -325,7 +335,9 @@ public class DetailedViewController extends ScreenController {
      * @param controller is a new instance of the AddCulturalContentController with appropriate parameters passed in.
      * @throws IOException when the fxml is corrupted or the FXML
      */
-    void setupAddCulturalContentScene(AddCulturalContentController controller) throws IOException {
+    public void setupAddCulturalContentScene(
+            AddCulturalContentController controller, Boolean editMode, CulturalContent content)
+            throws IOException {
         FXMLLoader fxmlLoader =
                 new FXMLLoader(getClass().getResource("/fxml/addCulturalContent.fxml"));
         fxmlLoader.setController(controller);
@@ -335,6 +347,11 @@ public class DetailedViewController extends ScreenController {
         Stage stage = new Stage();
         stage.setTitle("Add Cultural Content");
         stage.setScene(scene);
+
+        if (editMode && content != null) {
+            controller.configureEditMode(content);
+        }
+
         stage.show();
     }
 
@@ -353,12 +370,14 @@ public class DetailedViewController extends ScreenController {
         AddCulturalContentController controller =
                 new AddCulturalContentController(
                         mapPoint, getNavigationManager().getCulturalContentDao());
-        setupAddCulturalContentScene(controller);
+        setupAddCulturalContentScene(controller, false, null);
     }
 
     @FXML
-    void handleCreateNewTrip() throws IOException {
-        getNavigationManager().setScreen(new TripPlannerController(this.mapPoint));
+    void handleCreateNewTrip()
+            throws IOException { // this cast is safe as the button that calls this is disabled
+        // when this is not a walking route page
+        getNavigationManager().setScreen(new TripPlannerController((WalkingRoute) this.mapPoint));
     }
 
     /**
