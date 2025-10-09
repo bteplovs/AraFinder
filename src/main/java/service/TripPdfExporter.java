@@ -2,14 +2,12 @@ package service;
 
 import data.model.Trip;
 import data.model.WalkingRoute;
-import java.awt.Desktop;
-import java.io.File;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.net.URL;
 import java.util.Map;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.jetbrains.annotations.NotNull;
 import org.openpdf.text.*;
 import org.openpdf.text.pdf.PdfWriter;
 
@@ -36,15 +34,10 @@ public class TripPdfExporter {
      * opening the pdf in the users default pdf viewer once successful
      *
      * @param outputPath User selected output path
+     * @return if a PDF was saved to the output path
      */
-    public void savePDF(String outputPath) {
-
-        if (outputPath == null) {
-            return; // user cancelled save
-        }
-
-        Document document = new Document();
-        try {
+    public boolean savePDF(@NotNull String outputPath) {
+        try (Document document = new Document()) {
             PdfWriter.getInstance(document, new FileOutputStream(outputPath));
             document.open();
 
@@ -77,9 +70,7 @@ public class TripPdfExporter {
             // If trip is a walking route then draw difficulty, completion time, and distance
             if (trip.getDestination() instanceof WalkingRoute walkingRoute) {
                 Paragraph mapPointDifficulty =
-                        new Paragraph(
-                                "Difficulty: " + String.valueOf(walkingRoute.getDifficulty()),
-                                FONT_BODY);
+                        new Paragraph("Difficulty: " + walkingRoute.getDifficulty(), FONT_BODY);
                 mapPointDifficulty.setAlignment(ALIGN_LEFT);
                 mapPointDifficulty.setLeading(LEADING_PARAGRAPH);
                 document.add(mapPointDifficulty);
@@ -100,8 +91,7 @@ public class TripPdfExporter {
 
                 Paragraph mapPointLength =
                         new Paragraph(
-                                "Distance: " + String.valueOf(walkingRoute.getLength()) + " meters",
-                                FONT_BODY);
+                                "Distance: " + walkingRoute.getLength() + " meters", FONT_BODY);
                 mapPointLength.setAlignment(ALIGN_LEFT);
                 mapPointLength.setLeading(LEADING_PARAGRAPH);
                 document.add(mapPointLength);
@@ -135,21 +125,8 @@ public class TripPdfExporter {
             }
         } catch (Exception e) {
             logger.error(e);
-        } finally {
-            document.close();
+            return false;
         }
-        // Causes Deadlock on linux. Fix coming in next release.
-        // openPDF(outputPath);
-    }
-
-    private void openPDF(String path) {
-        try {
-            File file = new File(path);
-            if (Desktop.isDesktopSupported()) {
-                Desktop.getDesktop().open(file);
-            }
-        } catch (IOException e) {
-            logger.error(e);
-        }
+        return true;
     }
 }
