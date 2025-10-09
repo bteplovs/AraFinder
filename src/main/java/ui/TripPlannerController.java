@@ -16,13 +16,21 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Insets;
 import javafx.scene.control.*;
+import javafx.scene.control.cell.CheckBoxListCell;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.controlsfx.control.CheckListView;
 import org.controlsfx.control.SearchableComboBox;
+import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
+import org.kordamp.ikonli.javafx.FontIcon;
 import service.GearListHelper;
 import service.WeekendHelper;
 import ui.utils.TripFormValidator;
@@ -79,12 +87,62 @@ public class TripPlannerController extends ScreenController {
     }
 
     private void setupUIBindings() {
-        gearListView.setFixedCellSize(25);
+        gearListView.setFixedCellSize(50);
         gearListView.prefHeightProperty().bind(
                 Bindings.size(gearListView.getItems())
                         .multiply(gearListView.getFixedCellSize())
                         .add(2)
         );
+
+        gearListView.setCellFactory(listView -> new ListCell<>() {
+            private final CheckBox checkBox = new CheckBox();
+            private final Label textLabel = new Label();
+            private final Button deleteButton = new Button();
+            private final StackPane deleteWrapper = new StackPane();
+            private final BorderPane container = new BorderPane();
+
+            {
+                FontIcon deleteIcon = new FontIcon(FontAwesomeSolid.TIMES);
+                deleteIcon.setIconSize(12);
+                deleteButton.setGraphic(deleteIcon);
+                deleteButton.setStyle("-fx-background-color: transparent; -fx-padding: 2;");
+                deleteButton.setFocusTraversable(true);
+
+                deleteButton.setOnAction(event -> {
+                    String item = getItem();
+                    if (item != null) {
+                        gearHelper.handleRemoveItem(gearListView, item);
+                    }
+                });
+
+                HBox leftBox = new HBox(5, checkBox, textLabel);
+                leftBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+
+                deleteWrapper.getChildren().add(deleteButton);
+                StackPane.setAlignment(deleteButton, javafx.geometry.Pos.CENTER_RIGHT);
+                deleteWrapper.setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+
+                container.setLeft(leftBox);
+                container.setRight(deleteWrapper);
+                BorderPane.setAlignment(deleteWrapper, javafx.geometry.Pos.BOTTOM_RIGHT);
+                container.setPadding(new Insets(5));
+            }
+
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                } else {
+                    checkBox.selectedProperty().unbind();
+                    checkBox.selectedProperty().bindBidirectional(gearListView.getItemBooleanProperty(item));
+                    checkBox.selectedProperty().addListener((obs, oldVal, newVal) -> formChanged.set(true));
+                    textLabel.setText(item);
+                    setGraphic(container);
+                }
+            }
+        });
+
     }
 
     /**
@@ -183,7 +241,7 @@ public class TripPlannerController extends ScreenController {
             trackSelectComboBox.setValue(selectedRoute);
             dateRangePicker.setValue(
                     new DateRange("Select trip dates", LocalDate.now(), LocalDate.now()));
-            resetFormButton.setDisable(true);
+            resetFormButton.setDisable(false);
         }
     }
 

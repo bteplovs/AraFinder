@@ -19,7 +19,10 @@ public class GearListHelper {
 
     public void removeSelectedItem() {
         String selected = listView.getSelectionModel().getSelectedItem();
-        if (selected != null) listView.getItems().remove(selected);
+        if (selected != null) {
+            listView.getItems().remove(selected);
+            listView.getCheckModel().clearCheck(selected);
+        }
     }
 
     public Map<String, Boolean> toMap() {
@@ -36,4 +39,49 @@ public class GearListHelper {
             if (checked) listView.getCheckModel().check(item);
         });
     }
+
+    /**
+     * Handles the deletion of items from a checkListView
+     *
+     * @param checkListView The FXML element holding the gear and status
+     */
+    public void handleRemoveItem(CheckListView<String> checkListView, String itemToRemove) {
+        Map<String, Boolean> gearStateBeforeDelete = createGearMap(checkListView);
+
+        if (itemToRemove != null) {
+            checkListView.getItems().remove(itemToRemove);
+            gearStateBeforeDelete.remove(itemToRemove);
+        }
+
+        fillGearTable(checkListView, gearStateBeforeDelete);
+    }
+
+    /**
+     * Support method to Fill gear checkListView using a map of a gear list
+     *
+     * @param checkListView An FXML checkListView holding the status, string of each gear item
+     * @param gearList A Map<String, Boolean> where each entry is a gear item with its status in the gear list
+     */
+    private void fillGearTable(CheckListView<String> checkListView, Map<String, Boolean> gearList) {
+        checkListView.getItems().setAll(gearList.keySet());
+        gearList.forEach(
+                (item, checked) -> {
+                    if (checked) {
+                        checkListView.getCheckModel().check(item);
+                    } else {
+                        checkListView.getCheckModel().clearCheck(item);
+                    }
+                });
+    }
+
+    private Map<String, Boolean> createGearMap(CheckListView<String> gearList) {
+        Map<String, Boolean> gearState = new HashMap<>();
+        for (String item : gearList.getItems()) {
+            boolean checked = gearList.getCheckModel().isChecked(item);
+            gearState.put(item, checked);
+        }
+        return gearState;
+    }
+
+
 }

@@ -20,8 +20,8 @@
             <content>
                 <GridPane>
                     <columnConstraints>
-                        <ColumnConstraints hgrow="ALWAYS" minWidth="110.0" percentWidth="15.0" />
-                        <ColumnConstraints hgrow="ALWAYS" />
+                        <ColumnConstraints hgrow="ALWAYS" maxWidth="130.0" percentWidth="15.0" />
+                        <ColumnConstraints hgrow="ALWAYS" maxWidth="659.0" minWidth="652.0" prefWidth="652.0" />
                     </columnConstraints>
                     <rowConstraints>
                         <RowConstraints vgrow="SOMETIMES" />
@@ -38,7 +38,7 @@
                                         <Font name="System Bold" size="14.0" />
                                     </font>
                                 </Label>
-                                <Label text="Your trip name" textFill="#00000080" wrapText="true" />
+                                <Label styleClass="secondary" text="Your trip name" textFill="#00000080" wrapText="true" />
                             </children>
                         </VBox>
                         <VBox prefHeight="70.0" prefWidth="120.0" GridPane.halignment="RIGHT" GridPane.rowIndex="2">
@@ -48,7 +48,7 @@
                                         <Font name="System Bold" size="14.0" />
                                     </font>
                                 </Label>
-                                <Label text="Start and end dates&#10;of your trip&#10;" textFill="#00000080" wrapText="true" />
+                                <Label styleClass="secondary" text="Start/end dates &#10;of your trip&#10;" textFill="#00000080" wrapText="true" />
                             </children>
                         </VBox>
                         <VBox prefHeight="70.0" prefWidth="120.0" GridPane.halignment="RIGHT" GridPane.rowIndex="3">
@@ -58,7 +58,7 @@
                                         <Font name="System Bold" size="14.0" />
                                     </font>
                                 </Label>
-                                <Label prefHeight="34.0" prefWidth="70.0" text="Notes about &#10;your trip&#10;&#10;&#10;" textFill="#00000080" />
+                                <Label styleClass="secondary" text="Notes about &#10;your trip&#10;&#10;&#10;" textFill="#00000080" />
                             </children>
                         </VBox>
                         <VBox prefHeight="70.0" prefWidth="120.0" GridPane.halignment="RIGHT" GridPane.rowIndex="4">
@@ -68,7 +68,7 @@
                                         <Font name="System Bold" size="14.0" />
                                     </font>
                                 </Label>
-                                <Label text="Gear you’re &#10;taking on&#10;your trip &#10;&#10;" textFill="#00000080" wrapText="true" />
+                                <Label styleClass="secondary" text="Gear you’re &#10;taking on&#10;your trip &#10;&#10;" textFill="#00000080" wrapText="true" />
                             </children>
                         </VBox>
                         <VBox prefHeight="70.0" prefWidth="120.0" GridPane.halignment="RIGHT">
@@ -78,7 +78,7 @@
                                         <Font name="System Bold" size="14.0" />
                                     </font>
                                 </Label>
-                                <Label text="Your selected track" textFill="#00000080" wrapText="true" />
+                                <Label styleClass="secondary" text="Your selected track" textFill="#00000080" wrapText="true" />
                             </children>
                         </VBox>
                         <Label fx:id="pointNameLabel" alignment="CENTER" text="&lt;NAME&gt;" wrapText="true" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.valignment="TOP">
