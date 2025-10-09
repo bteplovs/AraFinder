@@ -27,6 +27,7 @@ import org.apache.logging.log4j.Logger;
 import service.weather.DailyWeatherSummary;
 import ui.components.CulturalCardController;
 import ui.components.WeatherForecastController;
+import ui.utils.ExternalURIHandler;
 
 /** The controller for the detailed view page that shows detailed information (including cultural content) of a map point */
 public class DetailedViewController extends ScreenController {
@@ -354,47 +355,9 @@ public class DetailedViewController extends ScreenController {
         stage.show();
     }
 
-    /**
-     * Takes the users to URL specified for the DOC Page. Does this by getting the system name and checking if it's
-     * a Mac, Windows or Linux machine. Based on this, it either simply called an Runtime.exec method to open the file.
-     * For linux, it does more data validating and has a list of browsers. This is inspired from stack overflow
-     * <a href="https://stackoverflow.com/questions/5226212/how-to-open-url-in-default-webbrowser-using-java">...</a>
-     *
-     * @throws IOException if opening the url fails
-     */
     @FXML
-    void goDocPage() throws IOException {
-        String os = System.getProperty("os.name").toLowerCase();
-        if (os.contains("win")) {
-            Runtime rt = Runtime.getRuntime();
-            rt.exec("rundll32 url.dll,FileProtocolHandler " + mapPoint.getWebpage());
-
-        } else if (os.contains("mac")) {
-            Runtime rt = Runtime.getRuntime();
-            rt.exec("open " + mapPoint.getWebpage());
-        } else if (os.contains("nux") || os.contains("lin")) {
-            Runtime rt = Runtime.getRuntime();
-            String[] browsers = {
-                "google-chrome",
-                "firefox",
-                "mozilla",
-                "epiphany",
-                "konqueror",
-                "netscape",
-                "opera",
-                "links",
-                "lynx"
-            };
-            StringBuilder cmd = new StringBuilder();
-            for (int i = 0; i < browsers.length; i++)
-                if (i == 0)
-                    cmd.append(String.format("%s \"%s\"", browsers[i], mapPoint.getWebpage()));
-                else cmd.append(String.format(" || %s \"%s\"", browsers[i], mapPoint.getWebpage()));
-            // If the first didn't work, try the next browser and so on
-            rt.exec(new String[] {"sh", "-c", cmd.toString()});
-        } else {
-            throw new IllegalStateException("Unknown subclass of MapRoute: " + mapPoint.getClass());
-        }
+    void goDocPage() {
+        ExternalURIHandler.openWebpage(mapPoint.getWebpage());
     }
 
     /**

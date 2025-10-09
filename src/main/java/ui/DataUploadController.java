@@ -1,11 +1,16 @@
 package ui;
 
+import static ui.Screen.UPLOAD;
+
 import data.model.Campsite;
 import data.model.Hut;
 import data.model.MapPoint;
-import service.xlsximporter.XlsxImporter;
-import service.xlsximporter.parsers.CampsiteRowParser;
-import service.xlsximporter.parsers.HutRowParser;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -17,33 +22,22 @@ import javafx.scene.input.TransferMode;
 import javafx.stage.FileChooser;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
-
-import static ui.Screen.UPLOAD;
+import service.xlsximporter.XlsxImporter;
+import service.xlsximporter.parsers.CampsiteRowParser;
+import service.xlsximporter.parsers.HutRowParser;
 
 /** The controller for the external data upload screen */
 public class DataUploadController extends ScreenController {
 
     private static final Logger logger = LogManager.getLogger(DataUploadController.class);
 
+    @FXML private Button selectDataButton;
 
-    @FXML
-    private Button selectDataButton;
+    @FXML private Button saveDataButton;
 
-    @FXML
-    private Button saveDataButton;
+    @FXML private ChoiceBox<DataUploadType> dataUploadTypeChoiceBox;
 
-    @FXML
-    private ChoiceBox<DataUploadType> dataUploadTypeChoiceBox;
-
-    @FXML
-    private Label rowsFoundLabel;
+    @FXML private Label rowsFoundLabel;
 
     private enum DataUploadType {
         HUT {
@@ -51,7 +45,8 @@ public class DataUploadController extends ScreenController {
             public String toString() {
                 return "Hut";
             }
-        }, CAMPSITES {
+        },
+        CAMPSITES {
             @Override
             public String toString() {
                 return "Campsites";
@@ -66,57 +61,62 @@ public class DataUploadController extends ScreenController {
     }
 
     public void initialize() {
-        dataUploadTypeChoiceBox.setItems(FXCollections.observableArrayList(DataUploadType.values()));
+        dataUploadTypeChoiceBox.setItems(
+                FXCollections.observableArrayList(DataUploadType.values()));
         dataUploadTypeChoiceBox.getSelectionModel().selectFirst();
 
-        selectDataButton.setOnAction(e -> {
-            disableDataUploadTypeChoiceBox();
+        selectDataButton.setOnAction(
+                e -> {
+                    disableDataUploadTypeChoiceBox();
 
-            FileChooser fileChooser = new FileChooser();
-            fileChooser.setTitle("Select a file to be uploaded");
+                    FileChooser fileChooser = new FileChooser();
+                    fileChooser.setTitle("Select a file to be uploaded");
 
-            FileChooser.ExtensionFilter fileExtensionFilter = new FileChooser.ExtensionFilter("Xlsx Files", "*.xlsx");
+                    FileChooser.ExtensionFilter fileExtensionFilter =
+                            new FileChooser.ExtensionFilter("Xlsx Files", "*.xlsx");
 
-            fileChooser.getExtensionFilters().add(fileExtensionFilter);
-            File selectedFile = fileChooser.showOpenDialog(null);
+                    fileChooser.getExtensionFilters().add(fileExtensionFilter);
+                    File selectedFile = fileChooser.showOpenDialog(null);
 
-            if (selectedFile != null) {
-                importDataFile(selectedFile);
-            } else {
-                reset();
-            }
+                    if (selectedFile != null) {
+                        importDataFile(selectedFile);
+                    } else {
+                        reset();
+                    }
+                });
 
-        });
+        // credit to
+        // https://stackoverflow.com/questions/32534113/javafx-drag-and-drop-a-file-into-a-program
+        selectDataButton.setOnDragOver(
+                event -> {
+                    if (event.getGestureSource() != selectDataButton
+                            && event.getDragboard().hasFiles()) {
+                        event.acceptTransferModes(TransferMode.COPY);
+                    }
+                    event.consume();
+                });
 
-        // credit to https://stackoverflow.com/questions/32534113/javafx-drag-and-drop-a-file-into-a-program
-        selectDataButton.setOnDragOver(event -> {
+        selectDataButton.setOnDragDropped(
+                event -> {
+                    Dragboard db = event.getDragboard();
+                    boolean success = false;
 
-            if (event.getGestureSource() != selectDataButton && event.getDragboard().hasFiles()) {
-                event.acceptTransferModes(TransferMode.COPY);
-            }
-            event.consume();
-        });
+                    if (db.hasFiles()) {
+                        File file = db.getFiles().get(0);
+                        importDataFile(file);
+                        success = true;
+                    }
 
-        selectDataButton.setOnDragDropped(event -> {
-            Dragboard db = event.getDragboard();
-            boolean success = false;
+                    event.setDropCompleted(success);
+                    event.consume();
+                });
 
-            if (db.hasFiles()) {
-                File file = db.getFiles().get(0);
-                importDataFile(file);
-                success = true;
-            }
-
-            event.setDropCompleted(success);
-            event.consume();
-        });
-
-        saveDataButton.setOnAction(event -> {
-            handleSaveData();
-            reset();
-        });
+        saveDataButton.setOnAction(
+                event -> {
+                    handleSaveData();
+                    reset();
+                });
     }
-
 
     /**
      * Imports a data file
@@ -128,7 +128,7 @@ public class DataUploadController extends ScreenController {
             List<? extends MapPoint> newData = processInputFile(file);
             if (newData != null && !newData.isEmpty()) {
                 data.addAll(newData);
-                logger.info("Successfully loaded " + newData.size() + " items");
+                logger.info("Successfully loaded {} items", newData.size());
                 setRowsFoundLabel(newData.size());
                 disableSelectDataButton();
                 disableDataUploadTypeChoiceBox();
@@ -141,9 +141,7 @@ public class DataUploadController extends ScreenController {
             alertError("Error processing file: " + error.getMessage());
             reset();
         }
-
     }
-
 
     /**
      * Processes the given file and extracts a list of data points based on the current
@@ -176,17 +174,25 @@ public class DataUploadController extends ScreenController {
      */
     private void handleSaveData() {
         if (dataUploadTypeChoiceBox.getValue() == DataUploadType.CAMPSITES) {
-            List<Campsite> campsites = data.stream().filter(item -> item instanceof Campsite).map((item) -> (Campsite) item).collect(Collectors.toList());
+            List<Campsite> campsites =
+                    data.stream()
+                            .filter(item -> item instanceof Campsite)
+                            .map((item) -> (Campsite) item)
+                            .collect(Collectors.toList());
             if (!campsites.isEmpty() && campsites.size() == data.size()) {
-                getDao().saveCampsites(campsites);
-                logger.info("Successfully saved " + campsites.size() + " items");
+                getNavigationManager().getCampsiteDao().createAll(campsites);
+                logger.info("Successfully saved {} campsites", campsites.size());
                 successPopup("Successfully saved " + campsites.size() + " campsites");
             }
         } else if (dataUploadTypeChoiceBox.getValue() == DataUploadType.HUT) {
-            List<Hut> huts = data.stream().filter(item -> item instanceof Hut).map((item) -> (Hut) item).toList();
+            List<Hut> huts =
+                    data.stream()
+                            .filter(item -> item instanceof Hut)
+                            .map((item) -> (Hut) item)
+                            .toList();
             if (!huts.isEmpty() && huts.size() == data.size()) {
-                getDao().saveHuts(huts);
-                logger.info("Successfully saved " + huts.size() + " items");
+                getNavigationManager().getHutDao().createAll(huts);
+                logger.info("Successfully saved {} huts", huts.size());
                 successPopup("Successfully saved " + huts.size() + " huts");
             }
         }

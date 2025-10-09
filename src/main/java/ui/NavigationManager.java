@@ -86,11 +86,12 @@ public class NavigationManager extends BorderPane {
         walkingRouteDao = dao;
     }
 
-    public void setTripDao(SqlDao<Trip, @NotNull TripBuilder> dao) {
+    public void setTripDao(SqlDao<Trip, TripBuilder> dao) {
         tripDao = dao;
     }
 
-    public void setCulturalContentDao(SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao) {
+    public void setCulturalContentDao(
+            SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao) {
         culturalContentDao = dao;
     }
 
