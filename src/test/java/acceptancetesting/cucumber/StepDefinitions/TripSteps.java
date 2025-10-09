@@ -23,7 +23,6 @@ import java.util.regex.Pattern;
 import org.openpdf.text.pdf.PdfReader;
 import org.openpdf.text.pdf.parser.PdfTextExtractor;
 import service.TripPdfExporter;
-import ui.TripPlannerController;
 
 public class TripSteps {
 
@@ -157,8 +156,10 @@ public class TripSteps {
                         .endDate(LocalDate.parse(end))
                         .build();
     }
+
     @Then("a new trip {string} is created on route {string} with dates {string} {string}")
-    public void aNewTripIsCreatedOnRouteWithDates(String tripName, String route, String startDate, String endDate) {
+    public void aNewTripIsCreatedOnRouteWithDates(
+            String tripName, String route, String startDate, String endDate) {
         assertNotNull(trip, "Trip should not be null");
         assertEquals(trip.getTripName(), tripName);
         assertEquals(trip.getDestination().getName(), route);
@@ -166,46 +167,50 @@ public class TripSteps {
         assertEquals(trip.getEndDate(), LocalDate.parse(endDate));
     }
 
-    //@Given("the user has a trip named {string} with notes {string}")
+    // @Given("the user has a trip named {string} with notes {string}")
 
     @When("the user updates the gear list to add {string}")
     public void theUserUpdatesTheGearListToAdd(String gearItem) {
 
         Map<String, Boolean> gear = new HashMap<>();
         gear.put(gearItem, true);
-        trip = tripDao.update(trip)
-                .gear(gear)
-                .build();
+        trip = tripDao.update(trip).gear(gear).build();
 
         assertEquals(true, gear.get(gearItem), "gear list should match");
     }
 
     @Then("the trip is updated in the database")
     public void theTripIsUpdatedInTheDatabase() {
-        assertEquals(trip.getGear(), Objects.requireNonNull(tripDao.getById(trip.getId())).getGear(), "gear list should match");
+        assertEquals(
+                trip.getGear(),
+                Objects.requireNonNull(tripDao.getById(trip.getId())).getGear(),
+                "gear list should match");
     }
 
     /// ///////
 
-    //@Given("the user has a trip named {string} with notes {string}")
+    // @Given("the user has a trip named {string} with notes {string}")
 
     @When("the user updates the dates from {string} to {string}")
     public void theUserUpdatesTheDatesFromTo(String start, String end) {
         LocalDate startDate = LocalDate.parse(start);
         LocalDate endDate = LocalDate.parse(end);
 
-        trip = tripDao.update(trip)
-                .startDate(startDate)
-                .endDate(endDate)
-                .build();
+        trip = tripDao.update(trip).startDate(startDate).endDate(endDate).build();
 
         assertNotEquals(trip.getStartDate(), endDate, "start date should not match");
     }
 
     @Then("the dates are updated in the database")
     public void theDatesAreUpdatedInTheDatabase() {
-        assertNotEquals(trip.getStartDate(), LocalDate.of(2003, 10, 9), "start date should be updated from previous");
-        assertNotEquals(trip.getEndDate(), LocalDate.of(2003, 10, 11), "end date should be updated from previous");
+        assertNotEquals(
+                trip.getStartDate(),
+                LocalDate.of(2003, 10, 9),
+                "start date should be updated from previous");
+        assertNotEquals(
+                trip.getEndDate(),
+                LocalDate.of(2003, 10, 11),
+                "end date should be updated from previous");
     }
 
     /// ///
@@ -258,17 +263,14 @@ public class TripSteps {
 
         Map<String, Boolean> map = new HashMap<String, Boolean>();
         assertEquals(map, trip.getGear(), "gear list should match. both should be empty");
-
     }
 
     @Then("the {string} is removed from the trip gear list")
-    public void theIsRemovedFromTheTripGearList(String gearItem) {
-
-    }
+    public void theIsRemovedFromTheTripGearList(String gearItem) {}
 
     /// /////
 
-    //@Given("the user has a trip named {string} with notes {string}")
+    // @Given("the user has a trip named {string} with notes {string}")
 
     @When("the user deletes the trip from their trips")
     public void theUserDeletesTheTripFromTheirTrips() {
@@ -279,5 +281,4 @@ public class TripSteps {
     public void theTripIsDeletedFromTheDatabase() {
         assertNull(tripDao.getById(trip.getId()), "trip should not be null");
     }
-
 }
