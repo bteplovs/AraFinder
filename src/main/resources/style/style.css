@@ -305,3 +305,19 @@
     -fx-pref-width: 0px;
 }
 
+
+/* Weather */
+
+.weather-list-view {
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+}
+
+.weather-list-view .list-cell:hover {
+    -fx-cursor: hand;
+}
+
+.weather-list-view .list-cell:selected {
+    -fx-background-color:-primary-background-color;
+    -fx-border-color: -primary-button;
+}

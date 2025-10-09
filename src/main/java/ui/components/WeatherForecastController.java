@@ -9,6 +9,7 @@ import java.text.DecimalFormat;
 import java.time.Clock;
 import java.util.List;
 import java.util.function.Consumer;
+import javafx.beans.binding.Bindings;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -58,6 +59,9 @@ public class WeatherForecastController {
         this.onDayDoubleClicked = onDayDoubleClicked;
     }
 
+    private static final double COLLAPSED_HEIGHT = 50;
+    private static final double EXPANDED_HEIGHT = 130;
+
     @FXML
     private void initialize() {
         setUpListCellFactory();
@@ -78,6 +82,13 @@ public class WeatherForecastController {
         daysListView.setDisable(true);
         daysListView.setMaxHeight(-1);
         daysListView.setPlaceholder(new Label("Weather data loading... "));
+
+        daysListView
+                .maxHeightProperty()
+                .bind(
+                        Bindings.size(daysListView.getItems())
+                                .multiply(COLLAPSED_HEIGHT + 5)// PLUS 5 FOR RANDOM JAVAFX SPACING THAT IS APPLIED :/
+                                .add(EXPANDED_HEIGHT - COLLAPSED_HEIGHT));
 
         Task<List<DailyWeatherSummary>> fetchTask =
                 new Task<>() {
@@ -134,7 +145,7 @@ public class WeatherForecastController {
                             private final Region spacer = new Region();
                             private final Label minMax = new Label();
                             // expanded view
-                            private final VBox expandedPane = new VBox(12);
+                            private final HBox expandedPane = new HBox(12);
                             private final HBox expandedTop = new HBox(20);
                             private final ImageView expandedIcon = new ImageView();
                             private final VBox expandedDetails = new VBox(4);
@@ -152,32 +163,12 @@ public class WeatherForecastController {
                             {
                                 icon.setFitHeight(32);
                                 icon.setFitWidth(32);
-                                day.setStyle("-fx-font-size: 16px;");
-                                minMax.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
                                 HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
                                 collapsedPane.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
                                 collapsedPane.getChildren().addAll(icon, day, spacer, minMax);
 
                                 expandedIcon.setFitHeight(64.0);
                                 expandedIcon.setFitWidth(64.0);
-                                expandedDay.setStyle(
-                                        expandedDay.getStyle()
-                                                + "; -fx-text-fill: -fx-text-base-color;");
-                                expandedTemp.setStyle(
-                                        expandedTemp.getStyle()
-                                                + "; -fx-text-fill: -fx-text-base-color;");
-                                expandedCondition.setStyle(
-                                        expandedCondition.getStyle()
-                                                + "; -fx-text-fill: -fx-text-base-color;");
-                                expandedMinMax.setStyle(
-                                        expandedMinMax.getStyle()
-                                                + "; -fx-text-fill: -fx-text-base-color;");
-                                expandedWind.setStyle(
-                                        expandedWind.getStyle()
-                                                + "; -fx-text-fill: -fx-text-base-color;");
-                                expandedRain.setStyle(
-                                        expandedRain.getStyle()
-                                                + "; -fx-text-fill: -fx-text-base-color;");
 
                                 HBox.setHgrow(expandedSpacer, javafx.scene.layout.Priority.ALWAYS);
 
@@ -189,18 +180,17 @@ public class WeatherForecastController {
                                         .getChildren()
                                         .addAll(expandedMinMax, expandedWind, expandedRain);
                                 expandedExtras.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
-                                expandedTop
+
+                                expandedPane
                                         .getChildren()
                                         .addAll(
                                                 expandedIcon,
                                                 expandedDetails,
                                                 expandedSpacer,
                                                 expandedExtras);
-                                expandedTop.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
 
                                 expandedPane.getChildren().add(expandedTop);
-                                expandedPane.setStyle(
-                                        "-fx-background-color: white; -fx-padding: 24; -fx-background-radius: 12; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 10, 0, 0, 2);");
+                                expandedPane.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
 
                                 cellRoot.setCenter(collapsedPane);
                                 setPrefHeight(Region.USE_COMPUTED_SIZE);
@@ -227,6 +217,16 @@ public class WeatherForecastController {
                                 if (empty || summary == null) {
                                     setGraphic(null);
                                 } else {
+                                    int index = getIndex();
+                                    int lastIndex = getListView().getItems().size() - 1;
+
+                                    if (index == 0) {
+                                        setStyle("-fx-border-radius: 10 10 0 0; ");
+                                    } else if (index == lastIndex) {
+                                        setStyle(
+                                                "-fx-border-radius: 0 0 10 10; -fx-background-radius: 0 0 10 10;");
+                                    }
+
                                     icon.setImage(loadIcon(summary.getDominantIcon()));
                                     day.setText(formatDayName(summary.getDate()));
                                     minMax.setText(
@@ -259,6 +259,9 @@ public class WeatherForecastController {
 
                                     // --- Set the correct initial view ---
                                     cellRoot.setCenter(isSelected() ? expandedPane : collapsedPane);
+                                    setPrefHeight(
+                                            isSelected() ? EXPANDED_HEIGHT : COLLAPSED_HEIGHT);
+
                                     setText(null);
                                     setGraphic(cellRoot);
                                 }
