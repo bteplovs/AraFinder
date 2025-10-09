@@ -7,6 +7,8 @@ import data.model.*;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Stack;
+
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -14,6 +16,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.jetbrains.annotations.NotNull;
 
 public class NavigationManager extends BorderPane {
 
@@ -22,15 +25,17 @@ public class NavigationManager extends BorderPane {
     Stage stage;
     @Deprecated Dao dao;
 
-    SqlDao<Campsite, CampsiteBuilder> campsiteDao;
-    SqlDao<Hut, HutBuilder> hutDao;
-    SqlDao<WalkingRoute, WalkingRouteBuilder> walkingRouteDao;
-    SqlDao<Trip, TripBuilder> tripDao;
-    SqlDao<CulturalContent, CulturalContentBuilder> culturalContentDao;
+    SqlDao<Campsite, @NotNull CampsiteBuilder> campsiteDao;
+    SqlDao<Hut, @NotNull HutBuilder> hutDao;
+    SqlDao<WalkingRoute, @NotNull WalkingRouteBuilder> walkingRouteDao;
+    SqlDao<Trip, @NotNull TripBuilder> tripDao;
+    SqlDao<CulturalContent, @NotNull CulturalContentBuilder> culturalContentDao;
 
     ScreenController currentScreen;
 
     List<ScreenChangeListener> screenChangeListeners;
+
+    private Stack<ScreenController> history;
 
     public NavigationManager(Stage stage) {
         super();
@@ -48,44 +53,44 @@ public class NavigationManager extends BorderPane {
         return dao;
     }
 
-    public SqlDao<Campsite, CampsiteBuilder> getCampsiteDao() {
+    public SqlDao<Campsite, @NotNull CampsiteBuilder> getCampsiteDao() {
         return campsiteDao;
     }
 
-    public SqlDao<Hut, HutBuilder> getHutDao() {
+    public SqlDao<Hut, @NotNull HutBuilder> getHutDao() {
         return hutDao;
     }
 
-    public SqlDao<WalkingRoute, WalkingRouteBuilder> getWalkingRouteDao() {
+    public SqlDao<WalkingRoute, @NotNull WalkingRouteBuilder> getWalkingRouteDao() {
         return walkingRouteDao;
     }
 
-    public SqlDao<Trip, TripBuilder> getTripDao() {
+    public SqlDao<Trip, @NotNull TripBuilder> getTripDao() {
         return tripDao;
     }
 
-    public SqlDao<CulturalContent, CulturalContentBuilder> getCulturalContentDao() {
+    public SqlDao<CulturalContent, @NotNull CulturalContentBuilder> getCulturalContentDao() {
         return culturalContentDao;
     }
 
-    public void setCampsiteDao(SqlDao<Campsite, CampsiteBuilder> dao) {
+    public void setCampsiteDao(SqlDao<Campsite, @NotNull CampsiteBuilder> dao) {
         campsiteDao = dao;
         ;
     }
 
-    public void setHutDao(SqlDao<Hut, HutBuilder> dao) {
+    public void setHutDao(SqlDao<Hut, @NotNull HutBuilder> dao) {
         hutDao = dao;
     }
 
-    public void setWalkingRouteDao(SqlDao<WalkingRoute, WalkingRouteBuilder> dao) {
+    public void setWalkingRouteDao(SqlDao<WalkingRoute, @NotNull WalkingRouteBuilder> dao) {
         walkingRouteDao = dao;
     }
 
-    public void setTripDao(SqlDao<Trip, TripBuilder> dao) {
+    public void setTripDao(SqlDao<Trip, @NotNull TripBuilder> dao) {
         tripDao = dao;
     }
 
-    public void setCulturalContentDao(SqlDao<CulturalContent, CulturalContentBuilder> dao) {
+    public void setCulturalContentDao(SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao) {
         culturalContentDao = dao;
     }
 
@@ -124,6 +129,8 @@ public class NavigationManager extends BorderPane {
             stage.setTitle(screenController.getTitle());
             this.setCenter(loadScreen);
             stage.show();
+
+            updateHistory(screenController);
 
             for (ScreenChangeListener screenChangeListener : screenChangeListeners) {
                 screenChangeListener.onScreenChanged();
@@ -173,6 +180,17 @@ public class NavigationManager extends BorderPane {
         } catch (Exception e) {
             logger.error("Failed to load screen", e);
         }
+    }
+
+    private void updateHistory(ScreenController screenController) {
+        if (  screenController.getScreenId().isBasePage()) {
+            this.history.clear();
+        }
+        this.history.push(screenController);
+    }
+
+    public void navigateToPreviousScreen() {
+       setScreen(history.pop());
     }
 
     public ScreenController getCurrentScreen() {
