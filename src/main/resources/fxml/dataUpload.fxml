@@ -1,17 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ChoiceBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.ColumnConstraints?>
-<?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.RowConstraints?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-
-<GridPane hgap="10.0" minHeight="200.0" minWidth="200.0" vgap="10.0" xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.DataUploadController">
+<GridPane hgap="10.0" minHeight="200.0" minWidth="200.0" vgap="10.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.DataUploadController">
    <columnConstraints>
       <ColumnConstraints hgrow="ALWAYS" minWidth="130.0" percentWidth="15.0" />
       <ColumnConstraints hgrow="SOMETIMES" minWidth="-Infinity" percentWidth="85.0" />
@@ -28,7 +21,7 @@
       <VBox prefHeight="200.0" prefWidth="100.0" GridPane.rowIndex="1">
          <children>
             <Label text="Select Data" />
-            <Label text="Select or drop data you want to upload (.xlsx supported)" wrapText="true" />
+            <Label styleClass="secondary" text="Select or drop data you want to upload (.xlsx supported)" wrapText="true" />
          </children>
       </VBox>
       <HBox alignment="CENTER_LEFT" spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
