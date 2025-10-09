@@ -31,15 +31,15 @@ import service.weather.WeatherUtils;
  */
 public class WeatherChartsController extends ScreenController {
 
-    @FXML private Label summaryWind;
-    @FXML private Label summarySunrise;
-    @FXML private Label summarySunset;
+    @FXML private Label summaryWindLabel;
+    @FXML private Label summarySunriseLabel;
+    @FXML private Label summarySunsetLabel;
     @FXML private ProgressBar humidityBar;
-    @FXML private Label summaryHumidity;
-    @FXML private Label summaryVisibility;
+    @FXML private Label summaryHumidityLabel;
+    @FXML private Label summaryVisibilityLabel;
     @FXML private StackPane sunGauge;
-    @FXML private Label summaryTemp;
-    @FXML private Label summaryPressure;
+    @FXML private Label summaryTempLabel;
+    @FXML private Label summaryPressurelabel;
     @FXML private Label summaryLabel;
     @FXML private Label dateLabel;
     @FXML private AreaChart<Number, Number> weatherChart;
@@ -177,28 +177,30 @@ public class WeatherChartsController extends ScreenController {
             showSeries(selectedChart);
         }
 
-        summaryTemp.setText(
+        summaryTempLabel.setText(
                 String.format(
                         "%.1f° / %.1f°", currentSummary.getMinTemp(), currentSummary.getMaxTemp()));
-        summaryWind.setText(String.format("%.1f km/h", currentSummary.getAverageWindSpeed()));
-        summaryHumidity.setText(String.format("%.0f%%", currentSummary.getAverageHumidity()));
-        summaryPressure.setText(String.format("%d hPa", (int) currentSummary.getAveragePressure()));
-        summaryWind.setText(
+        summaryWindLabel.setText(String.format("%.1f km/h", currentSummary.getAverageWindSpeed()));
+        summaryHumidityLabel.setText(String.format("%.0f%%", currentSummary.getAverageHumidity()));
+        summaryPressurelabel.setText(
+                String.format("%d hPa", (int) currentSummary.getAveragePressure()));
+        summaryWindLabel.setText(
                 String.format(
                         "%.1f km/h %s",
                         currentSummary.getAverageWindSpeed(),
                         WeatherUtils.formatWindDir(currentSummary.getAverageWindDirection())));
-        summarySunrise.setText(currentSummary.getSunrise().format(TIME_FORMATTER).toLowerCase());
-        summarySunset.setText(currentSummary.getSunset().format(TIME_FORMATTER).toLowerCase());
+        summarySunriseLabel.setText(
+                currentSummary.getSunrise().format(TIME_FORMATTER).toLowerCase());
+        summarySunsetLabel.setText(currentSummary.getSunset().format(TIME_FORMATTER).toLowerCase());
 
         updateSunGauge(
                 currentSummary.getSunrise(), currentSummary.getSunset(), LocalDateTime.now());
 
         humidityBar.setProgress(currentSummary.getAverageHumidity() / 100.0);
-        summaryHumidity.setText(
+        summaryHumidityLabel.setText(
                 String.format("%d%%", Math.round(currentSummary.getAverageHumidity())));
 
-        summaryVisibility.setText(
+        summaryVisibilityLabel.setText(
                 String.format("%d km", Math.round(currentSummary.getVisibility() / 1000.0)));
 
         prevDayButton.setDisable(currentIndex == 0);

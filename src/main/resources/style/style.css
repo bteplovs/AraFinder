@@ -128,6 +128,31 @@
     -fx-max-width: Infinity;
 }
 
+/* combo box */
+.combo-box {
+    -fx-background-color: -secondary-button;
+    -fx-text-fill: -primary-text-color;
+    -fx-border-color: -border-color;
+    -fx-padding: 8px 16px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 2, 0, 0, 1);
+}
+
+.combo-box:hover,
+.combo-box:focused {
+    -fx-background-color: -secondary-accent-button;
+}
+
+.combo-box .label {
+    -fx-text-fill: -primary-text-color;
+    -fx-font-size: 14px;
+    -fx-padding: 0 10px 0 0;
+    -fx-max-width: Infinity;
+}
+
+
 /* text fields */
 .text-field {
     -fx-background-color: -secondary-button;
@@ -310,3 +335,26 @@
     -fx-pref-width: 0px;
 }
 
+
+/* Weather */
+
+.weather-list-view {
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+}
+
+.weather-list-view .list-cell:hover {
+    -fx-cursor: hand;
+}
+
+.weather-list-view .list-cell:selected {
+    -fx-background-color:-primary-background-color;
+    -fx-border-color: -primary-button;
+}
+
+.weather-card {
+    -fx-background-color:-primary-background-color;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 2, 0, 0, 1) ;
+}

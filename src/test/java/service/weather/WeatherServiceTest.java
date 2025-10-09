@@ -1,24 +1,210 @@
 package service.weather;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyDouble;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 import com.google.gson.Gson;
 import data.model.Point;
-import java.io.IOException;
-import java.net.URISyntaxException;
-import java.time.LocalDate;
+import java.time.*;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import service.weather.DTO.OneHourIntervalDTO;
+import service.weather.DTO.ThreeHourIntervalDTO;
+import service.weather.alpinemodel.AlpineModelService;
 
 @ExtendWith(MockitoExtension.class)
 public class WeatherServiceTest {
+
+    private final Gson gson = new Gson();
+    @Mock private AlpineModelService model;
+    @Mock private OpenWeatherMapClient client;
+    private WeatherService weatherService;
+    private Point testPoint;
+
+    @BeforeEach
+    void setUp() {
+        weatherService = new WeatherService(client, model);
+        testPoint = new Point(-43.5321, 172.6363);
+    }
+
+    @Test
+    @DisplayName("Should return a valid 5 day forecast on successful API call")
+    void getFiveDayThreeHourForecast() throws Exception {
+        // configure mock client to return a successful response
+        ThreeHourIntervalDTO mockThreeHourIntervalDTO =
+                gson.fromJson(validJSONResponse(), ThreeHourIntervalDTO.class);
+        when(client.fetchForecastData(anyDouble(), anyDouble()))
+                .thenReturn(mockThreeHourIntervalDTO);
+
+        List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
+
+        assertThat(forecasts).hasSize(5);
+
+        DailyWeatherSummary firstDay = forecasts.get(0);
+        assertThat(firstDay.getDate()).isEqualTo(LocalDate.of(2025, 9, 13));
+        assertThat(firstDay.getDate()).isEqualTo(LocalDate.of(2025, 9, 13));
+        assertThat(firstDay.getMinTemp()).isEqualTo(3.9);
+        assertThat(firstDay.getMaxTemp()).isEqualTo(5.0);
+        assertThat(firstDay.getAveragePressure()).isEqualTo(1020);
+        assertThat(firstDay.getDominantCondition()).isEqualTo("light snow");
+        assertThat(firstDay.getTotalSnow()).isEqualTo(0.5);
+        assertThat(firstDay.getTotalRain()).isEqualTo(0.0);
+
+        DailyWeatherSummary secondDay = forecasts.get(1);
+        assertThat(secondDay.getDate()).isEqualTo(LocalDate.of(2025, 9, 14));
+        assertThat(secondDay.getMaxTemp()).isEqualTo(9.0);
+        assertThat(secondDay.getMinTemp()).isEqualTo(7.0);
+        assertThat(secondDay.getDominantCondition()).isEqualTo("scattered clouds");
+        assertThat(secondDay.getTotalSnow()).isEqualTo(0.0); // Snow was null
+    }
+
+    @Test
+    @DisplayName("Converts wind speed from m/s to km/h")
+    void convertsWindSpeed() throws Exception {
+        // language=json
+        String json =
+                """
+                {
+                    "cod": "200",
+                    "list": [
+                    {
+                    "dt": 1757721600, "dt_txt": "2025-09-13 12:00:00",
+                    "main": { "temp": 10.0, "feels_like": 9.5, "temp_min": 9.0, "temp_max": 11.0, "pressure": 1012, "humidity": 70 },
+                    "weather": [{ "description": "breeze", "icon": "02d" }],
+                    "clouds": { "all": 20 },
+                    "wind": { "speed": 2.0, "deg": 90, "gust": 3.0 },
+                    "visibility": 10000, "pop": 0.75, "rain": null, "snow": null
+                    }
+                ]
+                }
+                """;
+        ThreeHourIntervalDTO mockThreeHourIntervalDTO =
+                gson.fromJson(json, ThreeHourIntervalDTO.class);
+        when(client.fetchForecastData(anyDouble(), anyDouble()))
+                .thenReturn(mockThreeHourIntervalDTO);
+
+        List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
+
+        assertThat(forecasts).hasSize(1);
+        DailyWeatherSummary firstDay = forecasts.get(0);
+
+        assertThat(firstDay.getAverageWindSpeed()).isEqualTo(7.2);
+        assertThat(firstDay.getAveragePressure()).isEqualTo(1012);
+        assertThat(firstDay.getDominantCondition()).isEqualTo("breeze");
+    }
+
+    @Test
+    void whenListIsNullReturnsEmptyList() throws Exception {
+
+        List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(null);
+        assertThat(forecasts).isEmpty();
+    }
+
+    @Test
+    void skipMainObjectMissingEntries() throws Exception {
+        // language=json
+        String json =
+                """
+        {
+            "cod": "200",
+            "list": [
+                { "dt": 1757721600, "main": null, "weather": [{"description":"a"}] },
+                {
+                    "dt": 1757808000,
+                    "main": { "temp": 10.0, "feels_like": 9.5, "temp_min": 9.0, "temp_max": 11.0, "pressure": 1012, "humidity": 70 },
+                    "weather": [{"description":"b", "icon":"01d"}],
+                    "wind": { "speed": 1.0, "deg": 90 },
+                    "clouds": { "all": 20 },
+                    "pop": 0.1
+                }
+            ]
+        }
+        """;
+        ThreeHourIntervalDTO mockDto = gson.fromJson(json, ThreeHourIntervalDTO.class);
+        when(client.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockDto);
+        List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
+
+        assertThat(forecasts).hasSize(1);
+        assertThat(forecasts.get(0).getDominantCondition()).isEqualTo("b");
+    }
+
+    @Nested
+    class ModelIntegrationTests {
+
+        @Test
+        void alpinePathUsesModelWhenElevationIsSufficient() throws Exception {
+
+            var start = LocalDateTime.of(2025, 8, 1, 0, 0);
+            var hourly = TestUtils.hourly(start, 168);
+
+            OneHourIntervalDTO response = TestUtils.toHistoryDto(hourly);
+            when(client.fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), anyInt()))
+                    .thenReturn(response);
+            when(model.predict(anyList(), anyDouble(), anyDouble(), anyDouble()))
+                    .thenReturn(new float[48 * 8]);
+
+            var point = new data.model.Point(170.142, -43.595, 1200.0);
+            var clock =
+                    Clock.fixed(
+                            start.atZone(ZoneId.of("Pacific/Auckland")).toInstant(),
+                            ZoneId.of("UTC"));
+            var out = weatherService.getAlpineForecast(point, clock);
+
+            assertNotNull(out);
+            verify(model, times(1)).predict(anyList(), anyDouble(), anyDouble(), anyDouble());
+            verify(client, times(1))
+                    .fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), anyInt());
+        }
+
+        @Test
+        void nonAlpineFallsBackToOWM() throws Exception {
+
+            var response =
+                    TestUtils.toForecastDto(
+                            TestUtils.every3h(LocalDateTime.of(2025, 8, 1, 0, 0), 16));
+            when(client.fetchForecastData(anyDouble(), anyDouble())).thenReturn(response);
+
+            var point = new data.model.Point(170.142, -43.595, 400.0);
+            var out = weatherService.getAlpineForecast(point, Clock.systemUTC());
+
+            assertNotNull(out);
+            verify(model, atMost(1)).predict(anyList(), anyDouble(), anyDouble(), anyDouble());
+            verify(client, atLeastOnce()).fetchForecastData(anyDouble(), anyDouble());
+        }
+
+        @Test
+        void alpineBoundary() throws Exception {
+
+            var start = LocalDateTime.of(2025, 8, 1, 0, 0);
+            var hourly = TestUtils.hourly(start, 168);
+
+            OneHourIntervalDTO response = TestUtils.toHistoryDto(hourly);
+            when(client.fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), anyInt()))
+                    .thenReturn(response);
+            when(model.predict(anyList(), anyDouble(), anyDouble(), anyDouble()))
+                    .thenReturn(new float[48 * 8]);
+
+            var point = new data.model.Point(170.142, -43.595, 800.0);
+            var clock =
+                    Clock.fixed(
+                            start.atZone(ZoneId.of("Pacific/Auckland")).toInstant(),
+                            ZoneId.of("UTC"));
+            var out = weatherService.getAlpineForecast(point, clock);
+
+            assertNotNull(out);
+            verify(model, atLeast(1)).predict(anyList(), anyDouble(), anyDouble(), anyDouble());
+            verify(client, atLeastOnce())
+                    .fetchHistoryData(anyDouble(), anyDouble(), any(Instant.class), anyInt());
+        }
+    }
 
     /**
      * Provides a complete, sample JSON response mimicking the OpenWeatherMap API.
@@ -95,116 +281,5 @@ public class WeatherServiceTest {
                   ]
                 }
         """;
-    }
-
-    private final Gson gson = new Gson();
-
-    @Mock private OpenWeatherMapClient mockClient;
-
-    private WeatherService weatherService;
-    private Point testPoint;
-
-    @BeforeEach
-    void setUp() throws URISyntaxException, IOException, InterruptedException {
-        weatherService = new WeatherService(mockClient);
-        // Christchurch coords
-        testPoint = new Point(-43.5321, 172.6363);
-    }
-
-    @Test
-    @DisplayName("Should return a valid 5 day forecast on successful API call")
-    void getFiveDayThreeHourForecast() throws Exception {
-        // configure mock client to return a successful response
-        WeatherDTO mockWeatherDTO = gson.fromJson(validJSONResponse(), WeatherDTO.class);
-        when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockWeatherDTO);
-
-        List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
-
-        assertThat(forecasts).hasSize(5);
-
-        DailyWeatherSummary firstDay = forecasts.get(0);
-        assertThat(firstDay.getDate()).isEqualTo(LocalDate.of(2025, 9, 13));
-        assertThat(firstDay.getDate()).isEqualTo(LocalDate.of(2025, 9, 13));
-        assertThat(firstDay.getMinTemp()).isEqualTo(3.9);
-        assertThat(firstDay.getMaxTemp()).isEqualTo(5.0);
-        assertThat(firstDay.getAveragePressure()).isEqualTo(1020);
-        assertThat(firstDay.getDominantCondition()).isEqualTo("light snow");
-        assertThat(firstDay.getTotalSnow()).isEqualTo(0.5);
-        assertThat(firstDay.getTotalRain()).isEqualTo(0.0);
-
-        DailyWeatherSummary secondDay = forecasts.get(1);
-        assertThat(secondDay.getDate()).isEqualTo(LocalDate.of(2025, 9, 14));
-        assertThat(secondDay.getMaxTemp()).isEqualTo(9.0);
-        assertThat(secondDay.getMinTemp()).isEqualTo(7.0);
-        assertThat(secondDay.getDominantCondition()).isEqualTo("scattered clouds");
-        assertThat(secondDay.getTotalSnow()).isEqualTo(0.0); // Snow was null
-    }
-
-    @Test
-    @DisplayName("Converts wind speed from m/s to km/h")
-    void convertsWindSpeed() throws Exception {
-        // language=json
-        String json =
-                """
-                {
-                    "cod": "200",
-                    "list": [
-                    {
-                    "dt": 1757721600, "dt_txt": "2025-09-13 12:00:00",
-                    "main": { "temp": 10.0, "feels_like": 9.5, "temp_min": 9.0, "temp_max": 11.0, "pressure": 1012, "humidity": 70 },
-                    "weather": [{ "description": "breeze", "icon": "02d" }],
-                    "clouds": { "all": 20 },
-                    "wind": { "speed": 2.0, "deg": 90, "gust": 3.0 },
-                    "visibility": 10000, "pop": 0.75, "rain": null, "snow": null
-                    }
-                ]
-                }
-                """;
-        WeatherDTO mockWeatherDTO = gson.fromJson(json, WeatherDTO.class);
-        when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockWeatherDTO);
-
-        List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
-
-        assertThat(forecasts).hasSize(1);
-        DailyWeatherSummary firstDay = forecasts.get(0);
-
-        assertThat(firstDay.getAverageWindSpeed()).isEqualTo(7.2);
-        assertThat(firstDay.getAveragePressure()).isEqualTo(1012);
-        assertThat(firstDay.getDominantCondition()).isEqualTo("breeze");
-    }
-
-    @Test
-    void whenListIsNullReturnsEmptyList() throws Exception {
-
-        List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(null);
-        assertThat(forecasts).isEmpty();
-    }
-
-    @Test
-    void skipMainObjectMissingEntries() throws Exception {
-        // language=json
-        String json =
-                """
-        {
-            "cod": "200",
-            "list": [
-                { "dt": 1757721600, "main": null, "weather": [{"description":"a"}] },
-                {
-                    "dt": 1757808000,
-                    "main": { "temp": 10.0, "feels_like": 9.5, "temp_min": 9.0, "temp_max": 11.0, "pressure": 1012, "humidity": 70 },
-                    "weather": [{"description":"b", "icon":"01d"}],
-                    "wind": { "speed": 1.0, "deg": 90 },
-                    "clouds": { "all": 20 },
-                    "pop": 0.1
-                }
-            ]
-        }
-        """;
-        WeatherDTO mockDto = gson.fromJson(json, WeatherDTO.class);
-        when(mockClient.fetchForecastData(anyDouble(), anyDouble())).thenReturn(mockDto);
-        List<DailyWeatherSummary> forecasts = weatherService.getFiveDayThreeHourForecast(testPoint);
-
-        assertThat(forecasts).hasSize(1);
-        assertThat(forecasts.get(0).getDominantCondition()).isEqualTo("b");
     }
 }

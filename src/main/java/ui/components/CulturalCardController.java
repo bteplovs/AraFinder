@@ -17,6 +17,7 @@ import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
 import ui.AddCulturalContentController;
 import ui.DetailedViewController;
+import ui.utils.ExternalURIHandler;
 
 /** The controller for each card of cultural content shown in the detailed view screen */
 public class CulturalCardController {
@@ -97,39 +98,9 @@ public class CulturalCardController {
      * on this, opens the URL that is stored for the specific cultural content. Inspired from stack overflow
      * <a href="https://stackoverflow.com/questions/5226212/how-to-open-url-in-default-webbrowser-using-java">...</a>
      *
-     * @throws IOException if opening the url fails
      */
     @FXML
-    void onInfoButtonClicked() throws IOException {
-        String os = System.getProperty("os.name").toLowerCase();
-        if (os.contains("win")) {
-            Runtime rt = Runtime.getRuntime();
-            rt.exec("rundll32 url.dll,FileProtocolHandler " + culturalContent.getUrl());
-        } else if (os.contains("mac")) {
-            Runtime rt = Runtime.getRuntime();
-            rt.exec("open " + culturalContent.getUrl());
-        } else if (os.contains("nux") || os.contains("lin")) {
-            Runtime rt = Runtime.getRuntime();
-            String[] browsers = {
-                "google-chrome",
-                "firefox",
-                "mozilla",
-                "epiphany",
-                "konqueror",
-                "netscape",
-                "opera",
-                "links",
-                "lynx"
-            };
-            StringBuilder cmd = new StringBuilder();
-            for (int i = 0; i < browsers.length; i++)
-                if (i == 0)
-                    cmd.append(String.format("%s \"%s\"", browsers[i], culturalContent.getUrl()));
-                else
-                    cmd.append(
-                            String.format(" || %s \"%s\"", browsers[i], culturalContent.getUrl()));
-            // If the first didn't work, try the next browser and so on
-            rt.exec(new String[] {"sh", "-c", cmd.toString()});
-        }
+    void onInfoButtonClicked() {
+        ExternalURIHandler.openWebpage(culturalContent.getUrl());
     }
 }
