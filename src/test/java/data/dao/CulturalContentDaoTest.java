@@ -63,6 +63,7 @@ public class CulturalContentDaoTest
         return dao.create()
                 .image("file:///csse/www/html/UC-Calendar-Extra.png")
                 .info("Look ma, a calendar!")
+                .maoriInfo("Kia-ora")
                 .point(pointA)
                 .build();
     }
@@ -73,6 +74,7 @@ public class CulturalContentDaoTest
                 .url(
                         "https://git.git/repo/here/-/merge_requests/90/")
                 .info("omg get this merged already")
+                .maoriInfo("Kia-ora")
                 .point(pointB)
                 .build();
     }
@@ -85,6 +87,7 @@ public class CulturalContentDaoTest
                         "According to law "
                                 + i
                                 + " of aviation, there is no way a bee should be able to fly.")
+                .maoriInfo("Kia-ora")
                 .url("https://eng-git.canterbury.ac.nz/course-2025/seng202-25-team" + i)
                 .build();
     }
@@ -101,12 +104,14 @@ public class CulturalContentDaoTest
                         .url(
                                 "https://git.git/repo/here/-/merge_requests/90/")
                         .info("omg get this merged already")
+                        .maoriInfo("Kia-ora")
                         .point(pointB)
                         .build();
 
         CulturalContent n =
                 dao.update(original)
                         .info("owo merwge pls ☞☜")
+                        .maoriInfo("Morena")
                         .image(
                                 "https://eng-git.canterbury.ac.nz/uploads/-/system/project/avatar/24927/arafinder-logo.png")
                         .build();
@@ -117,6 +122,7 @@ public class CulturalContentDaoTest
                 "https://git.git/repo/here/-/merge_requests/90/",
                 n.getUrl());
         assertEquals("owo merwge pls ☞☜", n.getInfo());
+        assertEquals("Morena", n.getMaoriInfo());
         assertEquals(
                 "https://eng-git.canterbury.ac.nz/uploads/-/system/project/avatar/24927/arafinder-logo.png",
                 n.getImage());

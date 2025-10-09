@@ -1,9 +1,7 @@
 package service.weather;
 
-
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -16,10 +14,9 @@ import java.time.Duration;
  * Responsible for all communication with the OpenWeatherMap API.
  * This class handles the building of HTTP requests, sending them, and deserializing the JSON responses
  */
-
 public class OpenWeatherMapClient {
 
-    private static final String API_KEY = System.getenv("API_KEY");
+    private static String API_KEY = System.getenv("API_KEY");
     private static final String API_URL = "https://api.openweathermap.org/data/2.5/forecast";
 
     private final HttpClient client;
@@ -34,6 +31,18 @@ public class OpenWeatherMapClient {
         this.gson = new Gson();
     }
 
+    public static void setApiKey(String key) {
+        API_KEY = key;
+    }
+
+    public static boolean hasApiKey() {
+        return API_KEY != null && !API_KEY.isBlank();
+    }
+
+    public static String getApiKey() {
+        return API_KEY;
+    }
+
     /**
      * Executes an HTTP GET request to OpenWeatherMap API to fetch raw forecast data
      *
@@ -45,19 +54,23 @@ public class OpenWeatherMapClient {
      * @throws InterruptedException     if the API is not configured
      * @throws JsonSyntaxException      if the API response body cannot be parsed into WeatherDTO Object
      */
-    public WeatherDTO fetchForecastData(double latitude, double longitude) throws URISyntaxException, IOException, InterruptedException {
+    public WeatherDTO fetchForecastData(double latitude, double longitude)
+            throws URISyntaxException, IOException, InterruptedException {
 
         if (API_KEY == null || API_KEY.trim().isEmpty()) {
             throw new IllegalStateException("Weather API Key not found.");
         }
-        String url = String.format("%s?lat=%.6f&lon=%.6f&appid=%s&units=metric",
-                API_URL, latitude, longitude, API_KEY);
+        String url =
+                String.format(
+                        "%s?lat=%.6f&lon=%.6f&appid=%s&units=metric",
+                        API_URL, latitude, longitude, API_KEY);
 
-        HttpRequest request = (HttpRequest.newBuilder()
-                .uri(new URI(url))
-                .timeout(Duration.ofSeconds(10))
-                .GET()
-                .build());
+        HttpRequest request =
+                HttpRequest.newBuilder()
+                        .uri(new URI(url))
+                        .timeout(Duration.ofSeconds(10))
+                        .GET()
+                        .build();
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
