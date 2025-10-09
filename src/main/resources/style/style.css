@@ -19,7 +19,7 @@
     -primary-accent-button: #006600;
 
     -secondary-button: white;
-    -secondary-accent-button: #f9fafb;
+    -secondary-accent-button: #f3f3f3;
 
     /* universal styles */
     -fx-background-color: -primary-background-color;
@@ -66,6 +66,18 @@
     -fx-background-color: -secondary-accent-button;
 }
 
+.button.go-back-button {
+    -fx-background-color: -secondary-button;
+    -fx-text-fill: -primary-text-color;
+    -fx-padding: 4px;
+    -fx-perf-width: 10px;
+    -fx-pref-height: 10px;
+    -fx-effect: none;
+}
+
+.button.go-back-button:hover {
+    -fx-background-color: -secondary-accent-button;
+}
 /* Label. sub styles:
     - heading
     - name (for AraFinder brand consistency)

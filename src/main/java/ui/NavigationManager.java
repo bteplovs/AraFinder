@@ -35,7 +35,7 @@ public class NavigationManager extends BorderPane {
 
     List<ScreenChangeListener> screenChangeListeners;
 
-    private Stack<ScreenController> history;
+    private final Stack<ScreenController> history = new Stack<>();
 
     public NavigationManager(Stage stage) {
         super();
@@ -183,14 +183,15 @@ public class NavigationManager extends BorderPane {
     }
 
     private void updateHistory(ScreenController screenController) {
-        if (  screenController.getScreenId().isBasePage()) {
+        if (screenController.getScreenId().isBasePage()) {
             this.history.clear();
         }
         this.history.push(screenController);
     }
 
     public void navigateToPreviousScreen() {
-       setScreen(history.pop());
+       history.pop(); // remove the screen we are on
+        setScreen(history.pop());
     }
 
     public ScreenController getCurrentScreen() {
