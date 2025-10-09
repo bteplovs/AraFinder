@@ -149,6 +149,11 @@ public class TripCardController {
         Button exportButton = new Button("Export PDF");
         Button viewButton = new Button("View Location");
 
+        editButton.getStyleClass().add("secondary");
+        deleteButton.getStyleClass().add("secondary");
+        exportButton.getStyleClass().add("secondary");
+        viewButton.getStyleClass().add("secondary");
+
         editButton.setMaxWidth(Double.MAX_VALUE);
         deleteButton.setMaxWidth(Double.MAX_VALUE);
         exportButton.setMaxWidth(Double.MAX_VALUE);
