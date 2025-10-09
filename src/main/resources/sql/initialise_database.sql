@@ -15,7 +15,8 @@ CREATE TABLE IF NOT EXISTS cultural_content
 (
     content_id    INTEGER PRIMARY KEY AUTOINCREMENT,
     image         VARCHAR(255),
-    text_info     TEXT,
+    text_info     VARCHAR(255)      NOT NULL,
+    maori_text_info VARCHAR(255)    NOT NULL,
     url           VARCHAR(255),
     campsite      INTEGER,
     hut           INTEGER,
