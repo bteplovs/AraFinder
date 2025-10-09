@@ -138,7 +138,7 @@ public class TripPlannerController extends ScreenController {
                 .bind(
                         Bindings.size(gearListView.getItems())
                                 .multiply(gearListView.getFixedCellSize())
-                                .add(2));
+                                .add(4));
 
         gearListView.setCellFactory(
                 listView ->

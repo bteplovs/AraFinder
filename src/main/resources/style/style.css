@@ -291,7 +291,7 @@
 /* explore page styles */
 .popover-content-box .list-view {
     -fx-border-color: transparent;
-    -fx-background-color: transparent;
+    -fx-background-color: -primary-background-color;
 
 }
 
@@ -313,7 +313,7 @@
 /* trip planning styles */
 
 .combobox .box {
-    -fx-background-color: transparent;
+    -fx-background-color: -background-primary;
     -fx-border-color: -border-color;
     -fx-border-radius: 5px;
     -fx-border-width: 1px;
@@ -328,7 +328,7 @@
 
 /* styles */
 .combobox .list-view {
-    -fx-background-color: transparent;
+    -fx-background-color:  -primary-background-color;
 
 }
 
@@ -340,7 +340,6 @@
     -fx-text-fill: -primary-text-color;
     -fx-border-color: -border-color;
     -fx-border-radius: 10px;
-    -fx-border-radius: 5px;
     -fx-border-width: 1px;
 }
 
@@ -366,7 +365,7 @@
 }
 
 .check-list-view, .list-view {
-    -fx-background-color: transparent;
+    -fx-background-color: -primary-background-color;
     -fx-border-color: -border-color;
     -fx-border-radius: 5px;
     -fx-border-width: 1px;
