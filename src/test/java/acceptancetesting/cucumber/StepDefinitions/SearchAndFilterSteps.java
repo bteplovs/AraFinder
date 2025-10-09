@@ -8,28 +8,23 @@ import data.filter.WalkingRouteFilterBuilder;
 import data.model.Difficulty;
 import data.model.WalkingRoute;
 import data.repository.DatabaseManager;
-import io.cucumber.java.AfterAll;
 import io.cucumber.java.Before;
-import io.cucumber.java.BeforeAll;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.*;
 import java.util.stream.Collectors;
 import service.DifficultyNormaliser;
 import service.xlsximporter.XlsxImporter;
 import service.xlsximporter.parsers.WalkingRouteRowParser;
 
-public class SearchAndFilterSteps  {
+public class SearchAndFilterSteps {
 
     private WalkingRouteDao walkingRouteDao;
     private WalkingRouteFilterBuilder walkingRouteFilterBuilder;
 
     private int numberOfWalkingRoutes;
-
 
     @Before
     public void before() throws IOException {
@@ -169,8 +164,6 @@ public class SearchAndFilterSteps  {
                                 walkingRoute ->
                                         regions.contains(walkingRoute.getRegion().toLowerCase())));
     }
-
-
 
     /**
      * Normalizes a comma-separated string of regions into a Set. This is just a helper for taking an array in cucumber

@@ -3,7 +3,6 @@ package acceptancetesting.cucumber.StepDefinitions;
 import data.repository.DatabaseManager;
 import io.cucumber.java.AfterAll;
 import io.cucumber.java.BeforeAll;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

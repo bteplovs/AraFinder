@@ -8,9 +8,7 @@ import data.dao.TripDao;
 import data.dao.WalkingRouteDao;
 import data.model.*;
 import data.repository.DatabaseManager;
-import io.cucumber.java.AfterAll;
 import io.cucumber.java.Before;
-import io.cucumber.java.BeforeAll;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -18,7 +16,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.Comparator;
 import java.util.Map;
 import java.util.regex.Pattern;
 import org.openpdf.text.pdf.PdfReader;
@@ -117,6 +114,4 @@ public class TripSteps {
         assertNotNull(tripFromDb, "Trip should not be null");
         assertEquals(tripFromDb.getTripName(), trip.getTripName(), "Trip should be the same");
     }
-
-
 }
