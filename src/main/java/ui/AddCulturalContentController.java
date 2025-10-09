@@ -31,12 +31,17 @@ public class AddCulturalContentController {
     private static final Logger logger = LogManager.getLogger(AddCulturalContentController.class);
 
     private final BooleanProperty contentChanged = new SimpleBooleanProperty(false);
+    private final BooleanProperty validKaupapaMaori = new SimpleBooleanProperty(false);
 
     MapPoint mapPoint;
     SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao;
     DetailedViewController detailedViewController;
-    Boolean editMode = false;
+    boolean editMode = false;
     CulturalContent editedCulturalContent;
+
+    boolean validInfo = false;
+    boolean validMaoriInfo = false;
+    boolean validUrl = true;
 
     @FXML TextField urlTextField;
     @FXML TextArea infoTextBox;
@@ -67,7 +72,8 @@ public class AddCulturalContentController {
                 .textProperty()
                 .addListener(
                         (observable, oldValue, newValue) -> {
-                            validateInfo(infoTextBox, infoErrorLabel, charCounterLabel);
+                            validateInfo();
+                            validateKaupapaMaori();
                         });
 
         urlTextField
@@ -75,15 +81,17 @@ public class AddCulturalContentController {
                 .addListener(
                         (observable, oldValue, newValue) -> {
                             validateURL(urlTextField.getText());
+                            validateKaupapaMaori();
                         });
 
         maoriInfoTextBox
                 .textProperty()
                 .addListener(
                         (observable, oldValue, newValue) -> {
-                            validateInfo(
-                                    maoriInfoTextBox, maoriInfoErrorLabel, maoriCharCounterLabel);
+                            validateMaoriInfo();
+                            validateKaupapaMaori();
                         });
+        addCulturalContentButton.disableProperty().bind(validKaupapaMaori.not());
     }
 
     /**
@@ -164,12 +172,10 @@ public class AddCulturalContentController {
         long maxBytes = 5 * 1024 * 1024;
         if (file.length() > maxBytes) {
             imageErrorLabel.setVisible(true);
-            imageErrorLabel.setText("Image is too large (exceeds 5MB)");
-            addCulturalContentButton.setDisable(true);
+            imageErrorLabel.setText("Image not selected due to being too large (exceeds 5MB)");
             return false;
         } else {
             imageErrorLabel.setVisible(false);
-            addCulturalContentButton.setDisable(false);
             return true;
         }
     }
@@ -182,6 +188,7 @@ public class AddCulturalContentController {
     @FXML
     void handleAddImage() throws URISyntaxException {
 
+        imageErrorLabel.setVisible(false);
         File selectedFile = chooseFile();
 
         if (selectedFile == null || !validFileLength(selectedFile)) {
@@ -226,38 +233,71 @@ public class AddCulturalContentController {
     }
 
     /**
-     * Information (regular english or maori) is validated to for emptiness
-     * @param textBox - The Textbox where information is entered
-     * @param errorLabel - The errorLabel corresponding to the Textbox
-     * @param counterLabel - The label which displays the character count
-     * @return - a boolean verifying if information is entered or not
+     * Information (non-maori) is validated for non-emptiness and character size under 200
      */
-    private boolean validateInfo(TextArea textBox, Label errorLabel, Label counterLabel) {
-        boolean validInfo = true;
+    private void validateInfo() {
 
-        int charCount = textBox.getText().length();
-        counterLabel.setText(charCount + "/200 Characters");
+        int charCount = infoTextBox.getText().length();
+        charCounterLabel.setText(charCount + "/200 Characters");
 
-        if (textBox.getText().trim().isEmpty()) {
-            textBox.setStyle("-fx-text-box-border: red");
-            errorLabel.setText("Text Information is empty!");
-            errorLabel.setVisible(true);
-            addCulturalContentButton.setDisable(true);
+        if (infoTextBox.getText().trim().isEmpty()) {
+            infoTextBox.setStyle("-fx-text-box-border: red");
+            infoErrorLabel.setText("Text Information is empty!");
+            infoErrorLabel.setVisible(true);
             validInfo = false;
         } else if (charCount > 200) {
-            textBox.setStyle("-fx-text-box-border: red");
-            counterLabel.setStyle("-fx-text-fill: red");
-            errorLabel.setVisible(true);
-            errorLabel.setText("Max Character limit of 200 exceeded!");
-            addCulturalContentButton.setDisable(true);
+            infoTextBox.setStyle("-fx-text-box-border: red");
+            charCounterLabel.setStyle("-fx-text-fill: red");
+            infoErrorLabel.setVisible(true);
+            infoErrorLabel.setText("Max Character limit of 200 exceeded!");
             validInfo = false;
         } else {
-            textBox.setStyle("-fx-text-box-border: green");
-            counterLabel.setStyle("-fx-text-fill: black");
-            addCulturalContentButton.setDisable(false);
-            errorLabel.setVisible(false);
+            infoTextBox.setStyle("-fx-text-box-border: green");
+            charCounterLabel.setStyle("-fx-text-fill: black");
+            infoErrorLabel.setVisible(false);
+            validInfo = true;
         }
-        return validInfo;
+    }
+
+    /**
+     * Maori information text is validated for non-emptiness and character size under 200
+     */
+    private void validateMaoriInfo() {
+
+        int maoriCharCount = maoriInfoTextBox.getText().length();
+        maoriCharCounterLabel.setText(maoriCharCount + "/200 Characters");
+
+        if (maoriInfoTextBox.getText().trim().isEmpty()) {
+            maoriInfoTextBox.setStyle("-fx-text-box-border: red");
+            maoriInfoErrorLabel.setText("Text Information is empty!");
+            maoriInfoErrorLabel.setVisible(true);
+            validMaoriInfo = false;
+        } else if (maoriCharCount > 200) {
+            maoriInfoTextBox.setStyle("-fx-text-box-border: red");
+            maoriCharCounterLabel.setStyle("-fx-text-fill: red");
+            maoriInfoErrorLabel.setVisible(true);
+            maoriInfoErrorLabel.setText("Max Character limit of 200 exceeded!");
+            validMaoriInfo = false;
+        } else {
+            maoriInfoTextBox.setStyle("-fx-text-box-border: green");
+            maoriCharCounterLabel.setStyle("-fx-text-fill: black");
+            maoriInfoErrorLabel.setVisible(false);
+            validMaoriInfo = true;
+        }
+    }
+
+    /**
+     * Checks if all the fields are valid
+     * @return boolean variable identifying if all fields are valid
+     */
+    private boolean validateKaupapaMaori() {
+        if (validInfo && validMaoriInfo && validUrl) {
+            validKaupapaMaori.set(true);
+            return true;
+        } else {
+            validKaupapaMaori.set(false);
+            return false;
+        }
     }
 
     /**
@@ -267,22 +307,20 @@ public class AddCulturalContentController {
      * @param url is the url to check
      * @return a boolean value of true is the url is valid, false otherwise
      */
-    private boolean validateURL(String url) {
+    private void validateURL(String url) {
         try {
             if (url != null && !url.trim().isEmpty()) {
                 URL url1 = new URI(url).toURL();
             }
-            addCulturalContentButton.setDisable(false);
             urlTextField.setStyle("-fx-text-box-border: green");
             urlErrorLabel.setVisible(false);
-            return true;
+            validUrl = true;
         } catch (java.net.MalformedURLException
                 | java.net.URISyntaxException
                 | java.lang.IllegalArgumentException e) {
             urlTextField.setStyle("-fx-text-box-border: red");
             urlErrorLabel.setVisible(true);
-            addCulturalContentButton.setDisable(true);
-            return false;
+            validUrl = false;
         }
     }
 
@@ -316,9 +354,7 @@ public class AddCulturalContentController {
      */
     @FXML
     private void handleAddCulturalContent(ActionEvent event) {
-        if (validateInfo(infoTextBox, infoErrorLabel, charCounterLabel)
-                && validateInfo(maoriInfoTextBox, maoriInfoErrorLabel, maoriCharCounterLabel)
-                && validateURL(urlTextField.getText())) {
+        if (validKaupapaMaori.get()) {
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             if (urlTextField.getText() == null || urlTextField.getText().isEmpty()) {
                 createCulturalContent(null, filePath, stage);

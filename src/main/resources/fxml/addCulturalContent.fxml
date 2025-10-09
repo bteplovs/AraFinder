@@ -93,7 +93,7 @@
             <Insets bottom="5.0" />
          </GridPane.margin>
       </Label>
-      <Label fx:id="imageErrorLabel" prefHeight="21.0" prefWidth="227.0" text="Invalid Image file" textFill="#df0c0c" GridPane.columnIndex="1" GridPane.rowIndex="4" GridPane.valignment="BOTTOM">
+      <Label fx:id="imageErrorLabel" maxWidth="1.7976931348623157E308" prefHeight="22.0" prefWidth="301.0" text="Invalid Image file" textFill="#df0c0c" GridPane.columnIndex="1" GridPane.rowIndex="4" GridPane.valignment="BOTTOM">
          <GridPane.margin>
             <Insets bottom="5.0" />
          </GridPane.margin>
