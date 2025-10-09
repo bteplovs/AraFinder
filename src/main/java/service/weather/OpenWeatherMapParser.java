@@ -49,7 +49,6 @@ public final class OpenWeatherMapParser {
                             double rainAmount = (data.rain != null) ? data.rain.threeHour : 0.0;
                             double snowAmount = (data.snow != null) ? data.snow.threeHour : 0.0;
 
-
                             LocalDateTime time =
                                     Instant.ofEpochSecond(data.dt).atZone(NZ).toLocalDateTime();
 

@@ -48,7 +48,7 @@ class FeatureStandardizerTest {
         String j = json(Map.of("temp", 10.0, "wind", 3.0), Map.of("temp", 2.0, "wind", 5.0));
         FeatureStandardizer featureStandardizer = FeatureStandardizer.fromJson(j);
 
-        assertEquals(2.0, featureStandardizer.z("temp", 14.0)); // 14 - 10 / 2 = 2
+        assertEquals(2.0, featureStandardizer.zScore("temp", 14.0)); // 14 - 10 / 2 = 2
     }
 
     @Test
@@ -118,6 +118,6 @@ class FeatureStandardizerTest {
 
         assumeTrue(exists, "Test scaler not in test environment" + path);
         FeatureStandardizer featureStandardizer = FeatureStandardizer.loadFromClassPath(path);
-        assertDoesNotThrow(() -> featureStandardizer.z("temp", 6.009311480086728));
+        assertDoesNotThrow(() -> featureStandardizer.zScore("temp", 6.009311480086728));
     }
 }

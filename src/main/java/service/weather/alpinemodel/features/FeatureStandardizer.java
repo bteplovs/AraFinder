@@ -1,10 +1,11 @@
 package service.weather.alpinemodel.features;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import com.google.gson.JsonParser;
 import java.io.*;
 import java.nio.file.Files;
 import java.util.Map;
-import java.lang.Math.*;
 
 /**
  * Standardizer for the numerical features of {@link FeatureOrder} it does this by storing the standard deviation and
@@ -38,7 +39,7 @@ public class FeatureStandardizer {
             if (in == null) {
                 throw new IllegalStateException("Resource not found on classpath: " + resourcePath);
             }
-            var json = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            var json = new String(in.readAllBytes(), UTF_8);
             return fromJson(json);
         } catch (Exception e) {
             throw new IllegalStateException("Failed to load scaler from " + resourcePath, e);
@@ -132,16 +133,6 @@ public class FeatureStandardizer {
         if (sd == 0.0) sd = 1.0;
         double x = (v == null) ? mu : v;
         return (float) ((x - mu) / sd);
-    }
-
-    /**
-     * Returns the z-score for a given feature column and primitive Double value
-     * @param col the column specified
-     * @param v the feature value
-     * @return the standardized z-score
-     */
-    public float z(String col, double v) {
-        return z(col, Double.valueOf(v));
     }
 
     /**

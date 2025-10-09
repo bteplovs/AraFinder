@@ -67,8 +67,12 @@ public class FeatureEngineering {
                 dew = new double[INPUT_STEPS],
                 pres = new double[INPUT_STEPS],
                 rh = new double[INPUT_STEPS];
-        double[] clouds = new double[INPUT_STEPS], rain = new double[INPUT_STEPS], snow = new double[INPUT_STEPS];
-        double[] windU = new double[INPUT_STEPS], windV = new double[INPUT_STEPS], windSpd = new double[INPUT_STEPS];
+        double[] clouds = new double[INPUT_STEPS],
+                rain = new double[INPUT_STEPS],
+                snow = new double[INPUT_STEPS];
+        double[] windU = new double[INPUT_STEPS],
+                windV = new double[INPUT_STEPS],
+                windSpd = new double[INPUT_STEPS];
         double[] heatIdx = new double[INPUT_STEPS];
         double[] hourSin = new double[INPUT_STEPS],
                 hourCos = new double[INPUT_STEPS],

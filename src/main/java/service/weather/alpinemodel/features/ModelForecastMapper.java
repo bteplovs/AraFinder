@@ -9,18 +9,19 @@ import java.util.List;
 import service.weather.WeatherForecast;
 
 /**
- * Maps our Alpine Model's output (48 steps of 8 features) to a list of 48 {@link WeatherForecast} objects:
- * Outputs per step:
+ * This class transforms our Alpine Model's output (48 steps of 8 features) to a list of 48 {@link WeatherForecast} objects
+ * to then be used as readable weather data in our UI.
+ * From the model, we get the following outputs per step:
  * <p>
  * 0 = temp, 1 = wind_u, 2 = wind_v, 3 = wind_speed
  * 4 = rain_probability, 5 = rain_magnitude, 6 = snow_probability, 7 = snow_magnitude
  * <p>
  * This class is also responsible for the following conversions:
  * <p>
- * rain/snow probability: sigmoid(logit) * 100 (0 - 100%) chance of rain/snow
- * rain/snow magnitude: expm1(log1p_mm), (clamped to >= 0)
+ * rain/snow probability: are converted from logits using the sigmoid function to percentages
+ * rain/snow magnitude: are converted back to mm using expm1(log1p_mm)
  * wind speed: m/s to km/h
- * wind vector recomposition (from wind_u and wind_v)
+ * wind vector recomposition (from wind_u and wind_v) into degrees
  */
 public class ModelForecastMapper {
 
@@ -78,7 +79,9 @@ public class ModelForecastMapper {
                             .date(time.toLocalDate())
                             .dateTime(time.atZone(NZ).toLocalDateTime())
                             .temp(tempC)
-                            .tempMin(tempC) // model doesn’t output min/max this is fine over a day as daily aggregates will create for a daily weather summary
+                            .tempMin(tempC) // model doesn’t output min/max this is fine over a day
+                            // as daily aggregates will create for a daily weather
+                            // summary
                             .tempMax(tempC)
                             .feelsLike(tempC) // no separate feels-like from model
                             .humidity(Double.NaN) // not predicted by model
