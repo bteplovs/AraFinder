@@ -98,7 +98,7 @@ public class FeatureEngineering {
 
             temp[i] = forecast.getTemp();
             pres[i] = forecast.getPressure();
-            rh[i] = clamp100(forecast.getHumidity());
+            rh[i] = Math.clamp(forecast.getHumidity(), 0, 100);
             rain[i] = forecast.getPrecipitationAmount();
             snow[i] = forecast.getSnowAmount();
             clouds[i] = forecast.getCloudCover();
@@ -132,31 +132,31 @@ public class FeatureEngineering {
         double[] temp_ma3 = sma(temp, MOVING_AVERAGE_3),
                 temp_ma6 = sma(temp, MOVING_AVERAGE_6),
                 temp_ma24 = sma(temp, MOVING_AVERAGE_24),
-                temp_ewm = ewm(temp, EWM_ALPHA);
+                temp_ewm = ewm(temp);
         double[] dew_ma3 = sma(dew, MOVING_AVERAGE_3),
                 dew_ma6 = sma(dew, MOVING_AVERAGE_6),
                 dew_ma24 = sma(dew, MOVING_AVERAGE_24),
-                dew_ewm = ewm(dew, EWM_ALPHA);
+                dew_ewm = ewm(dew);
         double[] pr_ma3 = sma(pres, MOVING_AVERAGE_3),
                 pr_ma6 = sma(pres, MOVING_AVERAGE_6),
                 pr_ma24 = sma(pres, MOVING_AVERAGE_24),
-                pr_ewm = ewm(pres, EWM_ALPHA);
+                pr_ewm = ewm(pres);
         double[] rh_ma3 = sma(rh, MOVING_AVERAGE_3),
                 rh_ma6 = sma(rh, MOVING_AVERAGE_6),
                 rh_ma24 = sma(rh, MOVING_AVERAGE_24),
-                rh_ewm = ewm(rh, EWM_ALPHA);
+                rh_ewm = ewm(rh);
         double[] ws_ma3 = sma(windSpd, MOVING_AVERAGE_3),
                 ws_ma6 = sma(windSpd, MOVING_AVERAGE_6),
                 ws_ma24 = sma(windSpd, MOVING_AVERAGE_24),
-                ws_ewm = ewm(windSpd, EWM_ALPHA);
+                ws_ewm = ewm(windSpd);
         double[] r_ma3 = sma(rain, MOVING_AVERAGE_3),
                 r_ma6 = sma(rain, MOVING_AVERAGE_6),
                 r_ma24 = sma(rain, MOVING_AVERAGE_24),
-                r_ewm = ewm(rain, EWM_ALPHA);
+                r_ewm = ewm(rain);
         double[] s_ma3 = sma(snow, MOVING_AVERAGE_3),
                 s_ma6 = sma(snow, MOVING_AVERAGE_6),
                 s_ma24 = sma(snow, MOVING_AVERAGE_24),
-                s_ewm = ewm(snow, EWM_ALPHA);
+                s_ewm = ewm(snow);
 
         /* -- Map Binder -- */
         Map<String, double[]> bind =
@@ -273,36 +273,29 @@ public class FeatureEngineering {
      * derived Exponentially Weighted Mean values
      *
      * @param x the column converted to EWM
-     * @param alpha the alpha value
      * @return column converted to EWM
      */
-    private static double[] ewm(double[] x, double alpha) {
+    private static double[] ewm(double[] x) {
         int n = x.length;
         double[] y = new double[n];
         if (n == 0) return y;
         y[0] = x[0];
-        for (int i = 1; i < n; i++) y[i] = alpha * x[i] + (1 - alpha) * y[i - 1];
+        for (int i = 1; i < n; i++) y[i] = EWM_ALPHA * x[i] + (1 - EWM_ALPHA) * y[i - 1];
         return y;
     }
 
     /**
-     * Converts a dew point value to celsius
+     * Converts a dew point value to celsius - Magnus-Tetens Approximation - approximates dew point temp from air temp
+     * and relative humidity
+     *
      * @param T the temperature
-     * @param RHpct relative humidity percentage
-     * @return a value converted to dew point
+     * @param relativeHumidityPercentage relative humidity percentage
+     * @return the dew point temp
      */
-    private static double dewPointCelsius(double T, double RHpct) {
-        double RH = max(1e-6, min(100.0, RHpct)) / 100.0;
+    private static double dewPointCelsius(double T, double relativeHumidityPercentage) {
+        double relativeHumidity = max(1e-6, min(100.0, relativeHumidityPercentage)) / 100.0;
         double a = 17.625, b = 243.04;
-        double gamma = (a * T) / (b + T) + log(RH);
+        double gamma = (a * T) / (b + T) + log(relativeHumidity);
         return (b * gamma) / (a - gamma);
-    }
-
-    /**
-     * Used for clamping % based values within 100 - A validation function
-     * @param v the variable to validate
-     */
-    private static double clamp100(double v) {
-        return v < 0 ? 0 : (v > 100 ? 100 : v);
     }
 }
