@@ -1,152 +1,187 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.dlsc.gemsfx.daterange.*?>
 <?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 <?import org.controlsfx.control.*?>
 
-<GridPane hgap="5.0" minHeight="400.0" minWidth="390.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.TripPlannerController">
+<GridPane hgap="5.0" minHeight="400.0" minWidth="390.0" xmlns:gemsfx="http://dlsc.com/gemsfx" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.TripPlannerController">
     <columnConstraints>
-        <ColumnConstraints hgrow="SOMETIMES" maxWidth="1.7976931348623157E308" percentWidth="80.0" />
+        <ColumnConstraints hgrow="SOMETIMES" percentWidth="80.0" />
         <ColumnConstraints hgrow="SOMETIMES" maxWidth="1.7976931348623157E308" minWidth="100.0" percentWidth="20.0" />
     </columnConstraints>
     <rowConstraints>
         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
     </rowConstraints>
     <children>
-      <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;">
-         <content>
-              <VBox maxWidth="1.7976931348623157E308" spacing="5.0">
-                  <children>
-                      <Label fx:id="pointNameLabel" text="&lt;NAME&gt;">
-                          <font>
-                              <Font size="24.0" />
-                          </font>
-                          <VBox.margin>
-                              <Insets />
-                          </VBox.margin>
-                      </Label>
-                      <TextField fx:id="tripNameTxtField" maxWidth="1.7976931348623157E308" promptText="Trip name">
-                          <VBox.margin>
-                              <Insets top="10.0" />
-                          </VBox.margin>
-                      </TextField>
-                      <HBox alignment="CENTER_LEFT" maxWidth="450.0">
-                          <children>
-                              <Label alignment="CENTER" maxWidth="1.7976931348623157E308" minWidth="40.0" text="From:" HBox.hgrow="ALWAYS">
-                                  <HBox.margin>
-                                      <Insets />
-                                  </HBox.margin>
-                              </Label>
-                              <DatePicker fx:id="startDatePicker" editable="false" promptText="Start date" HBox.hgrow="NEVER">
-                                  <HBox.margin>
-                                      <Insets />
-                                  </HBox.margin>
-                              </DatePicker>
-                              <Label alignment="CENTER" maxWidth="1.7976931348623157E308" minWidth="20.0" text="to" HBox.hgrow="ALWAYS">
-                                  <HBox.margin>
-                                      <Insets />
-                                  </HBox.margin>
-                              </Label>
-                              <DatePicker fx:id="endDatePicker" editable="false" promptText="End date" HBox.hgrow="NEVER">
-                                  <HBox.margin>
-                                      <Insets />
-                                  </HBox.margin>
-                              </DatePicker>
-                          </children>
-                          <VBox.margin>
-                              <Insets />
-                          </VBox.margin>
-                     <padding>
-                        <Insets top="5.0" />
-                     </padding>
-                      </HBox>
-                      <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="5.0" VBox.vgrow="ALWAYS">
-                          <children>
-                        <HBox prefHeight="0.0" prefWidth="494.0">
-                           <children>
-                                    <Label prefHeight="17.0" prefWidth="447.0" text="Notes">
-                                 <HBox.margin>
-                                    <Insets top="5.0" />
-                                 </HBox.margin>
-                                    </Label>
-                           </children>
-                        </HBox>
-                        <TextArea fx:id="notesTextArea" maxHeight="1.7976931348623157E308" minHeight="100.0" prefHeight="100.0" promptText="Write Notes" wrapText="true" />
-                          </children>
-                          <VBox.margin>
-                              <Insets />
-                          </VBox.margin>
-                      </VBox>
-                      <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="5.0" VBox.vgrow="ALWAYS">
-                          <children>
-                              <Label text="Gear">
-                                  <VBox.margin>
-                                      <Insets />
-                                  </VBox.margin>
-                              </Label>
-                              <HBox prefHeight="32.0" prefWidth="460.0" spacing="5.0">
-                                  <children>
-                                      <TextField fx:id="addGearTxtField" prefHeight="25.0" promptText="Add gear" HBox.hgrow="ALWAYS">
-                                          <HBox.margin>
-                                              <Insets />
-                                          </HBox.margin>
-                                      </TextField>
-                                      <Button fx:id="addGearButton" mnemonicParsing="false" onAction="#handleAddGear" text="Add">
-                                          <HBox.margin>
-                                              <Insets />
-                                          </HBox.margin>
-                                      </Button>
-                                      <Button fx:id="removeGearButton" mnemonicParsing="false" onAction="#handleRemoveGear" text="Remove">
-                                          <HBox.margin>
-                                              <Insets />
-                                          </HBox.margin>
-                                      </Button>
-                                  </children>
-                                  <VBox.margin>
-                                      <Insets />
-                                  </VBox.margin>
-                              </HBox>
-                              <CheckListView fx:id="gearListView" fixedCellSize="25.0" maxHeight="1.7976931348623157E308" minHeight="100.0" prefHeight="100.0" VBox.vgrow="ALWAYS">
-                                  <VBox.margin>
-                                      <Insets />
-                                  </VBox.margin>
-                              </CheckListView>
-                          </children>
-                          <VBox.margin>
-                              <Insets />
-                          </VBox.margin>
-                      </VBox>
-                  </children>
-               <padding>
-                  <Insets right="5.0" />
-               </padding>
-              </VBox>
-         </content>
-      </ScrollPane>
+        <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;">
+            <content>
+                <GridPane>
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="15.0" />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                    </columnConstraints>
+                    <rowConstraints>
+                        <RowConstraints vgrow="SOMETIMES" />
+                        <RowConstraints vgrow="SOMETIMES" />
+                        <RowConstraints vgrow="SOMETIMES" />
+                        <RowConstraints vgrow="SOMETIMES" />
+                        <RowConstraints vgrow="SOMETIMES" />
+                    </rowConstraints>
+                    <children>
+                        <VBox prefHeight="70.0" prefWidth="120.0" GridPane.halignment="RIGHT" GridPane.rowIndex="1">
+                            <children>
+                                <Label text="Trip name" wrapText="true">
+                                    <font>
+                                        <Font name="System Bold" size="14.0" />
+                                    </font>
+                                </Label>
+                                <Label styleClass="secondary" text="Your trip name" textFill="#00000080" wrapText="true" />
+                            </children>
+                     <GridPane.margin>
+                        <Insets top="15.0" />
+                     </GridPane.margin>
+                        </VBox>
+                        <VBox prefHeight="70.0" prefWidth="120.0" GridPane.halignment="RIGHT" GridPane.rowIndex="2">
+                            <children>
+                                <Label text="Start/End date" wrapText="true">
+                                    <font>
+                                        <Font name="System Bold" size="14.0" />
+                                    </font>
+                                </Label>
+                                <Label styleClass="secondary" text="Start/end dates &#10;of your trip&#10;" textFill="#00000080" wrapText="true" />
+                            </children>
+                     <GridPane.margin>
+                        <Insets top="15.0" />
+                     </GridPane.margin>
+                        </VBox>
+                        <VBox prefHeight="70.0" prefWidth="120.0" GridPane.halignment="RIGHT" GridPane.rowIndex="3">
+                            <children>
+                                <Label text="Notes" wrapText="true">
+                                    <font>
+                                        <Font name="System Bold" size="14.0" />
+                                    </font>
+                                </Label>
+                                <Label prefHeight="39.0" prefWidth="79.0" styleClass="secondary" text="Notes about &#10;your trip&#10;&#10;&#10;" textFill="#00000080" />
+                            </children>
+                     <GridPane.margin>
+                        <Insets top="15.0" />
+                     </GridPane.margin>
+                        </VBox>
+                        <VBox prefHeight="70.0" prefWidth="120.0" GridPane.halignment="RIGHT" GridPane.rowIndex="4">
+                            <children>
+                                <Label text="Gear list">
+                                    <font>
+                                        <Font name="System Bold" size="14.0" />
+                                    </font>
+                                </Label>
+                                <Label styleClass="secondary" text="Gear you’re &#10;taking on&#10;your trip &#10;&#10;" textFill="#00000080" wrapText="true" />
+                            </children>
+                     <GridPane.margin>
+                        <Insets top="15.0" />
+                     </GridPane.margin>
+                        </VBox>
+                        <VBox prefHeight="70.0" prefWidth="120.0" GridPane.halignment="RIGHT">
+                            <children>
+                                <Label text="Track" wrapText="true">
+                                    <font>
+                                        <Font name="System Bold" size="14.0" />
+                                    </font>
+                                </Label>
+                                <Label styleClass="secondary" text="Your selected track" textFill="#00000080" wrapText="true" />
+                            </children>
+                     <GridPane.margin>
+                        <Insets top="10.0" />
+                     </GridPane.margin>
+                        </VBox>
+                        <Label fx:id="pointNameLabel" alignment="CENTER" styleClass="name" text="&lt;NAME&gt;" wrapText="true" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.valignment="TOP">
+                            <font>
+                                <Font size="26.0" />
+                            </font>
+                            <GridPane.margin>
+                                <Insets left="5.0" top="10.0" />
+                            </GridPane.margin>
+                        </Label>
+                        <VBox GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.hgrow="NEVER" GridPane.rowIndex="1" GridPane.valignment="TOP" GridPane.vgrow="NEVER">
+                            <GridPane.margin>
+                                <Insets left="5.0" top="15.0" />
+                            </GridPane.margin>
+                            <children>
+                                <TextField fx:id="tripNameTxtField" maxWidth="1.7976931348623157E308" promptText="Trip name" />
+                                <Label fx:id="tripNameErrorLabel" styleClass="error">
+                                    <VBox.margin>
+                                        <Insets top="5.0" />
+                                    </VBox.margin>
+                                </Label>
+                            </children>
+                        </VBox>
+                            <DateRangePicker fx:id="dateRangePicker" customRangeText="Start/End dates" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.rowIndex="2" GridPane.valignment="TOP">
+                     <GridPane.margin>
+                        <Insets left="5.0" top="15.0" />
+                     </GridPane.margin>
+                  </DateRangePicker>
+                        <TextArea fx:id="notesTextArea" minHeight="50.0" promptText="Write Notes" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.hgrow="NEVER" GridPane.rowIndex="3" GridPane.valignment="TOP" GridPane.vgrow="NEVER">
+                            <GridPane.margin>
+                                <Insets bottom="5.0" left="5.0" top="15.0" />
+                            </GridPane.margin>
+                        </TextArea>
+                        <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="4" VBox.vgrow="ALWAYS">
+                            <children>
+                                <HBox prefHeight="32.0" prefWidth="460.0" spacing="5.0">
+                                    <children>
+                                        <TextField fx:id="addGearTxtField" prefHeight="25.0" promptText="Add gear" HBox.hgrow="ALWAYS">
+                                            <HBox.margin>
+                                                <Insets />
+                                            </HBox.margin>
+                                        </TextField>
+                                        <Button fx:id="addGearButton" mnemonicParsing="false" onAction="#handleAddGear" text="Add">
+                                            <HBox.margin>
+                                                <Insets />
+                                            </HBox.margin>
+                                        </Button>
+                                    </children>
+                                    <VBox.margin>
+                                        <Insets />
+                                    </VBox.margin>
+                                </HBox>
+                        <Label fx:id="gearErrorLabel" styleClass="error" />
+                                <CheckListView fx:id="gearListView" fixedCellSize="25.0" minHeight="100.0" prefHeight="100.0" VBox.vgrow="ALWAYS">
+                                    <VBox.margin>
+                                        <Insets />
+                                    </VBox.margin>
+                                </CheckListView>
+                            </children>
+                            <VBox.margin>
+                                <Insets />
+                            </VBox.margin>
+                     <GridPane.margin>
+                        <Insets left="5.0" top="15.0" />
+                     </GridPane.margin>
+                        </VBox>
+
+                        <SearchableComboBox fx:id="trackSelectComboBox" maxHeight="35.0" maxWidth="200.0" promptText="Change selected track" GridPane.columnIndex="1" GridPane.halignment="RIGHT" GridPane.valignment="TOP">
+                     <GridPane.margin>
+                        <Insets bottom="10.0" top="10.0" />
+                     </GridPane.margin></SearchableComboBox>
+                    </children>
+                    <padding>
+                        <Insets left="5.0" right="5.0" top="5.0" />
+                    </padding>
+                </GridPane>
+            </content>
+        </ScrollPane>
         <VBox maxHeight="1.7976931348623157E308" maxWidth="200.0" spacing="10.0" GridPane.columnIndex="1">
             <children>
-                <Label text="Actions">
-                    <VBox.margin>
-                        <Insets />
-                    </VBox.margin>
-                </Label>
-                <Button fx:id="clearFieldsButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleButtonClear" prefHeight="25.0" text="Clear">
-                    <VBox.margin>
-                        <Insets />
-                    </VBox.margin>
-                </Button>
-            <Button fx:id="resetFormButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="25.0" text="Reset" />
-                <Button fx:id="saveTripButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleButtonSave" prefHeight="25.0" text="Save">
-                    <VBox.margin>
-                        <Insets />
-                    </VBox.margin>
-                </Button>
+                <Label text="Actions" />
+                <Button fx:id="clearFieldsButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleButtonClear" prefHeight="25.0" text="Clear" />
+                <Button fx:id="resetFormButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleButtonReset" prefHeight="25.0" text="Reset" />
+                <Button fx:id="saveTripButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleButtonSave" prefHeight="25.0" text="Save" />
             </children>
         </VBox>
     </children>
-   <padding>
-      <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
-   </padding>
+    <padding>
+        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+    </padding>
 </GridPane>
