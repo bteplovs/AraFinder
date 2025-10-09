@@ -63,7 +63,7 @@
             <!-- Wind -->
             <VBox alignment="CENTER" styleClass="weather-card" GridPane.columnIndex="0" GridPane.rowIndex="1">
                 <Label style="-fx-font-weight: bold;" text="Wind Status" />
-                <Label fx:id="summaryWind" style="-fx-font-size: 16px; -fx-font-weight: bold;" text="7.7 km/h WSW" />
+                <Label fx:id="summaryWindLabel" style="-fx-font-size: 16px; -fx-font-weight: bold;" text="7.7 km/h WSW" />
             </VBox>
 
             <!-- Sunrise/Sunset -->
@@ -71,8 +71,8 @@
                 <Label style="-fx-font-weight: bold;" text="Sunrise, Sunset" />
                 <StackPane fx:id="sunGauge" prefHeight="100" prefWidth="180" />
                 <HBox alignment="CENTER" spacing="20">
-                    <Label fx:id="summarySunrise" text="06:47" />
-                    <Label fx:id="summarySunset" text="19:21" />
+                    <Label fx:id="summarySunriseLabel" text="06:47" />
+                    <Label fx:id="summarySunsetLabel" text="19:21" />
                 </HBox>
             </VBox>
 
@@ -81,26 +81,26 @@
             <VBox alignment="CENTER" styleClass="weather-card" GridPane.columnIndex="1" GridPane.rowIndex="2">
                 <Label style="-fx-font-weight: bold;" text="Humidity" />
                 <ProgressBar fx:id="humidityBar" prefWidth="120" progress="0.63" style="-fx-accent: #4a90e2;" />
-                <Label fx:id="summaryHumidity" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 0 6 0 0;" text="63%" />
+                <Label fx:id="summaryHumidityLabel" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 0 6 0 0;" text="63%" />
 
             </VBox>
 
             <!-- Visibility -->
             <VBox alignment="CENTER" styleClass="weather-card" GridPane.columnIndex="0" GridPane.rowIndex="2">
                 <Label style="-fx-font-weight: bold;" text="Visibility" />
-                <Label fx:id="summaryVisibility" style="-fx-font-size: 16px; -fx-font-weight: bold;" text="12 km" />
+                <Label fx:id="summaryVisibilityLabel" style="-fx-font-size: 16px; -fx-font-weight: bold;" text="12 km" />
             </VBox>
 
             <!-- Temperature -->
             <VBox alignment="CENTER" styleClass="weather-card" GridPane.columnIndex="2" GridPane.rowIndex="1">
                 <Label style="-fx-font-weight: bold;" text="Temperature" />
-                <Label fx:id="summaryTemp" style="-fx-font-size: 16px; -fx-font-weight: bold;" text="21° / 14°" />
+                <Label fx:id="summaryTempLabel" style="-fx-font-size: 16px; -fx-font-weight: bold;" text="21° / 14°" />
             </VBox>
 
             <!-- Pressure -->
             <VBox alignment="CENTER" styleClass="weather-card" GridPane.columnIndex="2" GridPane.rowIndex="2">
                 <Label style="-fx-font-weight: bold;" text="Pressure" />
-                <Label fx:id="summaryPressure" style="-fx-font-size: 16px; -fx-font-weight: bold;" text="1012 hPa" />
+                <Label fx:id="summaryPressurelabel" style="-fx-font-size: 16px; -fx-font-weight: bold;" text="1012 hPa" />
             </VBox>
          <rowConstraints>
             <RowConstraints />
