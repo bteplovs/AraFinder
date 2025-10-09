@@ -136,9 +136,11 @@ public class AddCulturalContentController {
     private boolean isContentChanged() {
         boolean urlChanged = false;
         String url = urlTextField.getText();
-        if (editedCulturalContent.getUrl() == null && url!=null && !url.isEmpty() ) {
+        if (editedCulturalContent.getUrl() == null && url != null && !url.isEmpty()) {
             urlChanged = true;
-        } else if (editedCulturalContent.getUrl() != null && url!=null && !url.equals(editedCulturalContent.getUrl())) {
+        } else if (editedCulturalContent.getUrl() != null
+                && url != null
+                && !url.equals(editedCulturalContent.getUrl())) {
             urlChanged = true;
         }
 
