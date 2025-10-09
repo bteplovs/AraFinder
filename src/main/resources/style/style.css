@@ -99,6 +99,11 @@
     -fx-text-fill: -success-color;
 }
 
+.label.secondary {
+    -fx-font-size: 12px;
+    -fx-text-fill: -secondary-text-color;
+}
+
 /* Choice box*/
 .choice-box {
     -fx-background-color: -secondary-button;
@@ -122,6 +127,31 @@
     -fx-padding: 0 10px 0 0;
     -fx-max-width: Infinity;
 }
+
+/* combo box */
+.combo-box {
+    -fx-background-color: -secondary-button;
+    -fx-text-fill: -primary-text-color;
+    -fx-border-color: -border-color;
+    -fx-padding: 8px 16px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 2, 0, 0, 1);
+}
+
+.combo-box:hover,
+.combo-box:focused {
+    -fx-background-color: -secondary-accent-button;
+}
+
+.combo-box .label {
+    -fx-text-fill: -primary-text-color;
+    -fx-font-size: 14px;
+    -fx-padding: 0 10px 0 0;
+    -fx-max-width: Infinity;
+}
+
 
 /* text fields */
 .text-field {
@@ -305,3 +335,99 @@
     -fx-pref-width: 0px;
 }
 
+/* trip planning styles */
+
+.combobox .box {
+    -fx-background-color: -background-primary;
+    -fx-border-color: -border-color;
+    -fx-border-radius: 5px;
+    -fx-border-width: 1px;
+}
+
+.combobox .list-view .list-cell {
+    -fx-wrap-text: true;
+    -fx-text-overrun: clip;
+    -fx-alignment: top-left;
+    -fx-pref-width: 0px;
+}
+
+/* styles */
+.combobox .list-view {
+    -fx-background-color:  -primary-background-color;
+
+}
+
+.combobox .list-view .list-cell:selected {
+    -fx-text-fill: -primary-text-color;
+}
+
+.text-area {
+    -fx-text-fill: -primary-text-color;
+    -fx-border-color: -border-color;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+}
+
+.searchable-combo-box {
+    -fx-background-color: transparent;
+    -fx-border-color: -border-color;
+    -fx-border-radius: 5px;
+    -fx-border-width: 1px;
+}
+
+.date-range-picker {
+    -fx-background-color: transparent;
+    -fx-border-color: -border-color;
+    -fx-border-radius: 5px;
+    -fx-border-width: 1px;
+}
+
+.date-range-picker {
+    -fx-background-color: transparent;
+    -fx-border-color: -border-color;
+    -fx-border-radius: 5px;
+    -fx-border-width: 1px;
+}
+
+.check-list-view, .list-view {
+    -fx-background-color: -primary-background-color;
+    -fx-border-color: -border-color;
+    -fx-border-radius: 5px;
+    -fx-border-width: 1px;
+}
+
+.check-list-view .list-cell {
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+}
+
+
+
+
+
+
+
+
+
+/* Weather */
+
+.weather-list-view {
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+}
+
+.weather-list-view .list-cell:hover {
+    -fx-cursor: hand;
+}
+
+.weather-list-view .list-cell:selected {
+    -fx-background-color:-primary-background-color;
+    -fx-border-color: -primary-button;
+}
+
+.weather-card {
+    -fx-background-color:-primary-background-color;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 2, 0, 0, 1) ;
+}

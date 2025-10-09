@@ -92,24 +92,25 @@ public class ForecastAnalyzerTest {
             double humidity,
             String condition,
             String icon) {
-        return new WeatherForecast(
-                date,
-                dateTime,
-                (tempMin + tempMax) / 2, // temp
-                tempMin,
-                tempMax,
-                15.0, // feelsLike
-                humidity,
-                1012, // pressure
-                15.0, // windSpeed
-                180, // windDirection
-                condition,
-                icon,
-                50.0, // precipitationChance
-                rain, // precipitationAmount
-                0.0, // snowAmount
-                75, // cloudCover
-                10000 // visibility
-                );
+
+        return new WeatherForecast.Builder()
+                .date(date)
+                .dateTime(dateTime)
+                .temp((tempMin + tempMax) / 2)
+                .tempMin(tempMin)
+                .tempMax(tempMax)
+                .feelsLike(15.0)
+                .humidity(humidity)
+                .pressure(1012)
+                .windSpeed(15.0)
+                .windDirection(180)
+                .condition(condition)
+                .icon(icon)
+                .precipitationChance(50.0)
+                .precipitationAmount(rain)
+                .snowAmount(0.0)
+                .cloudCover(75)
+                .visibility(10000)
+                .build();
     }
 }

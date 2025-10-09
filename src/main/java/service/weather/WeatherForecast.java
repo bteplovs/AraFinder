@@ -4,13 +4,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * Represent a single three-hour interval forecast returned by the OpenWeatherMap API.
+ * Represent a single weather interval
  * <p>
- * This is the lowest level weather unit and contains the unprocessed values directly from the API
+ * This is the lowest level weather unit and contains the unprocessed values directly from the API or the Model
  * <p>
  * Multiple {@link WeatherForecast} instances are aggregated by {@link ForecastAnalyser} into a {@link DailyWeatherSummary}
  */
-public class WeatherForecast {
+public final class WeatherForecast {
 
     private final LocalDate date;
     private final LocalDateTime dateTime;
@@ -30,42 +30,133 @@ public class WeatherForecast {
     private final int cloudCover;
     private final int visibility;
 
-    public WeatherForecast(
-            LocalDate date,
-            LocalDateTime dateTime,
-            double temp,
-            double tempMin,
-            double tempMax,
-            double feelsLike,
-            double humidity,
-            int pressure,
-            double windSpeed,
-            int windDirection,
-            String condition,
-            String icon,
-            double precipitationChance,
-            double precipitationAmount,
-            double snowAmount,
-            int cloudCover,
-            int visibility) {
+    private WeatherForecast(Builder builder) {
+        this.date = builder.date;
+        this.dateTime = builder.dateTime;
+        this.temp = builder.temp;
+        this.tempMin = builder.tempMin;
+        this.tempMax = builder.tempMax;
+        this.feelsLike = builder.feelsLike;
+        this.humidity = builder.humidity;
+        this.pressure = builder.pressure;
+        this.windSpeed = builder.windSpeed;
+        this.windDirection = builder.windDirection;
+        this.condition = builder.condition;
+        this.icon = builder.icon;
+        this.precipitationChance = builder.precipitationChance;
+        this.precipitationAmount = builder.precipitationAmount;
+        this.snowAmount = builder.snowAmount;
+        this.cloudCover = builder.cloudCover;
+        this.visibility = builder.visibility;
+    }
 
-        this.date = date;
-        this.dateTime = dateTime;
-        this.temp = temp;
-        this.tempMin = tempMin;
-        this.tempMax = tempMax;
-        this.feelsLike = feelsLike;
-        this.humidity = humidity;
-        this.pressure = pressure;
-        this.windSpeed = windSpeed;
-        this.windDirection = windDirection;
-        this.condition = condition;
-        this.icon = icon;
-        this.precipitationChance = precipitationChance;
-        this.precipitationAmount = precipitationAmount;
-        this.snowAmount = snowAmount;
-        this.cloudCover = cloudCover;
-        this.visibility = visibility;
+    public static class Builder {
+        private LocalDate date;
+        private LocalDateTime dateTime;
+        private double temp;
+        private double tempMin;
+        private double tempMax;
+        private double feelsLike;
+        private double humidity;
+        private int pressure;
+        private double windSpeed;
+        private int windDirection;
+        private String condition;
+        private String icon;
+        private double precipitationChance;
+        private double precipitationAmount;
+        private double snowAmount;
+        private int cloudCover;
+        private int visibility;
+
+        public Builder date(LocalDate date) {
+            this.date = date;
+            return this;
+        }
+
+        public Builder dateTime(LocalDateTime dateTime) {
+            this.dateTime = dateTime;
+            return this;
+        }
+
+        public Builder temp(double temp) {
+            this.temp = temp;
+            return this;
+        }
+
+        public Builder tempMin(double tempMin) {
+            this.tempMin = tempMin;
+            return this;
+        }
+
+        public Builder tempMax(double tempMax) {
+            this.tempMax = tempMax;
+            return this;
+        }
+
+        public Builder feelsLike(double feelsLike) {
+            this.feelsLike = feelsLike;
+            return this;
+        }
+
+        public Builder humidity(double humidity) {
+            this.humidity = humidity;
+            return this;
+        }
+
+        public Builder pressure(int pressure) {
+            this.pressure = pressure;
+            return this;
+        }
+
+        public Builder windSpeed(double windSpeed) {
+            this.windSpeed = windSpeed;
+            return this;
+        }
+
+        public Builder windDirection(int windDirection) {
+            this.windDirection = windDirection;
+            return this;
+        }
+
+        public Builder condition(String condition) {
+            this.condition = condition;
+            return this;
+        }
+
+        public Builder icon(String icon) {
+            this.icon = icon;
+            return this;
+        }
+
+        public Builder precipitationChance(double precipitationChance) {
+            this.precipitationChance = precipitationChance;
+            return this;
+        }
+
+        public Builder precipitationAmount(double precipitationAmount) {
+            this.precipitationAmount = precipitationAmount;
+            return this;
+        }
+
+        public Builder snowAmount(double snowAmount) {
+            this.snowAmount = snowAmount;
+            return this;
+        }
+
+        public Builder cloudCover(int cloudCover) {
+            this.cloudCover = cloudCover;
+            return this;
+        }
+
+        public Builder visibility(int visibility) {
+            this.visibility = visibility;
+            return this;
+        }
+
+        public WeatherForecast build() {
+            return new WeatherForecast(this);
+        }
     }
 
     public LocalDate getDate() {

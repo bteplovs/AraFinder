@@ -81,6 +81,10 @@ public class Trip {
         this.gear = gear;
     }
 
+    public void setDestination(WalkingRoute destination) {
+        this.destination = destination;
+    }
+
     @Override
     public String toString() {
         return String.format(

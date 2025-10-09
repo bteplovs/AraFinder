@@ -1,7 +1,11 @@
 package service.xlsximporter.parsers;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.when;
+
 import data.model.Campsite;
-import service.xlsximporter.RowParseException;
+import java.util.HashMap;
+import java.util.Map;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
@@ -12,20 +16,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.HashMap;
-import java.util.Map;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
-
+import service.xlsximporter.RowParseException;
 
 @DisplayName("Tests for CampsiteRowParser")
 @ExtendWith(MockitoExtension.class)
 public class CampsiteRowParserTest {
 
-    @Mock
-    private Row mockRow;
-
+    @Mock private Row mockRow;
 
     private CampsiteRowParser parser;
     private Map<String, Integer> headerMap;
@@ -46,7 +43,7 @@ public class CampsiteRowParserTest {
         headerMap.put("url_website", 9);
         headerMap.put("lat", 10);
         headerMap.put("long", 11);
-
+        headerMap.put("elevation_m", 12);
     }
 
     private void mockCellWithValue(int index, Object value) {
@@ -77,7 +74,7 @@ public class CampsiteRowParserTest {
         mockCellWithValue(9, "http://example.com/site.html");
         mockCellWithValue(10, -45.2);
         mockCellWithValue(11, 168.1);
-
+        mockCellWithValue(12, 100.1);
 
         Campsite result = parser.parse(mockRow, headerMap);
 
@@ -97,5 +94,6 @@ public class CampsiteRowParserTest {
         assertEquals("http://example.com/site.html", result.getWebpage());
         assertEquals(168.1, result.getLocation().getLatitude(), 0.1);
         assertEquals(-45.2, result.getLocation().getLongitude(), 0.1);
+        assertEquals(100.1, result.getLocation().getElevation(), 0.1);
     }
 }
