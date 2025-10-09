@@ -17,7 +17,10 @@
             <children>
                 <HBox maxWidth="1.7976931348623157E308" prefHeight="20.0">
                     <children>
-                        <TextField fx:id="filterTripsTextField" minWidth="100.0" promptText="Search" HBox.hgrow="ALWAYS" />
+                        <TextField fx:id="filterTripsTextField" maxHeight="1.7976931348623157E308" minWidth="100.0" promptText="Search" HBox.hgrow="ALWAYS">
+                     <HBox.margin>
+                        <Insets />
+                     </HBox.margin></TextField>
                         <Pane HBox.hgrow="ALWAYS" />
                         <ChoiceBox fx:id="filterTripsChoiceBox">
                      <HBox.margin>
@@ -30,7 +33,7 @@
                   </Button>
                     </children>
                <VBox.margin>
-                  <Insets left="20.0" right="55.0" top="10.0" />
+                  <Insets />
                </VBox.margin>
                 </HBox>
                 <ScrollPane fitToHeight="true" fitToWidth="true" pannable="true" style="-fx-background-color: transparent;">
@@ -44,6 +47,9 @@
                     </VBox.margin>
                 </ScrollPane>
             </children>
+         <padding>
+            <Insets bottom="10.0" left="15.0" right="15.0" top="15.0" />
+         </padding>
         </VBox>
       <Label fx:id="userNotifLabel" textFill="#00000080" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
          <font>
