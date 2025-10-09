@@ -7,13 +7,23 @@ junit:
     paths:
       - build/test-results/test
     reports:
-      junit: build/test-results/test/TEST-*.xml
-
+      junit: build/test-results/test/**/*.xml
 
 spotless:
   stage: test
   script:
     - ./gradlew spotlessCheck
+
+cucumber:
+  stage: test
+  script:
+    - ./gradlew cucumber
+  artifacts:
+    when: always
+    paths:
+      - build/test-results/cucumber
+    reports:
+      junit: build/test-results/cucumber/**/*.xml
 
 
 generate_artifacts:

@@ -13,6 +13,8 @@ public interface CulturalContentBuilder extends Builder<CulturalContent> {
 
     CulturalContentBuilder info(String info);
 
+    CulturalContentBuilder maoriInfo(String maoriInfo);
+
     CulturalContentBuilder url(String url);
 
     CulturalContentBuilder point(MapPoint point);

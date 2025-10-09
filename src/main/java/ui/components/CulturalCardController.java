@@ -31,6 +31,7 @@ public class CulturalCardController {
 
     @FXML private GridPane culturalContentPane;
     @FXML private Label textWall;
+    @FXML private Label maoriTextWall;
     @FXML private ImageView imageView;
     @FXML private Button moreInfoButton;
 
@@ -60,6 +61,7 @@ public class CulturalCardController {
      */
     public void setSceneDetails() {
         textWall.setText(culturalContent.getInfo());
+        maoriTextWall.setText(culturalContent.getMaoriInfo());
         culturalContentPane.setStyle(
                 "-fx-border-color: #808080; "
                         + "-fx-border-width: 0.5; "
