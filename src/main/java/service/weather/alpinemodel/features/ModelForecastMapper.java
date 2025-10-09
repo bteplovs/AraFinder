@@ -73,20 +73,6 @@ public class ModelForecastMapper {
             double snowMm = Math.max(0.0, Math.expm1(flat[j + IDX_SNOW_MAGNITUDE]));
             double precipPct = Math.max(rainProb, snowProb) * 100;
 
-            /* -- Lightweight condition logic -- */
-            String icon;
-            String condition;
-
-            if (snowProb > 0.5 && snowProb >= rainProb) {
-                icon = "13d";
-                condition = "snow";
-            } else if (rainProb > 0.5) {
-                icon = "10d";
-                condition = "rain";
-            } else {
-                icon = "01d";
-                condition = "clear";
-            }
 
             WeatherForecast weatherForecast =
                     new WeatherForecast.Builder()
@@ -100,8 +86,8 @@ public class ModelForecastMapper {
                             .pressure(-1) // not predicted by model
                             .windSpeed(windKmh)
                             .windDirection(windDirDeg)
-                            .condition("model:" + condition)
-                            .icon(icon)
+                            .condition("weather") // doesn't make it to front end
+                            .icon("01d") // doesn't make it to front end
                             .precipitationChance(precipPct)
                             .precipitationAmount(rainMm)
                             .snowAmount(snowMm)

@@ -26,6 +26,7 @@ public class WeatherService {
     private static final Logger logger = LogManager.getLogger(WeatherService.class);
     private final OpenWeatherMapClient weatherClient;
     private final AlpineModelService alpineModelService;
+    private final ForecastBlender forecastBlender = new ForecastBlender();
 
     /**
      * Constructs a WeatherService using the {@link AlpineModelService} createDefault() factory to load model and
@@ -84,7 +85,10 @@ public class WeatherService {
             }
             var next48 =
                     ModelForecastMapper.toForecast(out, clock, alpineModelService.standardizer());
-            return new ForecastAnalyser().summaryDaily(next48);
+
+            List<WeatherForecast> owmForecast = parseThreeHourApiResponse(weatherClient.fetchForecastData(point.getLatitude(), point.getLongitude()));
+            List<WeatherForecast> merged = forecastBlender.merge(owmForecast, next48);
+            return new ForecastAnalyser().summaryDaily(merged);
 
         } catch (Exception e) {
             logger.warn("Alpine model path failed, falling back to OWM", e);

@@ -9,6 +9,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import service.weather.WeatherForecast;
+import service.weather.alpinemodel.AlpineModelService;
 
 class ModelForecastMapperTest {
 
@@ -22,7 +23,12 @@ class ModelForecastMapperTest {
         float[] bad = new float[STEPS * FEATURES - 7];
         Clock clock = Clock.fixed(Instant.now(), NZ);
 
-        assertThatThrownBy(() -> ModelForecastMapper.toForecast(bad, clock))
+        assertThatThrownBy(
+                        () ->
+                                ModelForecastMapper.toForecast(
+                                        bad,
+                                        clock,
+                                        AlpineModelService.createDefault().standardizer()))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("flat.length != STEPS * FEATURES");
     }
@@ -32,7 +38,9 @@ class ModelForecastMapperTest {
         Clock clock = fixedClockHour("2025-10-08T00:00:00Z");
         float[] flat = zeros();
 
-        List<WeatherForecast> out = ModelForecastMapper.toForecast(flat, clock);
+        List<WeatherForecast> out =
+                ModelForecastMapper.toForecast(
+                        flat, clock, AlpineModelService.createDefault().standardizer());
         assertThat(out).hasSize(48);
         LocalDateTime start = LocalDateTime.now(clock).truncatedTo(ChronoUnit.HOURS);
         for (int i = 0; i < 48; i++) {
@@ -44,23 +52,32 @@ class ModelForecastMapperTest {
     void windDirectionAndSpeedAreMapped() {
 
         int step = 5;
-        float[] flat = baseWith(step, 0f, 0f, -1f, 10f, -10f, 0f, -10f, -0f);
+        FeatureStandardizer scaler = AlpineModelService.createDefault().standardizer();
+
+        float uZ = (float) ((0.0 - scaler.meanOf("wind_u")) / scaler.stdOf("wind_u"));
+        float vZ = (float) ((-10.0 - scaler.meanOf("wind_v")) / scaler.stdOf("wind_v"));
+
+        float[] flat = baseWith(step, 0f, uZ, vZ, 10f, -10f, 0f, -10f, -0f);
         Clock clock = fixedClockHour("2025-10-08T00:00:00Z");
 
-        List<WeatherForecast> out = ModelForecastMapper.toForecast(flat, clock);
+        List<WeatherForecast> out = ModelForecastMapper.toForecast(flat, clock, scaler);
         WeatherForecast weatherForecast = out.get(step);
 
-        assertThat(weatherForecast.getWindDirection()).isEqualTo(0);
+        assertThat(weatherForecast.getWindDirection()).isEqualTo(360);
         assertThat(weatherForecast.getWindSpeed()).isCloseTo(36.0, within(1.0));
     }
 
     @Test
     void tempAndDerivedFieldsAreMapped() {
         int step = 10;
-        float[] flat = baseWith(step, 2.5f, 0f, -1f, 0f, -10f, 0f, -10f, 0f);
+        FeatureStandardizer scaler = AlpineModelService.createDefault().standardizer();
+        float tempZ = (float) ((2.5 - scaler.meanOf("temp")) / scaler.stdOf("temp"));
+
+        float[] flat = baseWith(step, tempZ, 0f, -1f, 0f, -10f, 0f, -10f, 0f);
         Clock clock = fixedClockHour("2025-10-08T00:00:00Z");
 
-        WeatherForecast weatherForecast = ModelForecastMapper.toForecast(flat, clock).get(step);
+        WeatherForecast weatherForecast =
+                ModelForecastMapper.toForecast(flat, clock, scaler).get(step);
 
         assertThat(weatherForecast.getTemp()).isCloseTo(2.5, within(1e-6));
         assertThat(weatherForecast.getTempMin()).isCloseTo(2.5, within(1e-6));
@@ -117,5 +134,14 @@ class ModelForecastMapperTest {
         // utcIsoHour must be on the hour, e.g. "2025-10-08T00:00:00Z"
         Instant instant = Instant.parse(utcIsoHour);
         return Clock.fixed(instant, NZ);
+    }
+
+    private FeatureStandardizer sc() {
+        return AlpineModelService.createDefault().standardizer();
+    }
+
+    private float z(String col, double v) {
+        var s = sc();
+        return (float) ((v - s.meanOf(col)) / s.stdOf(col));
     }
 }
