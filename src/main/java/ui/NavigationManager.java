@@ -8,7 +8,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Stack;
-
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -195,7 +194,6 @@ public class NavigationManager extends BorderPane {
         if (history.isEmpty() || history.peek().getScreenId() != screenController.getScreenId()) {
             this.history.push(screenController);
         }
-
     }
 
     public void navigateToPreviousScreen() {

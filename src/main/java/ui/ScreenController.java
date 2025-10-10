@@ -1,7 +1,6 @@
 package ui;
 
 import data.Dao;
-import javafx.fxml.FXML;
 
 /**
  * Abstract base class for all screen controllers in the UI layer.
@@ -42,7 +41,9 @@ public abstract class ScreenController {
      * Returns the {@link Dao} instance used by the controller
      * @return {@link Dao}
      */
-    public Dao getDao() { return dao; }
+    public Dao getDao() {
+        return dao;
+    }
 
     /**
      * Returns the path to the FXML file associated with this screen.

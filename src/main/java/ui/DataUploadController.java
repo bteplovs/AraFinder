@@ -265,7 +265,6 @@ public class DataUploadController extends ScreenController {
         getNavigationManager().navigateToPreviousScreen();
     }
 
-
     @Override
     public String getFxmlFile() {
         return "/fxml/dataUpload.fxml";
