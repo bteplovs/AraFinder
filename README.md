@@ -165,6 +165,10 @@ considerably under industry standard.
 To summarise, we believe we have trained a solid alpine weather forecasting model that provides our users with precise and 
 frequent data, adding significant value to AraFinder.
 
+### Pre-Loaded Kaupapa Maori
+
+There is pre-loaded Kaupapa Maori for Hooker Valley Track, Tongariro River Trail, Peak Hill Route
+
 ### Building, Running and Testing`
 To run AraFinder run `./gradlew run`.
 To test AraFinder run `./gradlew test`.
