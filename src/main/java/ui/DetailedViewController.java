@@ -403,6 +403,11 @@ public class DetailedViewController extends ScreenController {
         }
     }
 
+    @FXML
+    void goBackAction() {
+        getNavigationManager().navigateToPreviousScreen();
+    }
+
     @Override
     public String getFxmlFile() {
         return "/fxml/moreDetails.fxml";

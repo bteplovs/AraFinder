@@ -509,6 +509,11 @@ public class TripPlannerController extends ScreenController {
         alert.showAndWait();
     }
 
+    @FXML
+    public void goBackAction() {
+        getNavigationManager().navigateToPreviousScreen();
+    }
+
     @Override
     public String getFxmlFile() {
         return "/fxml/tripPlanner.fxml";
