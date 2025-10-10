@@ -9,6 +9,8 @@ import data.model.Difficulty;
 import data.model.Point;
 import data.model.WalkingRoute;
 import data.repository.DatabaseManager;
+import org.junit.jupiter.api.Test;
+
 import java.util.List;
 
 @SuppressWarnings("NullableProblems")
@@ -105,7 +107,7 @@ public class WalkingRouteDaoTest
     protected List<FilterTest<WalkingRoute>> getFilters() {
         List<FilterTest<WalkingRoute>> base = super.getFilters();
         base.addAll(
-                List.<FilterTest<WalkingRoute>>of(
+                List.of(
                         new FilterTest<>(
                                 "difficulty",
                                 newFilterBuilder().difficultiesAnyOf(List.of(Difficulty.EXPERT)),
@@ -162,6 +164,7 @@ public class WalkingRouteDaoTest
         return base;
     }
 
+    @Test
     @Override
     void update() {
         WalkingRoute original =
@@ -182,7 +185,7 @@ public class WalkingRouteDaoTest
                         .length(600)
                         .maxTime(75)
                         .difficulty(Difficulty.INTERMEDIATE)
-                        .withName("Less Awesome Circiut")
+                        .withName("Less Awesome Circuit")
                         .withRegion("dunedin")
                         .withWebpage("https://lite.duckduckgo.com/lynx%20browser")
                         .build();

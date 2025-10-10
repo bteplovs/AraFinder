@@ -8,6 +8,8 @@ import data.filter.HutFilterBuilder;
 import data.model.Hut;
 import data.model.Point;
 import data.repository.DatabaseManager;
+import org.junit.jupiter.api.Test;
+
 import java.util.List;
 import java.util.Set;
 
@@ -102,6 +104,7 @@ public class HutDaoTest extends MapPointDaoTest<Hut, HutBuilder, HutDao> {
         return parent;
     }
 
+    @Test
     @Override
     void update() {
         Hut original =
@@ -129,6 +132,6 @@ public class HutDaoTest extends MapPointDaoTest<Hut, HutBuilder, HutDao> {
         assertEquals(maraePoint, n.getLocation());
         assertEquals("Space man", n.getName());
         assertTrue(n.isBookable());
-        assertEquals("https://website.co.nz", n.getName());
+        assertEquals("https://website.co.nz", n.getWebpage());
     }
 }

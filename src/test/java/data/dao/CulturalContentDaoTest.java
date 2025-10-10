@@ -97,6 +97,7 @@ public class CulturalContentDaoTest
         return culturalContent.getId();
     }
 
+    @Test
     @Override
     void update() {
         CulturalContent original =
@@ -110,6 +111,7 @@ public class CulturalContentDaoTest
 
         CulturalContent n =
                 dao.update(original)
+                        .point(pointB)
                         .info("owo merwge pls ☞☜")
                         .maoriInfo("Morena")
                         .image(
