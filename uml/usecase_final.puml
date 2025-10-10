@@ -18,7 +18,7 @@ rectangle AraFinder {
     (Visualise Map with Filters) as UC_10 $hidden
     (View Loaded Data) as UC_11
     (Edit Data) as UC_12
-    (Generate Graphs) as UC_13
+    (Visualise Weather Graphs) as UC_13
 }
 
 
