@@ -10,6 +10,7 @@ import data.model.Point;
 import data.repository.DatabaseManager;
 import java.util.List;
 import java.util.Set;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("NullableProblems")
 public class CampsiteDaoTest extends MapPointDaoTest<Campsite, CampsiteBuilder, CampsiteDao> {
@@ -57,6 +58,7 @@ public class CampsiteDaoTest extends MapPointDaoTest<Campsite, CampsiteBuilder, 
                 .build();
     }
 
+    @Test
     @Override
     void update() {
         Campsite original =
@@ -82,7 +84,7 @@ public class CampsiteDaoTest extends MapPointDaoTest<Campsite, CampsiteBuilder, 
         assertEquals(n, dao.getById(original.getObjectId()));
 
         assertFalse(n.isBookable());
-        assertEquals(Set.of(), n.getActivities());
+        assertEquals(Set.of("splashing"), n.getActivities());
         assertEquals(Set.of("horse", "car"), n.getAccessibleVehicles());
         assertEquals("beach", n.getCategory());
         assertEquals("Sandy Horse Beach", n.getName());

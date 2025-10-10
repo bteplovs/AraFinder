@@ -10,6 +10,7 @@ import data.model.Point;
 import data.repository.DatabaseManager;
 import java.util.List;
 import java.util.Set;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("NullableProblems")
 public class HutDaoTest extends MapPointDaoTest<Hut, HutBuilder, HutDao> {
@@ -102,6 +103,7 @@ public class HutDaoTest extends MapPointDaoTest<Hut, HutBuilder, HutDao> {
         return parent;
     }
 
+    @Test
     @Override
     void update() {
         Hut original =
@@ -129,6 +131,6 @@ public class HutDaoTest extends MapPointDaoTest<Hut, HutBuilder, HutDao> {
         assertEquals(maraePoint, n.getLocation());
         assertEquals("Space man", n.getName());
         assertTrue(n.isBookable());
-        assertEquals("https://website.co.nz", n.getName());
+        assertEquals("https://website.co.nz", n.getWebpage());
     }
 }
