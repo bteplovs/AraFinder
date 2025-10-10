@@ -1,16 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TextArea?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.ColumnConstraints?>
-<?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.RowConstraints?>
-<?import javafx.scene.text.Font?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
-<GridPane fx:id="kaupapaPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="450.0" prefWidth="700.0" stylesheets="@../style/style.css" xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1">
+<GridPane fx:id="kaupapaPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="450.0" prefWidth="700.0" stylesheets="@../style/style.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
   <columnConstraints>
     <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="25.0" prefWidth="100.0" />
     <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="75.0" prefWidth="100.0" />
@@ -67,7 +62,7 @@
          </font>
       </Label>
       <Button fx:id="addImageButton" mnemonicParsing="false" onAction="#handleAddImage" prefHeight="29.0" prefWidth="147.0" text=" Add Image" GridPane.columnIndex="1" GridPane.rowIndex="4" GridPane.valignment="TOP" />
-      <Button fx:id="addCulturalContentButton" mnemonicParsing="false" onAction="#handleAddCulturalContent" prefHeight="42.0" prefWidth="106.0" text="Save Kaupapa" wrapText="true" GridPane.columnIndex="2" GridPane.rowIndex="1" GridPane.valignment="TOP">
+      <Button fx:id="addCulturalContentButton" ellipsisString="" mnemonicParsing="false" onAction="#handleAddCulturalContent" prefHeight="42.0" prefWidth="110.0" text="Save Kaupapa" wrapText="true" GridPane.columnIndex="2" GridPane.rowIndex="1" GridPane.valignment="TOP">
          <GridPane.margin>
             <Insets bottom="5.0" left="5.0" />
          </GridPane.margin>
@@ -119,7 +114,7 @@
             <Font name="System Bold" size="15.0" />
          </font>
       </Label>
-      <Button fx:id="clearButton" mnemonicParsing="false" onAction="#handleClearButton" prefHeight="42.0" prefWidth="106.0" text="Clear" wrapText="true" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="1" GridPane.valignment="CENTER">
+      <Button fx:id="clearButton" ellipsisString="" mnemonicParsing="false" onAction="#handleClearButton" prefHeight="42.0" prefWidth="110.0" text="Clear" wrapText="true" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="1" GridPane.valignment="CENTER">
          <font>
             <Font size="10.0" />
          </font>
@@ -127,7 +122,7 @@
             <Insets top="20.0" />
          </GridPane.margin>
       </Button>
-      <Button fx:id="resetButton" disable="true" mnemonicParsing="false" onAction="#handleResetButton" prefHeight="42.0" prefWidth="106.0" text="Reset" wrapText="true" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="1" GridPane.rowSpan="2" GridPane.valignment="CENTER">
+      <Button fx:id="resetButton" disable="true" ellipsisString="" mnemonicParsing="false" onAction="#handleResetButton" prefHeight="42.0" prefWidth="110.0" text="Reset" wrapText="true" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="1" GridPane.rowSpan="2" GridPane.valignment="CENTER">
          <font>
             <Font size="10.0" />
          </font>
