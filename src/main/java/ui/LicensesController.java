@@ -1,30 +1,23 @@
 package ui;
 
-import javafx.fxml.FXML;
-import javafx.scene.text.Text;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-
 import java.awt.*;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.stream.Collectors;
+import javafx.fxml.FXML;
+import javafx.scene.text.Text;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
-//TODO: make this close when the app closes, rather than keeping it running.
 /** The controller for the 3rd party licenses popup screen */
 public class LicensesController extends ScreenController {
-    @FXML
-    private Text licensesText;
+    @FXML private Text licensesText;
     private static final Logger logger = LogManager.getLogger(LicensesController.class);
 
     private static final String[] licenses = {
-            "Apache-2.0",
-            "ControlsFx-BSD",
-            "MPL-2.0",
-            "Sql02-MIT",
-            "ONNX-MIT",
+        "Apache-2.0", "ControlsFx-BSD", "MPL-2.0", "Sql02-MIT", "ONNX-MIT",
     };
 
     private String getLicenseText(String license) {
