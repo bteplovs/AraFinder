@@ -12,7 +12,7 @@ AraFinders features includes:
 
 * Customized trip planning functionality with the ability to create, replace, update and delete trips.
 * Detailed weather data over 3 hour intervals for up to 5 days in advance for any point in New Zealand, as well as our own alpine weather forecasting model
-* that provides the user with hourly weather data for up to 2 days in advance.
+that provides the user with hourly weather data for up to 2 days in advance.
 * Advanced filtering for walking routes, campsites and huts.
 * Functionality for uploading personal datasets with validation.
 * Kaupapa Maori (bi-cultural content) exclusive to each walking route, campsite and hut with the ability to add more bi-cultural content
@@ -50,7 +50,11 @@ When opening the project again in the future make sure to run `git pull`
 To ensure that the Weather data loads, an api key is required. First, go to OpenWeatherMap and acquire a free access
 api key by signing up with a free account and navigating to the "API keys" tab. From here, go to IntelliJ, locate & click the 
 Run/Debug configuration at the top of the page, go to 'edit configurations' and in the Environment Variables text field, write 
-"API_KEY=" followed by the api key acquired. An Alternate Method is to go to terminal and type 'export API_KEY=Your_API_Key'.
+"API_KEY=" followed by the api key acquired. An Alternate Method is to go to terminal and type:
+
+```
+export API_KEY=Your_API_Key
+```
 
 ### Product Version
 This is product version 2.0, our final product. The use cases implemented in this version (referred from the 
@@ -66,8 +70,6 @@ to plan their trips based on weather details. This includes our alpine weather m
 * Trip related functionality (create, view, delete and edit a trip) - The number of user flows that allow user to create 
 highly customised trips is one of the impressive parts of our product and is highly curtailed towards our stakeholders.
 
-Requirements not implemented in this feature include the AI weather model, proper UI styling, comprehensive map filters & UI, generated graphs
-and editing data. 
 
 ## Ara Finder Alpine Weather Model:
 
