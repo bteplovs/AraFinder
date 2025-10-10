@@ -80,7 +80,6 @@ public class WeatherForecastController {
             return;
         }
         daysListView.setDisable(true);
-        daysListView.setMaxHeight(-1);
         daysListView.setPlaceholder(new Label("Weather data loading... "));
 
         daysListView
