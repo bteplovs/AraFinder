@@ -137,17 +137,19 @@ the mean absolute error (MAE). These scores were computed on validation data tha
 For reference industry standard weather models have rain Brier scores in these time buckets (1-6hr, 7-24hr, 25-48hr) that 
 sit between 0.05-0.012, 0.10-0.16 and 0.14-0.22 respectively. Looking at Figure 2 we are within these benchmarks.
 
-![rain_brier.png](images/rain_brier.png)
+<div align="center"><b>Figure 2. Rain Brier Scores for Model Validation</b><br>
+<img src="images/rain_brier.png" width="300" alt="Rain Brier Scores">
+</div>
 
-Figure 2: Rain Brier Scores for Model Validation
+
 
 Regarding the mean absolute error of temperature, industry standard for these time buckets are 0.6-1.0, 0.8-1.5, 1.1-2.5. 
 Looking at Figure 3 we see that after training our model's temperature MAE sit at 0.1, 0.25 and 0.32. These results are 
 considerably under industry standard.
 
-![temp_mae.png](images/temp_mae.png)
-
-Figure 3: Temp Mean Absolute Error's for Model Validation
+<div align="center"><b>Figure 3. Temperature MAE for Model Validation</b><br>
+<img src="images/temp_mae.png" width="300" alt="Temperature MAE">
+</div>
 
 To summarise, we believe we have trained a solid alpine weather forecasting model that provides our users with precise and 
 frequent data, adding significant value to AraFinder.
