@@ -86,7 +86,7 @@ public class NavigationManager extends BorderPane {
         walkingRouteDao = dao;
     }
 
-    public void setTripDao(SqlDao<Trip, TripBuilder> dao) {
+    public void setTripDao(SqlDao<Trip, @NotNull TripBuilder> dao) {
         tripDao = dao;
     }
 
@@ -183,15 +183,23 @@ public class NavigationManager extends BorderPane {
         }
     }
 
+    /**
+     * Updates the navigation history stack with the provided {@link ScreenController}.
+     *
+     * @param screenController the current screen
+     */
     private void updateHistory(ScreenController screenController) {
         if (screenController.getScreenId().isBasePage()) {
             this.history.clear();
         }
-        this.history.push(screenController);
+        if (history.isEmpty() || history.peek().getScreenId() != screenController.getScreenId()) {
+            this.history.push(screenController);
+        }
+
     }
 
     public void navigateToPreviousScreen() {
-       history.pop(); // remove the screen we are on
+        history.pop(); // remove the screen we are on
         setScreen(history.pop());
     }
 
