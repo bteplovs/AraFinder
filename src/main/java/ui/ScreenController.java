@@ -46,5 +46,4 @@ public abstract class ScreenController {
      * @return {@link Screen} of the screen
      */
     public abstract Screen getScreenId();
-
 }
