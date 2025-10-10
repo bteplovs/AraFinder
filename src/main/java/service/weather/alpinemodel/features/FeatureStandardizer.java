@@ -3,7 +3,6 @@ package service.weather.alpinemodel.features;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import com.google.gson.JsonParser;
-import java.io.*;
 import java.util.Map;
 
 /**
@@ -33,13 +32,13 @@ public class FeatureStandardizer {
      * @return a new {@code FeatureStandardizer} from the provided class path
      */
     public static FeatureStandardizer loadFromClassPath(String resourcePath) {
-        var cl = Thread.currentThread().getContextClassLoader();
-        try (var in = cl.getResourceAsStream(resourcePath)) {
+        var contextClassLoader = Thread.currentThread().getContextClassLoader();
+        try (var in = contextClassLoader.getResourceAsStream(resourcePath)) {
             if (in == null) {
                 throw new IllegalStateException("Resource not found on classpath: " + resourcePath);
             }
-            var json = new String(in.readAllBytes(), UTF_8);
-            return fromJson(json);
+            var jsonText = new String(in.readAllBytes(), UTF_8);
+            return fromJson(jsonText);
         } catch (Exception e) {
             throw new IllegalStateException("Failed to load scaler from " + resourcePath, e);
         }
@@ -51,20 +50,23 @@ public class FeatureStandardizer {
      * @return a {@code FeatureStandardizer} instance populated with parsed statistics
      */
     public static FeatureStandardizer fromJson(String json) {
-        var rootEl = JsonParser.parseString(json);
-        if (!rootEl.isJsonObject()) {
+        var parsedRoot = JsonParser.parseString(json);
+        if (!parsedRoot.isJsonObject()) {
             throw new IllegalStateException("scaler.json root must be a JSON object");
         }
-        var root = rootEl.getAsJsonObject();
+        var root = parsedRoot.getAsJsonObject();
 
-        var meanEl = root.get("mean");
-        var stdEl = root.get("std");
-        if (meanEl == null || !meanEl.isJsonObject() || stdEl == null || !stdEl.isJsonObject()) {
+        var meanElement = root.get("mean");
+        var stdElement = root.get("std");
+        if (meanElement == null
+                || !meanElement.isJsonObject()
+                || stdElement == null
+                || !stdElement.isJsonObject()) {
             throw new IllegalStateException("scaler.json must contain 'mean' and 'std' objects");
         }
 
-        var meanObj = meanEl.getAsJsonObject();
-        var stdObj = stdEl.getAsJsonObject();
+        var meanObj = meanElement.getAsJsonObject();
+        var stdObj = stdElement.getAsJsonObject();
 
         var mean = new java.util.HashMap<String, Double>(meanObj.size());
         var std = new java.util.HashMap<String, Double>(stdObj.size());
@@ -95,7 +97,7 @@ public class FeatureStandardizer {
      * @return the mean value
      */
     public double meanOf(String col) {
-        return req(mean, col);
+        return requestKey(mean, col);
     }
 
     /**
@@ -104,8 +106,8 @@ public class FeatureStandardizer {
      * @return the standard deviation
      */
     public double stdOf(String col) {
-        double s = req(standardDeviation, col);
-        return s == 0.0 ? 1.0 : s;
+        double standardDev = requestKey(standardDeviation, col);
+        return standardDev == 0.0 ? 1.0 : standardDev;
     }
 
     /**
@@ -116,8 +118,8 @@ public class FeatureStandardizer {
      * @return the standardized z-score
      */
     public float zScore(String col, Double v) {
-        double mu = req(mean, col);
-        double sd = req(standardDeviation, col);
+        double mu = requestKey(mean, col);
+        double sd = requestKey(standardDeviation, col);
         if (sd == 0.0) sd = 1.0;
         double x = (v == null) ? mu : v;
         return (float) ((x - mu) / sd);
@@ -129,11 +131,11 @@ public class FeatureStandardizer {
      * @param k the key to retrieve
      * @return the value for the key
      */
-    public static double req(Map<String, Double> map, String k) {
-        Double v = map.get(k);
-        if (v == null) {
+    public static double requestKey(Map<String, Double> map, String k) {
+        Double value = map.get(k);
+        if (value == null) {
             throw new IllegalStateException("Scaler missing column: " + k);
         }
-        return v;
+        return value;
     }
 }
