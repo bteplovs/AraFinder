@@ -24,6 +24,7 @@ public class LicensesController extends ScreenController {
             "ControlsFx-BSD",
             "MPL-2.0",
             "Sql02-MIT",
+            "ONNX-MIT",
     };
 
     private String getLicenseText(String license) {
