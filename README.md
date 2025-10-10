@@ -69,7 +69,7 @@ highly customised trips is one of the impressive parts of our product and is hig
 Requirements not implemented in this feature include the AI weather model, proper UI styling, comprehensive map filters & UI, generated graphs
 and editing data. 
 
-### Ara Finder Alpine Weather Model:
+## Ara Finder Alpine Weather Model:
 
 The purpose of training an in-house model is to provide one of our two primary stakeholders, hikers and trampers, with
 a more precise and alpine-based model. As many of New Zealand's most attractive hikes are in our mountains we felt that implementing
@@ -81,22 +81,22 @@ increases and so does danger. By training our model on pure alpine data that rep
 the inherent variability and therefore gives the user a better forecast.
 
 
-## High-Level Summary:
+### High-Level Summary:
 
 After extensive research we felt that training a temporal convolutional network (TCN) was best given the context of our app.
 This is because of its ability to find patterns in time-based data whilst being compatible with ONNX which we are going to use
 to export it to our Java based app.
 
-# The model is being trained in Python, using: (libraries here)
+### The model has been being trained in Python, using: 
 
-numpy - for array/math functions
-pandas - for data handling
-torch - for the model library
-matplotlib - for evaluation
-ONNX - for exportation, also used in our app to run inference
-tqdm - for a progress bar
+* numpy 
+* pandas
+* torch
+* matplotlib 
+* ONNX 
+* tqdm 
 
-# Data:
+### Data:
 
 The raw training data for this model was sourced using OpenWeatherMap's History Data. Five sites were chosen to represent New Zealand's alpine climate
 and its diversity. These sites were Mt Ruapehu, Franz Josef, Mt Cook Basin, Arthur's Pass and the Fiordland's. Ten years of consecutive data from each site was retrieved from each site (1/1/2014 - 31/12/24.)
@@ -108,7 +108,7 @@ weather_main, weather_description, weather_icon ]
 
 The data was appended to one master csv which ran through all data from a site, and then the next, and so on.
 
-# Feature Engineering:
+### Feature Engineering:
 
 To turn the raw data into a dataset that was optimised for a TCN to learn, we added a bunch of derived features.
 These included the standard numerical data provided by the raw dataset but in addition to this all numerical parameters
@@ -128,21 +128,7 @@ wind_speed_ewm,rain_1h_ma3h,rain_1h_ma6h,rain_1h_ma24h,rain_1h_ewm,snow_1h_ma3h,
 The model was trained to predict the following horizons every hour for 48 hours from time called these horizons were:
 [ temp, wind_u, wind_v, wind_speed, rain_logit, rain_log1p, snow_logit, snow_log1p ]
 
-# Training:
-
-It took two attempts to train this model to a state we were happy with. The first, unsuccessful training attempt was cursed with
-overfitting. After epoch 1 - which delivered solid benchmarks - training loss tended to drop quickly whilst validation lost went up.
-suggesting that the model was overfitting to the training data. In addition to this the rain and snow metrics increased notably with each epoch.
-This is because we were setting up the model directly which given the nature of rain and snow which can often be 0, barely anything,
-or lots makes learning directly hard. To mitigate this initial issues we initially just dropped the learning rate thinking this would solve it,
-however it didn't, so we decided to start again. After more research we decided to change a few of the training parameters around, notably we increased the strides from 1 (not skipping data), to 2
-as well as dropping the learning rate significantly. Training was stopped after 11 epochs where we saw no more gains in our aggregated loss function which you can see in Figure 1:
-
-![loss.png](images/loss.png)
-
-Figure 1: Aggregated Loss Function to Evaluate Training Progress
-
-# Results:
+### Results:
 
 Overall the validation metrics suggested the model was at or better than industry standard. We measured inidividual paramater quality
 using the Brier Score for classification metrics such as rain_logit and snow_logit and for regression metrics such as temp and wind_speed, 
@@ -173,8 +159,8 @@ To cucumber test AraFunder run `./gradlew cucumber`.
 To build AraFinder run `./gradlew jar`. The jar will be located in `build/libs` named `arafinder-project-name-2.0-SNAPSHOT.jar` for version `2.0-SNAPSHOT`. This is a fat jar that contains all the dependencies and can run standalone. Not the jar is specific to the platform you build it on, so Linux built jars won't work on Windows and vice versa.
 
 To train the model run ` PYTHONPATH=src python -u -m cli.train --csv data/weather_model_input.csv --epochs 1 --batch 8 --progress`
-Note that you will need to set the path of `weather_model_input.csv` and that using the parse_args function allows you to 
-change training variables however defaults are set
+Note that you will need to set the path of `weather_model_input.csv` and that using the `parse_args()` function allows you to 
+change training variables however defaults are set to reasonable values
 
 ### Acknowledgments
 COURSE Teaching Team
