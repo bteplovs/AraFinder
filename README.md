@@ -139,7 +139,7 @@ however it didn't, so we decided to start again. After more research we decided 
 as well as dropping the learning rate significantly. Training was stopped after 11 epochs where we saw no more gains in our aggregated loss function which you can see in Figure 1:
 
 <div align="center">
-  <img src="images/loss.png" width="300" alt="Aggregated Loss Function to Evaluate Training Progress"><br>
+  <img src="images/loss.png" width="450" alt="Aggregated Loss Function to Evaluate Training Progress"><br>
   <small><b>Figure 1.</b> Aggregated Loss Function to Evaluate Training Progress</small>
 </div>
 
