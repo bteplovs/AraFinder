@@ -31,6 +31,8 @@ user5, user1, Bodgans, user2, user4
 OpenWeatherMap API - https://openweathermap.org/ - Provides weather forecasts, history and history data for model inference 
 in a fast and elegant way
 
+OpenTopoData API - www.opentopodata.org/ - Provides elevation data for a given latitude and longitude
+
 
 ### Setup
 First clone the repository. How you do this depends on how you authenticate with eng-git (most people use https).
