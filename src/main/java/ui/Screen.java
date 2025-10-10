@@ -3,6 +3,9 @@ package ui;
 /**
  * An enum representing each type of screen in the app.
  * @see ScreenController#getScreenId()
+ * <br>
+ * Each screen is defined with a flag indicating whether it's a "base page".
+ * Base pages are always globally accessible to the user (e.g., via bottom navigation).
  */
 public enum Screen {
     WELCOME(true),
@@ -17,7 +20,7 @@ public enum Screen {
 
     public final boolean basePage;
 
-    private Screen(boolean basePage) {
+    Screen(boolean basePage) {
         this.basePage = basePage;
     }
 
