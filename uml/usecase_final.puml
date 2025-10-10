@@ -17,8 +17,8 @@ rectangle AraFinder {
     }
     (Visualise Map with Filters) as UC_10 $hidden
     (View Loaded Data) as UC_11
-    (Edit Data) as UC_12
-    (Visualise Weather Graphs) as UC_13
+    (Visualise Weather Graphs) as UC_12
+
 }
 
 
@@ -34,7 +34,7 @@ User -- UC_9
 User -- UC_10
 User -- UC_11
 User -- UC_12
-User -- UC_13
+
 
 UC_7 .> UC_5: <<include>>
 UC_8 .> UC_5: <<include>>
