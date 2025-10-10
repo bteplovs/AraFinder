@@ -41,6 +41,7 @@ public class WeatherForecastController {
 
     @FXML private ListView<DailyWeatherSummary> daysListView;
     @FXML private Button setApiKey;
+    @FXML private Label poweredByLabel;
 
     private final WeatherService service = new WeatherService(new OpenWeatherMapClient());
     private final Clock clock = Clock.systemUTC();
@@ -72,6 +73,11 @@ public class WeatherForecastController {
      */
     public void loadWeatherData(Point point) {
         this.location = point;
+
+        if (point.getElevation() >= WeatherService.ALPINE_THRESHOLD_M) {
+            poweredByLabel.setText("Powered by AraFinder");
+        }
+
         daysListView.getItems().clear();
 
         if (!OpenWeatherMapClient.hasApiKey()) {
