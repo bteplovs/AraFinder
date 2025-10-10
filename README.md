@@ -128,6 +128,21 @@ wind_speed_ewm,rain_1h_ma3h,rain_1h_ma6h,rain_1h_ma24h,rain_1h_ewm,snow_1h_ma3h,
 The model was trained to predict the following horizons every hour for 48 hours from time called these horizons were:
 [ temp, wind_u, wind_v, wind_speed, rain_logit, rain_log1p, snow_logit, snow_log1p ]
 
+# Training:
+
+It took two attempts to train this model to a state we were happy with. The first, unsuccessful training attempt was cursed with
+overfitting. After epoch 1 - which delivered solid benchmarks - training loss tended to drop quickly whilst validation lost went up.
+suggesting that the model was overfitting to the training data. In addition to this the rain and snow metrics increased notably with each epoch.
+This is because we were setting up the model directly which given the nature of rain and snow which can often be 0, barely anything,
+or lots makes learning directly hard. To mitigate this initial issues we initially just dropped the learning rate thinking this would solve it,
+however it didn't, so we decided to start again. After more research we decided to change a few of the training parameters around, notably we increased the strides from 1 (not skipping data), to 2
+as well as dropping the learning rate significantly. Training was stopped after 11 epochs where we saw no more gains in our aggregated loss function which you can see in Figure 1:
+
+<div align="center">
+  <img src="images/loss.png" width="300" alt="Aggregated Loss Function to Evaluate Training Progress"><br>
+  <small><b>Figure 1.</b> Aggregated Loss Function to Evaluate Training Progress</small>
+</div>
+
 ### Results:
 
 Overall the validation metrics suggested the model was at or better than industry standard. We measured inidividual paramater quality
