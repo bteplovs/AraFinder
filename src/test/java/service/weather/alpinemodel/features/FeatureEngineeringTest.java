@@ -2,6 +2,7 @@ package service.weather.alpinemodel.features;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import static service.weather.alpinemodel.features.FeatureEngineering.buildNHFFlat;
 import static service.weather.alpinemodel.features.FeatureTestUtils.json;
 
 import java.time.LocalDateTime;
@@ -11,17 +12,17 @@ import service.weather.WeatherForecast;
 
 class FeatureEngineeringTest {
 
-    private static final int NUM_INPUTS = 168;
+    private static final int INPUT_STEPS = 168;
 
     @Test
     void rejectsWrongLength() {
         var std = zeroMeanUnitStd();
         var data = hourly(LocalDateTime.of(2025, 10, 10, 12, 0), 0, true, true);
-        var dataCut = data.subList(0, NUM_INPUTS - 1);
+        var dataCut = data.subList(0, INPUT_STEPS - 1);
         assertThrows(
                 IllegalArgumentException.class,
                 () -> {
-                    FeatureEngineering.buildNHFFlat(dataCut, 0, 0, 0, std);
+                    buildNHFFlat(dataCut, 0, 0, 0, std);
                 });
     }
 
@@ -30,13 +31,13 @@ class FeatureEngineeringTest {
         var std = zeroMeanUnitStd();
         var data = hourly(LocalDateTime.of(2025, 10, 10, 12, 0), 0, true, true);
 
-        float[] flat = FeatureEngineering.buildNHFFlat(data, 0, 0, 0, std);
-        float[][] mat = FeatureEngineering.buildFeatures(data, 0, 0, 0, std);
+        float[] flat = buildNHFFlat(data, 0, 0, 0, std);
+        float[][] mat = buildFeatures(data, 0, 0, 0, std);
 
         int FEATURES = FeatureOrder.COLS.length;
         ;
-        assertEquals(FEATURES * NUM_INPUTS, flat.length);
-        assertEquals(NUM_INPUTS, mat.length);
+        assertEquals(FEATURES * INPUT_STEPS, flat.length);
+        assertEquals(INPUT_STEPS, mat.length);
         assertEquals(FEATURES, mat[0].length);
     }
 
@@ -46,7 +47,7 @@ class FeatureEngineeringTest {
         var start = LocalDateTime.of(2025, 10, 10, 12, 0);
         var data = hourly(start, 0, true, true);
 
-        float[] flat = FeatureEngineering.buildNHFFlat(data, 0, 0, 0, std);
+        float[] flat = buildNHFFlat(data, 0, 0, 0, std);
         int FEATURES = FeatureOrder.COLS.length;
 
         int jU = colIndex("wind_u");
@@ -64,7 +65,7 @@ class FeatureEngineeringTest {
         var std = zeroMeanUnitStd();
         var start = LocalDateTime.of(2025, 1, 1, 6, 0);
         var data = hourly(start, 0, true, true);
-        float[] flat = FeatureEngineering.buildNHFFlat(data, 0, 0, 0, std);
+        float[] flat = buildNHFFlat(data, 0, 0, 0, std);
 
         int FEATURES = FeatureOrder.COLS.length;
 
@@ -88,7 +89,7 @@ class FeatureEngineeringTest {
         double lat = 43.0, lon = -172.6, elev = 900.0;
         int FEATURES = FeatureOrder.COLS.length;
 
-        float[] flat = FeatureEngineering.buildNHFFlat(data, lat, lon, elev, std);
+        float[] flat = buildNHFFlat(data, lat, lon, elev, std);
 
         int jLatS = colIndex("lat_sin");
         int jLatC = colIndex("lat_cos");
@@ -109,7 +110,7 @@ class FeatureEngineeringTest {
         var std = zeroMeanUnitStd();
         var start = LocalDateTime.of(2025, 10, 10, 12, 0);
         var data = hourly(start, 0, true, true);
-        float[] flat = FeatureEngineering.buildNHFFlat(data, 0, 0, 0, std);
+        float[] flat = buildNHFFlat(data, 0, 0, 0, std);
         int FEATURES = FeatureOrder.COLS.length;
         int jDewPointSpread = colIndex("dew_point_spread");
         int jHeatIndexProxy = colIndex("heat_index_proxy");
@@ -124,7 +125,7 @@ class FeatureEngineeringTest {
         var std = zeroMeanUnitStd();
         var start = LocalDateTime.of(2025, 10, 10, 12, 0);
         var data = hourly(start, 0, true, true);
-        float[] flat = FeatureEngineering.buildNHFFlat(data, 0, 0, 0, std);
+        float[] flat = buildNHFFlat(data, 0, 0, 0, std);
         int FEATURES = FeatureOrder.COLS.length;
 
         int temp3ma = colIndex("temp_ma3h");
@@ -141,7 +142,7 @@ class FeatureEngineeringTest {
         var std = zeroMeanUnitStd();
         var start = LocalDateTime.of(2025, 10, 10, 12, 0);
         var data = hourly(start, 0, true, true);
-        float[] flat = FeatureEngineering.buildNHFFlat(data, 0, 0, 0, std);
+        float[] flat = buildNHFFlat(data, 0, 0, 0, std);
         int FEATURES = FeatureOrder.COLS.length;
 
         int windSpeedEWM = colIndex("wind_speed_ewm");
@@ -155,8 +156,8 @@ class FeatureEngineeringTest {
     private static List<WeatherForecast> hourly(
             LocalDateTime start, double tempStart, boolean humidity100, boolean constWind) {
 
-        List<WeatherForecast> list = new ArrayList<>(NUM_INPUTS);
-        for (int i = 0; i < NUM_INPUTS; i++) {
+        List<WeatherForecast> list = new ArrayList<>(INPUT_STEPS);
+        for (int i = 0; i < INPUT_STEPS; i++) {
             WeatherForecast f = mock(WeatherForecast.class);
 
             when(f.getDateTime()).thenReturn(start.plusHours(i));
@@ -195,5 +196,22 @@ class FeatureEngineeringTest {
         for (int i = 0; i < cols.length; i++) if (cols[i].equals(name)) return i;
         fail("Column not in FeatureOrder: " + name);
         return -1;
+    }
+
+    private static float[][] buildFeatures(
+            List<WeatherForecast> hourly,
+            double latDeg,
+            double lonDeg,
+            double elevationM,
+            FeatureStandardizer standardizer) {
+        float[] flat = buildNHFFlat(hourly, latDeg, lonDeg, elevationM, standardizer);
+        int F = FeatureOrder.size();
+        float[][] out = new float[INPUT_STEPS][F];
+        int k = 0;
+        for (int i = 0; i < INPUT_STEPS; i++) {
+            System.arraycopy(flat, k, out[i], 0, F);
+            k += F;
+        }
+        return out;
     }
 }

@@ -20,27 +20,15 @@ public class FeatureEngineering {
     private static final int MOVING_AVERAGE_3 = 3, MOVING_AVERAGE_6 = 6, MOVING_AVERAGE_24 = 24;
     private static final int INPUT_STEPS = 168;
 
-    public static float[][] buildFeatures(
-            List<WeatherForecast> hourly,
-            double latDeg,
-            double lonDeg,
-            double elevationM,
-            FeatureStandardizer standardizer) {
-        float[] flat = buildNHFFlat(hourly, latDeg, lonDeg, elevationM, standardizer);
-        int F = FeatureOrder.size();
-        float[][] out = new float[INPUT_STEPS][F];
-        int k = 0;
-        for (int i = 0; i < INPUT_STEPS; i++) {
-            System.arraycopy(flat, k, out[i], 0, F);
-            k += F;
-        }
-        return out;
-    }
-
     /**
-     * Builds a flattened 2D-normalised feature vector (NHF) for the 168 hourly inputs
+     * Builds a flattened 2D-normalised feature vector (NHF) for the 168 hourly inputs. An NHF is the model's fixed input schema
+     * including all the columns in {@link FeatureOrder} arranged in a time-based flat layout.
+     * We use a flat layout as it avoids per row allocation and is easier for the ONNX tensor feed.
      * Each steps feature vector is normalised using the {@link FeatureStandardizer}.
-     *
+     * <p>
+     * Each feature is z-scored using {@link FeatureStandardizer} so the model inputs match the training distribution, e.g
+     * (Celsius vs Kelvin or km/h vs m.s), columns marked NO_SCALE in {@link FeatureOrder} are passed through unchanged.
+     * <p>
      * @param hourly a list of 168 {@link WeatherForecast} objects for input into the mode
      * @param latDeg the latitude in decimal degrees
      * @param lonDeg the longitude in decimal degrees
@@ -253,7 +241,7 @@ public class FeatureEngineering {
     }
 
     /**
-     * Because Java is so awesome and doesn't have library similar to NumPy we require an sma function for creating the
+     * Because Java is so awesome and doesn't have library similar to NumPy we require a sma function for creating the
      * derived simple moving average values
      *
      * @param x the column converted to SWM
@@ -289,7 +277,7 @@ public class FeatureEngineering {
     }
 
     /**
-     * Converts a dew point value to celsius - Magnus-Tetens Approximation - approximates dew point temp from air temp
+     * Converts a dew point value to Celsius - Magnus-Tetens Approximation - approximates dew point temp from air temp
      * and relative humidity
      *
      * @param T the temperature

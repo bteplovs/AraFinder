@@ -4,7 +4,6 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import com.google.gson.JsonParser;
 import java.io.*;
-import java.nio.file.Files;
 import java.util.Map;
 
 /**
@@ -44,17 +43,6 @@ public class FeatureStandardizer {
         } catch (Exception e) {
             throw new IllegalStateException("Failed to load scaler from " + resourcePath, e);
         }
-    }
-
-    /**
-     * Loads a {@code FeatureStandardizer} from a JSON file located at a given filesystem path
-     * @param path the path to the JSON file
-     * @return a new {@code FeatureStandardizer} instance
-     * @throws IOException           if an I/O error occurs during loading
-     */
-    public static FeatureStandardizer load(String path) throws IOException {
-        String json = Files.readString(java.nio.file.Path.of(path));
-        return fromJson(json);
     }
 
     /**

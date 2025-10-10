@@ -84,22 +84,59 @@ public class WeatherService {
                 return getFiveDayThreeHourForecast(point);
             }
 
+            Instant baseUtc =
+                    hourly.get(hourly.size() - 1)
+                            .getDateTime()
+                            .atOffset(ZoneOffset.UTC)
+                            .toInstant();
             List<WeatherForecast> next48 =
-                    ModelForecastMapper.toForecast(out, clock, alpineModelService.standardizer());
-            ;
+                    ModelForecastMapper.toForecast(out, baseUtc, alpineModelService.standardizer());
 
             ThreeHourIntervalDTO response =
                     weatherClient.fetchForecastData(point.getLatitude(), point.getLongitude());
             List<WeatherForecast> owmForecast = parseThreeHourApiResponse(response);
 
             List<WeatherForecast> merged = forecastBlender.merge(owmForecast, next48);
-            LocalDateTime lastModelTime = next48.get(next48.size() - 1).getDateTime();
+
+            Instant lastModelT =
+                    next48.get(next48.size() - 1)
+                            .getDateTime()
+                            .atOffset(ZoneOffset.UTC)
+                            .toInstant();
             owmForecast.stream()
-                    .filter(f -> f.getDateTime().isAfter(lastModelTime))
-                    .sorted(Comparator.comparing(WeatherForecast::getDateTime))
+                    .filter(
+                            f ->
+                                    f.getDateTime()
+                                            .atOffset(ZoneOffset.UTC)
+                                            .toInstant()
+                                            .isAfter(lastModelT))
+                    .sorted(
+                            Comparator.comparing(
+                                    f -> f.getDateTime().atOffset(ZoneOffset.UTC).toInstant()))
                     .forEach(merged::add);
 
-            merged.sort(Comparator.comparing(WeatherForecast::getDateTime));
+            merged.sort(
+                    Comparator.comparing(
+                            f -> f.getDateTime().atOffset(ZoneOffset.UTC).toInstant()));
+
+            Instant nowUtc = Instant.now(clock).truncatedTo(ChronoUnit.HOURS);
+            Instant cutoffUtc = nowUtc.plus(5, ChronoUnit.DAYS);
+
+            merged =
+                    merged.stream()
+                            .filter(
+                                    f ->
+                                            f.getDateTime()
+                                                    .atOffset(ZoneOffset.UTC)
+                                                    .toInstant()
+                                                    .isBefore(cutoffUtc))
+                            .sorted(
+                                    Comparator.comparing(
+                                            f ->
+                                                    f.getDateTime()
+                                                            .atOffset(ZoneOffset.UTC)
+                                                            .toInstant()))
+                            .toList();
 
             LocalDateTime sunrise = toNZDateTime(response.city.sunrise);
             LocalDateTime sunset = toNZDateTime(response.city.sunset);
@@ -203,12 +240,9 @@ public class WeatherService {
                             point.getLatitude(), point.getLongitude(), startUtc, 168);
 
             List<WeatherForecast> hourly = parseHourlyApiResponse(response);
-            ZoneId NZ = ZoneId.of("Pacific/Auckland");
-
-            LocalDateTime startHour = LocalDateTime.ofInstant(startUtc, NZ);
-            LocalDateTime endHourExclusive = LocalDateTime.ofInstant(endUtc, NZ);
-
+            assertContiguousSteps(hourly);
             return hourly;
+
         } catch (Exception e) {
             logger.warn("Failed to fetch or parse weather data for location = {}", point, e);
             return Collections.emptyList();

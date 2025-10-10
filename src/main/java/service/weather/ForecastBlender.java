@@ -1,7 +1,6 @@
 package service.weather;
 
-import java.time.Duration;
-import java.time.LocalDateTime;
+import java.time.*;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.apache.logging.log4j.LogManager;
@@ -10,6 +9,12 @@ import org.apache.logging.log4j.Logger;
 public final class ForecastBlender {
 
     private static final Logger logger = LogManager.getLogger(ForecastBlender.class);
+
+    private static final ZoneId NZ = ZoneId.of("Pacific/Auckland");
+
+    private static Instant toInstantNZ(WeatherForecast weatherForecast) {
+        return weatherForecast.getDateTime().atZone(NZ).toInstant();
+    }
 
     /**
      * Adds supplementary data to model output that isn't included by model, does not overwrite or blend data
@@ -31,24 +36,24 @@ public final class ForecastBlender {
             return owmForecast;
         }
 
-        Map<LocalDateTime, WeatherForecast> owmMap =
+        Map<Instant, WeatherForecast> owmMap =
                 owmForecast.stream()
                         .collect(
                                 Collectors.toMap(
-                                        WeatherForecast::getDateTime, f -> f, (a, b) -> a));
-        Map<LocalDateTime, WeatherForecast> modelMap =
+                                        ForecastBlender::toInstantNZ, f -> f, (a, b) -> a));
+        Map<Instant, WeatherForecast> modelMap =
                 modelForecast.stream()
                         .collect(
                                 Collectors.toMap(
-                                        WeatherForecast::getDateTime, f -> f, (a, b) -> b));
+                                        ForecastBlender::toInstantNZ, f -> f, (a, b) -> b));
 
-        Set<LocalDateTime> allTimes = new TreeSet<>();
+        Set<Instant> allTimes = new TreeSet<>();
         allTimes.addAll(owmMap.keySet());
         allTimes.addAll(modelMap.keySet());
 
         List<WeatherForecast> merged = new ArrayList<>(allTimes.size());
 
-        for (LocalDateTime time : modelMap.keySet()) {
+        for (Instant time : modelMap.keySet()) {
             WeatherForecast owm =
                     owmMap.entrySet().stream()
                             .filter(
@@ -67,6 +72,14 @@ public final class ForecastBlender {
                 merged.add(model != null ? model : owm);
             }
         }
+        Instant lastModelT = Collections.max(modelMap.keySet());
+        owmMap.entrySet().stream()
+                .filter(e -> e.getKey().isAfter(lastModelT))
+                .sorted(Map.Entry.comparingByKey())
+                .map(Map.Entry::getValue)
+                .forEach(merged::add);
+
+        merged.sort(Comparator.comparing(ForecastBlender::toInstantNZ));
         return merged;
     }
 
