@@ -58,7 +58,7 @@ AraFinder project document) is being able to Upload Cultural Content, loading sa
 creating a trip, viewing trip details, editing a trip, deleting a trip, exporting a pdf of trip details, viewing weather details 
 and viewing loaded data. 
 
-# The Most Valuable Features Include:
+## The Most Valuable Features Include:
 * Data filtering methods on the explore page. This is because it allows our end users and stakeholders to filter through
 extensive data and allow them to retrieve walking routes, campsites and routes personalised to them.
 * Weather details for each track. This is a crucial feature that allows advanced trampers and hikers (one of our key stakeholder),
@@ -102,9 +102,8 @@ The raw training data for this model was sourced using OpenWeatherMap's History 
 and its diversity. These sites were Mt Ruapehu, Franz Josef, Mt Cook Basin, Arthur's Pass and the Fiordland's. Ten years of consecutive data from each site was retrieved from each site (1/1/2014 - 31/12/24.)
 The raw data had the following schema:
 
-[ dt, dt_iso, time_zone, city_name, lat, lon, temp, vis, dew_point, feels_like, temp_min, temp_max, pressure, sea_level,
-grnd_level, humidity, wind_speed, wind_deg, wind_gust, rain_1h, rain_3h, snow_1h, snow3h, clouds_all, weather_id,
-weather_main, weather_description, weather_icon ]
+`dt`, `dt_iso`, `time_zone`, `city_name`, `lat`, `lon`, `temp`, `vis`, `dew_point`, `feels_like`, `temp_min`, `temp_max`, `pressure`, `sea_level`, `grnd_level`, `humidity`, `wind_speed`, `wind_deg`, `wind_gust`, `rain_1h`, `rain_3h`, `snow_1h`, `snow3h`, `clouds_all`, `weather_id`, `weather_main`, `weather_description`, `weather_icon`
+
 
 The data was appended to one master csv which ran through all data from a site, and then the next, and so on.
 
@@ -117,18 +116,13 @@ casual to prevent data leakage.
 
 The data the model was trained on had the following schema:
 
-[ site,dt,temp,dew_point,pressure,humidity,clouds_all,rain_1h,snow_1h,elevation_m,temp_ma3h,temp_ma6h,temp_ma24h,temp_ewm,
-dew_point_ma3h,dew_point_ma6h,dew_point_ma24h,dew_point_ewm,pressure_ma3h,pressure_ma6h,pressure_ma24h,pressure_ewm,
-humidity_ma3h,humidity_ma6h,humidity_ma24h,humidity_ewm,wind_speed_ma3h,wind_speed_ma6h,wind_speed_ma24h,
-wind_speed_ewm,rain_1h_ma3h,rain_1h_ma6h,rain_1h_ma24h,rain_1h_ewm,snow_1h_ma3h,snow_1h_ma6h,snow_1h_ma24h
-,snow_1h_ewm,hour_sin,hour_cos,month_sin,month_cos,lat_sin,lat_cos,lon_sin,lon_cos,dew_point_spread,wind_u,wind_v
-,heat_index_proxy
-]
+`site`, `dt`, `temp`, `dew_point`, `pressure`, `humidity`, `clouds_all`, `rain_1h`, `snow_1h`, `elevation_m`, `temp_ma3h`, `temp_ma6h`, `temp_ma24h`, `temp_ewm`, `dew_point_ma3h`, `dew_point_ma6h`, `dew_point_ma24h`, `dew_point_ewm`, `pressure_ma3h`, `pressure_ma6h`, `pressure_ma24h`, `pressure_ewm`, `humidity_ma3h`, `humidity_ma6h`, `humidity_ma24h`, `humidity_ewm`, `wind_speed_ma3h`, `wind_speed_ma6h`, `wind_speed_ma24h`, `wind_speed_ewm`, `rain_1h_ma3h`, `rain_1h_ma6h`, `rain_1h_ma24h`, `rain_1h_ewm`, `snow_1h_ma3h`, `snow_1h_ma6h`, `snow_1h_ma24h`, `snow_1h_ewm`, `hour_sin`, `hour_cos`, `month_sin`, `month_cos`, `lat_sin`, `lat_cos`, `lon_sin`, `lon_cos`, `dew_point_spread`, `wind_u`, `wind_v`, `heat_index_proxy`
 
 The model was trained to predict the following horizons every hour for 48 hours from time called these horizons were:
-[ temp, wind_u, wind_v, wind_speed, rain_logit, rain_log1p, snow_logit, snow_log1p ]
 
-# Training:
+`temp`, `wind_u`, `wind_v`, `wind_speed`, `rain_logit`, `rain_log1p`, `snow_logit`, `snow_log1p` 
+
+### Training:
 
 It took two attempts to train this model to a state we were happy with. The first, unsuccessful training attempt was cursed with
 overfitting. After epoch 1 - which delivered solid benchmarks - training loss tended to drop quickly whilst validation lost went up.
@@ -136,7 +130,7 @@ suggesting that the model was overfitting to the training data. In addition to t
 This is because we were setting up the model directly which given the nature of rain and snow which can often be 0, barely anything,
 or lots makes learning directly hard. To mitigate this initial issues we initially just dropped the learning rate thinking this would solve it,
 however it didn't, so we decided to start again. After more research we decided to change a few of the training parameters around, notably we increased the strides from 1 (not skipping data), to 2
-as well as dropping the learning rate significantly. Training was stopped after 11 epochs where we saw no more gains in our aggregated loss function which you can see in Figure 1:
+as well as dropping the learning rate significantly. Training was stopped after 11 epochs where we saw no more gains in our aggregated loss function which you can see in Figure 1.
 
 <div align="center">
   <img src="images/loss.png" width="450" alt="Aggregated Loss Function to Evaluate Training Progress"><br>
