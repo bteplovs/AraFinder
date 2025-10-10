@@ -1,39 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.chart.AreaChart?>
-<?import javafx.scene.chart.NumberAxis?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ProgressBar?>
-<?import javafx.scene.layout.ColumnConstraints?>
-<?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.RowConstraints?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import org.kordamp.ikonli.javafx.*?>
 
-<VBox alignment="TOP_CENTER" prefHeight="400.0" prefWidth="400.0" spacing="20.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.WeatherChartsController">
+<VBox alignment="TOP_CENTER" prefHeight="400.0" prefWidth="400.0" spacing="20.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.WeatherChartsController">
 
     <padding>
         <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
     </padding>
 
     <children>
-        <!-- Navigation bar -->
-        <HBox alignment="CENTER" spacing="20.0">
-            <children>
-                <Button fx:id="prevDayButton" onAction="#showPreviousDay" styleClass="secondary" text="&lt;" />
-                <Label fx:id="dateLabel" text="Forecast for [Date]">
-                    <font>
-                        <Font name="System Bold" size="24.0" />
-                    </font>
-                </Label>
-                <Button fx:id="nextDayButton" onAction="#showNextDay" styleClass="secondary" text="&gt;" />
-            </children>
-        </HBox>
+      <AnchorPane>
+         <children>
+              <!-- Navigation bar -->
+
+              <HBox alignment="CENTER" layoutY="46.0" spacing="20.0"          AnchorPane.leftAnchor="0.0" AnchorPane.topAnchor="0.0"
+                    AnchorPane.rightAnchor="0.0">
+      
+                  <Button fx:id="prevDayButton" onAction="#showPreviousDay" styleClass="secondary" text="&lt;" />
+                  <Label fx:id="dateLabel" text="Forecast for [Date]">
+                      <font>
+                          <Font name="System Bold" size="24.0" />
+                      </font>
+                  </Label>
+                  <Button fx:id="nextDayButton" onAction="#showNextDay" styleClass="secondary" text="&gt;" />
+              </HBox>
+             <Button layoutX="170.0" onAction="#goBackAction" prefWidth="20.0" styleClass="go-back-button" AnchorPane.topAnchor="0.0"
+                     AnchorPane.leftAnchor="5.0">
+                 <graphic>
+                     <FontIcon iconLiteral="fas-arrow-left" iconSize="8" />
+                 </graphic>
+             </Button>
+
+         </children>
+      </AnchorPane>
 
         <!-- Chart type selector -->
         <ComboBox fx:id="chartTypeComboBox" prefWidth="200.0" promptText="Select Parameter" />

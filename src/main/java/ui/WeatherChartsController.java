@@ -285,6 +285,11 @@ public class WeatherChartsController extends ScreenController {
         }
     }
 
+    @FXML
+    public void goBackAction() {
+        getNavigationManager().navigateToPreviousScreen();
+    }
+
     @Override
     public String getFxmlFile() {
         return "/fxml/weatherCharts.fxml";

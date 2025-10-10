@@ -41,7 +41,9 @@ public abstract class ScreenController {
      * Returns the {@link Dao} instance used by the controller
      * @return {@link Dao}
      */
-    public Dao getDao() { return dao; }
+    public Dao getDao() {
+        return dao;
+    }
 
     /**
      * Returns the path to the FXML file associated with this screen.
@@ -63,5 +65,4 @@ public abstract class ScreenController {
      * @return {@link Screen} of the screen
      */
     public abstract Screen getScreenId();
-
 }

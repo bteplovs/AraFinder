@@ -7,6 +7,7 @@ import data.model.*;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Stack;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -32,6 +33,8 @@ public class NavigationManager extends BorderPane {
     ScreenController currentScreen;
 
     List<ScreenChangeListener> screenChangeListeners;
+
+    private final Stack<ScreenController> history = new Stack<>();
 
     public NavigationManager(Stage stage) {
         super();
@@ -127,6 +130,8 @@ public class NavigationManager extends BorderPane {
             this.setCenter(loadScreen);
             stage.show();
 
+            updateHistory(screenController);
+
             for (ScreenChangeListener screenChangeListener : screenChangeListeners) {
                 screenChangeListener.onScreenChanged();
             }
@@ -175,6 +180,25 @@ public class NavigationManager extends BorderPane {
         } catch (Exception e) {
             logger.error("Failed to load screen", e);
         }
+    }
+
+    /**
+     * Updates the navigation history stack with the provided {@link ScreenController}.
+     *
+     * @param screenController the current screen
+     */
+    private void updateHistory(ScreenController screenController) {
+        if (screenController.getScreenId().isBasePage()) {
+            this.history.clear();
+        }
+        if (history.isEmpty() || history.peek().getScreenId() != screenController.getScreenId()) {
+            this.history.push(screenController);
+        }
+    }
+
+    public void navigateToPreviousScreen() {
+        history.pop(); // remove the screen we are on
+        setScreen(history.pop());
     }
 
     public ScreenController getCurrentScreen() {
