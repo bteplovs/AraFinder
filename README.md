@@ -23,7 +23,7 @@ comes to uploading validated datasets and having bi-cultural content specific to
 
 
 ### Authors
-user5, user1, Bodgans, user2, user4
+user5, user1, user3, user2, user4
 
 
 ### API References
@@ -91,7 +91,7 @@ After extensive research we felt that training a temporal convolutional network 
 This is because of its ability to find patterns in time-based data whilst being compatible with ONNX which we are going to use
 to export it to our Java based app.
 
-### The model has been being trained in Python, using: 
+### The model has been trained in Python, using: 
 
 * numpy 
 * pandas
