@@ -1,7 +1,5 @@
 package ui;
 
-import data.Dao;
-
 /**
  * Abstract base class for all screen controllers in the UI layer.
  * Provides a reference to the NavigationManager for navigating between screens
@@ -10,7 +8,6 @@ import data.Dao;
 public abstract class ScreenController {
 
     private NavigationManager navigationManager;
-    private Dao dao;
 
     /**
      * Sets the {@link NavigationManager} instance associated with this controller.
@@ -27,22 +24,6 @@ public abstract class ScreenController {
      */
     public NavigationManager getNavigationManager() {
         return navigationManager;
-    }
-
-    /**
-     * Sets he {@link Dao} instance to be used.
-     * @param dao a {@link Dao} instance
-     */
-    public void setDao(Dao dao) {
-        this.dao = dao;
-    }
-
-    /**
-     * Returns the {@link Dao} instance used by the controller
-     * @return {@link Dao}
-     */
-    public Dao getDao() {
-        return dao;
     }
 
     /**

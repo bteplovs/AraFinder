@@ -1,5 +1,3 @@
-import data.Dao;
-import data.DatabaseDao;
 import data.dao.*;
 import data.repository.DatabaseManager;
 import java.io.IOException;
@@ -30,8 +28,6 @@ public class App extends Application {
         // TODO: the dao will likely have some overhead when its being created so should be moved to
         // a run later.
         DatabaseManager database = new DatabaseManager();
-        @Deprecated Dao dao = new DatabaseDao(database, true);
-        navigationManager.setDao(dao);
         navigationManager.setCampsiteDao(new CampsiteDao(database));
         navigationManager.setHutDao(new HutDao(database));
         navigationManager.setWalkingRouteDao(new WalkingRouteDao(database));

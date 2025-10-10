@@ -1,6 +1,5 @@
 package ui;
 
-import data.Dao;
 import data.dao.SqlDao;
 import data.dao.builder.*;
 import data.model.*;
@@ -22,7 +21,6 @@ public class NavigationManager extends BorderPane {
     private static final Logger logger = LogManager.getLogger(NavigationManager.class);
 
     Stage stage;
-    @Deprecated Dao dao;
 
     SqlDao<Campsite, @NotNull CampsiteBuilder> campsiteDao;
     SqlDao<Hut, @NotNull HutBuilder> hutDao;
@@ -40,16 +38,6 @@ public class NavigationManager extends BorderPane {
         super();
         this.stage = stage;
         this.screenChangeListeners = new ArrayList<>();
-    }
-
-    @Deprecated
-    public void setDao(Dao dao) {
-        this.dao = dao;
-    }
-
-    @Deprecated
-    public Dao getDao() {
-        return dao;
     }
 
     public SqlDao<Campsite, @NotNull CampsiteBuilder> getCampsiteDao() {
@@ -74,7 +62,6 @@ public class NavigationManager extends BorderPane {
 
     public void setCampsiteDao(SqlDao<Campsite, @NotNull CampsiteBuilder> dao) {
         campsiteDao = dao;
-        ;
     }
 
     public void setHutDao(SqlDao<Hut, @NotNull HutBuilder> dao) {
@@ -122,7 +109,6 @@ public class NavigationManager extends BorderPane {
             // set controller
             loader.setControllerFactory(param -> screenController);
             screenController.setNavigationManager(this);
-            screenController.setDao(this.getDao());
 
             // set the title and content
             Parent loadScreen = loader.load();
@@ -169,7 +155,6 @@ public class NavigationManager extends BorderPane {
             // set controller
             loader.setControllerFactory(param -> screenController);
             screenController.setNavigationManager(this);
-            screenController.setDao(this.getDao());
 
             // set the title and content
             var newStage = new Stage();
