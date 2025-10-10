@@ -98,7 +98,12 @@ public class WeatherForecastController {
                     @Override
                     protected List<DailyWeatherSummary> call() {
                         try {
-                            return service.getAlpineForecast(point, clock);
+                            List<DailyWeatherSummary> summaryList =
+                                    service.getAlpineForecast(point, clock);
+                            if (summaryList.isEmpty()) {
+                                throw new RuntimeException("No daily weather data found!");
+                            }
+                            return summaryList;
                         } catch (OrtException e) {
                             throw new RuntimeException(e);
                         }
@@ -123,7 +128,7 @@ public class WeatherForecastController {
                         logger.warn("Weather data loading failed for point " + point);
                     }
                     daysListView.setPlaceholder(
-                            new Label("Weather data loading failed for point " + point));
+                            new Label("Something went wrong loading weather data!"));
                     daysListView.setDisable(false);
                 });
 
