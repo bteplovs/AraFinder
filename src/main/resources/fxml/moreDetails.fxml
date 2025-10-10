@@ -75,7 +75,7 @@
                         <Label fx:id="routeTypeLabel" maxWidth="1.7976931348623157E308" text="Route Type: " />
                      </children>
                   </VBox>
-                  <Label styleClass="name" text="Kaupapa Maori - Bi-Cultural Content">
+                  <Label styleClass="name" text="Kaupapa Māori - Bi-Cultural Content">
                      <font>
                         <Font name="System Bold" size="18.0" />
                      </font></Label>
@@ -106,7 +106,7 @@
                   <Font name="System Bold" size="15.0" />
                </font>
             </Label>
-            <Button fx:id="addCulturalContButton" maxWidth="1.7976931348623157E308" minHeight="25.0" mnemonicParsing="false" onAction="#handleAddCulturalContent" text="Add Kaupapa Maori" textAlignment="CENTER" wrapText="true" VBox.vgrow="ALWAYS">
+            <Button fx:id="addCulturalContButton" maxWidth="1.7976931348623157E308" minHeight="25.0" mnemonicParsing="false" onAction="#handleAddCulturalContent" text="Add Kaupapa Māori" textAlignment="CENTER" wrapText="true" VBox.vgrow="ALWAYS">
             </Button>
             <Button fx:id="createNewTripButton" maxWidth="1.7976931348623157E308" minHeight="25.0" mnemonicParsing="false" onAction="#handleCreateNewTrip" text="Create New Trip" wrapText="true" VBox.vgrow="ALWAYS">
             </Button>

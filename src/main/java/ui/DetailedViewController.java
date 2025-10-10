@@ -82,6 +82,7 @@ public class DetailedViewController extends ScreenController {
         if (!(mapPoint instanceof WalkingRoute)) {
             createNewTripButton.setDisable(true);
             createNewTripButton.setVisible(false);
+            createNewTripButton.setManaged(false);
         }
     }
 

@@ -250,13 +250,15 @@ public class TripSteps {
         gear.remove(gearItem);
 
         trip = tripDao.update(trip).gear(gear).build();
-
-        Map<String, Boolean> map = new HashMap<String, Boolean>();
-        assertEquals(map, trip.getGear(), "gear list should match. both should be empty");
     }
 
     @Then("the {string} is removed from the trip gear list")
-    public void theIsRemovedFromTheTripGearList(String gearItem) {}
+    public void theIsRemovedFromTheTripGearList(String gearItem) {
+
+        assertFalse(
+                trip.getGear().containsKey(gearItem),
+                "gear list should match. both should be empty");
+    }
 
     @When("the user deletes the trip from their trips")
     public void theUserDeletesTheTripFromTheirTrips() {

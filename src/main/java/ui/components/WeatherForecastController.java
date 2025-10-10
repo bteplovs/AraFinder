@@ -41,6 +41,7 @@ public class WeatherForecastController {
 
     @FXML private ListView<DailyWeatherSummary> daysListView;
     @FXML private Button setApiKey;
+    @FXML private Label poweredByLabel;
 
     private final WeatherService service = new WeatherService(new OpenWeatherMapClient());
     private final Clock clock = Clock.systemUTC();
@@ -72,6 +73,11 @@ public class WeatherForecastController {
      */
     public void loadWeatherData(Point point) {
         this.location = point;
+
+        if (point.getElevation() >= WeatherService.ALPINE_THRESHOLD_M) {
+            poweredByLabel.setText("Powered by AraFinder");
+        }
+
         daysListView.getItems().clear();
 
         if (!OpenWeatherMapClient.hasApiKey()) {
@@ -80,7 +86,6 @@ public class WeatherForecastController {
             return;
         }
         daysListView.setDisable(true);
-        daysListView.setMaxHeight(-1);
         daysListView.setPlaceholder(new Label("Weather data loading... "));
 
         daysListView
@@ -99,7 +104,12 @@ public class WeatherForecastController {
                     @Override
                     protected List<DailyWeatherSummary> call() {
                         try {
-                            return service.getAlpineForecast(point, clock);
+                            List<DailyWeatherSummary> summaryList =
+                                    service.getAlpineForecast(point, clock);
+                            if (summaryList.isEmpty()) {
+                                throw new RuntimeException("No daily weather data found!");
+                            }
+                            return summaryList;
                         } catch (OrtException e) {
                             throw new RuntimeException(e);
                         }
@@ -124,7 +134,7 @@ public class WeatherForecastController {
                         logger.warn("Weather data loading failed for point " + point);
                     }
                     daysListView.setPlaceholder(
-                            new Label("Weather data loading failed for point " + point));
+                            new Label("Something went wrong loading weather data!"));
                     daysListView.setDisable(false);
                 });
 

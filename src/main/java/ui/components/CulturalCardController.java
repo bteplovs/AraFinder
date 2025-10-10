@@ -75,7 +75,7 @@ public class CulturalCardController {
         try {
             image = new Image(culturalContent.getImage());
         } catch (Exception e) {
-            logger.warn("Could not load image from cultural content", e);
+            logger.warn("Could not load image from cultural content: {}", e.getMessage());
             image = new Image(getClass().getResource("/assets/Icon.png").toString());
         }
         imageView.setImage(image);
