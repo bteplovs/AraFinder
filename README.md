@@ -167,7 +167,7 @@ frequent data, adding significant value to AraFinder.
 
 ### Pre-Loaded Kaupapa Maori
 
-There is pre-loaded Kaupapa Maori for Hooker Valley Track, Tongariro River Trail, Peak Hill Route
+There is pre-loaded Kaupapa Maori for Hooker Valley Track, Tongariro River Trail and Peak Hill Route which can be found just to the west of Christchurch in the Map view.
 
 ### Building, Running and Testing`
 To run AraFinder run `./gradlew run`.
