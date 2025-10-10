@@ -1,5 +1,6 @@
 import data.Dao;
 import data.DatabaseDao;
+import data.SummarizationHelper;
 import data.dao.*;
 import data.repository.DatabaseManager;
 import java.io.IOException;
@@ -37,6 +38,7 @@ public class App extends Application {
         navigationManager.setWalkingRouteDao(new WalkingRouteDao(database));
         navigationManager.setTripDao(new TripDao(database));
         navigationManager.setCulturalContentDao(new CulturalContentDao(database));
+        navigationManager.setSummarizationHelper(new SummarizationHelper(database));
 
         AnchorPane root = new AnchorPane();
         root.getChildren().addAll(navigationManager);

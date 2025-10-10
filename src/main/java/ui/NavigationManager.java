@@ -1,6 +1,7 @@
 package ui;
 
 import data.Dao;
+import data.SummarizationHelper;
 import data.dao.SqlDao;
 import data.dao.builder.*;
 import data.model.*;
@@ -32,6 +33,7 @@ public class NavigationManager extends BorderPane {
     ScreenController currentScreen;
 
     List<ScreenChangeListener> screenChangeListeners;
+    SummarizationHelper summarizationHelper;
 
     public NavigationManager(Stage stage) {
         super();
@@ -89,6 +91,14 @@ public class NavigationManager extends BorderPane {
     public void setCulturalContentDao(
             SqlDao<CulturalContent, @NotNull CulturalContentBuilder> dao) {
         culturalContentDao = dao;
+    }
+
+    public void setSummarizationHelper(SummarizationHelper summarizationHelper) {
+        this.summarizationHelper = summarizationHelper;
+    }
+
+    public SummarizationHelper getSummarizationHelper() {
+        return this.summarizationHelper;
     }
 
     /**
