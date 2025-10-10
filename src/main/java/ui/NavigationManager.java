@@ -1,6 +1,5 @@
 package ui;
 
-
 import data.SummarizationHelper;
 import data.dao.SqlDao;
 import data.dao.builder.*;
