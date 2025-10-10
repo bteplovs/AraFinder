@@ -1,6 +1,8 @@
 import data.dao.*;
+import data.model.WalkingRoute;
 import data.repository.DatabaseManager;
 import java.io.IOException;
+import java.util.List;
 import java.util.Objects;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -13,6 +15,8 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import service.xlsximporter.XlsxImporter;
+import service.xlsximporter.parsers.WalkingRouteRowParser;
 import ui.NavigationManager;
 import ui.WelcomeController;
 
@@ -28,6 +32,10 @@ public class App extends Application {
         // TODO: the dao will likely have some overhead when its being created so should be moved to
         // a run later.
         DatabaseManager database = new DatabaseManager();
+
+        if (database.isTableEmpty("walking_routes")) addDefaultWalkingRoutes(database);
+        if (database.isTableEmpty("cultural_content")) addDefaultCulturalContent(database);
+
         navigationManager.setCampsiteDao(new CampsiteDao(database));
         navigationManager.setHutDao(new HutDao(database));
         navigationManager.setWalkingRouteDao(new WalkingRouteDao(database));
@@ -102,5 +110,70 @@ public class App extends Application {
 
     public static void main(String[] args) {
         launch();
+    }
+
+    private void addDefaultCulturalContent(DatabaseManager database) {
+        CulturalContentDao dao = new CulturalContentDao(database);
+        WalkingRouteDao wrDao = new WalkingRouteDao(database);
+        WalkingRoute hookerValley = wrDao.getById(707147); // Hooker Valley Track
+        dao.create()
+                .point(hookerValley)
+                .url(
+                        "https://ngaitahu.iwi.nz/ngai-tahu/creation-stories/the-settlement/settlement-offer/cultural-redress/ownership-and-control/mana-recognition/#:~:text=T%C5%8Dpuni")
+                .info(
+                        """
+                        Hooker Valley Track passes through the sacred Tōpuni area of the Hooker Valley, which has special significance and values to Ngāi Tahu iwi.
+                        """)
+                .maoriInfo(
+                        """
+                        Ka haere te ara o te riu o Hooker ki roto i te rohe topuni tapu o te riu o Hooker, he hiranga motuhake me ona uara ki nga iwi o Ngāi Tahu.
+                        """)
+                .build();
+        WalkingRoute peakHill = wrDao.getById(706932); // Peak Hill Route
+        dao.create()
+                .point(peakHill)
+                .image(getClass().getResource("/assets/view_of_lake_coleridge.jpg").toString())
+                .info(
+                        """
+                        Whakamatau (Lake Coleridge) is referred to in the tradition of Ngā Puna Wai Karikari o Rakaihautu, which tells how the principal lakes of the south island were dug by the Waitaha ancestor Rakaihautu.
+                        """)
+                .maoriInfo(
+                        """
+                        Ko Whakamatau te korero i roto i nga korero tuku iho a Nga Puna Wai Karikari o Rakaihautu, e whakaatu ana i te keria o nga roto matua o te motu ki te tonga e te tipuna o Waitaha a Rakaihautu.
+                        """)
+                .url("https://www.lakecoleridge.co.nz/history.html")
+                .build();
+        WalkingRoute tongariro = wrDao.getById(707933); // Tongariro River Trail
+        dao.create()
+                .point(tongariro)
+                .info(
+                        """
+                        Tongariro is the mountain
+                        Taupo is the lake
+                        Ngāti Tuwharetoa is the tribe
+                        te Heuheu is the man / Chief
+                        Source: Department of Conservation
+                        """)
+                .maoriInfo(
+                        """
+                        Ko Tongariro te maunga
+                        Ko Taupo te moana
+                        Ko Ngāti Tuwharetoa te iwi
+                        Ko te Heuheu te tangata
+                        Puna: Te Papa Atawhai
+                        """)
+                .url(
+                        "https://www.doc.govt.nz/parks-and-recreation/places-to-go/central-north-island/places/tongariro-national-park/about-tongariro-national-park/history-and-culture/")
+                .build();
+    }
+
+    private static void addDefaultWalkingRoutes(DatabaseManager database) {
+        XlsxImporter<WalkingRoute> xlsxImporter = new XlsxImporter<>(new WalkingRouteRowParser());
+        List<WalkingRoute> walkingRoutes =
+                xlsxImporter.importFromStream(
+                        App.class.getResourceAsStream("/data/walking_data_with_elevation.xlsx"));
+
+        new WalkingRouteDao(database).createAll(walkingRoutes);
+        logger.info("Loaded {} default routes", walkingRoutes.size());
     }
 }
