@@ -19,7 +19,7 @@
       <RowConstraints maxHeight="210.00000610351563" minHeight="10.0" percentHeight="15.0" prefHeight="106.20001220703125" vgrow="SOMETIMES" />
   </rowConstraints>
    <children>
-      <Label prefHeight="35.0" prefWidth="482.0" styleClass="name" text="Add Kaupapa Maori - Bi-cultural Content" GridPane.columnSpan="2" GridPane.halignment="LEFT">
+      <Label prefHeight="35.0" prefWidth="482.0" styleClass="name" text="Add Kaupapa Māori - Bi-cultural Content" GridPane.columnSpan="2" GridPane.halignment="LEFT">
          <GridPane.margin>
             <Insets left="10.0" />
          </GridPane.margin>
@@ -135,12 +135,12 @@
             <Insets bottom="30.0" right="10.0" />
          </GridPane.margin>
       </TextArea>
-      <Label fx:id="maoriInfoErrorLabel" prefHeight="23.0" prefWidth="318.0" styleClass="error" text="No Maori translations entered!" textFill="#df0c0c" GridPane.columnIndex="1" GridPane.rowIndex="2" GridPane.valignment="BOTTOM">
+      <Label fx:id="maoriInfoErrorLabel" prefHeight="23.0" prefWidth="318.0" styleClass="error" text="No Māori translations entered!" textFill="#df0c0c" GridPane.columnIndex="1" GridPane.rowIndex="2" GridPane.valignment="BOTTOM">
          <GridPane.margin>
             <Insets bottom="5.0" />
          </GridPane.margin>
       </Label>
-      <Label prefHeight="50.0" prefWidth="142.0" text="Add Maori Translations " wrapText="true" GridPane.rowIndex="2" GridPane.valignment="TOP">
+      <Label prefHeight="50.0" prefWidth="142.0" text="Add Māori Translations " wrapText="true" GridPane.rowIndex="2" GridPane.valignment="TOP">
          <font>
             <Font name="System Bold" size="13.0" />
          </font>
