@@ -94,6 +94,10 @@ dependencies {
 
     // for model conversion
     implementation 'com.microsoft.onnxruntime:onnxruntime:1.23.0'
+
+    // For more UI components
+    implementation 'com.dlsc.gemsfx:gemsfx:3.5.12'
+
 }
 
 application {
@@ -176,6 +180,7 @@ jacocoTestReport {
         html.outputLocation = layout.buildDirectory.dir('reports/jacoco')
     }
 }
+
 
 spotless {
     // Only complain about files that you have changed.

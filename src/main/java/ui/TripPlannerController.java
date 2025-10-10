@@ -1,5 +1,10 @@
 package ui;
 
+import com.dlsc.gemsfx.daterange.DateRange;
+import com.dlsc.gemsfx.daterange.DateRangePicker;
+import com.dlsc.gemsfx.daterange.DateRangePreset;
+import com.dlsc.gemsfx.daterange.DateRangeView;
+import data.model.MapPoint;
 import data.model.Trip;
 import data.model.WalkingRoute;
 import java.time.LocalDate;
@@ -12,130 +17,205 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.scene.control.*;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.util.StringConverter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.controlsfx.control.CheckListView;
+import org.controlsfx.control.SearchableComboBox;
+import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
+import org.kordamp.ikonli.javafx.FontIcon;
+import ui.utils.GearListHelper;
+import ui.utils.TripFormValidator;
+import ui.utils.WeekendHelper;
 
-/** The controller for the trip planner screen for creating or editing a trip */
+/**
+ * Controller for creating or editing trips in the Trip Planner screen.
+ * Handles UI logic and delegates validation, data binding, and gear management
+ * to helper classes.
+ */
 public class TripPlannerController extends ScreenController {
 
     private static final Logger logger = LogManager.getLogger(TripPlannerController.class);
 
-    boolean editMode = false;
-    Trip editedTrip;
-    WalkingRoute selectedMapRoute;
+    private boolean editMode;
+    private Trip editedTrip;
+    private WalkingRoute selectedRoute;
 
     private final BooleanProperty formChanged = new SimpleBooleanProperty(false);
+    private TripFormValidator validatorTrip;
+    private GearListHelper gearHelper;
 
     @FXML private Label pointNameLabel;
-    @FXML private DatePicker startDatePicker;
-    @FXML private DatePicker endDatePicker;
+    @FXML private DateRangePicker dateRangePicker;
     @FXML private TextArea notesTextArea;
-    @FXML private CheckListView<String> gearListView;
     @FXML private Button saveTripButton;
-    @FXML private Button addGearButton;
-    @FXML private Button removeGearButton;
     @FXML private Button resetFormButton;
     @FXML private TextField tripNameTxtField;
+    @FXML private Label tripNameErrorLabel;
+    @FXML private SearchableComboBox<MapPoint> trackSelectComboBox;
+    @FXML private CheckListView<String> gearListView;
     @FXML private TextField addGearTxtField;
+    @FXML private Button addGearButton;
+    @FXML private Label gearErrorLabel;
 
-    public TripPlannerController(WalkingRoute mapRoute) {
-        this.selectedMapRoute = mapRoute;
+    public TripPlannerController(WalkingRoute route) {
+        this.selectedRoute = route;
     }
 
     public TripPlannerController(Trip trip) {
         this.editMode = true;
         this.editedTrip = trip;
+        this.selectedRoute = trip.getDestination();
     }
 
     @FXML
     private void initialize() {
-        if (editMode) {
-            loadTripIntoForm(editedTrip);
-        } else {
-            pointNameLabel.setText(String.valueOf(selectedMapRoute.getName()));
-        }
+        validatorTrip = new TripFormValidator(tripNameErrorLabel);
+        gearHelper = new GearListHelper(gearListView);
 
+        setupUIBindings();
+        setupListeners();
+        populateRoutes();
+        loadFormData();
+        initDateRangePicker();
+
+        updateSaveButtonState();
+
+        activateButtonIfValid(addGearTxtField, addGearButton);
         addGearButton.setDisable(true);
-        saveTripButton.setDisable(true);
+        gearErrorLabel.setVisible(false);
+        gearErrorLabel.setStyle("-fx-text-fill: red;");
+    }
 
-        validName(tripNameTxtField);
-        validDates(startDatePicker, endDatePicker);
-
-        tripNameTxtField
+    /**
+     * Support function. Activates button based on emptiness or uniqueness
+     *
+     * @param textField A textfield loaded with the validation outcome
+     * @param button A button which is activated/deactivated based on outcome of comparison
+     */
+    private void activateButtonIfValid(TextField textField, Button button) {
+        textField
                 .textProperty()
                 .addListener(
-                        (obs, oldVal, newVal) -> {
-                            validName(tripNameTxtField);
-                            updateSaveButtonState();
+                        (obs, oldText, newText) -> {
+                            String trimmed = newText.trim();
+
+                            boolean isEmpty = trimmed.isEmpty();
+                            boolean isDuplicate =
+                                    gearListView.getItems().stream()
+                                            .anyMatch(s -> s.equalsIgnoreCase(trimmed));
+
+                            if (isEmpty) {
+                                gearErrorLabel.setVisible(false);
+                                button.setDisable(true);
+                            } else if (isDuplicate) {
+                                gearErrorLabel.setText("This item already exists.");
+                                gearErrorLabel.setVisible(true);
+                                button.setDisable(true);
+                            } else {
+                                gearErrorLabel.setText("");
+                                gearErrorLabel.setVisible(false);
+                                button.setDisable(false);
+                            }
                         });
+    }
 
-        startDatePicker
-                .valueProperty()
-                .addListener(
-                        (obs, oldVal, newVal) -> {
-                            validDates(startDatePicker, endDatePicker);
-                            updateSaveButtonState();
-                        });
-
-        endDatePicker
-                .valueProperty()
-                .addListener(
-                        (obs, oldVal, newVal) -> {
-                            validDates(startDatePicker, endDatePicker);
-                            updateSaveButtonState();
-                        });
-
-        disableButtonIfNoSelection(removeGearButton, gearListView);
-        activateButtonIfText(addGearTxtField, addGearButton);
-
-        if (editMode) {
-            saveTripButton.setDisable(false);
-            resetFormButton.disableProperty().bind(formChanged.not());
-
-            bindFormChangedDetection();
-
-            resetFormButton.setOnAction(
-                    e -> {
-                        loadTripIntoForm(editedTrip);
-                        formChanged.set(false);
-                    });
-        } else {
-            resetFormButton.setDisable(true);
-        }
-
+    /**
+     * Binds the gearListView with custom cells and dynamically resizes the table based on the amount of items
+     *
+     *
+     */
+    private void setupUIBindings() {
+        gearListView.setFixedCellSize(40);
         gearListView
                 .prefHeightProperty()
                 .bind(
                         Bindings.size(gearListView.getItems())
                                 .multiply(gearListView.getFixedCellSize())
-                                .add(2));
-    }
+                                .add(4));
 
-    /**
-     * Attaches listeners to all user-editable fields in the trip form to detect changes
-     */
-    private void bindFormChangedDetection() {
-        ChangeListener<Object> recheckListener =
-                (obs, oldVal, newVal) -> formChanged.set(isFormChanged());
+        gearListView.setCellFactory(
+                listView ->
+                        new ListCell<>() {
+                            private final CheckBox checkBox = new CheckBox();
+                            private final Label textLabel = new Label();
+                            private final Button deleteButton = new Button();
+                            private final StackPane deleteWrapper = new StackPane();
+                            private final BorderPane container = new BorderPane();
+                            private BooleanProperty oldBooleanProperty;
+                            private ChangeListener<Boolean> checkBoxListener;
 
-        tripNameTxtField.textProperty().addListener(recheckListener);
-        startDatePicker.valueProperty().addListener(recheckListener);
-        endDatePicker.valueProperty().addListener(recheckListener);
-        notesTextArea.textProperty().addListener(recheckListener);
+                            {
+                                FontIcon deleteIcon = new FontIcon(FontAwesomeSolid.TIMES);
+                                deleteIcon.setIconSize(12);
+                                deleteButton.setGraphic(deleteIcon);
+                                deleteButton.setStyle(
+                                        "-fx-background-color: transparent; -fx-padding: 2;");
+                                deleteButton.setFocusTraversable(true);
 
-        gearListView
-                .getItems()
-                .addListener((ListChangeListener<String>) c -> formChanged.set(isFormChanged()));
-        gearListView
-                .getCheckModel()
-                .getCheckedIndices()
-                .addListener(
-                        (ListChangeListener<Integer>)
-                                c -> {
-                                    formChanged.set(isFormChanged());
-                                });
+                                deleteButton.setOnAction(
+                                        event -> {
+                                            String item = getItem();
+                                            if (item != null) {
+                                                gearHelper.handleRemoveItem(gearListView, item);
+                                            }
+                                        });
+
+                                HBox leftBox = new HBox(5, checkBox, textLabel);
+                                leftBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+
+                                deleteWrapper.getChildren().add(deleteButton);
+                                StackPane.setAlignment(
+                                        deleteButton, javafx.geometry.Pos.CENTER_RIGHT);
+                                deleteWrapper.setMinSize(
+                                        Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+
+                                container.setLeft(leftBox);
+                                container.setRight(deleteWrapper);
+                                BorderPane.setAlignment(
+                                        deleteWrapper, javafx.geometry.Pos.BOTTOM_RIGHT);
+                                container.setPadding(new Insets(5));
+                            }
+
+                            @Override
+                            protected void updateItem(String item, boolean empty) {
+                                super.updateItem(item, empty);
+
+                                if (oldBooleanProperty != null && checkBoxListener != null) {
+                                    oldBooleanProperty.removeListener(checkBoxListener);
+                                    checkBox.selectedProperty()
+                                            .unbindBidirectional(oldBooleanProperty);
+                                    oldBooleanProperty = null;
+                                    checkBoxListener = null;
+                                }
+
+                                if (empty || item == null) {
+                                    setGraphic(null);
+                                } else {
+                                    textLabel.setText(item);
+
+                                    BooleanProperty newBooleanProperty =
+                                            gearListView.getItemBooleanProperty(item);
+                                    checkBox.selectedProperty()
+                                            .bindBidirectional(newBooleanProperty);
+
+                                    checkBoxListener =
+                                            (obs, oldVal, newVal) ->
+                                                    formChanged.set(isFormChanged());
+                                    newBooleanProperty.addListener(checkBoxListener);
+
+                                    oldBooleanProperty = newBooleanProperty;
+
+                                    setGraphic(container);
+                                }
+                            }
+                        });
     }
 
     /**
@@ -144,14 +224,33 @@ public class TripPlannerController extends ScreenController {
      * @return Boolean, True if a field of the form has been changed from the original trip, false otherwise
      */
     private boolean isFormChanged() {
+
+        DateRange range = dateRangePicker.getValue();
+
+        if (!editMode || editedTrip == null) {
+            boolean hasName = !tripNameTxtField.getText().trim().isEmpty();
+            boolean hasNotes = !notesTextArea.getText().trim().isEmpty();
+            boolean hasDates =
+                    range != null
+                            && (!range.getStartDate().equals(LocalDate.now())
+                                    || !range.getEndDate().equals(LocalDate.now()));
+            boolean hasGear = !gearListView.getItems().isEmpty();
+
+            return hasName || hasNotes || hasDates || hasGear;
+        }
+
         if (!tripNameTxtField.getText().trim().equals(editedTrip.getTripName())) {
             return true;
         }
 
-        if (!Objects.equals(startDatePicker.getValue(), editedTrip.getStartDate())) {
+        if (!pointNameLabel.getText().trim().equals(editedTrip.getDestination().getName())) {
             return true;
         }
-        if (!Objects.equals(endDatePicker.getValue(), editedTrip.getEndDate())) {
+
+        if (!Objects.equals(range.getStartDate(), editedTrip.getStartDate())) {
+            return true;
+        }
+        if (!Objects.equals(range.getEndDate(), editedTrip.getEndDate())) {
             return true;
         }
 
@@ -162,95 +261,6 @@ public class TripPlannerController extends ScreenController {
         Map<String, Boolean> currentGear = createGearMap(gearListView);
         Map<String, Boolean> originalGear = editedTrip.getGear();
         return !currentGear.equals(originalGear);
-    }
-
-    /**
-     * Support function. Loads all the fields of the form with an existing trip being edited
-     *
-     * @param trip A pre-existing trip
-     */
-    private void loadTripIntoForm(Trip trip) {
-        pointNameLabel.setText(trip.getDestination().getName());
-        tripNameTxtField.setText(trip.getTripName());
-        startDatePicker.setValue(trip.getStartDate());
-        endDatePicker.setValue(trip.getEndDate());
-        notesTextArea.setText(trip.getNotes());
-
-        Map<String, Boolean> gear = trip.getGear();
-        fillGearTable(gearListView, gear);
-    }
-
-    /**
-     * Disables an FXML button passed to it given an element is selected in a listview
-     *
-     * @param button An FXML button
-     * @param checkListView An FXML checkListView
-     */
-    private void disableButtonIfNoSelection(Button button, CheckListView<?> checkListView) {
-        button.disableProperty()
-                .bind(checkListView.getSelectionModel().selectedItemProperty().isNull());
-    }
-
-    /**
-     * Activates button if text is present in the textField passed into the function
-     *
-     * @param button An FXML button
-     * @param textField An FXML textField holding a gear item
-     */
-    private void activateButtonIfText(TextField textField, Button button) {
-        textField
-                .textProperty()
-                .addListener(
-                        (obs, oldText, newText) -> button.setDisable(newText.trim().isEmpty()));
-    }
-
-    /**
-     * Support function updates the status of the save button
-     * depending on the validity of the current form
-     */
-    private void updateSaveButtonState() {
-        saveTripButton.setDisable(!isFormValid());
-    }
-
-    /**
-     * Validates the name of a trip, ensuring a name exists
-     *
-     * @param textField A FXML textField with the trip name
-     * @return Boolean, true if name is valid, false otherwise
-     */
-    private boolean validName(TextField textField) {
-        if (textField.getText().trim().isEmpty()) {
-            textField.setStyle("-fx-text-box-border: red;");
-            return false;
-        } else {
-            textField.setStyle("-fx-text-box-border: green;");
-            return true;
-        }
-    }
-
-    /**
-     * Validates the dates chosen by the user, ensuring they are not inconsistent
-     * e.g. start end is not after end date and vice versa
-     *
-     * @param startDatePicker FXML element with start date
-     * @param endDatePicker FXML element with end date
-     * @return Boolean, true if dates are valid, false otherwise
-     */
-    private boolean validDates(DatePicker startDatePicker, DatePicker endDatePicker) {
-        LocalDate start = startDatePicker.getValue();
-        LocalDate end = endDatePicker.getValue();
-
-        boolean isValid = start != null && end != null && !end.isBefore(start);
-
-        if (isValid) {
-            startDatePicker.getEditor().setStyle("-fx-border-color: green;");
-            endDatePicker.getEditor().setStyle("-fx-border-color: green;");
-        } else {
-            startDatePicker.getEditor().setStyle("-fx-border-color: red;");
-            endDatePicker.getEditor().setStyle("-fx-border-color: red;");
-        }
-
-        return isValid;
     }
 
     /**
@@ -268,145 +278,228 @@ public class TripPlannerController extends ScreenController {
         return gearState;
     }
 
-    @FXML
-    private void handleButtonSave() {
-        if (!isFormValid()) {
-            return;
-        }
-
-        String tripName = tripNameTxtField.getText().trim();
-        LocalDate startDate = startDatePicker.getValue();
-        LocalDate endDate = endDatePicker.getValue();
-        String description = notesTextArea.getText();
-        Map<String, Boolean> gearList = createGearMap(gearListView);
-
-        if (editMode) {
-            getNavigationManager()
-                    .getTripDao()
-                    .update(editedTrip)
-                    .tripName(tripName)
-                    .startDate(startDate)
-                    .endDate(endDate)
-                    .notes(description)
-                    .gear(gearList)
-                    .build();
-        } else {
-            getNavigationManager()
-                    .setScreen(
-                            new TripPlannerController(
-                                    getNavigationManager()
-                                            .getTripDao()
-                                            .create()
-                                            .tripName(tripName)
-                                            .startDate(startDate)
-                                            .endDate(endDate)
-                                            .destination(selectedMapRoute)
-                                            .notes(description)
-                                            .gear(gearList)
-                                            .build()));
-        }
-        formChanged.set(false);
-        successPopup(tripName);
-    }
-
-    @FXML
-    private void handleButtonClear() {
-        clearFields();
+    /**
+     * Initializes the DateRangePicker with preset options for the user
+     *
+     */
+    private void initDateRangePicker() {
+        DateRangeView view = dateRangePicker.getDateRangeView();
+        view.getPresets()
+                .setAll(
+                        new DateRangePreset("Today", () -> new DateRange("Today", LocalDate.now())),
+                        new DateRangePreset(
+                                "Tomorrow",
+                                () -> new DateRange("Tomorrow", LocalDate.now().plusDays(1))),
+                        new DateRangePreset(
+                                "Weekend",
+                                () ->
+                                        new DateRange(
+                                                "Weekend",
+                                                WeekendHelper.getNextSaturday(LocalDate.now()),
+                                                WeekendHelper.getNextSunday(LocalDate.now()))));
     }
 
     /**
-     * Support function used to validate the primary form
+     * Initializes listeners for validation and clearing to all user-editable fields in the trip form
      *
-     * @return Boolean, true if valid, false otherwise
      */
-    private boolean isFormValid() {
-        boolean isNameValid = validName(tripNameTxtField);
-        boolean areDatesValid = validDates(startDatePicker, endDatePicker);
-        return isNameValid && areDatesValid;
-    }
+    private void setupListeners() {
+        // Validate trip name and date range
+        tripNameTxtField
+                .textProperty()
+                .addListener(
+                        (obs, oldVal, newVal) -> {
+                            validatorTrip.validateName(tripNameTxtField);
+                            updateSaveButtonState();
+                        });
 
-    @FXML
-    private void handleAddGear() {
-        handleAddItem(addGearTxtField, gearListView);
-    }
-
-    @FXML
-    private void handleRemoveGear() {
-        handleRemoveItem(gearListView);
+        dateRangePicker
+                .valueProperty()
+                .addListener((obs, oldVal, newVal) -> updateSaveButtonState());
+        formChanged.addListener((obs, oldVal, newVal) -> resetFormButton.setDisable(!newVal));
+        tripNameTxtField
+                .textProperty()
+                .addListener((obs, oldVal, newVal) -> formChanged.set(isFormChanged()));
+        dateRangePicker
+                .valueProperty()
+                .addListener((obs, oldVal, newVal) -> formChanged.set(isFormChanged()));
+        notesTextArea
+                .textProperty()
+                .addListener((obs, oldVal, newVal) -> formChanged.set(isFormChanged()));
+        gearListView
+                .getItems()
+                .addListener((ListChangeListener<String>) c -> formChanged.set(isFormChanged()));
+        trackSelectComboBox
+                .getSelectionModel()
+                .selectedItemProperty()
+                .addListener(
+                        (obs, old, newPoint) -> {
+                            if (newPoint != null) {
+                                selectedRoute = (WalkingRoute) newPoint;
+                                pointNameLabel.setText(newPoint.getName());
+                                formChanged.set(isFormChanged());
+                            }
+                        });
     }
 
     /**
-     * Handles the deletion of items from a checkListView
+     * Support function. Populates the SearchableComboBox with all walking route objects as strings
      *
-     * @param checkListView The FXML element holding the gear and status
      */
-    private void handleRemoveItem(CheckListView<String> checkListView) {
-        Map<String, Boolean> gearStateBeforeDelete = createGearMap(checkListView);
+    private void populateRoutes() {
+        trackSelectComboBox.getItems().setAll(getDao().getWalkingRoutes(null));
+        trackSelectComboBox.setConverter(
+                new StringConverter<>() {
+                    @Override
+                    public String toString(MapPoint point) {
+                        return point == null ? "" : point.getName();
+                    }
 
-        String selected = checkListView.getSelectionModel().getSelectedItem();
-        if (selected != null) {
-            checkListView.getItems().remove(selected);
-            gearStateBeforeDelete.remove(selected);
-        }
-
-        fillGearTable(checkListView, gearStateBeforeDelete);
-    }
-
-    /**
-     * Support method to Fill gear checkListView using a map of a gear list
-     *
-     * @param checkListView An FXML checkListView holding the status, string of each gear item
-     * @param gearList A Map<String, Boolean> where each entry is a gear item with its status in the gear list
-     */
-    private void fillGearTable(CheckListView<String> checkListView, Map<String, Boolean> gearList) {
-        checkListView.getItems().setAll(gearList.keySet());
-        gearList.forEach(
-                (item, checked) -> {
-                    if (checked) {
-                        checkListView.getCheckModel().check(item);
-                    } else {
-                        checkListView.getCheckModel().clearCheck(item);
+                    @Override
+                    public MapPoint fromString(String name) {
+                        return trackSelectComboBox.getItems().stream()
+                                .filter(p -> p.getName().equalsIgnoreCase(name))
+                                .findFirst()
+                                .orElse(null);
                     }
                 });
     }
 
     /**
-     * Handles the addition of new items a listview
+     * Fills fields of the form depending on state of form
      *
-     * @param textField The user inputted name of the item as a string
-     * @param checkListView The checkBoxListView
      */
-    private void handleAddItem(TextField textField, CheckListView<String> checkListView) {
-        String text = textField.getText().trim();
-        text = text.substring(0, 1).toUpperCase() + text.substring(1);
-        if (!text.isEmpty()) {
-            checkListView.getItems().add(text);
-            textField.clear();
+    private void loadFormData() {
+        if (editMode && editedTrip != null) {
+            fillFormFromTrip(editedTrip);
+            formChanged.set(false);
+        } else {
+            pointNameLabel.setText(selectedRoute.getName());
+            trackSelectComboBox.setValue(selectedRoute);
+            dateRangePicker.setValue(
+                    new DateRange("Select trip dates", LocalDate.now(), LocalDate.now()));
         }
+        resetFormButton.setDisable(true);
+    }
+
+    @FXML
+    private void handleButtonSave() {
+        if (!validatorTrip.isFormValid(tripNameTxtField)) return;
+
+        if (editMode) {
+            updateTripFromForm(editedTrip);
+        } else {
+            getNavigationManager().setScreen(new TripPlannerController(buildTripFromForm()));
+        }
+
+        successPopup(tripNameTxtField.getText());
+        formChanged.set(false);
+    }
+
+    @FXML
+    private void handleButtonClear() {
+        clearForm();
+    }
+
+    @FXML
+    private void handleButtonReset() {
+        if (editMode && editedTrip != null) {
+            fillFormFromTrip(editedTrip);
+        } else {
+            clearForm();
+            pointNameLabel.setText(selectedRoute.getName());
+            trackSelectComboBox.setValue(selectedRoute);
+        }
+        formChanged.set(false);
+        addGearTxtField.setText("");
+    }
+
+    @FXML
+    private void handleAddGear() {
+        gearHelper.handleAddItem(addGearTxtField, gearListView);
+        gearErrorLabel.setText("");
+        gearErrorLabel.setVisible(false);
     }
 
     /**
-     * Clears all FXML fields on the form
-     */
-    private void clearFields() {
-        tripNameTxtField.clear();
-        startDatePicker.setValue(null);
-        endDatePicker.setValue(null);
-
-        notesTextArea.clear();
-        addGearTxtField.clear();
-
-        gearListView.getItems().clear();
-
-        notesTextArea.clear();
-        saveTripButton.setDisable(true);
-        addGearButton.setDisable(true);
-    }
-
-    /**
-     * A success pop-up to notify the user that their trip has been successfully saved
+     * Builds a new trip object from the fields of the form
      *
-     * @param tripName The users chosen name for the trip
+     * @return A new trip
+     */
+    private Trip buildTripFromForm() {
+        DateRange range = dateRangePicker.getValue();
+        return getNavigationManager()
+                .getTripDao()
+                .create()
+                .tripName(tripNameTxtField.getText().trim())
+                .startDate(range.getStartDate())
+                .endDate(range.getEndDate())
+                .destination(selectedRoute)
+                .notes(notesTextArea.getText())
+                .gear(gearHelper.toMap())
+                .build();
+    }
+
+    /**
+     * Updates an already existing trip from the fields of the form
+     *
+     * @param trip takes an already existing form
+     */
+    private void updateTripFromForm(Trip trip) {
+        DateRange range = dateRangePicker.getValue();
+        editedTrip =
+                getNavigationManager()
+                        .getTripDao()
+                        .update(trip)
+                        .tripName(tripNameTxtField.getText().trim())
+                        .startDate(range.getStartDate())
+                        .endDate(range.getEndDate())
+                        .destination(selectedRoute)
+                        .notes(notesTextArea.getText())
+                        .gear(gearHelper.toMap())
+                        .build();
+    }
+
+    /**
+     * Fills the form from a trip passed into it
+     *
+     * @param trip An already existing trip
+     */
+    private void fillFormFromTrip(Trip trip) {
+        tripNameTxtField.setText(trip.getTripName());
+        dateRangePicker.setValue(
+                new DateRange("Trip Dates", trip.getStartDate(), trip.getEndDate()));
+        notesTextArea.setText(trip.getNotes());
+        trackSelectComboBox.setValue(trip.getDestination());
+        gearHelper.fillFromMap(trip.getGear());
+        saveTripButton.setText("Update");
+    }
+
+    /**
+     * Clears all fields of the form
+     */
+    private void clearForm() {
+        tripNameTxtField.clear();
+        dateRangePicker.setValue(
+                new DateRange("Select trip dates", LocalDate.now(), LocalDate.now()));
+        notesTextArea.clear();
+        gearListView.getItems().clear();
+        saveTripButton.setDisable(true);
+        addGearTxtField.setText("");
+        gearErrorLabel.setVisible(false);
+    }
+
+    /**
+     * updates the save button between active/inactive depending on the filled in fields
+     */
+    private void updateSaveButtonState() {
+        saveTripButton.setDisable(!validatorTrip.isFormValid(tripNameTxtField));
+    }
+
+    /**
+     * Creates popup informing user of save success
+     *
+     * @param tripName The name of the users trip
      */
     private void successPopup(String tripName) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);

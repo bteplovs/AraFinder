@@ -45,40 +45,50 @@
 <script>
     let map;
     var javaScriptBridge; // must be declared as var (will not be correctly assigned in java with let keyword)
-    let markers;
+
+    /* marker variables */
+    let markerLayers;
+
+    /* walking route variables */
+    let walkingRoutes = new Map();
+    let geoJsonLayer;
+
 
     let jsConnector = {
         initMap: initMap,
-        addMarker: addMarker
-
+        addMarker: addMarker,
+        clearMap: clearMap
     }
 
     function initMap() {
         let mapOptions = {
             center: [-43.5231413, 172.5799474],
-            zoom: 10
+            zoom: 10,
+            zoomControl: false
         }
         map = new L.map('map', mapOptions);
         new L.TileLayer('https://tile.csse.canterbury.ac.nz/hot/{z}/{x}/{y}.png', { // UCs tilemap server
         }).addTo(map)
 
-        markers = L.markerClusterGroup({
+        L.control.zoom({
+            position: 'bottomright'
+        }).addTo(map);
+
+
+        markerLayers = L.markerClusterGroup({
             spiderfyOnMaxZoom: true,
             showCoverageOnHover: true,
             zoomToBoundsOnClick: true,
             maxClusterRadius: 100,
             chunkedLoading: true
-
         });
-        map.addLayer(markers);
+
+        map.addLayer(markerLayers);
 
 
-        map.on("click", onMapClicked)
-    }
+        geoJsonLayer = L.geoJson();
+        map.addLayer(geoJsonLayer);
 
-    function onMapClicked(event) {
-        let point = map.mouseEventToLatLng(event.originalEvent)
-        javaScriptBridge.printPoint(point.lat, point.lng)
     }
 
 
@@ -86,7 +96,7 @@
         let markerIcon = iconPath ? L.icon({
             iconUrl: iconPath,
             // iconUrl: 'https://static.thenounproject.com/attribution/5116558-600.png',
-            iconSize: [25,40 ],
+            iconSize: [25, 40],
             iconAnchor: [12, 40],
             popupAnchor: [0, -40]
         }) : undefined;
@@ -101,23 +111,67 @@
             </div>
             <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; padding:8px; box-sizing:border-box;">
               <div>
-                ${name ? `<h3 style="margin:0 0 5px 0;">${name}</h3>` : ''}
+                ${name ? `<h3 style="margin:0 0 5px 0;display: -webkit-box;     -webkit-line-clamp: 2; /* number of lines */     -webkit-box-orient: vertical;     overflow: hidden;     text-overflow: ellipsis;">${name}</h3>` : ''}
                 ${region ? `<p style="margin:0;">${region}</p>` : ''}
               </div>
-              <button style="align-self:flex-start;">More →</button>
+              <button style="align-self:flex-start;" onclick="navigate('${id}', '${type}')">More →</button>
             </div>
           </div>
         `);
 
+        if (type == "WALKING_ROUTE") {
+            marker.on('mouseover', function (e) {
+                renderGeoJson(id);
+            });
+            marker.on('mouseout', function (e) {
+                if (!marker.isPopupOpen()) {
+                    clearGeoJson(id);
+                }
+            });
 
+            marker.on('popupopen', function () {
+                renderGeoJson(id);
+            });
+            marker.on('popupclose', function () {
+                clearGeoJson(id);
+            });
+        }
 
-        marker.on('mouseover', function (e) {
-            this.openPopup();
-        });
-
-        markers.addLayer(marker);
+        markerLayers.addLayer(marker);
     }
 
+    function clearMap() {
+        markerLayers.clearLayers();
+    }
+
+    function navigate(id, type) {
+        if (type === "WALKING_ROUTE") {
+            javaScriptBridge.navigateToWalkingRoute(id)
+        } else if (type === "HUT") {
+            javaScriptBridge.navigateToHut(id)
+        } else if (type === "CAMPSITE") {
+            javaScriptBridge.navigateToCampsite(id)
+        }
+        console.log(id, type)
+    }
+
+    function renderGeoJson(id) {
+        if (walkingRoutes.has(id)) return; // already rendered
+
+        var geoJsonFeature = JSON.parse(javaScriptBridge.getWalkingRouteGeoJson(id))
+
+        const layer = L.geoJSON(geoJsonFeature).addTo(geoJsonLayer);
+
+        walkingRoutes.set(id, layer);
+    }
+
+    function clearGeoJson(id) {
+        const layer = walkingRoutes.get(id);
+        if (layer) {
+            geoJsonLayer.removeLayer(layer);
+            walkingRoutes.delete(id);
+        }
+    }
 </script>
 </body>
 </html>
