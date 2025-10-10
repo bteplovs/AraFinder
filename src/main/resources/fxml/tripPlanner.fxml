@@ -14,10 +14,11 @@
         <ColumnConstraints hgrow="SOMETIMES" maxWidth="1.7976931348623157E308" minWidth="100.0" percentWidth="20.0" />
     </columnConstraints>
     <rowConstraints>
-        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+        <RowConstraints />
+      <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
     </rowConstraints>
     <children>
-        <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;">
+        <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;" GridPane.rowIndex="1">
             <content>
 
                 <GridPane>
@@ -34,11 +35,6 @@
                         <RowConstraints vgrow="SOMETIMES" />
                     </rowConstraints>
                     <children>
-                        <Button onAction="#goBackAction" styleClass="go-back-button">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-arrow-left" iconSize="8" />
-                            </graphic>
-                        </Button>
 
                         <VBox prefHeight="70.0" prefWidth="120.0" GridPane.halignment="RIGHT" GridPane.rowIndex="2">
                             <children>
@@ -92,7 +88,7 @@
                         <Insets top="15.0" />
                      </GridPane.margin>
                         </VBox>
-                        <VBox prefHeight="70.0" prefWidth="120.0" GridPane.halignment="RIGHT">
+                        <VBox prefHeight="70.0" prefWidth="120.0" GridPane.halignment="RIGHT" GridPane.rowIndex="1">
                             <children>
                                 <Label text="Track" wrapText="true">
                                     <font>
@@ -131,7 +127,7 @@
                         <Insets left="5.0" top="15.0" />
                      </GridPane.margin>
                   </DateRangePicker>
-                        <TextArea fx:id="notesTextArea" minHeight="50.0" promptText="Write Notes" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.hgrow="NEVER" GridPane.rowIndex="4" GridPane.valignment="TOP" GridPane.vgrow="NEVER">
+                        <TextArea fx:id="notesTextArea" minHeight="50.0" promptText="Write Notes" wrapText="true" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.hgrow="NEVER" GridPane.rowIndex="4" GridPane.valignment="TOP" GridPane.vgrow="NEVER">
                             <GridPane.margin>
                                 <Insets bottom="5.0" left="5.0" top="15.0" />
                             </GridPane.margin>
@@ -181,7 +177,7 @@
                 </GridPane>
             </content>
         </ScrollPane>
-        <VBox maxHeight="1.7976931348623157E308" maxWidth="200.0" spacing="10.0" GridPane.columnIndex="1">
+        <VBox maxHeight="1.7976931348623157E308" maxWidth="200.0" spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
             <children>
                 <Label text="Actions" />
                 <Button fx:id="clearFieldsButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleButtonClear" prefHeight="25.0" text="Clear" />
@@ -189,6 +185,11 @@
                 <Button fx:id="saveTripButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleButtonSave" prefHeight="25.0" text="Save" />
             </children>
         </VBox>
+            <Button onAction="#goBackAction" styleClass="go-back-button">
+                <graphic>
+                    <FontIcon iconLiteral="fas-arrow-left" iconSize="8" />
+                </graphic>
+            </Button>
     </children>
     <padding>
         <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
