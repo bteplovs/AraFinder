@@ -3,7 +3,6 @@ package service.weather.alpinemodel.features;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import com.google.gson.JsonParser;
-
 import java.util.Map;
 
 /**
@@ -59,7 +58,10 @@ public class FeatureStandardizer {
 
         var meanElement = root.get("mean");
         var stdElement = root.get("std");
-        if (meanElement == null || !meanElement.isJsonObject() || stdElement == null || !stdElement.isJsonObject()) {
+        if (meanElement == null
+                || !meanElement.isJsonObject()
+                || stdElement == null
+                || !stdElement.isJsonObject()) {
             throw new IllegalStateException("scaler.json must contain 'mean' and 'std' objects");
         }
 
@@ -104,7 +106,7 @@ public class FeatureStandardizer {
      * @return the standard deviation
      */
     public double stdOf(String col) {
-        double standardDev= requestKey(standardDeviation, col);
+        double standardDev = requestKey(standardDeviation, col);
         return standardDev == 0.0 ? 1.0 : standardDev;
     }
 
