@@ -14,10 +14,7 @@ import javafx.beans.value.ChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
@@ -353,6 +350,7 @@ public class AddCulturalContentController {
                 .build();
         detailedViewController.addCulturalContentCards();
         stage.close();
+        successPopup();
     }
 
     /**
@@ -372,5 +370,17 @@ public class AddCulturalContentController {
                 createCulturalContent(urlTextField.getText(), filePath, stage);
             }
         }
+    }
+
+    /**
+     * Creates popup informing user of save success
+     *
+     */
+    private void successPopup() {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Kaupapa Maori Saved!");
+        alert.setHeaderText(null);
+        alert.setContentText("Kaupapa Maori has been successfully saved!");
+        alert.showAndWait();
     }
 }
