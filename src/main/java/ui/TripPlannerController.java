@@ -347,7 +347,7 @@ public class TripPlannerController extends ScreenController {
      *
      */
     private void populateRoutes() {
-        trackSelectComboBox.getItems().setAll(getDao().getWalkingRoutes(null));
+        trackSelectComboBox.getItems().setAll(getNavigationManager().getWalkingRouteDao().getAll());
         trackSelectComboBox.setConverter(
                 new StringConverter<>() {
                     @Override
