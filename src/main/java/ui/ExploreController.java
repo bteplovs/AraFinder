@@ -471,7 +471,7 @@ public class ExploreController extends ScreenController {
             Button filterButton, String title, List<T> items, Consumer<List<T>> onApply) {
 
         CheckListView<T> checkListView = new CheckListView<>(FXCollections.observableList(items));
-        checkListView.setPlaceholder(new Label("No "+title+" found"));
+        checkListView.setPlaceholder(new Label("No " + title + " found"));
 
         PopOver popOver =
                 PopOverBuilder.create()
