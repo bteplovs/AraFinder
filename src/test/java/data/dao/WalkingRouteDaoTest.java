@@ -9,9 +9,8 @@ import data.model.Difficulty;
 import data.model.Point;
 import data.model.WalkingRoute;
 import data.repository.DatabaseManager;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("NullableProblems")
 public class WalkingRouteDaoTest

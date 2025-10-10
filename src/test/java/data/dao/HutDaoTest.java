@@ -8,10 +8,9 @@ import data.filter.HutFilterBuilder;
 import data.model.Hut;
 import data.model.Point;
 import data.repository.DatabaseManager;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
 import java.util.Set;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("NullableProblems")
 public class HutDaoTest extends MapPointDaoTest<Hut, HutBuilder, HutDao> {
