@@ -38,7 +38,7 @@
                         <Font name="SansSerif Regular" size="12.0" />
                      </font>
                   </Label>
-                  <Label fx:id="maoriTextWall" alignment="TOP_LEFT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="80.0" prefWidth="87.0" text="Maori Content" wrapText="true" />
+                  <Label fx:id="maoriTextWall" alignment="TOP_LEFT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="80.0" prefWidth="87.0" text="Māori Content" wrapText="true" />
                </children>
             </VBox>
             <VBox HBox.hgrow="NEVER">
