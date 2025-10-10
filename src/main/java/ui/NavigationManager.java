@@ -1,6 +1,6 @@
 package ui;
 
-import data.Dao;
+
 import data.SummarizationHelper;
 import data.dao.SqlDao;
 import data.dao.builder.*;
@@ -8,6 +8,7 @@ import data.model.*;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Stack;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -22,7 +23,6 @@ public class NavigationManager extends BorderPane {
     private static final Logger logger = LogManager.getLogger(NavigationManager.class);
 
     Stage stage;
-    @Deprecated Dao dao;
 
     SqlDao<Campsite, @NotNull CampsiteBuilder> campsiteDao;
     SqlDao<Hut, @NotNull HutBuilder> hutDao;
@@ -35,20 +35,12 @@ public class NavigationManager extends BorderPane {
     List<ScreenChangeListener> screenChangeListeners;
     SummarizationHelper summarizationHelper;
 
+    private final Stack<ScreenController> history = new Stack<>();
+
     public NavigationManager(Stage stage) {
         super();
         this.stage = stage;
         this.screenChangeListeners = new ArrayList<>();
-    }
-
-    @Deprecated
-    public void setDao(Dao dao) {
-        this.dao = dao;
-    }
-
-    @Deprecated
-    public Dao getDao() {
-        return dao;
     }
 
     public SqlDao<Campsite, @NotNull CampsiteBuilder> getCampsiteDao() {
@@ -73,7 +65,6 @@ public class NavigationManager extends BorderPane {
 
     public void setCampsiteDao(SqlDao<Campsite, @NotNull CampsiteBuilder> dao) {
         campsiteDao = dao;
-        ;
     }
 
     public void setHutDao(SqlDao<Hut, @NotNull HutBuilder> dao) {
@@ -129,13 +120,14 @@ public class NavigationManager extends BorderPane {
             // set controller
             loader.setControllerFactory(param -> screenController);
             screenController.setNavigationManager(this);
-            screenController.setDao(this.getDao());
 
             // set the title and content
             Parent loadScreen = loader.load();
             stage.setTitle(screenController.getTitle());
             this.setCenter(loadScreen);
             stage.show();
+
+            updateHistory(screenController);
 
             for (ScreenChangeListener screenChangeListener : screenChangeListeners) {
                 screenChangeListener.onScreenChanged();
@@ -174,7 +166,6 @@ public class NavigationManager extends BorderPane {
             // set controller
             loader.setControllerFactory(param -> screenController);
             screenController.setNavigationManager(this);
-            screenController.setDao(this.getDao());
 
             // set the title and content
             var newStage = new Stage();
@@ -185,6 +176,25 @@ public class NavigationManager extends BorderPane {
         } catch (Exception e) {
             logger.error("Failed to load screen", e);
         }
+    }
+
+    /**
+     * Updates the navigation history stack with the provided {@link ScreenController}.
+     *
+     * @param screenController the current screen
+     */
+    private void updateHistory(ScreenController screenController) {
+        if (screenController.getScreenId().isBasePage()) {
+            this.history.clear();
+        }
+        if (history.isEmpty() || history.peek().getScreenId() != screenController.getScreenId()) {
+            this.history.push(screenController);
+        }
+    }
+
+    public void navigateToPreviousScreen() {
+        history.pop(); // remove the screen we are on
+        setScreen(history.pop());
     }
 
     public ScreenController getCurrentScreen() {

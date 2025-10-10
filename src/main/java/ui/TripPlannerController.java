@@ -347,7 +347,7 @@ public class TripPlannerController extends ScreenController {
      *
      */
     private void populateRoutes() {
-        trackSelectComboBox.getItems().setAll(getDao().getWalkingRoutes(null));
+        trackSelectComboBox.getItems().setAll(getNavigationManager().getWalkingRouteDao().getAll());
         trackSelectComboBox.setConverter(
                 new StringConverter<>() {
                     @Override
@@ -507,6 +507,11 @@ public class TripPlannerController extends ScreenController {
         alert.setHeaderText(null);
         alert.setContentText(tripName + " has been successfully saved!");
         alert.showAndWait();
+    }
+
+    @FXML
+    public void goBackAction() {
+        getNavigationManager().navigateToPreviousScreen();
     }
 
     @Override

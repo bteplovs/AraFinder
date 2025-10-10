@@ -19,7 +19,7 @@
     -primary-accent-button: #006600;
 
     -secondary-button: white;
-    -secondary-accent-button: #f9fafb;
+    -secondary-accent-button: #f3f3f3;
 
     /* universal styles */
     -fx-background-color: -primary-background-color;
@@ -66,6 +66,18 @@
     -fx-background-color: -secondary-accent-button;
 }
 
+.button.go-back-button {
+    -fx-background-color: -secondary-button;
+    -fx-text-fill: -primary-text-color;
+    -fx-padding: 4px;
+    -fx-perf-width: 10px;
+    -fx-pref-height: 10px;
+    -fx-effect: none;
+}
+
+.button.go-back-button:hover {
+    -fx-background-color: -secondary-accent-button;
+}
 /* Label. sub styles:
     - heading
     - name (for AraFinder brand consistency)
@@ -133,7 +145,6 @@
     -fx-background-color: -secondary-button;
     -fx-text-fill: -primary-text-color;
     -fx-border-color: -border-color;
-    -fx-padding: 8px 16px;
     -fx-background-radius: 10px;
     -fx-border-radius: 10px;
     -fx-cursor: hand;
@@ -315,13 +326,13 @@
 
 /* explore page styles */
 .popover-content-box .list-view {
-    -fx-border-color: transparent;
-    -fx-background-color: transparent;
+    -fx-border-color: -primary-background-color;
+    -fx-background-color: -primary-background-color;
 
 }
 
 .popover-content-box .list-view .list-cell {
-    -fx-background-color: transparent;
+    -fx-background-color: -primary-background-color;
 }
 
 .popover-content-box .list-view .list-cell:selected {
@@ -371,8 +382,6 @@
 .searchable-combo-box {
     -fx-background-color: transparent;
     -fx-border-color: -border-color;
-    -fx-border-radius: 5px;
-    -fx-border-width: 1px;
 }
 
 .date-range-picker {
@@ -389,7 +398,7 @@
     -fx-border-width: 1px;
 }
 
-.check-list-view, .list-view {
+.check-list-view .list-view {
     -fx-background-color: -primary-background-color;
     -fx-border-color: -border-color;
     -fx-border-radius: 5px;
@@ -400,14 +409,6 @@
     -fx-background-radius: 10;
     -fx-border-radius: 10;
 }
-
-
-
-
-
-
-
-
 
 /* Weather */
 

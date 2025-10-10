@@ -1,8 +1,6 @@
 package service.weather.alpinemodel.features;
 
-import java.time.Clock;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
+import java.time.*;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +26,8 @@ public class ModelForecastMapper {
     private static final int IDX_TEMP = 0;
     private static final int IDX_WIND_U = 1;
     private static final int IDX_WIND_V = 2;
-    private static final int IDX_WIND_SPEED = 3;
+    // we decided using wind vector magnitude was better than pure wind speed so windSpeed is
+    // computed using wind_u and wind_v
     private static final int IDX_RAIN_PROB = 4;
     private static final int IDX_RAIN_MAGNITUDE = 5;
     private static final int IDX_SNOW_PROB = 6;
@@ -37,12 +36,12 @@ public class ModelForecastMapper {
     private static final int STEPS = 48;
     private static final int FEATURES = 8;
 
-    private static final ZoneId NZ = ZoneId.of("Pacific/Auckland");
+    private static final ZoneId ZONE_ID = ZoneOffset.UTC;
 
     private ModelForecastMapper() {}
 
     public static List<WeatherForecast> toForecast(
-            float[] flat, Clock clock, FeatureStandardizer scaler) {
+            float[] flat, Instant baseUtc, FeatureStandardizer scaler) {
 
         if (flat.length != STEPS * FEATURES) {
             throw new IllegalArgumentException("flat.length != STEPS * FEATURES");
@@ -54,12 +53,11 @@ public class ModelForecastMapper {
         double muU = scaler.meanOf("wind_u"), sdU = scaler.stdOf("wind_u");
         double muV = scaler.meanOf("wind_v"), sdV = scaler.stdOf("wind_v");
 
-        LocalDateTime start = LocalDateTime.now(clock).truncatedTo(ChronoUnit.HOURS);
-
         for (int i = 0; i < STEPS; i++) {
 
             int j = i * FEATURES;
-            LocalDateTime time = start.plusHours(i);
+            ZonedDateTime utc = baseUtc.plus(i, ChronoUnit.HOURS).atZone(ZONE_ID);
+            LocalDateTime time = utc.toLocalDateTime();
 
             double tempC = flat[j + IDX_TEMP] * sdT + muT;
             double u_ms = flat[j + IDX_WIND_U] * sdU + muU;
@@ -77,7 +75,7 @@ public class ModelForecastMapper {
             WeatherForecast weatherForecast =
                     new WeatherForecast.Builder()
                             .date(time.toLocalDate())
-                            .dateTime(time.atZone(NZ).toLocalDateTime())
+                            .dateTime(time.atZone(ZONE_ID).toLocalDateTime())
                             .temp(tempC)
                             .tempMin(tempC) // model doesn’t output min/max this is fine over a day
                             // as daily aggregates will create for a daily weather

@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.AssertionsForClassTypes.within;
 
 import java.time.*;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import service.weather.WeatherForecast;
@@ -15,34 +14,33 @@ class ModelForecastMapperTest {
 
     private static final int STEPS = 48;
     private static final int FEATURES = 8;
-    private static final ZoneId NZ = ZoneId.of("Pacific/Auckland");
+    private static final Instant T0 = Instant.parse("2025-08-01T00:00:00Z");
 
     @Test
     void throwsOnWrongLength() {
 
         float[] bad = new float[STEPS * FEATURES - 7];
-        Clock clock = Clock.fixed(Instant.now(), NZ);
+        Instant now = Instant.now();
 
         assertThatThrownBy(
                         () ->
                                 ModelForecastMapper.toForecast(
-                                        bad,
-                                        clock,
-                                        AlpineModelService.createDefault().standardizer()))
+                                        bad, T0, AlpineModelService.createDefault().standardizer()))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("flat.length != STEPS * FEATURES");
     }
 
     @Test
     void produces48SequentialHrsFromClockStart() {
-        Clock clock = fixedClockHour("2025-10-08T00:00:00Z");
+
         float[] flat = zeros();
 
         List<WeatherForecast> out =
                 ModelForecastMapper.toForecast(
-                        flat, clock, AlpineModelService.createDefault().standardizer());
+                        flat, T0, AlpineModelService.createDefault().standardizer());
         assertThat(out).hasSize(48);
-        LocalDateTime start = LocalDateTime.now(clock).truncatedTo(ChronoUnit.HOURS);
+
+        LocalDateTime start = ZonedDateTime.ofInstant(T0, ZoneOffset.UTC).toLocalDateTime();
         for (int i = 0; i < 48; i++) {
             assertThat(out.get(i).getDateTime()).isEqualTo(start.plusHours(i));
         }
@@ -58,9 +56,9 @@ class ModelForecastMapperTest {
         float vZ = (float) ((-10.0 - scaler.meanOf("wind_v")) / scaler.stdOf("wind_v"));
 
         float[] flat = baseWith(step, 0f, uZ, vZ, 10f, -10f, 0f, -10f, -0f);
-        Clock clock = fixedClockHour("2025-10-08T00:00:00Z");
+        Instant now = Instant.now();
 
-        List<WeatherForecast> out = ModelForecastMapper.toForecast(flat, clock, scaler);
+        List<WeatherForecast> out = ModelForecastMapper.toForecast(flat, now, scaler);
         WeatherForecast weatherForecast = out.get(step);
 
         assertThat(weatherForecast.getWindDirection()).isEqualTo(360);
@@ -74,10 +72,10 @@ class ModelForecastMapperTest {
         float tempZ = (float) ((2.5 - scaler.meanOf("temp")) / scaler.stdOf("temp"));
 
         float[] flat = baseWith(step, tempZ, 0f, -1f, 0f, -10f, 0f, -10f, 0f);
-        Clock clock = fixedClockHour("2025-10-08T00:00:00Z");
+        Instant now = Instant.now();
 
         WeatherForecast weatherForecast =
-                ModelForecastMapper.toForecast(flat, clock, scaler).get(step);
+                ModelForecastMapper.toForecast(flat, now, scaler).get(step);
 
         assertThat(weatherForecast.getTemp()).isCloseTo(2.5, within(1e-6));
         assertThat(weatherForecast.getTempMin()).isCloseTo(2.5, within(1e-6));
@@ -130,18 +128,12 @@ class ModelForecastMapperTest {
         return flat;
     }
 
-    private Clock fixedClockHour(String utcIsoHour) {
-        // utcIsoHour must be on the hour, e.g. "2025-10-08T00:00:00Z"
-        Instant instant = Instant.parse(utcIsoHour);
-        return Clock.fixed(instant, NZ);
-    }
-
-    private FeatureStandardizer sc() {
+    private FeatureStandardizer scaler() {
         return AlpineModelService.createDefault().standardizer();
     }
 
     private float z(String col, double v) {
-        var s = sc();
+        var s = scaler();
         return (float) ((v - s.meanOf(col)) / s.stdOf(col));
     }
 }
