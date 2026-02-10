@@ -2,7 +2,7 @@
 
 ## Current Version - v2.0
 
-## COURSE-25-Team2
+## SENG202-25-Team2
 AraFinder is the perfect app for exploring and planning outdoorsy trips around the country you love, Aotearoa New Zealand! 
 
 The main purpose of AraFinder is to provide an easy to use, helpful and cultural enriched platform for outdoor exploration
@@ -182,5 +182,5 @@ Note that you will need to set the path of `weather_model_input.csv` and that us
 change training variables however defaults are set to reasonable values
 
 ### Acknowledgments
-COURSE Teaching Team
+SENG202 Teaching Team
 
